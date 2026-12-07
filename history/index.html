@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>歴史タイムライン学習 — 時代の流れをつかもう</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ヘッダー：設定・モード切替・ステータス -->
+    <header class="app-header">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">📜</div>
+          <div>
+            <h1 class="brand-title">歴史タイムライン学習</h1>
+            <p class="brand-subtitle">出来事ブロックを時代バーに重ねて拡大し、正しい位置にドロップしよう</p>
+          </div>
+        </div>
+
+        <div class="controls-group">
+          <!-- 分野切替 -->
+          <div class="segmented-control" role="group" aria-label="歴史分野の切り替え">
+            <button type="button" class="seg-btn active" data-category="japan">日本史</button>
+            <button type="button" class="seg-btn" data-category="world">世界史</button>
+          </div>
+
+          <!-- 難易度切替 -->
+          <div class="segmented-control" role="group" aria-label="難易度の切り替え">
+            <button type="button" class="seg-btn active" data-level="basic">小・中学</button>
+            <button type="button" class="seg-btn" data-level="advanced">高校</button>
+          </div>
+
+          <!-- 出題数切替 -->
+          <div class="segmented-control" role="group" aria-label="出題数の切り替え">
+            <button type="button" class="seg-btn active" data-count="10">10問</button>
+            <button type="button" class="seg-btn" data-count="all">全問</button>
+          </div>
+
+          <button type="button" id="hint-toggle-btn" class="action-btn" title="各時代に残っている問題数を表示します">
+            💡 ヒント: OFF
+          </button>
+
+          <button type="button" id="reset-btn" class="action-btn primary-outline">
+            ↻ やり直す
+          </button>
+        </div>
+      </div>
+
+      <!-- 進捗・スコアバー -->
+      <div class="status-bar">
+        <div class="progress-wrap">
+          <div class="progress-label">
+            <span id="progress-text">進捗: 0 / 10 問</span>
+            <span id="accuracy-text" class="muted">初回正解率: --%</span>
+          </div>
+          <div class="progress-track" aria-hidden="true">
+            <div id="progress-fill" class="progress-fill" style="width: 0%;"></div>
+          </div>
+        </div>
+        <div class="stats-pills">
+          <span class="stat-pill correct-pill">正解 <strong id="score-correct">0</strong></span>
+          <span class="stat-pill miss-pill">ミス <strong id="score-miss">0</strong></span>
+          <span class="stat-pill streak-pill">連続 <strong id="score-streak">0</strong></span>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- 1. 時代横棒グラフセクション -->
+      <section class="card timeline-bar-section" aria-label="時代の横棒グラフ">
+        <div class="section-header">
+          <div class="section-title-wrap">
+            <span class="step-badge">1</span>
+            <h2>時代タイムライン（古代 → 現代）</h2>
+            <span class="section-hint" id="timeline-instruction">下のブロックを時代名に重ねるか、時代をクリックすると拡大表示されます</span>
+          </div>
+          <div class="bar-mode-wrap">
+            <button type="button" id="bar-scale-btn" class="mini-btn" title="棒の幅表示を切り替えます">
+              幅: バランス表示
+            </button>
+          </div>
+        </div>
+
+        <div class="era-axis-labels" aria-hidden="true">
+          <span>◀ 古代</span>
+          <span id="category-desc">縄文時代から平成・令和までの日本の歴史の流れを確認します。</span>
+          <span>現代 ▶</span>
+        </div>
+
+        <!-- 横棒グラフ本体 -->
+        <div class="era-bar-scroll">
+          <div id="era-bar-chart" class="era-bar-chart" role="tablist" aria-label="時代一覧">
+            <!-- JSで時代セグメントを生成 -->
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. 拡大表示された時代のタイムラインセクション -->
+      <section class="card zoom-section" id="zoom-section" aria-live="polite">
+        <div id="zoom-empty-state" class="zoom-empty-state">
+          <div class="empty-icon" aria-hidden="true">🔍</div>
+          <h3>時代を選択、またはブロックを時代名に重ねてください</h3>
+          <p>上の横棒グラフの時代名に出来事ブロックをドラッグして重ねると、その時代がここに拡大表示されます。<br>クリック操作の場合は、下のブロックを選んでから上の時代をクリックしてください。</p>
+        </div>
+
+        <div id="zoom-content" class="zoom-content hidden">
+          <div class="zoom-header" id="zoom-header">
+            <div class="zoom-title-group">
+              <span class="step-badge step-2">2</span>
+              <span id="zoom-era-dot" class="era-dot"></span>
+              <h2 id="zoom-era-name">時代名</h2>
+              <span id="zoom-era-period" class="era-period-badge">期間</span>
+              <span id="zoom-era-remaining" class="era-remaining-badge hidden"></span>
+            </div>
+            <div class="zoom-nav-buttons">
+              <button type="button" id="prev-era-btn" class="mini-btn" title="前の時代を見る">◀ 前の時代</button>
+              <button type="button" id="next-era-btn" class="mini-btn" title="次の時代を見る">次の時代 ▶</button>
+            </div>
+          </div>
+
+          <p id="zoom-era-summary" class="zoom-era-summary"></p>
+
+          <!-- 拡大年表（出来事カード + ドロップ用スロット） -->
+          <div class="zoom-timeline-wrapper" id="zoom-timeline-wrapper">
+            <div class="zoom-timeline-rail" aria-hidden="true"></div>
+            <div id="zoom-events-container" class="zoom-events-container">
+              <!-- JSでスロットと出来事カードを交互に描画 -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- フィードバックバナー（正解・不正解・解説表示） -->
+      <div id="feedback-banner" class="feedback-banner hidden" role="status" aria-live="assertive">
+        <div class="feedback-icon" id="feedback-icon"></div>
+        <div class="feedback-body">
+          <div class="feedback-title" id="feedback-title"></div>
+          <div class="feedback-detail" id="feedback-detail"></div>
+        </div>
+        <button type="button" id="feedback-close-btn" class="feedback-close" aria-label="閉じる">✕</button>
+      </div>
+
+      <!-- 3. 下部の出来事ブロックエリア（問題トレイ） -->
+      <section class="card tray-section" aria-label="出来事ブロック一覧">
+        <div class="section-header">
+          <div class="section-title-wrap">
+            <span class="step-badge step-3">3</span>
+            <h2>出来事ブロック</h2>
+            <span class="section-hint" id="tray-instruction">
+              ブロックをドラッグして上の時代バーへ運ぶか、クリックで選択して拡大年表の「＋」を押してください
+            </span>
+          </div>
+          <div class="tray-actions">
+            <span id="selected-indicator" class="selected-indicator hidden"></span>
+            <button type="button" id="clear-selection-btn" class="mini-btn hidden">選択解除</button>
+            <button type="button" id="shuffle-btn" class="mini-btn">🔀 並び替え</button>
+          </div>
+        </div>
+
+        <div id="event-blocks-tray" class="event-blocks-tray">
+          <!-- JSで出来事ブロックを生成 -->
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ドラッグ中にカーソル・指へ追従するフローティング要素 -->
+  <div id="drag-ghost" class="drag-ghost hidden" aria-hidden="true"></div>
+
+  <!-- クリアお祝いモーダル -->
+  <div id="complete-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="complete-title">
+    <div class="modal-card">
+      <div class="modal-badge">🎉 全問クリア！</div>
+      <h2 id="complete-title">歴史の流れをマスターしました！</h2>
+      <p id="complete-message" class="modal-message"></p>
+      <div class="modal-stats">
+        <div class="modal-stat-box">
+          <span class="modal-stat-label">クリア問題数</span>
+          <strong id="modal-total">0問</strong>
+        </div>
+        <div class="modal-stat-box">
+          <span class="modal-stat-label">初回正解率</span>
+          <strong id="modal-accuracy">0%</strong>
+        </div>
+        <div class="modal-stat-box">
+          <span class="modal-stat-label">ミス回数</span>
+          <strong id="modal-misses">0回</strong>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" id="modal-review-btn" class="action-btn">完成した年表を見る</button>
+        <button type="button" id="modal-replay-btn" class="action-btn primary-solid">もう一度挑戦する</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

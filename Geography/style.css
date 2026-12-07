@@ -1,0 +1,976 @@
+/* ==========================================
+   日本都道府県マスター - スタイルシート
+   和モダン地図帳テイスト & 1画面完結レイアウト
+   ========================================== */
+
+:root {
+  /* ベースカラー */
+  --bg-sea-top: #e8f1f8;
+  --bg-sea-bottom: #d3e5f3;
+  --surface: #ffffff;
+  --surface-subtle: #f8fafc;
+  --border-subtle: #cbd5e1;
+  --text-main: #0f172a;
+  --text-muted: #475569;
+
+  /* 地図の都道府県カラー（未解答 ↔ 正解反転） */
+  --pref-fill: #ffffff;
+  --pref-stroke: #64748b;
+  --pref-hover-fill: #dbeafe;
+  --pref-hover-stroke: #2563eb;
+
+  /* 正解時の反転カラー（明暗反転：濃紺 × 白枠） */
+  --pref-solved-fill: #1b365d;
+  --pref-solved-stroke: #f8fafc;
+  --pref-solved-hover: #24477a;
+
+  /* アクセントカラー */
+  --accent-primary: #1d4ed8;
+  --accent-levelup: #b45309;
+  --accent-levelup-bg: #fef3c7;
+  --accent-success: #0f766e;
+  --accent-success-bg: #ccfbf1;
+  --accent-error: #dc2626;
+  --accent-error-bg: #fee2e2;
+
+  /* シャドウ */
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
+  --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.1);
+  --shadow-lg: 0 20px 50px rgba(15, 23, 42, 0.22);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  height: 100%;
+  font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", system-ui, -apple-system, sans-serif;
+  color: var(--text-main);
+  background: var(--bg-sea-top);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ==========================================
+   アプリ全体シェル（1画面フィット）
+   ========================================== */
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  width: 100%;
+}
+
+/* ==========================================
+   上部ヘッダー
+   ========================================== */
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 20px;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-sm);
+  z-index: 20;
+  flex-shrink: 0;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.brand-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: var(--pref-solved-fill);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(27, 54, 93, 0.25);
+}
+
+.brand-text h1 {
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+}
+
+.brand-sub {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+/* モード切替タブ */
+.mode-controls {
+  display: flex;
+  background: #f1f5f9;
+  padding: 4px;
+  border-radius: 12px;
+  gap: 4px;
+  border: 1px solid #e2e8f0;
+}
+
+.mode-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.mode-btn:hover {
+  color: var(--text-main);
+  background: rgba(255, 255, 255, 0.6);
+}
+
+.mode-btn.active {
+  background: var(--surface);
+  color: var(--text-main);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.1);
+}
+
+.mode-badge {
+  font-size: 0.68rem;
+  padding: 2px 6px;
+  border-radius: 6px;
+  font-weight: 800;
+}
+
+.mode-badge.basic {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+.mode-badge.levelup {
+  background: var(--accent-levelup-bg);
+  color: var(--accent-levelup);
+}
+
+/* ヘッダー右側の統計・ボタン */
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.stat-pill {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  background: var(--surface-subtle);
+  border: 1px solid #e2e8f0;
+  border-radius: 9px;
+  padding: 5px 10px;
+}
+
+.stat-label {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.stat-value {
+  font-size: 0.88rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-main);
+}
+
+.icon-btn,
+.text-btn {
+  border: 1px solid #cbd5e1;
+  background: var(--surface);
+  color: var(--text-main);
+  border-radius: 9px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.15s ease;
+}
+
+.icon-btn {
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.text-btn {
+  padding: 6px 12px;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.icon-btn:hover,
+.text-btn:hover {
+  background: #f1f5f9;
+  border-color: #94a3b8;
+}
+
+/* ==========================================
+   メイン：日本地図ステージ
+   ========================================== */
+.map-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  background: radial-gradient(circle at 50% 45%, #edf5fc 0%, var(--bg-sea-bottom) 100%);
+  overflow: hidden;
+  user-select: none;
+}
+
+/* 薄い経緯線グリッド模様（地図帳らしさ） */
+.map-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgba(30, 58, 95, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(30, 58, 95, 0.04) 1px, transparent 1px);
+  background-size: 48px 48px;
+  pointer-events: none;
+}
+
+.map-viewport {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  touch-action: none;
+}
+
+.map-viewport.dragging {
+  cursor: grabbing;
+}
+
+.map-container {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-origin: center center;
+  transition: transform 0.12s ease-out;
+}
+
+.map-viewport.dragging .map-container {
+  transition: none;
+}
+
+.map-container svg.geolonia-svg-map {
+  width: min(94%, 820px);
+  height: 94%;
+  max-height: 100%;
+  filter: drop-shadow(0 8px 18px rgba(15, 41, 74, 0.14));
+  overflow: visible;
+}
+
+/* 沖縄インセットの区切り線 */
+.geolonia-svg-map .boundary-line {
+  stroke: rgba(30, 58, 95, 0.28);
+  stroke-width: 3.5;
+  stroke-dasharray: 10 8;
+  pointer-events: none;
+}
+
+/* 各都道府県ポリゴン・パスの基本スタイル */
+.geolonia-svg-map .prefecture {
+  fill: var(--pref-fill);
+  stroke: var(--pref-stroke);
+  stroke-width: 1.25;
+  stroke-linejoin: round;
+  cursor: pointer;
+  transition: fill 0.22s ease, stroke 0.22s ease, filter 0.22s ease;
+}
+
+.geolonia-svg-map .prefecture:hover {
+  fill: var(--pref-hover-fill);
+  stroke: var(--pref-hover-stroke);
+  stroke-width: 1.8;
+}
+
+/* 沖縄の当たり判定用透明ヒットボックス */
+.geolonia-svg-map .okinawa-hitbox {
+  fill: rgba(255, 255, 255, 0.001);
+  stroke: rgba(30, 58, 95, 0.14);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 5;
+  transition: fill 0.2s ease, stroke 0.2s ease;
+}
+
+.geolonia-svg-map .prefecture[data-code="47"]:hover .okinawa-hitbox {
+  fill: rgba(37, 99, 235, 0.08);
+  stroke: rgba(37, 99, 235, 0.45);
+}
+
+.geolonia-svg-map .prefecture.solved[data-code="47"] .okinawa-hitbox {
+  fill: rgba(27, 54, 93, 0.06);
+  stroke: rgba(27, 54, 93, 0.35);
+}
+
+/* 正解して「反転」した都道府県 */
+.geolonia-svg-map .prefecture.solved {
+  fill: var(--pref-solved-fill);
+  stroke: var(--pref-solved-stroke);
+  stroke-width: 1.35;
+}
+
+.geolonia-svg-map .prefecture.solved:hover {
+  fill: var(--pref-solved-hover);
+  stroke: #ffffff;
+  stroke-width: 1.6;
+}
+
+/* 正解直後の反転フラッシュアニメーション */
+.geolonia-svg-map .prefecture.just-solved {
+  animation: prefInvertFlash 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes prefInvertFlash {
+  0% {
+    fill: #14b8a6;
+    stroke: #ffffff;
+    stroke-width: 3;
+    filter: drop-shadow(0 0 12px rgba(20, 184, 166, 0.85));
+  }
+  45% {
+    fill: #0f766e;
+    stroke: #ffffff;
+    stroke-width: 2.4;
+    filter: drop-shadow(0 0 8px rgba(15, 118, 110, 0.5));
+  }
+  100% {
+    fill: var(--pref-solved-fill);
+    stroke: var(--pref-solved-stroke);
+    stroke-width: 1.35;
+    filter: none;
+  }
+}
+
+/* 不正解時の赤フラッシュアニメーション */
+.geolonia-svg-map .prefecture.wrong-flash {
+  animation: prefWrongFlash 0.55s ease;
+}
+
+@keyframes prefWrongFlash {
+  0%, 100% {
+    fill: var(--pref-fill);
+  }
+  25%, 60% {
+    fill: #ef4444;
+    stroke: #991b1b;
+    stroke-width: 2.2;
+  }
+}
+
+.geolonia-svg-map .prefecture.solved.wrong-flash {
+  animation: prefSolvedWrongFlash 0.55s ease;
+}
+
+@keyframes prefSolvedWrongFlash {
+  0%, 100% {
+    fill: var(--pref-solved-fill);
+  }
+  25%, 60% {
+    fill: #dc2626;
+    stroke: #fecaca;
+  }
+}
+
+/* 県名と異なる18自治体モード時の対象外都道府県 */
+.geolonia-svg-map .prefecture.inactive {
+  fill: #e2e8f0;
+  stroke: #cbd5e1;
+  stroke-width: 0.9;
+  cursor: default;
+  pointer-events: none;
+  opacity: 0.72;
+}
+
+/* フローティング要素（凡例・フィルタ・ズーム・出典） */
+.floating-filter {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(6px);
+  border: 1px solid #fcd34d;
+  border-radius: 999px;
+  padding: 5px 14px;
+  box-shadow: var(--shadow-sm);
+}
+
+.filter-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #92400e;
+  cursor: pointer;
+}
+
+.filter-toggle input {
+  accent-color: #d97706;
+  width: 15px;
+  height: 15px;
+  cursor: pointer;
+}
+
+.map-legend {
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  z-index: 10;
+  display: flex;
+  gap: 12px;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  border-radius: 10px;
+  padding: 6px 12px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend-swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  display: inline-block;
+}
+
+.legend-swatch.unanswered {
+  background: var(--pref-fill);
+  border: 1.5px solid var(--pref-stroke);
+}
+
+.legend-swatch.solved {
+  background: var(--pref-solved-fill);
+  border: 1.5px solid var(--pref-solved-fill);
+}
+
+.zoom-controls {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  border-radius: 12px;
+  padding: 4px;
+  box-shadow: var(--shadow-sm);
+}
+
+.zoom-btn {
+  width: 36px;
+  height: 32px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-main);
+  font-size: 1rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.zoom-btn.zoom-reset {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.zoom-btn:hover {
+  background: #e2e8f0;
+}
+
+.map-credit {
+  position: absolute;
+  right: 14px;
+  bottom: 8px;
+  font-size: 0.68rem;
+  color: rgba(51, 65, 85, 0.72);
+  pointer-events: none;
+}
+
+/* 正解済みホバーツールチップ */
+.map-tooltip {
+  position: fixed;
+  z-index: 50;
+  background: rgba(15, 23, 42, 0.92);
+  color: #ffffff;
+  padding: 6px 11px;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  pointer-events: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  white-space: nowrap;
+  transform: translate(-50%, -130%);
+}
+
+.map-tooltip small {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: #cbd5e1;
+}
+
+/* ==========================================
+   下部：問題表示ドック
+   ========================================== */
+.quiz-dock {
+  background: var(--surface);
+  border-top: 1px solid var(--border-subtle);
+  box-shadow: 0 -6px 22px rgba(15, 23, 42, 0.08);
+  z-index: 20;
+  flex-shrink: 0;
+}
+
+.progress-track {
+  width: 100%;
+  height: 5px;
+  background: #e2e8f0;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #1d4ed8 0%, #0f766e 100%);
+  transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.quiz-dock-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 12px 20px 14px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+}
+
+/* 左側：フィードバック＆ヒント */
+.feedback-area {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.feedback-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  line-height: 1.35;
+  transition: all 0.2s ease;
+}
+
+.feedback-box.neutral {
+  background: #f1f5f9;
+  color: var(--text-muted);
+}
+
+.feedback-box.success {
+  background: var(--accent-success-bg);
+  color: var(--accent-success);
+}
+
+.feedback-box.error {
+  background: var(--accent-error-bg);
+  color: var(--accent-error);
+  animation: gentleShake 0.35s ease;
+}
+
+@keyframes gentleShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  50% { transform: translateX(5px); }
+  75% { transform: translateX(-3px); }
+}
+
+.hint-display {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #92400e;
+  background: #fef3c7;
+  padding: 4px 10px;
+  border-radius: 8px;
+  width: fit-content;
+}
+
+/* 中央：出題カード（都道府県名・県庁所在地を大きく表示） */
+.question-card {
+  text-align: center;
+  padding: 8px 34px 10px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #f8fafc 0%, #eff6ff 100%);
+  border: 2px solid #bfdbfe;
+  min-width: 280px;
+  box-shadow: 0 3px 12px rgba(29, 78, 216, 0.08);
+  transition: border-color 0.25s ease, background 0.25s ease;
+}
+
+.question-card.levelup-style {
+  background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
+  border-color: #fcd34d;
+  box-shadow: 0 3px 12px rgba(180, 83, 9, 0.12);
+}
+
+.question-prompt {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--accent-primary);
+  letter-spacing: 0.03em;
+  margin-bottom: 2px;
+}
+
+.question-card.levelup-style .question-prompt {
+  color: var(--accent-levelup);
+}
+
+.question-main {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.question-target {
+  font-size: 2.05rem;
+  font-weight: 900;
+  color: var(--text-main);
+  letter-spacing: 0.06em;
+  line-height: 1.25;
+  ruby-align: center;
+}
+
+.question-target rt {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  letter-spacing: 0.08em;
+}
+
+.question-card.pop {
+  animation: questionPop 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes questionPop {
+  0% { transform: scale(0.94); opacity: 0.7; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+/* 右側：ヒント・あと回しボタン */
+.quiz-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.action-btn {
+  padding: 10px 16px;
+  border-radius: 11px;
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.hint-btn {
+  background: #fef3c7;
+  color: #92400e;
+  border-color: #fde68a;
+}
+
+.hint-btn:hover:not(:disabled) {
+  background: #fde68a;
+}
+
+.skip-btn {
+  background: #f1f5f9;
+  color: #334155;
+  border-color: #cbd5e1;
+}
+
+.skip-btn:hover:not(:disabled) {
+  background: #e2e8f0;
+}
+
+.action-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ==========================================
+   クリア時リザルトモーダル
+   ========================================== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 100;
+  animation: fadeIn 0.25s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.modal-card {
+  background: var(--surface);
+  border-radius: 22px;
+  padding: 28px 30px;
+  width: 100%;
+  max-width: 480px;
+  max-height: 90dvh;
+  overflow-y: auto;
+  text-align: center;
+  box-shadow: var(--shadow-lg);
+  animation: slideUp 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes slideUp {
+  from { transform: translateY(18px) scale(0.97); opacity: 0; }
+  to { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+.result-badge {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 12px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #1b365d 0%, #2563eb 100%);
+  color: #ffffff;
+  font-size: 2rem;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3);
+}
+
+.modal-card h2 {
+  font-size: 1.45rem;
+  font-weight: 900;
+  margin-bottom: 6px;
+}
+
+.result-subtitle {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  margin-bottom: 20px;
+}
+
+.result-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.result-stat {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 12px 8px;
+}
+
+.result-stat-label {
+  display: block;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.result-stat-val {
+  font-size: 1.2rem;
+  font-weight: 900;
+  color: var(--text-main);
+  font-variant-numeric: tabular-nums;
+}
+
+.review-section {
+  text-align: left;
+  background: #fff7ed;
+  border: 1px solid #fed7aa;
+  border-radius: 14px;
+  padding: 12px 14px;
+  margin-bottom: 20px;
+}
+
+.review-section h3 {
+  font-size: 0.84rem;
+  color: #9a3412;
+  margin-bottom: 8px;
+}
+
+.review-list {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-height: 110px;
+  overflow-y: auto;
+}
+
+.review-list li {
+  background: #ffffff;
+  border: 1px solid #fdba74;
+  color: #7c2d12;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+.modal-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.primary-btn,
+.secondary-btn,
+.ghost-btn {
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: 0.94rem;
+  font-weight: 800;
+  cursor: pointer;
+  border: none;
+  transition: all 0.15s ease;
+}
+
+.primary-btn {
+  background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(180, 83, 9, 0.25);
+}
+
+.primary-btn:hover {
+  filter: brightness(1.06);
+}
+
+.secondary-btn {
+  background: var(--pref-solved-fill);
+  color: #ffffff;
+}
+
+.secondary-btn:hover {
+  background: var(--pref-solved-hover);
+}
+
+.ghost-btn {
+  background: transparent;
+  color: var(--text-muted);
+}
+
+.ghost-btn:hover {
+  background: #f1f5f9;
+  color: var(--text-main);
+}
+
+/* ==========================================
+   レスポンシブ調整（タブレット・スマホ）
+   ========================================== */
+@media (max-width: 960px) {
+  .app-header {
+    flex-wrap: wrap;
+    padding: 8px 12px;
+  }
+
+  .brand-sub {
+    display: none;
+  }
+
+  .quiz-dock-inner {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    padding: 10px 14px 12px;
+  }
+
+  .question-card {
+    order: -1;
+    min-width: 0;
+    padding: 6px 16px 8px;
+  }
+
+  .question-target {
+    font-size: 1.65rem;
+  }
+
+  .quiz-actions {
+    justify-content: center;
+  }
+
+  .feedback-area {
+    align-items: center;
+    text-align: center;
+  }
+
+  .map-credit {
+    display: none;
+  }
+}

@@ -1,0 +1,2064 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>トランプ正負の計算ドリル — 四則計算マスター</title>
+  <style>
+    /* ===== テーマ変数 ===== */
+    :root {
+      --bg-page: #f3f5f4;
+      --bg-panel: #ffffff;
+      --bg-subtle: #eef2f0;
+      --felt-top: #1d5b48;
+      --felt-bottom: #123e31;
+      --felt-border: #2a755e;
+      --ink-main: #182220;
+      --ink-muted: #556662;
+      --ink-light: #7c8d88;
+      --black-suit: #17202a;
+      --black-soft: #eef2f6;
+      --black-border: #334155;
+      --red-suit: #d62828;
+      --red-soft: #fef2f2;
+      --red-border: #ef4444;
+      --op-bg: #f59e0b;
+      --op-bg-dark: #d97706;
+      --op-ink: #ffffff;
+      --correct: #15803d;
+      --correct-soft: #dcfce7;
+      --wrong: #b91c1c;
+      --wrong-soft: #fee2e2;
+      --accent: #0f766e;
+      --accent-hover: #0d5f59;
+      --border: #dce4e1;
+      --shadow-sm: 0 2px 8px rgba(15, 35, 28, 0.06);
+      --shadow-md: 0 8px 24px rgba(15, 35, 28, 0.10);
+      --shadow-card: 0 10px 22px rgba(0, 0, 0, 0.30);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --font-sans: "Hiragino Sans", "Yu Gothic UI", "Meiryo", system-ui, -apple-system, sans-serif;
+      --font-math: "Segoe UI", "Hiragino Sans", "Yu Gothic UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-page);
+      color: var(--ink-main);
+      font-family: var(--font-sans);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    /* ===== 全体レイアウト ===== */
+    .app-shell {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 18px 14px 48px;
+    }
+
+    /* ===== ヘッダー ===== */
+    .app-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--felt-top), var(--felt-bottom));
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      place-items: center;
+      padding: 5px;
+      box-shadow: var(--shadow-sm);
+      font-size: 1rem;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .brand-icon .sp { color: #ffffff; }
+    .brand-icon .ht { color: #ff6b6b; }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.32rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+    }
+
+    /* ルール凡例バッジ */
+    .rule-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .legend-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      background: var(--bg-panel);
+      border: 1.5px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .legend-pill.is-pos {
+      border-color: var(--black-border);
+      color: var(--black-suit);
+    }
+
+    .legend-pill.is-neg {
+      border-color: var(--red-border);
+      color: var(--red-suit);
+    }
+
+    /* ===== 設定パネル ===== */
+    .settings-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .settings-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px 20px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .setting-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .setting-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      letter-spacing: 0.03em;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .op-chip,
+    .seg-btn {
+      appearance: none;
+      border: 1.5px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--ink-muted);
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      user-select: none;
+    }
+
+    .op-chip:hover,
+    .seg-btn:hover {
+      border-color: var(--accent);
+      color: var(--ink-main);
+    }
+
+    .op-chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(15, 118, 110, 0.25);
+    }
+
+    .op-chip .sym {
+      font-size: 1.02rem;
+      font-weight: 900;
+    }
+
+    .seg-btn.active {
+      background: var(--ink-main);
+      border-color: var(--ink-main);
+      color: #ffffff;
+    }
+
+    .settings-note {
+      margin-top: 8px;
+      font-size: 0.78rem;
+      color: var(--ink-light);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .error-toast {
+      color: var(--wrong);
+      font-weight: 700;
+      min-height: 1.2em;
+    }
+
+    /* ===== ステータスバー ===== */
+    .status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding: 0 4px;
+    }
+
+    .stats-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .stat-badge {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 5px 12px;
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .stat-badge strong {
+      color: var(--ink-main);
+      font-size: 0.96rem;
+    }
+
+    .stat-badge.streak strong {
+      color: #d97706;
+    }
+
+    .new-q-btn {
+      appearance: none;
+      border: 1.5px solid var(--border);
+      background: var(--bg-panel);
+      color: var(--ink-main);
+      border-radius: 10px;
+      padding: 6px 13px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .new-q-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* ===== メイン問題ステージ（トランプテーブル） ===== */
+    .table-stage {
+      background:
+        radial-gradient(circle at 50% 25%, rgba(255, 255, 255, 0.08), transparent 65%),
+        linear-gradient(160deg, var(--felt-top) 0%, var(--felt-bottom) 100%);
+      border: 4px solid var(--felt-border);
+      border-radius: 22px;
+      padding: 24px 16px 26px;
+      box-shadow: var(--shadow-md), inset 0 2px 18px rgba(0, 0, 0, 0.22);
+      margin-bottom: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stage-top-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      color: rgba(255, 255, 255, 0.86);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 0 6px;
+    }
+
+    .stage-tag {
+      background: rgba(0, 0, 0, 0.24);
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    /* トランプ＋下の数式を列ごとにぴったり揃えるグリッド */
+    .expression-grid {
+      display: grid;
+      align-items: center;
+      justify-items: center;
+      justify-content: center;
+      gap: 16px 12px;
+      width: 100%;
+    }
+
+    /* 2枚用: カード1, 演算子, カード2, ＝, ？ */
+    .expression-grid.cards-2 {
+      grid-template-columns: minmax(96px, 132px) auto minmax(96px, 132px) auto auto;
+    }
+
+    /* 3枚用: カード1, 演算子1, カード2, 演算子2, カード3, ＝, ？ */
+    .expression-grid.cards-3 {
+      grid-template-columns: minmax(84px, 122px) auto minmax(84px, 122px) auto minmax(84px, 122px) auto auto;
+    }
+
+    /* 上段（トランプ行）の空きセル */
+    .grid-spacer {
+      height: 1px;
+      width: 100%;
+    }
+
+    /* ===== トランプカード ===== */
+    .playing-card {
+      width: 100%;
+      max-width: 124px;
+      aspect-ratio: 5 / 7;
+      background: linear-gradient(165deg, #ffffff 0%, #f8fafc 100%);
+      border-radius: 13px;
+      border: 1px solid rgba(0, 0, 0, 0.14);
+      box-shadow: var(--shadow-card);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 8px;
+      user-select: none;
+      animation: dealCard 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .playing-card.pos {
+      color: var(--black-suit);
+    }
+
+    .playing-card.neg {
+      color: var(--red-suit);
+    }
+
+    .playing-card.face-card::after {
+      content: "";
+      position: absolute;
+      inset: 9px;
+      border: 1.5px solid currentColor;
+      opacity: 0.18;
+      border-radius: 7px;
+      pointer-events: none;
+    }
+
+    @keyframes dealCard {
+      from {
+        opacity: 0;
+        transform: translateY(-16px) scale(0.94) rotate(-2deg);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1) rotate(0deg);
+      }
+    }
+
+    .card-corner {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1;
+      font-weight: 800;
+    }
+
+    .card-corner.top-left {
+      top: 8px;
+      left: 9px;
+    }
+
+    .card-corner.bottom-right {
+      bottom: 8px;
+      right: 9px;
+      transform: rotate(180deg);
+    }
+
+    .corner-rank {
+      font-size: 1.25rem;
+      letter-spacing: -0.04em;
+    }
+
+    .corner-suit {
+      font-size: 0.96rem;
+      margin-top: 1px;
+    }
+
+    .card-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+    }
+
+    .center-suit {
+      font-size: 2.85rem;
+      line-height: 1;
+    }
+
+    .face-crown {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      opacity: 0.78;
+      border: 1px solid currentColor;
+      border-radius: 999px;
+      padding: 1px 6px;
+    }
+
+    /* ===== 下段：符号付き数字 & 四則記号 ===== */
+    .signed-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 76px;
+      padding: 7px 14px;
+      border-radius: 12px;
+      font-family: var(--font-math);
+      font-size: 1.38rem;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.20);
+      white-space: nowrap;
+      animation: fadeUp 0.28s ease both;
+    }
+
+    .signed-num.pos {
+      background: #ffffff;
+      color: var(--black-suit);
+      border: 2.5px solid #cbd5e1;
+    }
+
+    .signed-num.neg {
+      background: #fff5f5;
+      color: var(--red-suit);
+      border: 2.5px solid #fca5a5;
+    }
+
+    .op-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #fbbf24, var(--op-bg-dark));
+      color: var(--op-ink);
+      font-family: var(--font-math);
+      font-size: 1.6rem;
+      font-weight: 900;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.26);
+      border: 2px solid rgba(255, 255, 255, 0.45);
+      user-select: none;
+      line-height: 1;
+    }
+
+    .eq-symbol {
+      color: #ffffff;
+      font-family: var(--font-math);
+      font-size: 1.7rem;
+      font-weight: 900;
+      padding: 0 2px;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+      user-select: none;
+    }
+
+    .answer-slot {
+      min-width: 72px;
+      height: 48px;
+      padding: 0 14px;
+      border-radius: 12px;
+      border: 2.5px dashed rgba(255, 255, 255, 0.65);
+      background: rgba(0, 0, 0, 0.22);
+      color: #ffffff;
+      font-family: var(--font-math);
+      font-size: 1.42rem;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.25s ease;
+      white-space: nowrap;
+    }
+
+    .answer-slot.revealed {
+      border-style: solid;
+      border-color: #86efac;
+      background: #15803d;
+      color: #ffffff;
+      transform: scale(1.06);
+      box-shadow: 0 4px 16px rgba(21, 128, 61, 0.45);
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ===== 4択エリア ===== */
+    .choices-section {
+      margin-bottom: 16px;
+    }
+
+    .choices-heading {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      margin: 0 0 10px 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .kbd-hint {
+      font-size: 0.76rem;
+      color: var(--ink-light);
+      font-weight: 500;
+    }
+
+    .choices-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .choice-btn {
+      appearance: none;
+      position: relative;
+      background: var(--bg-panel);
+      border: 2px solid var(--border);
+      border-radius: 15px;
+      padding: 18px 16px;
+      font-family: var(--font-math);
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--ink-main);
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .choice-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+      box-shadow: 0 6px 16px rgba(15, 118, 110, 0.14);
+    }
+
+    .choice-btn:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .choice-btn:disabled {
+      cursor: default;
+    }
+
+    .choice-key {
+      position: absolute;
+      top: 9px;
+      left: 11px;
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: var(--bg-subtle);
+      color: var(--ink-muted);
+      font-size: 0.78rem;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+    }
+
+    .choice-val.is-neg {
+      color: var(--red-suit);
+    }
+
+    .choice-val.is-pos {
+      color: var(--black-suit);
+    }
+
+    .choice-btn.is-correct {
+      background: var(--correct-soft);
+      border-color: var(--correct);
+      color: var(--correct);
+      box-shadow: 0 4px 14px rgba(21, 128, 61, 0.18);
+    }
+
+    .choice-btn.is-correct .choice-val {
+      color: var(--correct);
+    }
+
+    .choice-btn.is-correct .choice-key {
+      background: var(--correct);
+      color: #ffffff;
+    }
+
+    .choice-btn.is-wrong {
+      background: var(--wrong-soft);
+      border-color: var(--wrong);
+      color: var(--wrong);
+    }
+
+    .choice-btn.is-wrong .choice-val {
+      color: var(--wrong);
+    }
+
+    .choice-btn.is-wrong .choice-key {
+      background: var(--wrong);
+      color: #ffffff;
+    }
+
+    .choice-btn.is-dimmed {
+      opacity: 0.52;
+    }
+
+    /* ===== 解説・フィードバック ===== */
+    .feedback-box {
+      background: var(--bg-panel);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 18px;
+      display: none;
+      animation: fadeUp 0.22s ease both;
+    }
+
+    .feedback-box.show {
+      display: block;
+    }
+
+    .feedback-box.correct {
+      border-color: #86efac;
+      background: #f0fdf4;
+    }
+
+    .feedback-box.wrong {
+      border-color: #fca5a5;
+      background: #fef2f2;
+    }
+
+    .feedback-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .feedback-verdict {
+      font-size: 1.12rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .feedback-box.correct .feedback-verdict { color: var(--correct); }
+    .feedback-box.wrong .feedback-verdict { color: var(--wrong); }
+
+    .next-btn {
+      appearance: none;
+      border: none;
+      background: var(--accent);
+      color: #ffffff;
+      border-radius: 11px;
+      padding: 10px 20px;
+      font-size: 0.94rem;
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(15, 118, 110, 0.26);
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+
+    .next-btn:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+    }
+
+    .explanation-steps {
+      margin: 0;
+      padding: 12px 14px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      border-radius: 10px;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.92rem;
+    }
+
+    .explanation-steps li {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: baseline;
+    }
+
+    .step-formula {
+      font-family: var(--font-math);
+      font-weight: 800;
+      background: var(--bg-subtle);
+      padding: 2px 8px;
+      border-radius: 6px;
+      color: var(--ink-main);
+    }
+
+    .mistake-tip {
+      margin-top: 8px;
+      font-size: 0.84rem;
+      color: var(--wrong);
+      font-weight: 700;
+    }
+
+    /* ===== 10問チャレンジ結果カード ===== */
+    .summary-card {
+      display: none;
+      background: var(--bg-panel);
+      border: 2px solid var(--accent);
+      border-radius: var(--radius-lg);
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 18px;
+      animation: fadeUp 0.25s ease both;
+    }
+
+    .summary-card.show {
+      display: block;
+    }
+
+    .summary-score {
+      font-size: 2.4rem;
+      font-weight: 900;
+      color: var(--accent);
+      margin: 6px 0;
+    }
+
+    .summary-msg {
+      color: var(--ink-muted);
+      margin: 0 0 16px;
+      font-size: 0.96rem;
+    }
+
+    /* ===== 履歴パネル ===== */
+    .history-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .history-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .history-title {
+      margin: 0;
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--ink-muted);
+    }
+
+    .clear-btn {
+      appearance: none;
+      background: transparent;
+      border: none;
+      color: var(--ink-light);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px 6px;
+    }
+
+    .clear-btn:hover {
+      color: var(--wrong);
+    }
+
+    .history-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .history-empty {
+      font-size: 0.84rem;
+      color: var(--ink-light);
+      text-align: center;
+      padding: 12px 0;
+    }
+
+    .history-item {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 9px;
+      background: var(--bg-subtle);
+      font-size: 0.86rem;
+    }
+
+    .history-mark {
+      font-weight: 900;
+      margin-right: 6px;
+    }
+
+    .history-mark.ok { color: var(--correct); }
+    .history-mark.ng { color: var(--wrong); }
+
+    .history-expr {
+      font-family: var(--font-math);
+      font-weight: 700;
+    }
+
+    .history-detail {
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+    }
+
+    /* ===== レスポンシブ調整 ===== */
+    @media (max-width: 640px) {
+      .app-shell {
+        padding: 12px 10px 36px;
+      }
+
+      .table-stage {
+        padding: 16px 8px 18px;
+        border-radius: 16px;
+      }
+
+      .expression-grid {
+        gap: 12px 5px;
+      }
+
+      .expression-grid.cards-2 {
+        grid-template-columns: minmax(76px, 108px) auto minmax(76px, 108px) auto auto;
+      }
+
+      .expression-grid.cards-3 {
+        grid-template-columns: minmax(64px, 92px) auto minmax(64px, 92px) auto minmax(64px, 92px) auto auto;
+      }
+
+      .playing-card {
+        border-radius: 9px;
+        padding: 4px;
+      }
+
+      .card-corner.top-left { top: 4px; left: 5px; }
+      .card-corner.bottom-right { bottom: 4px; right: 5px; }
+      .corner-rank { font-size: 0.92rem; }
+      .corner-suit { font-size: 0.74rem; }
+      .center-suit { font-size: 1.9rem; }
+      .face-crown { font-size: 0.58rem; padding: 0 4px; }
+
+      .signed-num {
+        min-width: 54px;
+        padding: 5px 7px;
+        font-size: 0.98rem;
+        border-radius: 9px;
+        border-width: 2px;
+      }
+
+      .op-badge {
+        width: 30px;
+        height: 30px;
+        font-size: 1.15rem;
+      }
+
+      .eq-symbol {
+        font-size: 1.25rem;
+      }
+
+      .answer-slot {
+        min-width: 48px;
+        height: 36px;
+        padding: 0 7px;
+        font-size: 1.04rem;
+        border-radius: 9px;
+      }
+
+      .choice-btn {
+        padding: 15px 12px;
+        font-size: 1.32rem;
+      }
+
+      .kbd-hint {
+        display: none;
+      }
+    }
+
+    @media (max-width: 440px) {
+      .expression-grid {
+        gap: 10px 4px;
+      }
+
+      .expression-grid.cards-3 {
+        grid-template-columns: minmax(52px, 76px) auto minmax(52px, 76px) auto minmax(52px, 76px) auto auto;
+      }
+
+      .corner-rank { font-size: 0.8rem; }
+      .corner-suit { font-size: 0.65rem; }
+      .center-suit { font-size: 1.5rem; }
+
+      .signed-num {
+        min-width: 44px;
+        padding: 4px 4px;
+        font-size: 0.84rem;
+      }
+
+      .op-badge {
+        width: 24px;
+        height: 24px;
+        font-size: 0.98rem;
+      }
+
+      .eq-symbol {
+        font-size: 1.05rem;
+      }
+
+      .answer-slot {
+        min-width: 40px;
+        height: 32px;
+        padding: 0 5px;
+        font-size: 0.9rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ヘッダー -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <span class="sp">♠</span>
+          <span class="ht">♥</span>
+          <span class="ht">♦</span>
+          <span class="sp">♣</span>
+        </div>
+        <div>
+          <h1 class="brand-title">トランプ正負の計算ドリル</h1>
+          <p class="brand-sub">黒は正の数、赤は負の数。選んだ四則計算を4択で練習しよう</p>
+        </div>
+      </div>
+
+      <div class="rule-legend" aria-label="色のルール">
+        <span class="legend-pill is-pos">♠ ♣ 黒 ＝ プラス（＋）</span>
+        <span class="legend-pill is-neg">♥ ♦ 赤 ＝ マイナス（－）</span>
+      </div>
+    </header>
+
+    <!-- 設定パネル -->
+    <section class="settings-card" aria-label="出題設定">
+      <div class="settings-grid">
+        <div class="setting-group">
+          <span class="setting-label">練習する四則計算（複数選択OK）</span>
+          <div class="chip-row" id="opSelector">
+            <button type="button" class="op-chip active" data-op="+"><span class="sym">＋</span>たし算</button>
+            <button type="button" class="op-chip active" data-op="-"><span class="sym">－</span>ひき算</button>
+            <button type="button" class="op-chip active" data-op="*"><span class="sym">×</span>かけ算</button>
+            <button type="button" class="op-chip active" data-op="/"><span class="sym">÷</span>わり算</button>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <span class="setting-label">トランプの枚数</span>
+          <div class="chip-row" id="cardCountSelector">
+            <button type="button" class="seg-btn" data-count="2">2枚</button>
+            <button type="button" class="seg-btn" data-count="3">3枚</button>
+            <button type="button" class="seg-btn active" data-count="random">2〜3枚</button>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <span class="setting-label">カードの数字</span>
+          <div class="chip-row" id="rankRangeSelector">
+            <button type="button" class="seg-btn active" data-max="10">A〜10</button>
+            <button type="button" class="seg-btn" data-max="13">A〜K (1〜13)</button>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <span class="setting-label">出題モード</span>
+          <div class="chip-row" id="modeSelector">
+            <button type="button" class="seg-btn active" data-mode="endless">エンドレス</button>
+            <button type="button" class="seg-btn" data-mode="challenge10">10問テスト</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-note">
+        <span>※ わり算は割り切れる問題のみ出題されます。3枚で ×・÷ が混ざるときは ×・÷ を先に計算します。</span>
+        <span class="error-toast" id="settingToast" role="status" aria-live="polite"></span>
+      </div>
+    </section>
+
+    <!-- ステータスバー -->
+    <div class="status-bar">
+      <div class="stats-group">
+        <div class="stat-badge" id="progressBadge">第 <strong id="questionNum">1</strong> 問</div>
+        <div class="stat-badge">正解 <strong id="correctCount">0</strong> / <span id="totalAnswered">0</span></div>
+        <div class="stat-badge streak">連続正解 <strong id="streakCount">0</strong></div>
+      </div>
+      <button type="button" class="new-q-btn" id="skipBtn">別の問題にする ↻</button>
+    </div>
+
+    <!-- 10問テスト完了サマリー -->
+    <section class="summary-card" id="summaryCard" aria-live="polite">
+      <h2 style="margin:0; font-size:1.15rem;">10問テスト 結果発表</h2>
+      <div class="summary-score" id="summaryScore">0 / 10</div>
+      <p class="summary-msg" id="summaryMsg"></p>
+      <button type="button" class="next-btn" id="restartChallengeBtn">もう1回チャレンジする</button>
+    </section>
+
+    <!-- メイン問題ステージ -->
+    <main id="quizArea">
+      <section class="table-stage" aria-label="トランプと計算式">
+        <div class="stage-top-meta">
+          <span class="stage-tag" id="stageModeTag">3枚・四則ミックス</span>
+          <span id="stageHint">カードの色で ＋ / － を確認しよう</span>
+        </div>
+
+        <!-- 上段にトランプ、下段に符号付き数字と四則記号を揃えて配置 -->
+        <div class="expression-grid cards-3" id="expressionGrid"></div>
+      </section>
+
+      <!-- 4択回答エリア -->
+      <section class="choices-section" aria-label="答えの選択肢">
+        <div class="choices-heading">
+          <span>正しい答えを4つの中から選ぼう</span>
+          <span class="kbd-hint">キーボード [1]〜[4] で回答 / [Enter] で次へ</span>
+        </div>
+        <div class="choices-grid" id="choicesGrid"></div>
+      </section>
+
+      <!-- フィードバック＆解説 -->
+      <section class="feedback-box" id="feedbackBox" aria-live="polite">
+        <div class="feedback-header">
+          <div class="feedback-verdict" id="feedbackVerdict"></div>
+          <button type="button" class="next-btn" id="nextBtn">次の問題へ →</button>
+        </div>
+        <ul class="explanation-steps" id="explanationSteps"></ul>
+        <div class="mistake-tip" id="mistakeTip"></div>
+      </section>
+    </main>
+
+    <!-- 計算履歴 -->
+    <section class="history-card" aria-label="これまでの計算履歴">
+      <div class="history-head">
+        <h2 class="history-title">最近の計算履歴</h2>
+        <button type="button" class="clear-btn" id="clearHistoryBtn">履歴をリセット</button>
+      </div>
+      <ul class="history-list" id="historyList">
+        <li class="history-empty">まだ回答した問題がありません。</li>
+      </ul>
+    </section>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // ===== 定数定義 =====
+      const SUITS = [
+        { id: 'spade', symbol: '♠', name: 'スペード', isPositive: true },
+        { id: 'club', symbol: '♣', name: 'クラブ', isPositive: true },
+        { id: 'heart', symbol: '♥', name: 'ハート', isPositive: false },
+        { id: 'diamond', symbol: '♦', name: 'ダイヤ', isPositive: false }
+      ];
+
+      const OP_SYMBOL = {
+        '+': '＋',
+        '-': '－',
+        '*': '×',
+        '/': '÷'
+      };
+
+      const OP_NAME = {
+        '+': 'たし算',
+        '-': 'ひき算',
+        '*': 'かけ算',
+        '/': 'わり算'
+      };
+
+      // ===== アプリ状態 =====
+      const state = {
+        selectedOps: new Set(['+', '-', '*', '/']),
+        cardCountMode: 'random', // '2' | '3' | 'random'
+        maxRank: 10,             // 10 | 13
+        quizMode: 'endless',     // 'endless' | 'challenge10'
+        questionIndex: 1,
+        answeredCount: 0,
+        correctCount: 0,
+        streak: 0,
+        answered: false,
+        currentProblem: null,
+        history: []
+      };
+
+      // ===== DOM参照 =====
+      const el = {
+        opSelector: document.getElementById('opSelector'),
+        cardCountSelector: document.getElementById('cardCountSelector'),
+        rankRangeSelector: document.getElementById('rankRangeSelector'),
+        modeSelector: document.getElementById('modeSelector'),
+        settingToast: document.getElementById('settingToast'),
+        progressBadge: document.getElementById('progressBadge'),
+        questionNum: document.getElementById('questionNum'),
+        correctCount: document.getElementById('correctCount'),
+        totalAnswered: document.getElementById('totalAnswered'),
+        streakCount: document.getElementById('streakCount'),
+        skipBtn: document.getElementById('skipBtn'),
+        summaryCard: document.getElementById('summaryCard'),
+        summaryScore: document.getElementById('summaryScore'),
+        summaryMsg: document.getElementById('summaryMsg'),
+        restartChallengeBtn: document.getElementById('restartChallengeBtn'),
+        quizArea: document.getElementById('quizArea'),
+        stageModeTag: document.getElementById('stageModeTag'),
+        stageHint: document.getElementById('stageHint'),
+        expressionGrid: document.getElementById('expressionGrid'),
+        choicesGrid: document.getElementById('choicesGrid'),
+        feedbackBox: document.getElementById('feedbackBox'),
+        feedbackVerdict: document.getElementById('feedbackVerdict'),
+        explanationSteps: document.getElementById('explanationSteps'),
+        mistakeTip: document.getElementById('mistakeTip'),
+        nextBtn: document.getElementById('nextBtn'),
+        historyList: document.getElementById('historyList'),
+        clearHistoryBtn: document.getElementById('clearHistoryBtn')
+      };
+
+      // ===== ユーティリティ =====
+      function randInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+
+      function pickRandom(arr) {
+        return arr[Math.floor(Math.random() * arr.length)];
+      }
+
+      function shuffle(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function normalizeZero(n) {
+        return Object.is(n, -0) ? 0 : n;
+      }
+
+      function rankToLabel(rank) {
+        if (rank === 1) return 'A';
+        if (rank === 11) return 'J';
+        if (rank === 12) return 'Q';
+        if (rank === 13) return 'K';
+        return String(rank);
+      }
+
+      // 括弧付き符号表記（例: (+5), (-3)）
+      function formatParen(n) {
+        const v = normalizeZero(n);
+        if (v > 0) return `(+${v})`;
+        if (v < 0) return `(${v})`;
+        return '(0)';
+      }
+
+      // 答え・選択肢用の符号表記（例: +5, -3, 0）
+      function formatSigned(n) {
+        const v = normalizeZero(n);
+        if (v > 0) return `+${v}`;
+        if (v < 0) return `${v}`;
+        return '0';
+      }
+
+      function isMulDiv(op) {
+        return op === '*' || op === '/';
+      }
+
+      // 2項演算（割り切れない・0除算なら null を返す）
+      function evalBinary(a, op, b) {
+        if (op === '+') return normalizeZero(a + b);
+        if (op === '-') return normalizeZero(a - b);
+        if (op === '*') return normalizeZero(a * b);
+        if (op === '/') {
+          if (b === 0 || a % b !== 0) return null;
+          return normalizeZero(Math.trunc(a / b));
+        }
+        return null;
+      }
+
+      // 正しい数学の順序で評価（2枚・3枚両対応）
+      function evaluateExpression(values, ops) {
+        if (values.length === 2) {
+          const ans = evalBinary(values[0], ops[0], values[1]);
+          if (ans === null) return null;
+          return { answer: ans, order: 'single', intermediate: ans };
+        }
+
+        const [a, b, c] = values;
+        const [op1, op2] = ops;
+
+        // 後ろの演算子だけ乗除なら、右側を先に計算
+        if (!isMulDiv(op1) && isMulDiv(op2)) {
+          const right = evalBinary(b, op2, c);
+          if (right === null) return null;
+          const ans = evalBinary(a, op1, right);
+          if (ans === null) return null;
+          return { answer: ans, order: 'right-first', intermediate: right };
+        }
+
+        // それ以外は左から順に計算
+        const left = evalBinary(a, op1, b);
+        if (left === null) return null;
+        const ans = evalBinary(left, op2, c);
+        if (ans === null) return null;
+        return { answer: ans, order: 'left-first', intermediate: left };
+      }
+
+      // ===== トランプカード生成 =====
+      function createRandomCard(maxRank, usedKeys) {
+        for (let i = 0; i < 60; i++) {
+          const suit = pickRandom(SUITS);
+          const rank = randInt(1, maxRank);
+          const key = `${suit.id}-${rank}`;
+          if (!usedKeys.has(key)) {
+            usedKeys.add(key);
+            return {
+              suit,
+              rank,
+              label: rankToLabel(rank),
+              value: suit.isPositive ? rank : -rank
+            };
+          }
+        }
+        // フォールバック
+        const suit = pickRandom(SUITS);
+        const rank = randInt(1, maxRank);
+        return {
+          suit,
+          rank,
+          label: rankToLabel(rank),
+          value: suit.isPositive ? rank : -rank
+        };
+      }
+
+      // 割り算が単調（÷1 や 同数÷同数）になりすぎないかチェック
+      function isTrivialDivision(values, ops, evalInfo) {
+        if (values.length === 2 && ops[0] === '/') {
+          return Math.abs(values[1]) === 1 || Math.abs(values[0]) === Math.abs(values[1]);
+        }
+        if (values.length === 3) {
+          if (ops[0] === '/' && (Math.abs(values[1]) === 1 || Math.abs(values[0]) === Math.abs(values[1]))) {
+            return true;
+          }
+          if (ops[1] === '/') {
+            const dividend = evalInfo.order === 'right-first' ? values[1] : evalInfo.intermediate;
+            if (Math.abs(values[2]) === 1 || Math.abs(dividend) === Math.abs(values[2])) {
+              return true;
+            }
+          }
+        }
+        return false;
+      }
+
+      // ===== 問題生成 =====
+      function generateProblem() {
+        const opsPool = Array.from(state.selectedOps);
+        const cardCount = state.cardCountMode === 'random'
+          ? (Math.random() < 0.5 ? 2 : 3)
+          : Number(state.cardCountMode);
+
+        // 演算子を決定
+        const ops = [];
+        for (let i = 0; i < cardCount - 1; i++) {
+          ops.push(pickRandom(opsPool));
+        }
+
+        const hasDivision = ops.includes('/');
+        let fallbackCandidate = null;
+
+        // 割り切れる＆バランスの良いカード組み合わせを探索
+        const maxAttempts = hasDivision ? 500 : 80;
+        for (let attempt = 0; attempt < maxAttempts; attempt++) {
+          const usedKeys = new Set();
+          const cards = [];
+          for (let i = 0; i < cardCount; i++) {
+            cards.push(createRandomCard(state.maxRank, usedKeys));
+          }
+          const values = cards.map(c => c.value);
+          const evalInfo = evaluateExpression(values, ops);
+          if (!evalInfo) continue;
+
+          // すべて正の数ばかりにならないよう、ある程度負の数が混ざる問題を優先（全正も25%は許容）
+          const allPositive = values.every(v => v > 0);
+          if (allPositive && attempt < 150 && Math.random() < 0.75) {
+            if (!fallbackCandidate) fallbackCandidate = { cards, values, ops, evalInfo };
+            continue;
+          }
+
+          // 割り算のとき、できれば非自明な割り算を優先
+          if (hasDivision && isTrivialDivision(values, ops, evalInfo) && attempt < 320) {
+            if (!fallbackCandidate) fallbackCandidate = { cards, values, ops, evalInfo };
+            continue;
+          }
+
+          return buildProblemObject(cards, values, ops, evalInfo);
+        }
+
+        // フォールバック（必ず成立する組み合わせを保証）
+        if (fallbackCandidate) {
+          return buildProblemObject(
+            fallbackCandidate.cards,
+            fallbackCandidate.values,
+            fallbackCandidate.ops,
+            fallbackCandidate.evalInfo
+          );
+        }
+
+        // 念のための安全網（例: 割り算×割り算など）
+        const safeRanks = cardCount === 2 ? [6, 2] : [8, 2, 2];
+        const usedKeys = new Set();
+        const cards = safeRanks.map(r => {
+          const suit = pickRandom(SUITS);
+          usedKeys.add(`${suit.id}-${r}`);
+          return { suit, rank: r, label: rankToLabel(r), value: suit.isPositive ? r : -r };
+        });
+        const values = cards.map(c => c.value);
+        const evalInfo = evaluateExpression(values, ops);
+        return buildProblemObject(cards, values, ops, evalInfo);
+      }
+
+      // ===== 間違えそうな誤答（ディストラクタ）生成 =====
+      function buildProblemObject(cards, values, ops, evalInfo) {
+        const answer = evalInfo.answer;
+        const distractors = generatePlausibleDistractors(values, ops, evalInfo);
+        const choices = shuffle([answer, ...distractors.map(d => d.value)]);
+        const mistakeMap = new Map();
+        for (const d of distractors) {
+          mistakeMap.set(d.value, d.reason);
+        }
+
+        return {
+          cards,
+          values,
+          ops,
+          evalInfo,
+          answer,
+          choices,
+          mistakeMap,
+          explanation: buildExplanation(values, ops, evalInfo)
+        };
+      }
+
+      function generatePlausibleDistractors(values, ops, evalInfo) {
+        const answer = evalInfo.answer;
+        // 優先度ごとに候補を収集（値が重複したら先に入った解説を優先）
+        const candidateMap = new Map();
+
+        function addCandidate(val, priority, reason) {
+          if (val === null || val === undefined || !Number.isFinite(val)) return;
+          const v = normalizeZero(Math.trunc(val));
+          if (v === answer) return;
+          // 極端にかけ離れた数字は避ける
+          if (Math.abs(v) > Math.max(250, Math.abs(answer) * 4 + 30)) return;
+          const existing = candidateMap.get(v);
+          if (!existing || priority < existing.priority) {
+            candidateMap.set(v, { value: v, priority, reason });
+          }
+        }
+
+        // 1. 最定番：符号ミス（プラスとマイナスが逆）
+        if (answer !== 0) {
+          addCandidate(-answer, 1, '符号（＋と－）が逆になっています。正負のルールをもう一度確認しよう！');
+        }
+
+        if (values.length === 2) {
+          const [a, b] = values;
+          const op = ops[0];
+          const absA = Math.abs(a);
+          const absB = Math.abs(b);
+
+          if (op === '+') {
+            addCandidate(a - b, 2, 'たし算をひき算として計算してしまった可能性があります。');
+            addCandidate(absA + absB, 2, '絶対値のたし算・ひき算や、答えの符号に気をつけよう。');
+            addCandidate(-(absA + absB), 2, '異符号どうしのたし算では、絶対値の差をとります。');
+            addCandidate(Math.abs(absA - absB), 3, '絶対値の大きい方の符号を答えにつけよう。');
+            addCandidate(-Math.abs(absA - absB), 3, '絶対値の大きい方の符号を答えにつけよう。');
+          } else if (op === '-') {
+            // 超定番：(-b) を引くときに符号を変え忘れる（= a + b）
+            addCandidate(a + b, 1, 'ひき算は「引く数の符号を変えてたし算」にします。そのまま足さないよう注意！');
+            addCandidate(b - a, 2, 'ひき算の順番が逆になっています。');
+            addCandidate(a - absB, 2, '後ろの数の符号に注意して、たし算に直してから計算しよう。');
+            addCandidate(a + absB, 2, '後ろの数の符号に注意して、たし算に直してから計算しよう。');
+            addCandidate(-(absA + absB), 3, '符号と絶対値の計算をていねいに確認しよう。');
+          } else if (op === '*') {
+            addCandidate(a + b, 3, 'かけ算とたし算をまちがえないように記号を確認しよう。');
+            addCandidate(a - b, 4, '記号は「×（かけ算）」です。');
+            // 九九の1段ずれ
+            addCandidate(answer + absA, 3, 'かけ算の数値が少しずれています。落ち着いて計算しよう。');
+            addCandidate(answer - absA, 3, 'かけ算の数値が少しずれています。落ち着いて計算しよう。');
+            addCandidate(answer + absB, 3, 'かけ算の数値が少しずれています。落ち着いて計算しよう。');
+            addCandidate(answer - absB, 3, 'かけ算の数値が少しずれています。落ち着いて計算しよう。');
+            if (answer !== 0) {
+              addCandidate(-(answer + absA), 4, '符号と九九の両方をもう一度確認しよう。');
+            }
+          } else if (op === '/') {
+            addCandidate(a - b, 3, '記号は「÷（わり算）」です。');
+            addCandidate(a + b, 4, '記号は「÷（わり算）」です。');
+            addCandidate(answer + 1, 2, 'わり算の商が1つずれています。');
+            addCandidate(answer - 1, 2, 'わり算の商が1つずれています。');
+            addCandidate(-(answer + 1), 3, '符号と商の大きさをもう一度確認しよう。');
+            addCandidate(-(answer - 1), 3, '符号と商の大きさをもう一度確認しよう。');
+          }
+        } else {
+          // 3枚の典型ミス
+          const [a, b, c] = values;
+          const [op1, op2] = ops;
+
+          // 計算順序のミス（最優先！）
+          if (!isMulDiv(op1) && isMulDiv(op2)) {
+            const wrongLeft = evalBinary(a, op1, b);
+            if (wrongLeft !== null) {
+              const wrongOrderAns = evalBinary(wrongLeft, op2, c);
+              addCandidate(
+                wrongOrderAns,
+                1,
+                '計算の順番に注意！たし算・ひき算より「×・÷」を先に計算します。'
+              );
+              if (wrongOrderAns !== null) {
+                addCandidate(
+                  -wrongOrderAns,
+                  3,
+                  '計算の順番（×・÷が先）と符号の両方を確認しよう。'
+                );
+              }
+            }
+          } else if (isMulDiv(op1) && !isMulDiv(op2)) {
+            const wrongRight = evalBinary(b, op2, c);
+            if (wrongRight !== null) {
+              const wrongOrderAns = evalBinary(a, op1, wrongRight);
+              addCandidate(
+                wrongOrderAns,
+                1,
+                '計算の順番に注意！「×・÷」を先に計算してから残りを計算します。'
+              );
+            }
+          }
+
+          // 減法・加法の取り違え（1か所の + と - を入れ替え）
+          if (op1 === '+' || op1 === '-') {
+            const alt = evaluateExpression(values, [op1 === '+' ? '-' : '+', op2]);
+            if (alt) {
+              addCandidate(alt.answer, 2, '1つ目のたし算・ひき算の符号変換を確認しよう。');
+            }
+          }
+          if (op2 === '+' || op2 === '-') {
+            const alt = evaluateExpression(values, [op1, op2 === '+' ? '-' : '+']);
+            if (alt) {
+              addCandidate(alt.answer, 2, '2つ目のたし算・ひき算の符号変換を確認しよう。');
+            }
+          }
+
+          // カード1枚の符号見落とし
+          const flipPatterns = [
+            [-a, b, c],
+            [a, -b, c],
+            [a, b, -c]
+          ];
+          for (const flipped of flipPatterns) {
+            const alt = evaluateExpression(flipped, ops);
+            if (alt) {
+              addCandidate(alt.answer, 2, 'トランプの赤（－）と黒（＋）の符号を見落としているかもしれません。');
+            }
+          }
+
+          // 全部プラスとして計算した場合
+          const allPosEval = evaluateExpression(values.map(Math.abs), ops);
+          if (allPosEval) {
+            addCandidate(allPosEval.answer, 3, '赤のカードは負の数（－）として計算しよう。');
+          }
+        }
+
+        // 優先度でソートし、同じ優先度内は少しランダム性を持たせる
+        const sorted = Array.from(candidateMap.values()).sort((x, y) => {
+          if (x.priority !== y.priority) return x.priority - y.priority;
+          return Math.random() - 0.5;
+        });
+
+        const picked = sorted.slice(0, 3);
+
+        // 万が一3つに満たない場合は近い整数で補完
+        const offsets = [1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 10, -10];
+        for (const diff of offsets) {
+          if (picked.length >= 3) break;
+          const candidate = normalizeZero(answer + diff);
+          if (candidate !== answer && !picked.some(p => p.value === candidate)) {
+            picked.push({
+              value: candidate,
+              priority: 9,
+              reason: '惜しい！途中計算を1つずつ確認してみよう。'
+            });
+          }
+        }
+
+        return picked;
+      }
+
+      // ===== 途中式・解説の生成 =====
+      function explainBinaryStep(a, op, b, result) {
+        const expr = `${formatParen(a)} ${OP_SYMBOL[op]} ${formatParen(b)}`;
+        if (op === '+') {
+          if (a === 0 || b === 0) {
+            return {
+              text: '0をたしても数は変わらない',
+              formula: `${expr} ＝ ${formatSigned(result)}`
+            };
+          }
+          if ((a > 0 && b > 0) || (a < 0 && b < 0)) {
+            return {
+              text: '同じ符号どうしのたし算（共通の符号をつけて絶対値をたす）',
+              formula: `${expr} ＝ ${formatSigned(result)}`
+            };
+          }
+          return {
+            text: '異なる符号どうしのたし算（絶対値の大きい方の符号をつけて差をとる）',
+            formula: `${expr} ＝ ${formatSigned(result)}`
+          };
+        }
+
+        if (op === '-') {
+          const flippedB = -b;
+          return {
+            text: 'ひき算は「引く数の符号を変えてたし算」に直す',
+            formula: `${expr} ＝ ${formatParen(a)} ＋ ${formatParen(flippedB)} ＝ ${formatSigned(result)}`
+          };
+        }
+
+        if (op === '*') {
+          if (a === 0 || b === 0) {
+            return {
+              text: '0をかけると答えは 0',
+              formula: `${expr} ＝ 0`
+            };
+          }
+          const sameSign = (a > 0 && b > 0) || (a < 0 && b < 0);
+          const signNote = sameSign
+            ? '同じ符号のかけ算なので答えは ＋'
+            : '異なる符号のかけ算なので答えは －';
+          return {
+            text: signNote,
+            formula: `${expr} ＝ ${formatSigned(result)}`
+          };
+        }
+
+        // '/'
+        if (a === 0) {
+          return {
+            text: '0をわると答えは 0',
+            formula: `${expr} ＝ 0`
+          };
+        }
+        const sameSign = (a > 0 && b > 0) || (a < 0 && b < 0);
+        const signNote = sameSign
+          ? '同じ符号のわり算なので答えは ＋'
+          : '異なる符号のわり算なので答えは －';
+        return {
+          text: signNote,
+          formula: `${expr} ＝ ${formatSigned(result)}`
+        };
+      }
+
+      function buildExplanation(values, ops, evalInfo) {
+        if (values.length === 2) {
+          return [explainBinaryStep(values[0], ops[0], values[1], evalInfo.answer)];
+        }
+
+        const [a, b, c] = values;
+        const [op1, op2] = ops;
+
+        if (evalInfo.order === 'right-first') {
+          const step1 = explainBinaryStep(b, op2, c, evalInfo.intermediate);
+          const step2 = explainBinaryStep(a, op1, evalInfo.intermediate, evalInfo.answer);
+          return [
+            {
+              text: `① ${OP_NAME[op2]}を先に計算：${step1.text}`,
+              formula: step1.formula
+            },
+            {
+              text: `② 残りを計算：${step2.text}`,
+              formula: step2.formula
+            }
+          ];
+        }
+
+        const step1 = explainBinaryStep(a, op1, b, evalInfo.intermediate);
+        const step2 = explainBinaryStep(evalInfo.intermediate, op2, c, evalInfo.answer);
+        const firstNote = isMulDiv(op1) && !isMulDiv(op2)
+          ? `① ${OP_NAME[op1]}を先に計算：`
+          : '① 左から順に計算：';
+        return [
+          {
+            text: `${firstNote}${step1.text}`,
+            formula: step1.formula
+          },
+          {
+            text: `② 続けて計算：${step2.text}`,
+            formula: step2.formula
+          }
+        ];
+      }
+
+      // ===== 描画処理 =====
+      function createPlayingCardElement(card, delayIndex) {
+        const isFace = card.rank >= 11;
+        const div = document.createElement('div');
+        div.className = `playing-card ${card.suit.isPositive ? 'pos' : 'neg'}${isFace ? ' face-card' : ''}`;
+        div.style.animationDelay = `${delayIndex * 60}ms`;
+        div.setAttribute(
+          'aria-label',
+          `${card.suit.name}の${card.label}（${formatSigned(card.value)}）`
+        );
+
+        const faceBadge = isFace ? `<span class="face-crown">${card.label}=${card.rank}</span>` : '';
+
+        div.innerHTML = `
+          <div class="card-corner top-left">
+            <span class="corner-rank">${card.label}</span>
+            <span class="corner-suit">${card.suit.symbol}</span>
+          </div>
+          <div class="card-center">
+            <span class="center-suit">${card.suit.symbol}</span>
+            ${faceBadge}
+          </div>
+          <div class="card-corner bottom-right" aria-hidden="true">
+            <span class="corner-rank">${card.label}</span>
+            <span class="corner-suit">${card.suit.symbol}</span>
+          </div>
+        `;
+        return div;
+      }
+
+      function renderProblem(problem) {
+        state.currentProblem = problem;
+        state.answered = false;
+
+        // ステージ上部のタグ表示
+        const countLabel = `${problem.cards.length}枚`;
+        const opsLabels = Array.from(state.selectedOps).map(op => OP_SYMBOL[op]).join(' ');
+        el.stageModeTag.textContent = `${countLabel} ・ 出題範囲：${opsLabels}`;
+
+        if (problem.cards.length === 3 && !isMulDiv(problem.ops[0]) && isMulDiv(problem.ops[1])) {
+          el.stageHint.textContent = 'ヒント：×・÷ が後ろにあるよ！計算の順番に注意';
+        } else {
+          el.stageHint.textContent = '黒（♠♣）＝＋、赤（♥♦）＝－';
+        }
+
+        // トランプ（上段）と 符号付き数字＋四則記号（下段）を同じグリッドで整列表示
+        const grid = el.expressionGrid;
+        grid.innerHTML = '';
+        grid.className = `expression-grid cards-${problem.cards.length}`;
+
+        // --- 上段：トランプカード ---
+        problem.cards.forEach((card, idx) => {
+          grid.appendChild(createPlayingCardElement(card, idx));
+          if (idx < problem.cards.length - 1) {
+            const spacer = document.createElement('div');
+            spacer.className = 'grid-spacer';
+            grid.appendChild(spacer);
+          }
+        });
+        // ＝ と ？ の上の空きセル
+        const spacerEq = document.createElement('div');
+        spacerEq.className = 'grid-spacer';
+        grid.appendChild(spacerEq);
+        const spacerAns = document.createElement('div');
+        spacerAns.className = 'grid-spacer';
+        grid.appendChild(spacerAns);
+
+        // --- 下段：プラス・マイナスの数字 と 間の四則記号 ---
+        problem.cards.forEach((card, idx) => {
+          const numEl = document.createElement('div');
+          numEl.className = `signed-num ${card.suit.isPositive ? 'pos' : 'neg'}`;
+          numEl.textContent = formatParen(card.value);
+          grid.appendChild(numEl);
+
+          if (idx < problem.ops.length) {
+            const opEl = document.createElement('div');
+            opEl.className = 'op-badge';
+            opEl.textContent = OP_SYMBOL[problem.ops[idx]];
+            opEl.setAttribute('aria-label', OP_NAME[problem.ops[idx]]);
+            grid.appendChild(opEl);
+          }
+        });
+
+        const eqEl = document.createElement('div');
+        eqEl.className = 'eq-symbol';
+        eqEl.textContent = '＝';
+        grid.appendChild(eqEl);
+
+        const slotEl = document.createElement('div');
+        slotEl.className = 'answer-slot';
+        slotEl.id = 'answerSlot';
+        slotEl.textContent = '？';
+        grid.appendChild(slotEl);
+
+        // --- 4択ボタン ---
+        el.choicesGrid.innerHTML = '';
+        problem.choices.forEach((choiceVal, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'choice-btn';
+          btn.dataset.value = String(choiceVal);
+
+          const colorClass = choiceVal < 0 ? 'is-neg' : (choiceVal > 0 ? 'is-pos' : '');
+          btn.innerHTML = `
+            <span class="choice-key">${idx + 1}</span>
+            <span class="choice-val ${colorClass}">${formatSigned(choiceVal)}</span>
+          `;
+          btn.addEventListener('click', () => handleAnswer(choiceVal, btn));
+          el.choicesGrid.appendChild(btn);
+        });
+
+        // フィードバックを隠す
+        el.feedbackBox.className = 'feedback-box';
+        el.mistakeTip.textContent = '';
+
+        updateStatsUI();
+      }
+
+      // ===== 回答処理 =====
+      function handleAnswer(selectedVal, clickedBtn) {
+        if (state.answered || !state.currentProblem) return;
+        state.answered = true;
+
+        const problem = state.currentProblem;
+        const isCorrect = selectedVal === problem.answer;
+
+        state.answeredCount += 1;
+        if (isCorrect) {
+          state.correctCount += 1;
+          state.streak += 1;
+        } else {
+          state.streak = 0;
+        }
+
+        // ？スロットに正解を表示
+        const answerSlot = document.getElementById('answerSlot');
+        if (answerSlot) {
+          answerSlot.textContent = formatSigned(problem.answer);
+          answerSlot.classList.add('revealed');
+        }
+
+        // ボタンの色付け
+        const buttons = el.choicesGrid.querySelectorAll('.choice-btn');
+        buttons.forEach(btn => {
+          btn.disabled = true;
+          const val = Number(btn.dataset.value);
+          if (val === problem.answer) {
+            btn.classList.add('is-correct');
+          } else if (btn === clickedBtn) {
+            btn.classList.add('is-wrong');
+          } else {
+            btn.classList.add('is-dimmed');
+          }
+        });
+
+        // 解説表示
+        el.feedbackBox.className = `feedback-box show ${isCorrect ? 'correct' : 'wrong'}`;
+        el.feedbackVerdict.textContent = isCorrect
+          ? `○ 正解！ 答えは ${formatSigned(problem.answer)} です`
+          : `× おしい！ 正解は ${formatSigned(problem.answer)} です（選んだ答え：${formatSigned(selectedVal)}）`;
+
+        el.explanationSteps.innerHTML = '';
+        problem.explanation.forEach(step => {
+          const li = document.createElement('li');
+          li.innerHTML = `<span>${step.text}</span><span class="step-formula">${step.formula}</span>`;
+          el.explanationSteps.appendChild(li);
+        });
+
+        if (!isCorrect && problem.mistakeMap.has(selectedVal)) {
+          el.mistakeTip.textContent = `💡 チェックポイント：${problem.mistakeMap.get(selectedVal)}`;
+        } else {
+          el.mistakeTip.textContent = '';
+        }
+
+        // 10問テストの最終問題ならボタン文言を変更
+        if (state.quizMode === 'challenge10' && state.answeredCount >= 10) {
+          el.nextBtn.textContent = '結果を見る →';
+        } else {
+          el.nextBtn.textContent = '次の問題へ →';
+        }
+
+        // 履歴追加
+        const exprText = formatExpressionText(problem.values, problem.ops);
+        state.history.unshift({
+          exprText,
+          answer: problem.answer,
+          selectedVal,
+          isCorrect
+        });
+        if (state.history.length > 20) state.history.pop();
+
+        updateStatsUI();
+        renderHistory();
+      }
+
+      function formatExpressionText(values, ops) {
+        let s = formatParen(values[0]);
+        for (let i = 0; i < ops.length; i++) {
+          s += ` ${OP_SYMBOL[ops[i]]} ${formatParen(values[i + 1])}`;
+        }
+        return s;
+      }
+
+      function renderHistory() {
+        el.historyList.innerHTML = '';
+        if (state.history.length === 0) {
+          el.historyList.innerHTML = '<li class="history-empty">まだ回答した問題がありません。</li>';
+          return;
+        }
+        state.history.forEach(item => {
+          const li = document.createElement('li');
+          li.className = 'history-item';
+          const detail = item.isCorrect
+            ? '正解'
+            : `あなたの答え：${formatSigned(item.selectedVal)}`;
+          li.innerHTML = `
+            <div>
+              <span class="history-mark ${item.isCorrect ? 'ok' : 'ng'}">${item.isCorrect ? '○' : '×'}</span>
+              <span class="history-expr">${item.exprText} ＝ ${formatSigned(item.answer)}</span>
+            </div>
+            <span class="history-detail">${detail}</span>
+          `;
+          el.historyList.appendChild(li);
+        });
+      }
+
+      function updateStatsUI() {
+        if (state.quizMode === 'challenge10') {
+          const dispNum = Math.min(state.questionIndex, 10);
+          el.progressBadge.innerHTML = `第 <strong id="questionNum">${dispNum}</strong> / 10 問`;
+        } else {
+          el.progressBadge.innerHTML = `第 <strong id="questionNum">${state.questionIndex}</strong> 問`;
+        }
+        el.correctCount.textContent = String(state.correctCount);
+        el.totalAnswered.textContent = String(state.answeredCount);
+        el.streakCount.textContent = String(state.streak);
+      }
+
+      function goToNextQuestion() {
+        if (state.quizMode === 'challenge10' && state.answeredCount >= 10) {
+          showChallengeSummary();
+          return;
+        }
+        state.questionIndex += 1;
+        renderProblem(generateProblem());
+      }
+
+      function showChallengeSummary() {
+        el.quizArea.style.display = 'none';
+        el.skipBtn.style.display = 'none';
+        el.summaryCard.classList.add('show');
+        el.summaryScore.textContent = `${state.correctCount} / 10`;
+
+        let msg = '';
+        if (state.correctCount === 10) {
+          msg = 'パーフェクト！正負の数の四則計算を完全にマスターしました！';
+        } else if (state.correctCount >= 8) {
+          msg = 'すばらしい成績です！細かい符号ミスに気をつければ満点もすぐそこ！';
+        } else if (state.correctCount >= 5) {
+          msg = 'いい調子です！間違えた問題の解説を見直してもう1回チャレンジしよう。';
+        } else {
+          msg = 'まずは「たし算・ひき算」や「2枚」にしぼって練習するのもおすすめです！';
+        }
+        el.summaryMsg.textContent = msg;
+      }
+
+      function resetSession(keepHistory = true) {
+        state.questionIndex = 1;
+        state.answeredCount = 0;
+        state.correctCount = 0;
+        state.streak = 0;
+        if (!keepHistory) {
+          state.history = [];
+          renderHistory();
+        }
+        el.summaryCard.classList.remove('show');
+        el.quizArea.style.display = '';
+        el.skipBtn.style.display = '';
+        renderProblem(generateProblem());
+      }
+
+      function showSettingToast(msg) {
+        el.settingToast.textContent = msg;
+        clearTimeout(showSettingToast._timer);
+        showSettingToast._timer = setTimeout(() => {
+          el.settingToast.textContent = '';
+        }, 2200);
+      }
+
+      // ===== イベント設定 =====
+      // 四則計算トグル（複数選択・最低1つは残す）
+      el.opSelector.addEventListener('click', e => {
+        const btn = e.target.closest('.op-chip');
+        if (!btn) return;
+        const op = btn.dataset.op;
+
+        if (state.selectedOps.has(op)) {
+          if (state.selectedOps.size <= 1) {
+            showSettingToast('四則計算は1つ以上えらんでください');
+            return;
+          }
+          state.selectedOps.delete(op);
+          btn.classList.remove('active');
+        } else {
+          state.selectedOps.add(op);
+          btn.classList.add('active');
+        }
+
+        if (state.quizMode === 'challenge10') {
+          resetSession(true);
+        } else {
+          renderProblem(generateProblem());
+        }
+      });
+
+      // トランプ枚数切替
+      el.cardCountSelector.addEventListener('click', e => {
+        const btn = e.target.closest('.seg-btn');
+        if (!btn) return;
+        state.cardCountMode = btn.dataset.count;
+        el.cardCountSelector.querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+        if (state.quizMode === 'challenge10') {
+          resetSession(true);
+        } else {
+          renderProblem(generateProblem());
+        }
+      });
+
+      // カードの数字範囲切替
+      el.rankRangeSelector.addEventListener('click', e => {
+        const btn = e.target.closest('.seg-btn');
+        if (!btn) return;
+        state.maxRank = Number(btn.dataset.max);
+        el.rankRangeSelector.querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+        if (state.quizMode === 'challenge10') {
+          resetSession(true);
+        } else {
+          renderProblem(generateProblem());
+        }
+      });
+
+      // モード切替
+      el.modeSelector.addEventListener('click', e => {
+        const btn = e.target.closest('.seg-btn');
+        if (!btn) return;
+        state.quizMode = btn.dataset.mode;
+        el.modeSelector.querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+        resetSession(true);
+      });
+
+      // 別の問題にする
+      el.skipBtn.addEventListener('click', () => {
+        renderProblem(generateProblem());
+      });
+
+      // 次の問題へ
+      el.nextBtn.addEventListener('click', goToNextQuestion);
+
+      // 10問テスト再挑戦
+      el.restartChallengeBtn.addEventListener('click', () => resetSession(true));
+
+      // 履歴リセット
+      el.clearHistoryBtn.addEventListener('click', () => {
+        state.history = [];
+        renderHistory();
+      });
+
+      // キーボード操作（1〜4で選択、Enter/Spaceで次へ）
+      document.addEventListener('keydown', e => {
+        if (el.summaryCard.classList.contains('show')) return;
+
+        if (!state.answered && ['1', '2', '3', '4'].includes(e.key)) {
+          const idx = Number(e.key) - 1;
+          const btn = el.choicesGrid.querySelectorAll('.choice-btn')[idx];
+          if (btn) {
+            e.preventDefault();
+            btn.click();
+          }
+        } else if (state.answered && (e.key === 'Enter' || e.key === ' ')) {
+          e.preventDefault();
+          goToNextQuestion();
+        }
+      });
+
+      // 初期起動
+      renderProblem(generateProblem());
+    })();
+  </script>
+</body>
+</html>

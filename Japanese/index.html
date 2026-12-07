@@ -1,0 +1,2829 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>青空文庫 指示語ドリル — 名作で学ぶ国語読解</title>
+  <style>
+    /* ===== ベースカラー・変数定義（和モダン文庫本テーマ） ===== */
+    :root {
+      --bg-paper: #f6f1e7;
+      --bg-card: #fffdf8;
+      --bg-subtle: #efe8da;
+      --border-soft: #dfd5c3;
+      --border-strong: #c8bba4;
+      --ink-main: #24201b;
+      --ink-muted: #655d52;
+      --ink-light: #8d8477;
+      --accent-indigo: #284b7a;
+      --accent-indigo-hover: #1e3a60;
+      --accent-indigo-soft: #eaf0f8;
+      --accent-shu: #c44230;
+      --accent-shu-soft: #fdece9;
+      --accent-matcha: #2d764e;
+      --accent-matcha-soft: #e6f4ec;
+      --accent-gold: #b8831f;
+      --accent-gold-soft: #fbf2db;
+      --shadow-card: 0 6px 24px rgba(45, 35, 20, 0.07);
+      --radius-lg: 16px;
+      --radius-md: 11px;
+      --radius-sm: 8px;
+      --font-serif: "Yu Mincho", "Hiragino Mincho ProN", "Hiragino Mincho Pro", "Noto Serif JP", "MS PMincho", serif;
+      --font-sans: "Hiragino Sans", "Yu Gothic UI", "Meiryo", system-ui, -apple-system, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-paper);
+      background-image:
+        radial-gradient(rgba(160, 140, 110, 0.08) 1px, transparent 0);
+      background-size: 24px 24px;
+      color: var(--ink-main);
+      font-family: var(--font-sans);
+      line-height: 1.65;
+      min-height: 100vh;
+    }
+
+    /* ふりがな非表示モード */
+    body.hide-ruby rt,
+    body.hide-ruby rp {
+      display: none;
+    }
+
+    /* 文字サイズ大モード */
+    body.font-large .passage-body {
+      font-size: 1.32rem;
+      line-height: 2.3;
+    }
+    body.font-large .choice-text {
+      font-size: 1.08rem;
+    }
+
+    /* ===== レイアウト ===== */
+    .app-shell {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 20px 16px 56px;
+    }
+
+    /* ===== ヘッダー ===== */
+    .app-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 16px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-seal {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: var(--accent-shu);
+      color: #fffdf8;
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 1.2rem;
+      display: grid;
+      place-items: center;
+      letter-spacing: 0.05em;
+      box-shadow: 0 3px 10px rgba(196, 66, 48, 0.25);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--ink-main);
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ===== ボタン共通 ===== */
+    button {
+      font-family: var(--font-sans);
+      cursor: pointer;
+      transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.1s ease, box-shadow 0.16s ease;
+    }
+
+    button:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--ink-main);
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .btn-pill:hover:not(:disabled) {
+      background: var(--bg-subtle);
+    }
+
+    .btn-pill.active {
+      background: var(--accent-indigo);
+      border-color: var(--accent-indigo);
+      color: #fff;
+    }
+
+    .btn-pill.ai-ready {
+      border-color: var(--accent-gold);
+      background: var(--accent-gold-soft);
+      color: #7c540b;
+    }
+
+    .btn-pill.ai-active {
+      background: linear-gradient(135deg, #284b7a, #41689e);
+      border-color: #284b7a;
+      color: #fff;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 22px;
+      border-radius: var(--radius-md);
+      border: none;
+      background: var(--accent-indigo);
+      color: #fff;
+      font-size: 0.96rem;
+      font-weight: 700;
+      box-shadow: 0 3px 12px rgba(40, 75, 122, 0.22);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-indigo-hover);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--ink-main);
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--bg-subtle);
+    }
+
+    /* ===== コントロール＆ステータスバー ===== */
+    .control-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 10px rgba(45, 35, 20, 0.04);
+    }
+
+    .level-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .level-tab {
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: var(--bg-subtle);
+      color: var(--ink-muted);
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .level-tab:hover {
+      color: var(--ink-main);
+      border-color: var(--border-strong);
+    }
+
+    .level-tab.active {
+      background: var(--ink-main);
+      color: #fffdf8;
+    }
+
+    .level-tab.review-tab.active {
+      background: var(--accent-shu);
+      color: #fff;
+    }
+
+    .stats-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+    }
+
+    .stat-item strong {
+      color: var(--ink-main);
+      font-weight: 700;
+    }
+
+    .stat-streak strong {
+      color: var(--accent-shu);
+    }
+
+    /* ===== メイン問題カード ===== */
+    .quiz-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 26px 28px;
+      box-shadow: var(--shadow-card);
+      position: relative;
+    }
+
+    .quiz-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .meta-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.77rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+
+    .badge-beginner {
+      background: #e6f4ec;
+      color: #21633f;
+    }
+    .badge-intermediate {
+      background: #eaf0f8;
+      color: #224472;
+    }
+    .badge-advanced {
+      background: #f5ebf7;
+      color: #6b2b7a;
+    }
+    .badge-source {
+      background: var(--bg-subtle);
+      color: var(--ink-muted);
+    }
+    .badge-ai {
+      background: linear-gradient(135deg, #fbf2db, #f4e4bc);
+      color: #7a5209;
+      border: 1px solid #e2c57c;
+    }
+
+    .work-citation {
+      font-size: 0.85rem;
+      color: var(--ink-muted);
+    }
+
+    .work-citation a {
+      color: var(--accent-indigo);
+      text-decoration: none;
+      border-bottom: 1px dotted var(--accent-indigo);
+    }
+
+    .work-citation a:hover {
+      border-bottom-style: solid;
+    }
+
+    /* ===== 引用本文エリア ===== */
+    .passage-box {
+      position: relative;
+      background: #fcfaf4;
+      border: 1px solid var(--border-soft);
+      border-left: 4px solid var(--accent-indigo);
+      border-radius: var(--radius-md);
+      padding: 22px 24px;
+      margin-bottom: 22px;
+    }
+
+    .passage-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--ink-light);
+      letter-spacing: 0.08em;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .passage-body {
+      font-family: var(--font-serif);
+      font-size: 1.15rem;
+      line-height: 2.18;
+      letter-spacing: 0.03em;
+      color: var(--ink-main);
+      text-align: justify;
+      margin: 0;
+      word-break: break-word;
+    }
+
+    .passage-body ruby rt {
+      font-family: var(--font-sans);
+      font-size: 0.56em;
+      color: var(--ink-muted);
+      font-weight: 400;
+      letter-spacing: 0;
+    }
+
+    /* 問われている指示語の強調（朱色の傍線風） */
+    .target-word {
+      background: var(--accent-shu-soft);
+      color: var(--accent-shu);
+      font-weight: 700;
+      padding: 2px 5px;
+      border-radius: 4px;
+      border-bottom: 2.5px solid var(--accent-shu);
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+    }
+
+    /* 解答後にだけ浮かび上がる指示内容のハイライト */
+    .antecedent {
+      transition: background-color 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    .quiz-card.answered .antecedent {
+      background: var(--accent-gold-soft);
+      border-bottom: 2px dashed var(--accent-gold);
+      border-radius: 3px;
+      padding: 1px 2px;
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+    }
+
+    .passage-legend {
+      display: none;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border-soft);
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .quiz-card.answered .passage-legend {
+      display: flex;
+    }
+
+    .legend-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .legend-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    .legend-dot.target {
+      background: var(--accent-shu-soft);
+      border-bottom: 2px solid var(--accent-shu);
+    }
+
+    .legend-dot.ante {
+      background: var(--accent-gold-soft);
+      border-bottom: 2px dashed var(--accent-gold);
+    }
+
+    /* ===== 設問 ===== */
+    .question-heading {
+      margin: 0 0 14px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--ink-main);
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .question-qmark {
+      display: inline-grid;
+      place-items: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      background: var(--accent-indigo);
+      color: #fff;
+      font-size: 0.85rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    /* ヒントボックス */
+    .hint-area {
+      margin-bottom: 14px;
+    }
+
+    .hint-toggle {
+      background: none;
+      border: none;
+      padding: 4px 0;
+      color: var(--accent-indigo);
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .hint-toggle:hover {
+      text-decoration: underline;
+    }
+
+    .hint-box {
+      display: none;
+      margin-top: 6px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--accent-indigo-soft);
+      color: #213c63;
+      font-size: 0.88rem;
+    }
+
+    .hint-box.visible {
+      display: block;
+    }
+
+    /* ===== 4択選択肢 ===== */
+    .choices-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .choice-btn {
+      width: 100%;
+      text-align: left;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-soft);
+      background: #fff;
+      color: var(--ink-main);
+      font-size: 0.97rem;
+      line-height: 1.55;
+    }
+
+    .choice-btn:hover:not(:disabled) {
+      border-color: var(--accent-indigo);
+      background: #f9fbfe;
+    }
+
+    .choice-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--bg-subtle);
+      color: var(--ink-muted);
+      font-size: 0.85rem;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .choice-btn:hover:not(:disabled) .choice-num {
+      background: var(--accent-indigo);
+      color: #fff;
+    }
+
+    .choice-text {
+      flex: 1;
+    }
+
+    .choice-btn.is-correct {
+      border-color: var(--accent-matcha);
+      background: var(--accent-matcha-soft);
+    }
+
+    .choice-btn.is-correct .choice-num {
+      background: var(--accent-matcha);
+      color: #fff;
+    }
+
+    .choice-btn.is-wrong {
+      border-color: var(--accent-shu);
+      background: var(--accent-shu-soft);
+    }
+
+    .choice-btn.is-wrong .choice-num {
+      background: var(--accent-shu);
+      color: #fff;
+    }
+
+    .choice-btn.is-dimmed {
+      opacity: 0.62;
+    }
+
+    /* ===== 解説パネル ===== */
+    .feedback-panel {
+      display: none;
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      margin-bottom: 20px;
+      animation: fadeSlideIn 0.22s ease;
+    }
+
+    .feedback-panel.visible {
+      display: block;
+    }
+
+    .feedback-panel.correct {
+      background: var(--accent-matcha-soft);
+      border: 1px solid #b5dec6;
+    }
+
+    .feedback-panel.wrong {
+      background: var(--accent-shu-soft);
+      border: 1px solid #efc0b8;
+    }
+
+    .feedback-title {
+      margin: 0 0 8px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .feedback-panel.correct .feedback-title {
+      color: var(--accent-matcha);
+    }
+
+    .feedback-panel.wrong .feedback-title {
+      color: var(--accent-shu);
+    }
+
+    .feedback-explanation {
+      margin: 0;
+      font-size: 0.94rem;
+      line-height: 1.75;
+      color: var(--ink-main);
+    }
+
+    /* ===== フッターアクション ===== */
+    .quiz-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-soft);
+    }
+
+    .footer-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+    }
+
+    .footer-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* ===== ローディング・通知バナー ===== */
+    .loading-overlay {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 56px 20px;
+      gap: 14px;
+    }
+
+    .loading-overlay.visible {
+      display: flex;
+    }
+
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 3.5px solid var(--border-soft);
+      border-top-color: var(--accent-indigo);
+      border-radius: 50%;
+      animation: spin 0.85s linear infinite;
+    }
+
+    .status-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      margin-bottom: 16px;
+      font-size: 0.88rem;
+    }
+
+    .status-banner.visible {
+      display: flex;
+      flex-wrap: wrap;
+    }
+
+    .status-banner.info {
+      background: var(--accent-indigo-soft);
+      border: 1px solid #c6d7ee;
+      color: #213e66;
+    }
+
+    .status-banner.warn {
+      background: var(--accent-gold-soft);
+      border: 1px solid #e5cb8d;
+      color: #6c4909;
+    }
+
+    .status-banner.error {
+      background: var(--accent-shu-soft);
+      border: 1px solid #ecc0b8;
+      color: #8f291c;
+    }
+
+    /* ===== 完了画面（内蔵問題を一周したとき） ===== */
+    .complete-panel {
+      display: none;
+      text-align: center;
+      padding: 36px 20px;
+    }
+
+    .complete-panel.visible {
+      display: block;
+    }
+
+    .complete-panel h2 {
+      font-family: var(--font-serif);
+      font-size: 1.45rem;
+      margin: 0 0 10px;
+    }
+
+    .complete-panel p {
+      color: var(--ink-muted);
+      margin: 0 0 22px;
+    }
+
+    .complete-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    /* ===== モーダル（AI無限生成設定・自由テキスト出題） ===== */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(25, 20, 14, 0.55);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      max-width: 580px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 24px 26px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+      border: 1px solid var(--border-soft);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .modal-title {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 1.2rem;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 1.4rem;
+      color: var(--ink-muted);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .modal-close:hover {
+      background: var(--bg-subtle);
+      color: var(--ink-main);
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--ink-main);
+    }
+
+    .form-input,
+    .form-select,
+    .form-textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      font-family: var(--font-sans);
+      font-size: 0.92rem;
+      color: var(--ink-main);
+    }
+
+    .form-textarea {
+      min-height: 110px;
+      resize: vertical;
+      line-height: 1.6;
+    }
+
+    .form-help {
+      font-size: 0.79rem;
+      color: var(--ink-muted);
+      margin: 6px 0 0;
+      line-height: 1.5;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .modal-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .modal-tab {
+      flex: 1;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-soft);
+      background: var(--bg-subtle);
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    .modal-tab.active {
+      background: var(--accent-indigo);
+      border-color: var(--accent-indigo);
+      color: #fff;
+    }
+
+    .modal-pane {
+      display: none;
+    }
+
+    .modal-pane.active {
+      display: block;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-soft);
+    }
+
+    /* ===== ページ下部クレジット ===== */
+    .page-footer {
+      margin-top: 26px;
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--ink-light);
+      line-height: 1.7;
+    }
+
+    .page-footer a {
+      color: var(--ink-muted);
+    }
+
+    .kbd-tip {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      font-size: 0.74rem;
+      font-family: monospace;
+      color: var(--ink-muted);
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 640px) {
+      .quiz-card {
+        padding: 18px 16px;
+      }
+      .passage-box {
+        padding: 16px 15px;
+      }
+      .passage-body {
+        font-size: 1.05rem;
+        line-height: 2.05;
+      }
+      .brand-title {
+        font-size: 1.2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ヘッダー -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-seal" aria-hidden="true">青空</div>
+        <div>
+          <h1 class="brand-title">青空文庫 指示語ドリル</h1>
+          <p class="brand-sub">名作の一節から「こそあど言葉」が指す内容を読み解く国語練習</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="btnRubyToggle" class="btn-pill active" aria-pressed="true" title="ふりがなの表示・非表示を切り替え（ショートカット: R）">
+          ふりがな：表示
+        </button>
+        <button type="button" id="btnFontToggle" class="btn-pill" aria-pressed="false" title="本文の文字サイズを切り替え">
+          文字：標準
+        </button>
+        <button type="button" id="btnAiModal" class="btn-pill" title="Gemini APIを使って青空文庫から毎回新しい問題を生成">
+          ✦ AI無限生成
+        </button>
+      </div>
+    </header>
+
+    <!-- 難易度タブ・学習状況バー -->
+    <section class="control-bar" aria-label="難易度と成績">
+      <div class="level-tabs" role="tablist" aria-label="難易度フィルター">
+        <button type="button" class="level-tab active" data-level="all" role="tab" aria-selected="true">すべて</button>
+        <button type="button" class="level-tab" data-level="beginner" role="tab" aria-selected="false">初級</button>
+        <button type="button" class="level-tab" data-level="intermediate" role="tab" aria-selected="false">中級</button>
+        <button type="button" class="level-tab" data-level="advanced" role="tab" aria-selected="false">上級</button>
+        <button type="button" class="level-tab review-tab" data-level="wrong" role="tab" aria-selected="false" id="tabWrong">
+          復習 (<span id="wrongCountBadge">0</span>)
+        </button>
+      </div>
+      <div class="stats-group">
+        <span class="stat-item">解答数 <strong id="statSolved">0</strong></span>
+        <span class="stat-item">正答率 <strong id="statAccuracy">-</strong></span>
+        <span class="stat-item stat-streak">連続正解 <strong id="statStreak">0</strong></span>
+      </div>
+    </section>
+
+    <!-- 状態通知バナー -->
+    <div id="statusBanner" class="status-banner" role="status">
+      <span id="statusBannerText"></span>
+      <button type="button" id="statusBannerClose" class="btn-pill" style="padding:3px 10px;font-size:0.78rem;">閉じる</button>
+    </div>
+
+    <!-- メイン問題カード -->
+    <main id="quizCard" class="quiz-card">
+      <!-- AI生成中のローディング表示 -->
+      <div id="loadingOverlay" class="loading-overlay" aria-live="polite">
+        <div class="spinner" aria-hidden="true"></div>
+        <div id="loadingMessage" style="font-weight:700;color:var(--ink-main);">青空文庫から新しい問題を生成しています...</div>
+        <div id="loadingSubMessage" style="font-size:0.84rem;color:var(--ink-muted);">作品本文を取得し、指示語と選択肢を作成中です</div>
+      </div>
+
+      <!-- 全問完了画面 -->
+      <div id="completePanel" class="complete-panel">
+        <h2 id="completeTitle">この区分の内蔵問題をすべて解き終えました！</h2>
+        <p id="completeDesc">もう一度シャッフルして復習するか、AI無限生成モードで青空文庫の新たな場面に挑戦できます。</p>
+        <div class="complete-actions">
+          <button type="button" id="btnResetCategory" class="btn-primary">未出題履歴をリセットして再挑戦</button>
+          <button type="button" id="btnOpenAiFromComplete" class="btn-secondary">✦ AI無限生成を使う</button>
+        </div>
+      </div>
+
+      <!-- 問題コンテンツ本体 -->
+      <div id="quizBody">
+        <div class="quiz-meta">
+          <div class="meta-badges">
+            <span id="badgeLevel" class="badge badge-beginner">初級</span>
+            <span id="badgeMode" class="badge badge-source">内蔵厳選</span>
+            <span id="badgeRemaining" class="badge badge-source">未出題 残り 30 問</span>
+          </div>
+          <div class="work-citation">
+            出典：<span id="workAuthor"></span>『<span id="workTitle"></span>』（<a id="workLink" href="https://www.aozora.gr.jp/" target="_blank" rel="noopener noreferrer">青空文庫</a>）
+          </div>
+        </div>
+
+        <!-- 引用本文 -->
+        <article class="passage-box">
+          <div class="passage-label">
+            <span>引用本文</span>
+            <span id="targetWordChip">対象の指示語：</span>
+          </div>
+          <p id="passageBody" class="passage-body"></p>
+          <div class="passage-legend">
+            <span class="legend-chip"><span class="legend-dot target"></span>問題となっている指示語</span>
+            <span class="legend-chip"><span class="legend-dot ante"></span>指示内容の手がかりとなる部分</span>
+          </div>
+        </article>
+
+        <!-- 設問 -->
+        <h2 class="question-heading">
+          <span class="question-qmark">問</span>
+          <span id="questionText"></span>
+        </h2>
+
+        <!-- ヒント -->
+        <div class="hint-area">
+          <button type="button" id="btnHint" class="hint-toggle">💡 ヒントを見る</button>
+          <div id="hintBox" class="hint-box"></div>
+        </div>
+
+        <!-- 4択リスト -->
+        <div id="choicesList" class="choices-list" role="group" aria-label="解答の選択肢"></div>
+
+        <!-- 採点・解説パネル -->
+        <section id="feedbackPanel" class="feedback-panel" aria-live="polite">
+          <h3 id="feedbackTitle" class="feedback-title"></h3>
+          <p id="feedbackExplanation" class="feedback-explanation"></p>
+        </section>
+
+        <!-- フッター操作 -->
+        <div class="quiz-footer">
+          <div class="footer-left">
+            <span>操作：<span class="kbd-tip">1</span>〜<span class="kbd-tip">4</span> 解答 / <span class="kbd-tip">Enter</span> 次の問題 / <span class="kbd-tip">R</span> ふりがな</span>
+          </div>
+          <div class="footer-right">
+            <button type="button" id="btnSkip" class="btn-secondary">別の問題にする</button>
+            <button type="button" id="btnNext" class="btn-primary">次の新しい問題へ →</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="page-footer">
+      <div>引用文章はパブリックドメイン作品（<a href="https://www.aozora.gr.jp/" target="_blank" rel="noopener noreferrer">青空文庫</a>収録・新字新仮名準拠）をもとに作成しています。</div>
+      <div>学習履歴はブラウザ内（localStorage）にのみ保存され、外部サーバーへ送信されません。</div>
+    </footer>
+  </div>
+
+  <!-- AI無限生成モーダル -->
+  <div id="aiModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="aiModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="aiModalTitle" class="modal-title">✦ AI無限生成オプション（青空文庫 × Gemini API）</h2>
+        <button type="button" id="btnCloseModal" class="modal-close" aria-label="閉じる">×</button>
+      </div>
+
+      <div class="modal-tabs">
+        <button type="button" class="modal-tab active" data-pane="paneAuto">青空文庫から自動出題</button>
+        <button type="button" class="modal-tab" data-pane="paneCustom">好きな文章を貼って出題</button>
+      </div>
+
+      <!-- 共通：APIキー設定 -->
+      <div class="form-group">
+        <label class="form-label" for="inputApiKey">Gemini API キー</label>
+        <input type="password" id="inputApiKey" class="form-input" placeholder="AIza..." autocomplete="off">
+        <p class="form-help">
+          Google AI Studio で取得したキーを入力してください。キーは直接 Google の Gemini API にのみ送信されます。
+        </p>
+      </div>
+
+      <div class="form-group" style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;">
+        <label class="checkbox-row">
+          <input type="checkbox" id="chkSaveKey">
+          このブラウザにAPIキーを保存する
+        </label>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <label for="selectModel" style="font-size:0.82rem;font-weight:700;color:var(--ink-muted);">モデル</label>
+          <select id="selectModel" class="form-select" style="width:auto;padding:6px 10px;font-size:0.84rem;">
+            <option value="gemini-2.5-flash">gemini-2.5-flash（推奨）</option>
+            <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite（高速）</option>
+            <option value="gemini-2.5-pro">gemini-2.5-pro（高精度）</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- タブ1：青空文庫から自動取得＆生成 -->
+      <div id="paneAuto" class="modal-pane active">
+        <div class="form-group">
+          <label class="form-label" for="selectWork">対象作品（青空文庫リポジトリから実文を取得）</label>
+          <select id="selectWork" class="form-select">
+            <option value="random">選択中の難易度からランダムに選ぶ（おすすめ）</option>
+          </select>
+          <p class="form-help">
+            青空文庫の公式GitHubリポジトリから実際の作品本文（XHTML）を取得し、まだ出題していない場面をランダムに抜き出して毎回新しい指示語問題を作成します。
+          </p>
+        </div>
+        <div class="form-group">
+          <label class="checkbox-row">
+            <input type="checkbox" id="chkAiAutoMode">
+            「次の新しい問題へ」を押すたびに自動でAI無限生成する
+          </label>
+        </div>
+        <div class="modal-footer">
+          <button type="button" id="btnDisableAi" class="btn-secondary">内蔵モードに戻す</button>
+          <button type="button" id="btnGenerateAiNow" class="btn-primary">✦ 今すぐ青空文庫から1問生成</button>
+        </div>
+      </div>
+
+      <!-- タブ2：自由テキスト貼り付け -->
+      <div id="paneCustom" class="modal-pane">
+        <div class="form-group">
+          <label class="form-label" for="inputCustomTitle">作品名・著者名（任意）</label>
+          <input type="text" id="inputCustomTitle" class="form-input" placeholder="例：夏目漱石『草枕』">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="inputCustomText">青空文庫などの本文を貼り付け（150〜800文字程度）</label>
+          <textarea id="inputCustomText" class="form-textarea" placeholder="ここに指示語（これ・それ・あれ・この・その・そう等）を含む文章を貼り付けてください。"></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" id="btnGenerateCustom" class="btn-primary">✦ この文章から問題を作成</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =====================================================================
+         1. 内蔵厳選問題データ（青空文庫の名作より 全30問：初級10・中級10・上級10）
+         - passageHtml 内の .target-word が問われる指示語
+         - .antecedent は解答後にのみハイライト表示される手がかり箇所
+         - choices[0] が正答（出題時に毎回シャッフルされる）
+         ===================================================================== */
+      const BUILTIN_QUESTIONS = [
+        /* ---------- 初級（10問） ---------- */
+        {
+          id: "b01",
+          level: "beginner",
+          title: "ごん狐",
+          author: "新美南吉",
+          aozoraUrl: "https://www.aozora.gr.jp/cards/000121/card628.html",
+          targetWord: "それ",
+          passageHtml:
+            "<ruby>兵十<rt>ひょうじゅう</rt></ruby>は<ruby>川<rt>かわ</rt></ruby>の<ruby>中<rt>なか</rt></ruby>へ<ruby>入<rt>はい</rt></ruby>って、<ruby>網<rt>あみ</rt></ruby>をゆすぶりました。ごんは<span class=\"antecedent\">びくの<ruby>中<rt>なか</rt></ruby>にあった<ruby>魚<rt>さかな</rt></ruby></span>をつかみ<ruby>出<rt>だ</rt></ruby>しては、<mark class=\"target-word\">それ</mark>を<ruby>川<rt>かわ</rt></ruby>の<ruby>下流<rt>かりゅう</rt></ruby>へ<ruby>投<rt>な</rt></ruby>げこみました。<ruby>魚<rt>さかな</rt></ruby>は、どれもこれも、ぽちゃんと<ruby>音<rt>おと</rt></ruby>をたてて<ruby>濁<rt>にご</rt></ruby>った<ruby>水<rt>みず</rt></ruby>の<ruby>中<rt>なか</rt></ruby>へもぐりこんでしまいました。",
+          question: "本文中の下線部「それ」は何を指していますか。",
+          hint: "「それ」のすぐ前に、ごんがつかみ出したものが書かれています。",
+          choices: [
+            "びくの中にあった魚",
+            "兵十が川の中でゆすぶっていた網",
+            "ぽちゃんと音をたてた濁った水",
+            "ごんが隠れていた草むら"
+          ],
+          explanation:
+            "直前の「びくの中にあった魚をつかみ出しては」を受けて、「それを川の下流へ投げこみました」と続いています。したがって「それ」は「びくの中にあった魚」を指します。"
+        },
+        {
+          id: "b02",
+          level: "beginner",
+          title: "ごん狐",
+          author: "新美南吉",
+          aozoraUrl: "https://www.aozora.gr.jp/cards/000121/card628.html",
+          targetWord: "あれ",
+          passageHtml:
+            "「そうか。<ruby>兵十<rt>ひょうじゅう</rt></ruby>のおっ<ruby>母<rt>かあ</rt></ruby>が<ruby>死<rt>し</rt></ruby>んだのか。<span class=\"antecedent\">おっ<ruby>母<rt>かあ</rt></ruby>がうなぎが<ruby>食<rt>た</rt></ruby>べたいと<ruby>言<rt>い</rt></ruby>ったので、<ruby>兵十<rt>ひょうじゅう</rt></ruby>が<ruby>川<rt>かわ</rt></ruby>でとっていたのに、おれがいたずらをしてうなぎを<ruby>逃<rt>に</rt></ruby>がしてしまった</span>のだ。」ごんは<mark class=\"target-word\">あれ</mark>を<ruby>思<rt>おも</rt></ruby>い<ruby>出<rt>だ</rt></ruby>して、ほろりとしました。",
+          question: "本文中の下線部「あれ」は何を指していますか。",
+          hint: "ごんが後から思い出して後悔している過去の出来事を探しましょう。",
+          choices: [
+            "兵十が母のためにとったうなぎをいたずらで逃がしてしまったこと",
+            "兵十のおっ母がうなぎを食べたいと言っていたこと",
+            "兵十のおっ母が死んでしまったこと",
+            "兵十のおっ母の葬式に村の人々がたくさん集まっていたこと"
+          ],
+          explanation:
+            "「あれ」は過去の出来事を振り返るときに使われる指示語です。ごんが思い返して悲しくなっているのは、直前に語られた「兵十が母のためにとったうなぎをいたずらで逃がしてしまったこと」です。"
+        },
+        {
+          id: "b03",
+          level: "beginner",
+          title: "手袋を買いに",
+          author: "新美南吉",
+          aozoraUrl: "https://www.aozora.gr.jp/cards/000121/card637.html",
+          targetWord: "それ",
+          passageHtml:
+            "<ruby>母<rt>かあ</rt></ruby>さんぎつねは、<ruby>冷<rt>つめ</rt></ruby>たい<ruby>雪<rt>ゆき</rt></ruby>の<ruby>中<rt>なか</rt></ruby>で<ruby>子<rt>こ</rt></ruby>ぎつねの<ruby>片方<rt>かたほう</rt></ruby>の<ruby>手<rt>て</rt></ruby>を<ruby>握<rt>にぎ</rt></ruby>って、<span class=\"antecedent\">かわいらしい<ruby>人間<rt>にんげん</rt></ruby>の<ruby>子<rt>こ</rt></ruby>どもの<ruby>手<rt>て</rt></ruby></span>にしてやりました。<ruby>子<rt>こ</rt></ruby>ぎつねは<mark class=\"target-word\">それ</mark>を<ruby>不思議<rt>ふしぎ</rt></ruby>そうに<ruby>眺<rt>なが</rt></ruby>めたり、においをかいだりしました。",
+          question: "本文中の下線部「それ」は何を指していますか。",
+          hint: "子ぎつねが不思議そうに眺めたり、においをかいだりしている対象はどれでしょう。",
+          choices: [
+            "人間の子どもの手に変えてもらった片方の手",
+            "自分の手を握ってくれた母さんぎつね",
+            "あたりに積もっていた冷たい雪",
+            "町で買ってくる予定の毛糸の手袋"
+          ],
+          explanation:
+            "母さんぎつねが子ぎつねの片方の手を「人間の子どもの手」に変えた直後なので、「それ」は「人間の子どもの手に変えてもらった片方の手」を指します。"
+        },
+        {
+          id: "b04",
+          level: "beginner",
+          title: "手袋を買いに",
+          author: "新美南吉",
+          aozoraUrl: "https://www.aozora.gr.jp/cards/000121/card637.html",
+          targetWord: "そっち",
+          passageHtml:
+            "<ruby>子<rt>こ</rt></ruby>ぎつねは、<ruby>人間<rt>にんげん</rt></ruby>の<ruby>手<rt>て</rt></ruby>を<ruby>出<rt>だ</rt></ruby>すはずだったのに、<ruby>戸<rt>と</rt></ruby>のすき<ruby>間<rt>ま</rt></ruby>から<span class=\"antecedent\"><ruby>間違<rt>まちが</rt></ruby>えてきつねの<ruby>手<rt>て</rt></ruby>のほう</span>を<ruby>差<rt>さ</rt></ruby>し<ruby>出<rt>だ</rt></ruby>してしまいました。「あっ、<mark class=\"target-word\">そっち</mark>じゃない。」と<ruby>心<rt>こころ</rt></ruby>の<ruby>中<rt>なか</rt></ruby>で<ruby>叫<rt>さけ</rt></ruby>びましたが、もう<ruby>遅<rt>おそ</rt></ruby>かったのです。",
+          question: "本文中の下線部「そっち」は何を指していますか。",
+          hint: "人間の手を出すはずだったのに、子ぎつねがうっかり出してしまったのはどちらでしょう。",
+          choices: [
+            "間違えて差し出してしまったきつねの手",
+            "本来出すはずだった人間の手",
+            "手を差し入れた戸のすき間",
+            "母さんぎつねが待っている森の方向"
+          ],
+          explanation:
+            "直前に「間違えてきつねの手のほうを差し出してしまいました」とあり、それに対して「そっちじゃない」と慌てているため、「そっち」は「間違えて差し出したきつねの手」を指します。"
+        },
+        {
+          id: "b05",
+          level: "beginner",
+          title: "注文の多い料理店",
+          author: "宮沢賢治",
+          aozoraUrl: "https://www.aozora.gr.jp/cards/000081/card43754.html",
+          targetWord: "そこ",
+          passageHtml:
+            "<ruby>扉<rt>とびら</rt></ruby>の<ruby>裏側<rt>うらがわ</rt></ruby>には、<ruby>金文字<rt>きんもじ</rt></ruby>でこう<ruby>書<rt>か</rt></ruby>いてありました。「<span class=\"antecedent\"><ruby>当軒<rt>とうけん</rt></ruby>は<ruby>注文<rt>ちゅうもん</rt></ruby>の<ruby>多<rt>おお</rt></ruby>い<ruby>料理店<rt>りょうりてん</rt></ruby>ですから</span>どうか<mark class=\"target-word\">そこ</mark>はご<ruby>承知<rt>しょうち</rt></ruby>ください。」<ruby>二人<rt>ふたり</rt></ruby>の<ruby>紳士<rt>しんし</rt></ruby>は、よほど<ruby>繁盛<rt>はんじょう</rt></ruby>している<ruby>店<rt>みせ</rt></ruby>なのだろうと<ruby>話<rt>はな</rt></ruby>し<ruby>合<rt>あ</rt></ruby>いました。",
+          question: "本文中の下線部「そこ」は何を指していますか。",
+          hint: "ここでの「そこ」は場所ではなく、「その点・その事情」という意味で使われています。",
+          choices: [
+            "この店が注文の多い料理店であること",
+            "扉の裏側に金文字が書かれていること",
+            "よほど繁盛している店であること",
+            "料理ができあがるまで待つ控室"
+          ],
+          explanation:
+            "「〜ですから、どうかそこはご承知ください」の「そこ」は場所ではなく「その点」を表します。直前の「当軒は注文の多い料理店であること」を承知してほしいという意味です。"
+        },
+        {
+          id: "b06",
+          level: "beginner",
+          title: "注文の多い料理店",
+          author: "宮沢賢治",
+          aozoraUrl: "https://www.aozora.gr.jp/cards/000081/card43754.html",
+          targetWord: "これ",
+          passageHtml:
+            "<ruby>部屋<rt>へや</rt></ruby>の<ruby>中<rt>なか</rt></ruby>には、<span class=\"antecedent\"><ruby>壺<rt>つぼ</rt></ruby>に<ruby>入<rt>はい</rt></ruby>ったクリームが<ruby>置<rt>お</rt></ruby>いてあり、「<ruby>顔<rt>かお</rt></ruby>や<ruby>手足<rt>てあし</rt></ruby>にすっかり<ruby>塗<rt>ぬ</rt></ruby>ってください」</span>と<ruby>書<rt>か</rt></ruby>いてありました。<ruby>紳士<rt>しんし</rt></ruby>たちは、<mark class=\"target-word\">これ</mark>は<ruby>外<rt>そと</rt></ruby>が<ruby>寒<rt>さむ</rt></ruby>くて<ruby>皮膚<rt>ひふ</rt></ruby>がひび<ruby>割<rt>わ</rt></ruby>れないようにするためだろうと<ruby>思<rt>おも</rt></ruby>い、せっせと<ruby>塗<rt>ぬ</rt></ruby>りました。",
+          question: "本文中の下線部「これ」は何を指していますか。",
+          hint: "紳士たちが「皮膚がひび割れないようにするためだろう」と勘違いしている行動や物を考えましょう。",
+          choices: [
+            "壺に入ったクリームを顔や手足にすっかり塗ること",
+            "部屋の中に置いてあった壺そのもの",
+            "外の寒さで皮膚がひび割れてしまうこと",
+            "料理店が客に上着を脱ぐよう頼んだこと"
+          ],
+          explanation:
+            "紳士たちは「クリームを顔や手足にすっかり塗るように」という注文（およびそのクリーム）を、寒さ対策の親切な配慮だと勘違いしています。"
+        },
+        {
+          id: "b07",
+          level: "beginner",
+          title: "セロ弾きのゴーシュ",
+          author: "宮沢賢治",
+          aozoraUrl: "https://www.aozora.gr.jp/cards/000081/card470.html",
+          targetWord: "それ",
+          passageHtml:
+            "ある<ruby>晩<rt>ばん</rt></ruby>、ゴーシュが<ruby>家<rt>いえ</rt></ruby>でセロを<ruby>練習<rt>れんしゅう</rt></ruby>していると、<ruby>大<rt>おお</rt></ruby>きな<ruby>三毛猫<rt>みけねこ</rt></ruby>が<span class=\"antecedent\"><ruby>半分<rt>はんぶん</rt></ruby><ruby>熟<rt>う</rt></ruby>れたトマト</span>を<ruby>重<rt>おも</rt></ruby>そうにかついでやって<ruby>来<rt>き</rt></ruby>ました。<ruby>猫<rt>ねこ</rt></ruby>は<mark class=\"target-word\">それ</mark>をゴーシュの<ruby>前<rt>まえ</rt></ruby>に<ruby>置<rt>お</rt></ruby>いて、「おみやげです。どうぞお<ruby>召<rt>め</rt></ruby>しあがりください。」と<ruby>言<rt>い</rt></ruby>いました。",
+          question: "本文中の下線部「それ」は何を指していますか。",
+          hint: "猫が「おみやげです」と言ってゴーシュの前に置いたものは何でしょう。",
+          choices: [
+            "猫がかついで持って来た半分熟れたトマト",
+            "ゴーシュが家で練習していたセロ",
+            "ゴーシュの家へやって来た大きな三毛猫",
+            "楽長から渡された新しい楽譜"
+          ],
+          explanation:
+            "直前に「大きな三毛猫が半分熟れたトマトを重そうにかついでやって来ました」とあり、それを前に置いて「おみやげです」と言っているので、「それ」は「半分熟れたトマト」です。"
+        },
+        {
+          id: "b08",
+          level: "beginner",
+          title: "蜘蛛の糸",
+          author: "芥川龍之介",
+          aozoraUrl: "https://www.aozora.gr.jp/cards/000879/card92.html",
+          targetWord: "それ",
+          passageHtml:
+            "<ruby>犍陀多<rt>かんだた</rt></ruby>は<ruby>悪事<rt>あくじ</rt></ruby>ばかり<ruby>働<rt>はたら</rt></ruby>いた<ruby>大泥棒<rt>おおどろぼう</rt></ruby>でしたが、ただ<ruby>一度<rt>いちど</rt></ruby>だけ<span class=\"antecedent\"><ruby>小<rt>ちい</rt></ruby>さな<ruby>蜘蛛<rt>くも</rt></ruby>を<ruby>踏<rt>ふ</rt></ruby>み<ruby>殺<rt>ころ</rt></ruby>さずに<ruby>助<rt>たす</rt></ruby>けてやった</span>ことがありました。<ruby>御釈迦様<rt>おしゃかさま</rt></ruby>は<mark class=\"target-word\">それ</mark>をお<ruby>思<rt>おも</rt></ruby>い<ruby>出<rt>だ</rt></ruby>しになり、できるなら<ruby>地獄<rt>じごく</rt></ruby>から<ruby>救<rt>すく</rt></ruby>い<ruby>出<rt>だ</rt></ruby>してやろうとお<ruby>考<rt>かんが</rt></ruby>えになりました。",
+          question: "本文中の下線部「それ」は何を指していますか。",
+          hint: "御釈迦様が犍陀多を助けようと思うきっかけになった、ただ一度の良い行いは何でしょう。",
+          choices: [
+            "犍陀多が小さな蜘蛛を踏み殺さずに助けてやったこと",
+            "犍陀多が悪事ばかり働いた大泥棒であること",
+            "犍陀多を地獄から救い出してやろうとしたこと",
+            "極楽の蓮池に白い花が咲いていること"
+          ],
+          explanation:
+            "御釈迦様が思い出したのは、直前に述べられている「犍陀多がただ一度だけ小さな蜘蛛を踏み殺さずに助けてやったこと」です。この善行に報いるため蜘蛛の糸を垂らしました。"
+        },
+        {
+          id: "b09",
+          level: "beginner",
+          title: "蜘蛛の糸",
+          author: "芥川龍之介",
+          aozoraUrl: "https://www.aozora.gr.jp/cards/000879/card92.html",
+          targetWord: "これ",
+          passageHtml:
+            "<ruby>犍陀多<rt>かんだた</rt></ruby>がふと<ruby>頭<rt>あたま</rt></ruby>を<ruby>上<rt>あ</rt></ruby>げて<ruby>暗<rt>くら</rt></ruby>い<ruby>空<rt>そら</rt></ruby>を<ruby>見<rt>み</rt></ruby>ますと、<span class=\"antecedent\"><ruby>銀色<rt>ぎんいろ</rt></ruby>の<ruby>蜘蛛<rt>くも</rt></ruby>の<ruby>糸<rt>いと</rt></ruby>が一<ruby>筋<rt>すじ</rt></ruby></span>、するすると<ruby>自分<rt>じぶん</rt></ruby>の<ruby>上<rt>うえ</rt></ruby>へ<ruby>垂<rt>た</rt></ruby>れて<ruby>参<rt>まい</rt></ruby>ります。<ruby>犍陀多<rt>かんだた</rt></ruby>は<mark class=\"target-word\">これ</mark>を<ruby>見<rt>み</rt></ruby>ると、思わず<ruby>手<rt>て</rt></ruby>を<ruby>拍<rt>う</rt></ruby>って<ruby>喜<rt>よろこ</rt></ruby>びました。",
+          question: "本文中の下線部「これ」は何を指していますか。",
+          hint: "暗い空を見上げた犍陀多の目に飛び込んできたものは何でしょう。",
+          choices: [
+            "自分の上へ垂れてきた一筋の銀色の蜘蛛の糸",
+            "頭を上げて見上げた暗い空",
+            "思わず拍って喜んだ自分の手",
+            "血の池の底に沈んでいる針の山"
+          ],
+          explanation:
+            "「銀色の蜘蛛の糸が一筋、するすると自分の上へ垂れて参ります」の直後に「これを見ると」とあるため、「これ」は「垂れてきた銀色の蜘蛛の糸」を指します。"
+        },
+        {
+          id: "b10",
+          level: "beginner",
+          title: "杜子春",
+          author: "芥川龍之介",
+          aozoraUrl: "https://www.aozora.gr.jp/cards/000879/card170.html",
+          targetWord: "そこ",
+          passageHtml:
+            "<ruby>片目<rt>かため</rt></ruby>の<ruby>老人<rt>ろうじん</rt></ruby>は<ruby>杜子春<rt>とししゅん</rt></ruby>にこう<ruby>教<rt>おし</rt></ruby>えました。「<ruby>今<rt>いま</rt></ruby><ruby>夕日<rt>ゆうひ</rt></ruby>の<ruby>中<rt>なか</rt></ruby>に<ruby>立<rt>た</rt></ruby>って、<span class=\"antecedent\">お<ruby>前<rt>まえ</rt></ruby>の<ruby>影<rt>かげ</rt></ruby>が<ruby>地<rt>ち</rt></ruby>に<ruby>映<rt>うつ</rt></ruby>ったら、その<ruby>頭<rt>あたま</rt></ruby>にあたる<ruby>所<rt>ところ</rt></ruby></span>を<ruby>夜中<rt>よなか</rt></ruby>に<ruby>掘<rt>ほ</rt></ruby>ってみるがいい。<mark class=\"target-word\">そこ</mark>にはきっと<ruby>車<rt>くるま</rt></ruby>一<ruby>杯<rt>ぱい</rt></ruby>の<ruby>黄金<rt>おうごん</rt></ruby>が<ruby>埋<rt>う</rt></ruby>まっているはずだ。」",
+          question: "本文中の下線部「そこ」はどこを指していますか。",
+          hint: "老人が夜中に掘ってみるように指示した場所を探しましょう。",
+          choices: [
+            "夕日の中に映った杜子春の影の頭にあたる地面",
+            "杜子春に教えを授けた片目の老人のそば",
+            "車一杯の黄金が積まれている場所",
+            "杜子春が昔住んでいた大きな屋敷の庭"
+          ],
+          explanation:
+            "場所を指す「そこ」は、直前の「お前の影が地に映ったら、その頭にあたる所」を受けています。そこを掘れば黄金が埋まっていると老人は教えたのです。"
+        },
+
+        /* ---------- 中級（10問） ---------- */
+        {
+          id: "m01",
+          level: "intermediate",
+          title: "走れメロス",
+          author: "太宰治",
+          aozoraUrl: "https://www.aozora.gr.jp/cards/000035/card1567.html",
+          targetWord: "それ",
+          passageHtml:
+            "メロスは<ruby>暴君<rt>ぼうくん</rt></ruby>ディオニスに、<span class=\"antecedent\"><ruby>妹<rt>いもうと</rt></ruby>の<ruby>結婚式<rt>けっこんしき</rt></ruby>を<ruby>挙<rt>あ</rt></ruby>げさせてくれるなら、<ruby>三日<rt>みっか</rt></ruby>の<ruby>間<rt>あいだ</rt></ruby>に<ruby>必<rt>かなら</rt></ruby>ず<ruby>戻<rt>もど</rt></ruby>って<ruby>来<rt>く</rt></ruby>る</span>と<ruby>誓<rt>ちか</rt></ruby>った。<ruby>王<rt>おう</rt></ruby>は<ruby>冷<rt>つめ</rt></ruby>たく<ruby>笑<rt>わら</rt></ruby>って、「<mark class=\"target-word\">それ</mark>を<ruby>信<rt>しん</rt></ruby>じろというのか。<ruby>身代<rt>みがわ</rt></ruby>わりを<ruby>置<rt>お</rt></ruby>いてゆくなら<ruby>許<rt>ゆる</rt></ruby>してやろう。」と<ruby>言<rt>い</rt></ruby>った。",
+          question: "本文中の下線部「それ」は何を指していますか。",
+          hint: "人を信じない王が、冷たく笑って疑っているメロスの言葉は何でしょう。",
+          choices: [
+            "妹の結婚式を挙げたあと三日の間に必ず戻って来るというメロスの誓い",
+            "身代わりを置いてゆくなら許してやろうという王の言葉",
+            "暴君ディオニスが冷たく笑っている様子",
+            "妹の結婚相手が律義な牧人であるという話"
+          ],
+          explanation:
+            "人を信じられない暴君ディオニスが「それを信じろというのか」と疑っているのは、直前の「妹の結婚式を挙げさせてくれるなら、三日の間に必ず戻って来る」というメロスの誓いです。"
+        },
+        {
+          id: "m02",
+          level: "intermediate",
+          title: "走れメロス",
+          author: "太宰治",
+          aozoraUrl: "https://www.aozora.gr.jp/cards/000035/card1567.html",
+          targetWord: "この",
+          passageHtml:
+            "<ruby>昨日<rt>きのう</rt></ruby>の<ruby>豪雨<rt>ごうう</rt></ruby>で<ruby>山<rt>やま</rt></ruby>の<ruby>水源地<rt>すいげんち</rt></ruby>は<ruby>氾濫<rt>はんらん</rt></ruby>し、<span class=\"antecedent\"><ruby>濁流<rt>だくりゅう</rt></ruby>が<ruby>滔々<rt>とうとう</rt></ruby>と<ruby>下流<rt>かりゅう</rt></ruby>に<ruby>集<rt>あつ</rt></ruby>まって<ruby>橋<rt>はし</rt></ruby>を<ruby>押<rt>お</rt></ruby>し<ruby>流<rt>なが</rt></ruby>してしまった</span>。メロスは<ruby>川岸<rt>かわぎし</rt></ruby>に<ruby>立<rt>た</rt></ruby>ち、<mark class=\"target-word\">この</mark><ruby>激流<rt>げきりゅう</rt></ruby>を<ruby>泳<rt>およ</rt></ruby>ぎ<ruby>切<rt>き</rt></ruby>るほかはないと<ruby>覚悟<rt>かくご</rt></ruby>を<ruby>決<rt>き</rt></ruby>めた。",
+          question: "本文中の「この激流」とはどのような川の流れを指していますか。",
+          hint: "なぜ橋がなくなってしまい、川が激流になっているのか直前の文を確認しましょう。",
+          choices: [
+            "昨日の豪雨による氾濫で橋を押し流したほどの濁流",
+            "昨日の豪雨で氾濫した山の水源地そのもの",
+            "メロスが立ち尽くしている川岸の道",
+            "いつもメロスが羊に水を飲ませていた穏やかな小川"
+          ],
+          explanation:
+            "「この激流」は、直前の「昨日の豪雨で山の水源地は氾濫し、濁流が滔々と下流に集まって橋を押し流してしまった」激しい川の流れを指しています。"
+        },
+        {
+          id: "m03",
+          level: "intermediate",
+          title: "坊っちゃん",
+          author: "夏目漱石",
+          aozoraUrl: "https://www.aozora.gr.jp/cards/000148/card752.html",
+          targetWord: "それ",
+          passageHtml:
+            "<ruby>小学校<rt>しょうがっこう</rt></ruby>にいる<ruby>時分<rt>じぶん</rt></ruby>、<ruby>学校<rt>がっこう</rt></ruby>の<ruby>二階<rt>にかい</rt></ruby>から<ruby>飛<rt>と</rt></ruby>び<ruby>降<rt>お</rt></ruby>りて<ruby>一週間<rt>いっしゅうかん</rt></ruby>ほど<ruby>腰<rt>こし</rt></ruby>を<ruby>抜<rt>ぬ</rt></ruby>かしたことがある。なぜそんな<ruby>無闇<rt>むやみ</rt></ruby>をしたと<ruby>聞<rt>き</rt></ruby>く<ruby>人<rt>ひと</rt></ruby>があるかも<ruby>知<rt>し</rt></ruby>れぬが、<ruby>別段<rt>べつだん</rt></ruby><ruby>深<rt>ふか</rt></ruby>い<ruby>理由<rt>りゆう</rt></ruby>でもない。ただ<span class=\"antecedent\"><ruby>同級生<rt>どうきゅうせい</rt></ruby>に<ruby>弱虫<rt>よわむし</rt></ruby>と<ruby>囃<rt>はや</rt></ruby>された</span>から、<mark class=\"target-word\">それ</mark>が<ruby>悔<rt>くや</rt></ruby>しくて<ruby>飛<rt>と</rt></ruby>び<ruby>降<rt>お</rt></ruby>りたまでである。",
+          question: "本文中の下線部「それ」は何を指していますか。",
+          hint: "「それが悔しくて」とあります。何が悔しかったのか、すぐ直前を読みましょう。",
+          choices: [
+            "同級生に弱虫と囃されたこと",
+            "学校の二階から飛び降りて腰を抜かしたこと",
+            "親譲りの無鉄砲な性格を持っていること",
+            "人から飛び降りた理由を聞かれたこと"
+          ],
+          explanation:
+            "「ただ同級生に弱虫と囃されたから、それが悔しくて」とつながっています。「それ」は直前の「同級生に弱虫と囃されたこと」を指します。"
+        },
+        {
+          id: "m04",
+          level: "intermediate",
+          title: "坊っちゃん",
+          author: "夏目漱石",
+          aozoraUrl: "https://www.aozora.gr.jp/cards/000148/card752.html",
+          targetWord: "そう",
+          passageHtml:
+            "<ruby>清<rt>きよ</rt></ruby>は<ruby>折々<rt>おりおり</rt></ruby><ruby>自分<rt>じぶん</rt></ruby>の<ruby>小遣<rt>こづか</rt></ruby>いで<ruby>金鍔<rt>きんつば</rt></ruby>や<ruby>紅梅焼<rt>こうばいやき</rt></ruby>を<ruby>買<rt>か</rt></ruby>ってくれることがあった。<ruby>俺<rt>おれ</rt></ruby>は<ruby>気<rt>き</rt></ruby>の<ruby>毒<rt>どく</rt></ruby>になって「<span class=\"antecedent\">もう<ruby>買<rt>か</rt></ruby>わなくていいよ</span>」と<ruby>断<rt>ことわ</rt></ruby>るのだが、<mark class=\"target-word\">そう</mark><ruby>言<rt>い</rt></ruby>うと<ruby>清<rt>きよ</rt></ruby>はかえって<ruby>寂<rt>さび</rt></ruby>しそうな<ruby>顔<rt>かお</rt></ruby>をするのであった。",
+          question: "本文中の下線部「そう」は何を指していますか。",
+          hint: "「そう言うと」とあります。坊っちゃんが清に言ったセリフをそのまま探しましょう。",
+          choices: [
+            "「もう買わなくていいよ」と断ること",
+            "清が自分の小遣いで金鍔や紅梅焼を買ってくれること",
+            "清がかえって寂しそうな顔をすること",
+            "「兄より自分のほうが正直だ」と自慢すること"
+          ],
+          explanation:
+            "「そう言うと」の「そう」は、直前の会話内容である「もう買わなくていいよ」と断る言葉を指しています。"
+        },
+        {
+          id: "m05",
+          level: "intermediate",
+          title: "羅生門",
+          author: "芥川龍之介",
+          aozoraUrl: "https://www.aozora.gr.jp/cards/000879/card127.html",
+          targetWord: "それ",
+          passageHtml:
+            "<ruby>下人<rt>げにん</rt></ruby>は<ruby>主人<rt>しゅじん</rt></ruby>から<ruby>暇<rt>いとま</rt></ruby>を<ruby>出<rt>だ</rt></ruby>され、<ruby>明日<rt>あした</rt></ruby>の<ruby>暮<rt>く</rt></ruby>らしをどうしようかと<ruby>途方<rt>とほう</rt></ruby>にくれていた。<ruby>飢<rt>う</rt></ruby>え<ruby>死<rt>じ</rt></ruby>にをしないためには、<span class=\"antecedent\"><ruby>盗人<rt>ぬすびと</rt></ruby>になるよりほかに<ruby>仕方<rt>しかた</rt></ruby>がない</span>。しかし、<ruby>下人<rt>げにん</rt></ruby>にはどうしても<mark class=\"target-word\">それ</mark>を<ruby>積極的<rt>せっきょくてき</rt></ruby>に<ruby>肯定<rt>こうてい</rt></ruby>するだけの<ruby>勇気<rt>ゆうき</rt></ruby>が<ruby>出<rt>で</rt></ruby>なかった。",
+          question: "本文中の下線部「それ」は何を指していますか。",
+          hint: "頭では「ほかに仕方がない」と分かっているのに、下人が肯定できずにためらっていることは何でしょう。",
+          choices: [
+            "飢え死にしないために盗人になるよりほかに仕方がないということ",
+            "主人から暇を出されて明日の暮らしに途方にくれていたこと",
+            "これから飢え死にしてしまうかもしれないということ",
+            "羅生門の下で雨やみを待ちながら夜を明かすこと"
+          ],
+          explanation:
+            "直前の「飢え死にをしないためには、盗人になるよりほかに仕方がない」という考えを、下人はまだ積極的に肯定する勇気を持てずにいます。よって「それ」はその考えを指します。"
+        },
+        {
+          id: "m06",
+          level: "intermediate",
+          title: "羅生門",
+          author: "芥川龍之介",
+          aozoraUrl: "https://www.aozora.gr.jp/cards/000879/card127.html",
+          targetWord: "これ",
+          passageHtml:
+            "<ruby>老婆<rt>ろうば</rt></ruby>は<ruby>喘<rt>あえ</rt></ruby>ぎながら<ruby>弁解<rt>べんかい</rt></ruby>した。「この<ruby>髪<rt>かみ</rt></ruby>を<ruby>抜<rt>ぬ</rt></ruby>いて<ruby>鬘<rt>かつら</rt></ruby>にしようと<ruby>思<rt>おも</rt></ruby>ったのじゃ。<span class=\"antecedent\"><ruby>死人<rt>しにん</rt></ruby>の<ruby>髪<rt>かみ</rt></ruby>の<ruby>毛<rt>け</rt></ruby>を<ruby>抜<rt>ぬ</rt></ruby>くこと</span>は<ruby>悪<rt>わる</rt></ruby>いことかも<ruby>知<rt>し</rt></ruby>れぬ。じゃが、<mark class=\"target-word\">これ</mark>をしなければ<ruby>飢<rt>う</rt></ruby>え<ruby>死<rt>じ</rt></ruby>にをするのじゃて、しかたがなくするわい。」",
+          question: "本文中の下線部「これ」は何を指していますか。",
+          hint: "老婆が「悪いことかも知れぬが、飢え死にをしないために仕方なくする」と言っている行為は何でしょう。",
+          choices: [
+            "死人の髪の毛を抜くこと",
+            "抜いた髪で鬘を作ること",
+            "喘ぎながら苦しい弁解をすること",
+            "蛇を切って干魚だと言って売ること"
+          ],
+          explanation:
+            "直前に「死人の髪の毛を抜くことは悪いことかも知れぬ」とあり、それを「これをしなければ飢え死にをする」と受けているため、「これ」は「死人の髪の毛を抜くこと」を指します。"
+        },
+        {
+          id: "m07",
+          level: "intermediate",
+          title: "鼻",
+          author: "芥川龍之介",
+          aozoraUrl: "https://www.aozora.gr.jp/cards/000879/card42.html",
+          targetWord: "それ",
+          passageHtml:
+            "<ruby>禅智内供<rt>ぜんちないぐ</rt></ruby>の<ruby>鼻<rt>はな</rt></ruby>は<ruby>五、六寸<rt>ごろくすん</rt></ruby>もあって、<ruby>上唇<rt>うわくちびる</rt></ruby>の<ruby>上<rt>うえ</rt></ruby>から<ruby>顎<rt>あご</rt></ruby>の<ruby>下<rt>した</rt></ruby>まで<ruby>下<rt>さ</rt></ruby>がっていた。<ruby>内供<rt>ないぐ</rt></ruby>は<span class=\"antecedent\">この<ruby>長<rt>なが</rt></ruby>い<ruby>鼻<rt>はな</rt></ruby></span>を<ruby>内心<rt>ないしん</rt></ruby>ひどく<ruby>気<rt>き</rt></ruby>にしていたが、<ruby>人前<rt>ひとまえ</rt></ruby>ではわざと<mark class=\"target-word\">それ</mark>を<ruby>気<rt>き</rt></ruby>にかけていないように<ruby>装<rt>よそお</rt></ruby>っていた。",
+          question: "本文中の下線部「それ」は何を指していますか。",
+          hint: "内供が内心ではとても気にしているのに、人前では平気なふりをしている対象は何でしょう。",
+          choices: [
+            "五、六寸もある自分の長い鼻",
+            "鼻のことを内心ひどく気にしている気持ち",
+            "人前で気にかけていないように装っている態度",
+            "弟子たちが食事のときに鼻を持ち上げる仕事"
+          ],
+          explanation:
+            "「この長い鼻を内心ひどく気にしていたが、人前ではわざとそれを気にかけていないように装っていた」という対比構造から、「それ」は「自分の長い鼻」を指します。"
+        },
+        {
+          id: "m08",
+          level: "intermediate",
+          title: "銀河鉄道の夜",
+          author: "宮沢賢治",
+          aozoraUrl: "https://www.aozora.gr.jp/cards/000081/card456.html",
+          targetWord: "それ",
+          passageHtml:
+            "<ruby>先生<rt>せんせい</rt></ruby>は<ruby>黒板<rt>こくばん</rt></ruby>に<ruby>吊<rt>つ</rt></ruby>るした<ruby>大<rt>おお</rt></ruby>きな<ruby>黒<rt>くろ</rt></ruby>い<ruby>星座<rt>せいざ</rt></ruby>の<ruby>図<rt>ず</rt></ruby>の、<span class=\"antecedent\"><ruby>上<rt>うえ</rt></ruby>から<ruby>下<rt>した</rt></ruby>へかけてけぶったように<ruby>白<rt>しろ</rt></ruby>く<ruby>帯<rt>おび</rt></ruby>のようになっているところ</span>を<ruby>指<rt>さ</rt></ruby>して言いました。「ジョバンニさん、あなたは<mark class=\"target-word\">それ</mark>が<ruby>何<rt>なん</rt></ruby>だか<ruby>知<rt>し</rt></ruby>っていますか。」",
+          question: "本文中の下線部「それ」は何を指していますか。",
+          hint: "先生が星座の図の上で指さした部分の説明を、本文から確認しましょう。",
+          choices: [
+            "星座の図で上から下へ白く帯のようになっているところ",
+            "黒板に吊るされた大きな黒い星座の図全体",
+            "星座の図が吊るされている教室の黒板",
+            "ジョバンニが雑誌で読んだばかりの南十字星の絵"
+          ],
+          explanation:
+            "先生は星座の図の「上から下へかけてけぶったように白く帯のようになっているところ」を指さしながら「それが何だか知っていますか」と尋ねています。"
+        },
+        {
+          id: "m09",
+          level: "intermediate",
+          title: "高瀬舟",
+          author: "森鷗外",
+          aozoraUrl: "https://www.aozora.gr.jp/cards/000129/card691.html",
+          targetWord: "それ",
+          passageHtml:
+            "<ruby>喜助<rt>きすけ</rt></ruby>は<ruby>遠島<rt>えんとう</rt></ruby>を<ruby>申<rt>もう</rt></ruby>し<ruby>渡<rt>わた</rt></ruby>された<ruby>罪人<rt>ざいにん</rt></ruby>であるのに、まるで<ruby>遊山船<rt>ゆさんぶね</rt></ruby>にでも<ruby>乗<rt>の</rt></ruby>ったように<ruby>晴<rt>は</rt></ruby>れやかな<ruby>顔<rt>かお</rt></ruby>をしていた。<ruby>護送<rt>ごそう</rt></ruby>の<ruby>役人<rt>やくにん</rt></ruby>である<ruby>庄兵衛<rt>しょうべえ</rt></ruby>は、<span class=\"antecedent\"><ruby>喜助<rt>きすけ</rt></ruby>が<ruby>島流<rt>しまなが</rt></ruby>しになるのを<ruby>悲<rt>かな</rt></ruby>しむどころか<ruby>嬉<rt>うれ</rt></ruby>しそうにしていること</span>を<ruby>不思議<rt>ふしぎ</rt></ruby>に<ruby>思<rt>おも</rt></ruby>い、ついに<mark class=\"target-word\">それ</mark>を<ruby>尋<rt>たず</rt></ruby>ねずにはいられなくなった。",
+          question: "本文中の下線部「それ」は何を指していますか。",
+          hint: "庄兵衛が不思議に思って、思わず喜助に尋ねてしまったことは何でしょう。",
+          choices: [
+            "喜助が島流しになるのに悲しむどころか晴れやかで嬉しそうにしていること",
+            "喜助が遠島を申し渡された罪人であること",
+            "庄兵衛が喜助を護送する役人を務めていること",
+            "遠島になる罪人に二百文の鳥目が与えられるという決まり"
+          ],
+          explanation:
+            "直前に「喜助が島流しになるのを悲しむどころか嬉しそうにしていることを不思議に思い」とあり、「それ」はその不思議な様子・理由を指しています。"
+        },
+        {
+          id: "m10",
+          level: "intermediate",
+          title: "吾輩は猫である",
+          author: "夏目漱石",
+          aozoraUrl: "https://www.aozora.gr.jp/cards/000148/card789.html",
+          targetWord: "これ",
+          passageHtml:
+            "<ruby>吾輩<rt>わがはい</rt></ruby>はここで<ruby>始<rt>はじ</rt></ruby>めて<ruby>人間<rt>にんげん</rt></ruby>というものを<ruby>見<rt>み</rt></ruby>た。しかもあとで<ruby>聞<rt>き</rt></ruby>くと<span class=\"antecedent\">それは<ruby>書生<rt>しょせい</rt></ruby>という<ruby>人間中<rt>にんげんちゅう</rt></ruby>で<ruby>一番<rt>いちばん</rt></ruby><ruby>獰悪<rt>どうあく</rt></ruby>な<ruby>種族<rt>しゅぞく</rt></ruby></span>であったそうだ。<mark class=\"target-word\">これ</mark>は<ruby>時々<rt>ときどき</rt></ruby><ruby>我々<rt>われわれ</rt></ruby>を<ruby>捕<rt>つか</rt></ruby>えて<ruby>煮<rt>に</rt></ruby>て<ruby>食<rt>く</rt></ruby>うという<ruby>話<rt>はなし</rt></ruby>である。",
+          question: "本文中の下線部「これ」は何を指していますか。",
+          hint: "「時々我々（猫）を捕えて煮て食う」という恐ろしい噂の対象は誰でしょう。",
+          choices: [
+            "人間中で一番獰悪な種族である書生",
+            "ここで初めて見た人間という生き物全体",
+            "時々捕えて煮て食われるという我々（猫）",
+            "吾輩の飼い主となった中学校の英語教師"
+          ],
+          explanation:
+            "直前の文で「それは書生という人間中で一番獰悪な種族であった」と紹介されており、続く「これは〜煮て食うという話である」の「これ」はその「書生」を指しています。"
+        },
+
+        /* ---------- 上級（10問） ---------- */
+        {
+          id: "a01",
+          level: "advanced",
+          title: "山月記",
+          author: "中島敦",
+          aozoraUrl: "https://www.aozora.gr.jp/cards/000119/card624.html",
+          targetWord: "それ",
+          passageHtml:
+            "<ruby>李徴<rt>りちょう</rt></ruby>は<ruby>賤吏<rt>せんり</rt></ruby>に<ruby>甘<rt>あま</rt></ruby>んずることを<ruby>潔<rt>いさぎよ</rt></ruby>しとせず、<ruby>官<rt>かん</rt></ruby>を<ruby>退<rt>しりぞ</rt></ruby>いて<span class=\"antecedent\"><ruby>詩家<rt>しか</rt></ruby>として<ruby>名<rt>な</rt></ruby>を<ruby>死後<rt>しご</rt></ruby><ruby>百年<rt>ひゃくねん</rt></ruby>に<ruby>遺<rt>のこ</rt></ruby>そう</span>と<ruby>志<rt>こころざ</rt></ruby>した。しかし、<ruby>文名<rt>ぶんめい</rt></ruby>は<ruby>容易<rt>ようい</rt></ruby>に<ruby>揚<rt>あ</rt></ruby>がらず、<ruby>生活<rt>せいかつ</rt></ruby>は<ruby>日<rt>ひ</rt></ruby>を<ruby>逐<rt>お</rt></ruby>うて<ruby>苦<rt>くる</rt></ruby>しくなった。それでも<ruby>彼<rt>かれ</rt></ruby>は、なお<mark class=\"target-word\">それ</mark>を<ruby>諦<rt>あきら</rt></ruby>めることができなかったのである。",
+          question: "本文中の下線部「それ」は何を指していますか。",
+          hint: "生活が苦しくなっても、李徴がどうしても手放せなかった志（夢）を探しましょう。",
+          choices: [
+            "詩家として名を死後百年に遺すこと",
+            "賤吏に甘んじて官に留まること",
+            "日を逐うて苦しくなる生活を立て直すこと",
+            "かつての親友である袁傪と再び語り合うこと"
+          ],
+          explanation:
+            "第1文で「詩家として名を死後百年に遺そうと志した」とあり、生活が苦しくなっても「それを諦めることができなかった」とあるため、「それ」は「詩家として名を死後百年に遺すこと」を指します。"
+        },
+        {
+          id: "a02",
+          level: "advanced",
+          title: "山月記",
+          author: "中島敦",
+          aozoraUrl: "https://www.aozora.gr.jp/cards/000119/card624.html",
+          targetWord: "それ",
+          passageHtml:
+            "<ruby>己<rt>おのれ</rt></ruby>の<ruby>珠<rt>たま</rt></ruby>にあらざることを<ruby>惧<rt>おそ</rt></ruby>れるがゆえに、あえて<ruby>刻苦<rt>こっく</rt></ruby>して<ruby>磨<rt>みが</rt></ruby>こうともせず、また<ruby>己<rt>おのれ</rt></ruby>の<ruby>珠<rt>たま</rt></ruby>なるべきを<ruby>半<rt>なか</rt></ruby>ば<ruby>信<rt>しん</rt></ruby>ずるがゆえに、<ruby>碌々<rt>ろくろく</rt></ruby>として<ruby>瓦<rt>かわら</rt></ruby>に<ruby>伍<rt>ご</rt></ruby>することもできなかった。<span class=\"antecedent\"><ruby>臆病<rt>おくびょう</rt></ruby>な<ruby>自尊心<rt>じそんしん</rt></ruby>と、<ruby>尊大<rt>そんだい</rt></ruby>な<ruby>羞恥心<rt>しゅうちしん</rt></ruby></span>。まさに<mark class=\"target-word\">それ</mark>こそが、<ruby>己<rt>おのれ</rt></ruby>の<ruby>中<rt>うち</rt></ruby>の<ruby>猛獣<rt>もうじゅう</rt></ruby>だったのである。",
+          question: "本文中の下線部「それ」は何を指していますか。",
+          hint: "李徴が「己の中の猛獣（自分を虎に変えた正体）」だと自己分析した二つの心は何でしょう。",
+          choices: [
+            "臆病な自尊心と尊大な羞恥心",
+            "己の珠を刻苦して磨こうとする努力",
+            "碌々として瓦に伍してしまう凡庸さ",
+            "山中で出会った本物の虎に対する恐怖心"
+          ],
+          explanation:
+            "直前に体言止めで強調された「臆病な自尊心と、尊大な羞恥心」を「まさにそれこそが」と強く受けています。これが自分の中の「猛獣」だったと李徴は悟っています。"
+        },
+        {
+          id: "a03",
+          level: "advanced",
+          title: "檸檬",
+          author: "梶井基次郎",
+          aozoraUrl: "https://www.aozora.gr.jp/cards/000074/card424.html",
+          targetWord: "それ",
+          passageHtml:
+            "えたいの<ruby>知<rt>し</rt></ruby>れない<ruby>不吉<rt>ふきつ</rt></ruby>な<ruby>塊<rt>かたまり</rt></ruby>が<ruby>私<rt>わたし</rt></ruby>の<ruby>心<rt>こころ</rt></ruby>を<ruby>始終<rt>しじゅう</rt></ruby><ruby>圧<rt>おさ</rt></ruby>えつけていた。<ruby>焦躁<rt>しょうそう</rt></ruby>と<ruby>言<rt>い</rt></ruby>おうか、<ruby>嫌悪<rt>けんお</rt></ruby>と<ruby>言<rt>い</rt></ruby>おうか――<ruby>酒<rt>さけ</rt></ruby>を<ruby>飲<rt>の</rt></ruby>んだあとに<ruby>宿酔<rt>ふつかよい</rt></ruby>があるように、<ruby>酒<rt>さけ</rt></ruby>を<ruby>毎日<rt>まいにち</rt></ruby><ruby>飲<rt>の</rt></ruby>んでいると<span class=\"antecedent\"><ruby>宿酔<rt>ふつかよい</rt></ruby>に<ruby>相当<rt>そうとう</rt></ruby>した<ruby>時期<rt>じき</rt></ruby></span>がやって<ruby>来<rt>く</rt></ruby>る。ちょうど<mark class=\"target-word\">それ</mark>に<ruby>似<rt>に</rt></ruby>た<ruby>重苦<rt>おもくる</rt></ruby>しさが、<ruby>私<rt>わたし</rt></ruby>を<ruby>京都<rt>きょうと</rt></ruby>の<ruby>町<rt>まち</rt></ruby>へ<ruby>追<rt>お</rt></ruby>い<ruby>立<rt>た</rt></ruby>てていた。",
+          question: "本文中の下線部「それ」は何を指していますか。",
+          hint: "「ちょうどそれに似た重苦しさ」と比喩（たとえ）で使われています。直前に挙げられたたとえは何でしょう。",
+          choices: [
+            "酒を毎日飲んでいるとやって来る宿酔（二日酔い）に相当した時期",
+            "自分の心を始終圧えつけていたえたいの知れない不吉な塊",
+            "焦躁とも嫌悪ともつかない京都の町の重苦しさ",
+            "丸善の書棚に並んだ豪華な西洋の画集"
+          ],
+          explanation:
+            "「酒を毎日飲んでいると宿酔に相当した時期がやって来る。ちょうどそれに似た重苦しさが〜」とあり、「それ」は直前の比喩である「宿酔に相当した時期」を指しています。"
+        },
+        {
+          id: "a04",
+          level: "advanced",
+          title: "檸檬",
+          author: "梶井基次郎",
+          aozoraUrl: "https://www.aozora.gr.jp/cards/000074/card424.html",
+          targetWord: "それ",
+          passageHtml:
+            "<ruby>私<rt>わたし</rt></ruby>は<ruby>丸善<rt>まるぜん</rt></ruby>の<ruby>棚<rt>たな</rt></ruby>から<ruby>色<rt>いろ</rt></ruby>とりどりの<ruby>画本<rt>がほん</rt></ruby>を<ruby>引<rt>ひ</rt></ruby>き<ruby>出<rt>だ</rt></ruby>して<ruby>不調和<rt>ふちょうわ</rt></ruby>に<ruby>積<rt>つ</rt></ruby>み<ruby>上<rt>あ</rt></ruby>げ、その<ruby>城<rt>しろ</rt></ruby>の<ruby>頂上<rt>ちょうじょう</rt></ruby>に<span class=\"antecedent\"><ruby>一個<rt>いっこ</rt></ruby>の<ruby>檸檬<rt>れもん</rt></ruby></span>をそっと<ruby>据<rt>す</rt></ruby>えた。すると<mark class=\"target-word\">それ</mark>は、まわりの<ruby>色彩<rt>しきさい</rt></ruby>を<ruby>一挙<rt>いっきょ</rt></ruby>に<ruby>吸<rt>す</rt></ruby>い<ruby>集<rt>あつ</rt></ruby>めたかのように、あざやかな<ruby>緊張<rt>きんちょう</rt></ruby>を<ruby>放<rt>はな</rt></ruby>ち<ruby>始<rt>はじ</rt></ruby>めた。",
+          question: "本文中の下線部「それ」は何を指していますか。",
+          hint: "画本を積み上げた城の頂上に置かれて、周囲の色彩を引き締めた主役は何でしょう。",
+          choices: [
+            "積み上げた画本の城の頂上に据えた一個の檸檬",
+            "棚から引き出された色とりどりの画本",
+            "不調和に積み上げられた画本の城全体",
+            "丸善の店内に漂っていた香水のにおい"
+          ],
+          explanation:
+            "画本を積み上げた城の頂上に「一個の檸檬をそっと据えた」結果、それが周囲の色彩を吸い集めて緊張感を放ったのです。したがって「それ」は「一個の檸檬」を指します。"
+        },
+        {
+          id: "a05",
+          level: "advanced",
+          title: "こころ",
+          author: "夏目漱石",
+          aozoraUrl: "https://www.aozora.gr.jp/cards/000148/card773.html",
+          targetWord: "その",
+          passageHtml:
+            "<ruby>鎌倉<rt>かまくら</rt></ruby>の<ruby>海岸<rt>かいがん</rt></ruby>で<ruby>私<rt>わたし</rt></ruby>が<ruby>始<rt>はじ</rt></ruby>めて<ruby>先生<rt>せんせい</rt></ruby>を<ruby>見<rt>み</rt></ruby>かけたとき、<ruby>先生<rt>せんせい</rt></ruby>は<span class=\"antecedent\"><ruby>西洋人<rt>せいようじん</rt></ruby>と<ruby>二人<rt>ふたり</rt></ruby>だけでいて、ほかの<ruby>海水浴客<rt>かいすいよくきゃく</rt></ruby>とは<ruby>交<rt>まじ</rt></ruby>わらずにいた</span>。<ruby>私<rt>わたし</rt></ruby>は<mark class=\"target-word\">その</mark><ruby>態度<rt>たいど</rt></ruby>に、どこか<ruby>人<rt>ひと</rt></ruby>を<ruby>寄<rt>よ</rt></ruby>せつけない<ruby>孤立<rt>こりつ</rt></ruby>した<ruby>空気<rt>くうき</rt></ruby>を<ruby>感<rt>かん</rt></ruby>じたのである。",
+          question: "本文中の「その態度」とは、先生のどのような態度を指していますか。",
+          hint: "「私」が孤立した空気を感じ取った、先生の海岸での振る舞いを直前から探しましょう。",
+          choices: [
+            "西洋人と二人だけでいて、ほかの海水浴客とは交わらない態度",
+            "鎌倉の海岸でほかの海水浴客と一緒に過ごしている態度",
+            "初めて見かけた「私」に対して孤立した空気を見せつける態度",
+            "友人からの手紙を受け取ってすぐ東京へ帰ろうとする態度"
+          ],
+          explanation:
+            "「その態度」は直前の「西洋人と二人だけでいて、ほかの海水浴客とは交わらずにいた」先生の振る舞いを指しています。"
+        },
+        {
+          id: "a06",
+          level: "advanced",
+          title: "こころ",
+          author: "夏目漱石",
+          aozoraUrl: "https://www.aozora.gr.jp/cards/000148/card773.html",
+          targetWord: "それ",
+          passageHtml:
+            "<ruby>先生<rt>せんせい</rt></ruby>は<ruby>私<rt>わたし</rt></ruby>を<ruby>見<rt>み</rt></ruby>つめて、「<span class=\"antecedent\"><ruby>恋<rt>こい</rt></ruby>は<ruby>罪悪<rt>ざいあく</rt></ruby>ですよ、よござんすか</span>」と<ruby>強<rt>つよ</rt></ruby>く<ruby>言<rt>い</rt></ruby>った。<ruby>私<rt>わたし</rt></ruby>はその<ruby>言葉<rt>ことば</rt></ruby>に<ruby>驚<rt>おどろ</rt></ruby>きながらも、<ruby>先生<rt>せんせい</rt></ruby>がなぜ<mark class=\"target-word\">それ</mark>ほどまで<ruby>真剣<rt>しんけん</rt></ruby>に<ruby>言<rt>い</rt></ruby>うのか、<ruby>当時<rt>とうじ</rt></ruby>はまだ<ruby>理解<rt>りかい</rt></ruby>できなかった。",
+          question: "本文中の下線部「それほどまで」は何を指していますか。",
+          hint: "先生が「私」を見つめて強く言い切った、並々ならぬ発言の内容に注目しましょう。",
+          choices: [
+            "「恋は罪悪ですよ、よござんすか」と念を押すほど強く断言すること",
+            "「私」がその言葉に驚いて言葉を失ったこと",
+            "「私」が先生の言葉を当時まだ理解できずにいたこと",
+            "雑司ヶ谷の墓地へ毎月欠かさず一人で通い続けること"
+          ],
+          explanation:
+            "先生は「恋は罪悪ですよ、よござんすか」と念を押すように強く言いました。「それほどまで」はその並々ならぬ強い言い方・断言の度合いを受けています。"
+        },
+        {
+          id: "a07",
+          level: "advanced",
+          title: "人間失格",
+          author: "太宰治",
+          aozoraUrl: "https://www.aozora.gr.jp/cards/000035/card301.html",
+          targetWord: "それ",
+          passageHtml:
+            "<ruby>自分<rt>じぶん</rt></ruby>は<ruby>人間<rt>にんげん</rt></ruby>を<ruby>極度<rt>きょくど</rt></ruby>に<ruby>恐<rt>おそ</rt></ruby>れていながら、どうしても<ruby>人間<rt>にんげん</rt></ruby>を<ruby>思<rt>おも</rt></ruby>い<ruby>切<rt>き</rt></ruby>ることができなかった。そこで<ruby>自分<rt>じぶん</rt></ruby>は、<span class=\"antecedent\"><ruby>道化<rt>どうけ</rt></ruby>という<ruby>一線<rt>いっせん</rt></ruby>によって<ruby>人々<rt>ひとびと</rt></ruby>を<ruby>笑<rt>わら</rt></ruby>わせる</span>ことを<ruby>思<rt>おも</rt></ruby>いついた。<mark class=\"target-word\">それ</mark>は、<ruby>自分<rt>じぶん</rt></ruby>の<ruby>人間<rt>にんげん</rt></ruby>に<ruby>対<rt>たい</rt></ruby>する<ruby>最後<rt>さいご</rt></ruby>の<ruby>求愛<rt>きゅうあい</rt></ruby>であった。",
+          question: "本文中の下線部「それ」は何を指していますか。",
+          hint: "主人公が「人間に対する最後の求愛」だったと振り返っている行動は何でしょう。",
+          choices: [
+            "道化という一線によって人々を笑わせること",
+            "人間を極度に恐れて身構えていたこと",
+            "どうしても人間を思い切ることができなかったこと",
+            "故郷を離れて都会の学校へ進学すること"
+          ],
+          explanation:
+            "直前に「道化という一線によって人々を笑わせることを思いついた」とあり、「それは〜最後の求愛であった」とまとめているため、「それ」は「道化を演じて人々を笑わせること」です。"
+        },
+        {
+          id: "a08",
+          level: "advanced",
+          title: "高瀬舟",
+          author: "森鷗外",
+          aozoraUrl: "https://www.aozora.gr.jp/cards/000129/card691.html",
+          targetWord: "そこ",
+          passageHtml:
+            "<ruby>人間<rt>にんげん</rt></ruby>は<ruby>金<rt>かね</rt></ruby>を持てばもっと<ruby>欲<rt>ほ</rt></ruby>しくなり、どこまで<ruby>行<rt>い</rt></ruby>っても<ruby>限<rt>かぎ</rt></ruby>りがない。<span class=\"antecedent\">「これで<ruby>足<rt>た</rt></ruby>りた」と<ruby>心<rt>こころ</rt></ruby>から<ruby>満足<rt>まんぞく</rt></ruby>できる<ruby>境目<rt>さかいめ</rt></ruby></span>を<ruby>知<rt>し</rt></ruby>っている<ruby>者<rt>もの</rt></ruby>はめったにいない。だが<ruby>喜助<rt>きすけ</rt></ruby>は、たった<ruby>二百文<rt>にひゃくもん</rt></ruby>の<ruby>銭<rt>ぜに</rt></ruby>で<mark class=\"target-word\">そこ</mark>に<ruby>到達<rt>とうたつ</rt></ruby>していたのであった。",
+          question: "本文中の下線部「そこ」は何を指していますか。",
+          hint: "喜助がたった二百文のお金で到達していた精神的な境地を探しましょう。",
+          choices: [
+            "「これで足りた」と心から満足できる境目（知足の境地）",
+            "どこまで行っても限りがない欲望の状態",
+            "喜助が受け取ったたった二百文の銭",
+            "遠島の船が最後に到着する大阪の港"
+          ],
+          explanation:
+            "直前の「『これで足りた』と心から満足できる境目」を受けて、「喜助はたった二百文の銭でそこに到達していた」と述べられています。抽象的な境地を指す「そこ」の用法です。"
+        },
+        {
+          id: "a09",
+          level: "advanced",
+          title: "羅生門",
+          author: "芥川龍之介",
+          aozoraUrl: "https://www.aozora.gr.jp/cards/000879/card127.html",
+          targetWord: "それ",
+          passageHtml:
+            "<ruby>老婆<rt>ろうば</rt></ruby>は、「<span class=\"antecedent\"><ruby>飢<rt>う</rt></ruby>え<ruby>死<rt>じ</rt></ruby>にをしないために<ruby>悪<rt>わる</rt></ruby>いことをするのは、<ruby>仕方<rt>しかた</rt></ruby>のないことであり<ruby>許<rt>ゆる</rt></ruby>されるはずだ</span>」と<ruby>主張<rt>しゅちょう</rt></ruby>した。<ruby>下人<rt>げにん</rt></ruby>は<ruby>老婆<rt>ろうば</rt></ruby>の<ruby>話<rt>はなし</rt></ruby>を<ruby>聞<rt>き</rt></ruby>き<ruby>終<rt>お</rt></ruby>わると、<ruby>皮肉<rt>ひにく</rt></ruby>な<ruby>笑<rt>え</rt></ruby>みを<ruby>浮<rt>う</rt></ruby>べて、「では、<mark class=\"target-word\">それ</mark>ならおれが<ruby>引剥<rt>ひきはぎ</rt></ruby>をしようと<ruby>恨<rt>うら</rt></ruby>むまいな」と<ruby>言<rt>い</rt></ruby>い<ruby>放<rt>はな</rt></ruby>った。",
+          question: "本文中の下線部「それ」は何を指していますか。",
+          hint: "下人が老婆自身の言い分を逆手に取って突きつけた理屈は何でしょう。",
+          choices: [
+            "飢え死にしないために悪いことをするのは仕方がなく許されるという老婆の主張",
+            "老婆の話を聞き終わった下人が浮かべた皮肉な笑み",
+            "下人がこれから老婆に対して行おうとしている引剥",
+            "死んだ女が生前に蛇を干魚だと偽って売っていたという事実"
+          ],
+          explanation:
+            "下人は老婆が語った「飢え死にしないためなら悪事も仕方がなく許される」という論理を「それなら」と受け、自分も生きるために老婆の着物を剥ぎ取ることを正当化しました。"
+        },
+        {
+          id: "a10",
+          level: "advanced",
+          title: "山月記",
+          author: "中島敦",
+          aozoraUrl: "https://www.aozora.gr.jp/cards/000119/card624.html",
+          targetWord: "それ",
+          passageHtml:
+            "<ruby>叢<rt>くさむら</rt></ruby>の<ruby>中<rt>なか</rt></ruby>の<ruby>李徴<rt>りちょう</rt></ruby>は、<ruby>昔<rt>むかし</rt></ruby><ruby>作<rt>つく</rt></ruby>った<ruby>詩<rt>し</rt></ruby>のうち<span class=\"antecedent\"><ruby>今<rt>いま</rt></ruby>も<ruby>暗誦<rt>あんしょう</rt></ruby>している<ruby>三十篇<rt>さんじゅっぺん</rt></ruby>ばかりの<ruby>詩<rt>し</rt></ruby></span>を<ruby>朗々<rt>ろうろう</rt></ruby>と<ruby>詠<rt>えい</rt></ruby>じ、<ruby>袁傪<rt>えんさん</rt></ruby>に<ruby>書<rt>か</rt></ruby>き<ruby>留<rt>と</rt></ruby>めてくれるよう<ruby>頼<rt>たの</rt></ruby>んだ。<ruby>袁傪<rt>えんさん</rt></ruby>は<ruby>部下<rt>ぶか</rt></ruby>に<ruby>筆<rt>ふで</rt></ruby>を<ruby>執<rt>と</rt></ruby>らせ、一<ruby>字<rt>じ</rt></ruby>も<ruby>漏<rt>も</rt></ruby>らさず<mark class=\"target-word\">それ</mark>を<ruby>記録<rt>きろく</rt></ruby>させた。",
+          question: "本文中の下線部「それ」は何を指していますか。",
+          hint: "袁傪が部下に筆を執らせて一字も漏らさず書き留めさせたものは何でしょう。",
+          choices: [
+            "李徴が今も暗誦して朗々と詠じた三十篇ばかりの詩",
+            "昔李徴が作った詩のすべてに関する思い出話",
+            "叢の中から袁傪に書き留めるよう頼んだ願い事そのもの",
+            "残された李徴の妻子にあてた遺言の手紙"
+          ],
+          explanation:
+            "直前に「今も暗誦している三十篇ばかりの詩を朗々と詠じ、袁傪に書き留めてくれるよう頼んだ」とあります。袁傪が部下に記録させた「それ」はその三十篇ばかりの詩です。"
+        }
+      ];
+
+      /* =====================================================================
+         2. 青空文庫 実作品カタログ（AI無限生成時にGitHub公式ミラーから本文取得）
+         ===================================================================== */
+      const AOZORA_CATALOG = [
+        { id: "gon", level: "beginner", author: "新美南吉", title: "ごん狐", path: "cards/000121/files/628_14895.html", cardUrl: "https://www.aozora.gr.jp/cards/000121/card628.html" },
+        { id: "tebukuro", level: "beginner", author: "新美南吉", title: "手袋を買いに", path: "cards/000121/files/637_13341.html", cardUrl: "https://www.aozora.gr.jp/cards/000121/card637.html" },
+        { id: "chumon", level: "beginner", author: "宮沢賢治", title: "注文の多い料理店", path: "cards/000081/files/43754_17659.html", cardUrl: "https://www.aozora.gr.jp/cards/000081/card43754.html" },
+        { id: "gauche", level: "beginner", author: "宮沢賢治", title: "セロ弾きのゴーシュ", path: "cards/000081/files/470_15407.html", cardUrl: "https://www.aozora.gr.jp/cards/000081/card470.html" },
+        { id: "kumo", level: "beginner", author: "芥川龍之介", title: "蜘蛛の糸", path: "cards/000879/files/92_14545.html", cardUrl: "https://www.aozora.gr.jp/cards/000879/card92.html" },
+        { id: "toshishun", level: "beginner", author: "芥川龍之介", title: "杜子春", path: "cards/000879/files/170_15144.html", cardUrl: "https://www.aozora.gr.jp/cards/000879/card170.html" },
+        { id: "melos", level: "intermediate", author: "太宰治", title: "走れメロス", path: "cards/000035/files/1567_14913.html", cardUrl: "https://www.aozora.gr.jp/cards/000035/card1567.html" },
+        { id: "botchan", level: "intermediate", author: "夏目漱石", title: "坊っちゃん", path: "cards/000148/files/752_14964.html", cardUrl: "https://www.aozora.gr.jp/cards/000148/card752.html" },
+        { id: "rashomon", level: "intermediate", author: "芥川龍之介", title: "羅生門", path: "cards/000879/files/127_15260.html", cardUrl: "https://www.aozora.gr.jp/cards/000879/card127.html" },
+        { id: "hana", level: "intermediate", author: "芥川龍之介", title: "鼻", path: "cards/000879/files/42_15228.html", cardUrl: "https://www.aozora.gr.jp/cards/000879/card42.html" },
+        { id: "ginga", level: "intermediate", author: "宮沢賢治", title: "銀河鉄道の夜", path: "cards/000081/files/456_15050.html", cardUrl: "https://www.aozora.gr.jp/cards/000081/card456.html" },
+        { id: "takase", level: "intermediate", author: "森鷗外", title: "高瀬舟", path: "cards/000129/files/691_15352.html", cardUrl: "https://www.aozora.gr.jp/cards/000129/card691.html" },
+        { id: "sangetsuki", level: "advanced", author: "中島敦", title: "山月記", path: "cards/000119/files/624_14544.html", cardUrl: "https://www.aozora.gr.jp/cards/000119/card624.html" },
+        { id: "lemon", level: "advanced", author: "梶井基次郎", title: "檸檬", path: "cards/000074/files/424_19826.html", cardUrl: "https://www.aozora.gr.jp/cards/000074/card424.html" },
+        { id: "kokoro", level: "advanced", author: "夏目漱石", title: "こころ", path: "cards/000148/files/773_14560.html", cardUrl: "https://www.aozora.gr.jp/cards/000148/card773.html" },
+        { id: "neko", level: "advanced", author: "夏目漱石", title: "吾輩は猫である", path: "cards/000148/files/789_14547.html", cardUrl: "https://www.aozora.gr.jp/cards/000148/card789.html" },
+        { id: "ningen", level: "advanced", author: "太宰治", title: "人間失格", path: "cards/000035/files/301_14912.html", cardUrl: "https://www.aozora.gr.jp/cards/000035/card301.html" }
+      ];
+
+      /* =====================================================================
+         3. アプリ状態と永続化管理（localStorage）
+         ===================================================================== */
+      const STORAGE_KEYS = {
+        state: "aozora_shijigo_state_v1",
+        apiKey: "aozora_shijigo_gemini_key_v1"
+      };
+
+      const LEVEL_LABELS = {
+        beginner: "初級",
+        intermediate: "中級",
+        advanced: "上級"
+      };
+
+      // セッション内の青空文庫本文キャッシュ（同一作品からの再生成を高速化）
+      const workParagraphCache = new Map();
+
+      const state = {
+        levelFilter: "all",       // 'all' | 'beginner' | 'intermediate' | 'advanced' | 'wrong'
+        showRuby: true,
+        largeFont: false,
+        seenIds: [],              // 出題済み内蔵問題ID
+        wrongIds: [],             // 間違えた内蔵問題ID（復習用）
+        usedExcerptHashes: [],    // AI生成で使用済みの引用ハッシュ
+        stats: {
+          solved: 0,
+          correct: 0,
+          streak: 0
+        },
+        aiAutoMode: false,
+        aiModel: "gemini-2.5-flash",
+        aiSelectedWork: "random",
+        apiKeyMemory: "",         // 未保存選択時のメモリ保持キー
+        currentQuestion: null,    // 現在表示中の問題オブジェクト
+        currentShuffledChoices: [],
+        currentCorrectIndex: 0,
+        isAnswered: false,
+        isLoading: false
+      };
+
+      /* =====================================================================
+         4. DOM参照
+         ===================================================================== */
+      const el = {
+        btnRubyToggle: document.getElementById("btnRubyToggle"),
+        btnFontToggle: document.getElementById("btnFontToggle"),
+        btnAiModal: document.getElementById("btnAiModal"),
+        levelTabs: Array.from(document.querySelectorAll(".level-tab")),
+        wrongCountBadge: document.getElementById("wrongCountBadge"),
+        statSolved: document.getElementById("statSolved"),
+        statAccuracy: document.getElementById("statAccuracy"),
+        statStreak: document.getElementById("statStreak"),
+        statusBanner: document.getElementById("statusBanner"),
+        statusBannerText: document.getElementById("statusBannerText"),
+        statusBannerClose: document.getElementById("statusBannerClose"),
+        quizCard: document.getElementById("quizCard"),
+        loadingOverlay: document.getElementById("loadingOverlay"),
+        loadingMessage: document.getElementById("loadingMessage"),
+        loadingSubMessage: document.getElementById("loadingSubMessage"),
+        completePanel: document.getElementById("completePanel"),
+        completeTitle: document.getElementById("completeTitle"),
+        completeDesc: document.getElementById("completeDesc"),
+        btnResetCategory: document.getElementById("btnResetCategory"),
+        btnOpenAiFromComplete: document.getElementById("btnOpenAiFromComplete"),
+        quizBody: document.getElementById("quizBody"),
+        badgeLevel: document.getElementById("badgeLevel"),
+        badgeMode: document.getElementById("badgeMode"),
+        badgeRemaining: document.getElementById("badgeRemaining"),
+        workAuthor: document.getElementById("workAuthor"),
+        workTitle: document.getElementById("workTitle"),
+        workLink: document.getElementById("workLink"),
+        targetWordChip: document.getElementById("targetWordChip"),
+        passageBody: document.getElementById("passageBody"),
+        questionText: document.getElementById("questionText"),
+        btnHint: document.getElementById("btnHint"),
+        hintBox: document.getElementById("hintBox"),
+        choicesList: document.getElementById("choicesList"),
+        feedbackPanel: document.getElementById("feedbackPanel"),
+        feedbackTitle: document.getElementById("feedbackTitle"),
+        feedbackExplanation: document.getElementById("feedbackExplanation"),
+        btnSkip: document.getElementById("btnSkip"),
+        btnNext: document.getElementById("btnNext"),
+        // モーダル要素
+        aiModalBackdrop: document.getElementById("aiModalBackdrop"),
+        btnCloseModal: document.getElementById("btnCloseModal"),
+        modalTabs: Array.from(document.querySelectorAll(".modal-tab")),
+        paneAuto: document.getElementById("paneAuto"),
+        paneCustom: document.getElementById("paneCustom"),
+        inputApiKey: document.getElementById("inputApiKey"),
+        chkSaveKey: document.getElementById("chkSaveKey"),
+        selectModel: document.getElementById("selectModel"),
+        selectWork: document.getElementById("selectWork"),
+        chkAiAutoMode: document.getElementById("chkAiAutoMode"),
+        btnDisableAi: document.getElementById("btnDisableAi"),
+        btnGenerateAiNow: document.getElementById("btnGenerateAiNow"),
+        inputCustomTitle: document.getElementById("inputCustomTitle"),
+        inputCustomText: document.getElementById("inputCustomText"),
+        btnGenerateCustom: document.getElementById("btnGenerateCustom")
+      };
+
+      /* =====================================================================
+         5. ユーティリティ関数
+         ===================================================================== */
+      function loadSavedState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEYS.state);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed.seenIds)) state.seenIds = parsed.seenIds;
+            if (Array.isArray(parsed.wrongIds)) state.wrongIds = parsed.wrongIds;
+            if (Array.isArray(parsed.usedExcerptHashes)) state.usedExcerptHashes = parsed.usedExcerptHashes.slice(-200);
+            if (typeof parsed.showRuby === "boolean") state.showRuby = parsed.showRuby;
+            if (typeof parsed.largeFont === "boolean") state.largeFont = parsed.largeFont;
+            if (typeof parsed.aiAutoMode === "boolean") state.aiAutoMode = parsed.aiAutoMode;
+            if (typeof parsed.aiModel === "string") state.aiModel = parsed.aiModel;
+            if (parsed.stats) {
+              state.stats.solved = Number(parsed.stats.solved) || 0;
+              state.stats.correct = Number(parsed.stats.correct) || 0;
+              state.stats.streak = Number(parsed.stats.streak) || 0;
+            }
+          }
+          const savedKey = localStorage.getItem(STORAGE_KEYS.apiKey);
+          if (savedKey) {
+            state.apiKeyMemory = savedKey;
+            el.inputApiKey.value = savedKey;
+            el.chkSaveKey.checked = true;
+          }
+        } catch (err) {
+          console.warn("状態読み込みスキップ:", err);
+        }
+      }
+
+      function saveState() {
+        try {
+          const payload = {
+            seenIds: state.seenIds,
+            wrongIds: state.wrongIds,
+            usedExcerptHashes: state.usedExcerptHashes.slice(-200),
+            showRuby: state.showRuby,
+            largeFont: state.largeFont,
+            aiAutoMode: state.aiAutoMode,
+            aiModel: state.aiModel,
+            stats: state.stats
+          };
+          localStorage.setItem(STORAGE_KEYS.state, JSON.stringify(payload));
+        } catch (err) {
+          console.warn("状態保存失敗:", err);
+        }
+      }
+
+      function getActiveApiKey() {
+        return (el.inputApiKey.value || state.apiKeyMemory || "").trim();
+      }
+
+      function syncApiKeyStorage() {
+        const key = el.inputApiKey.value.trim();
+        state.apiKeyMemory = key;
+        try {
+          if (el.chkSaveKey.checked && key) {
+            localStorage.setItem(STORAGE_KEYS.apiKey, key);
+          } else {
+            localStorage.removeItem(STORAGE_KEYS.apiKey);
+          }
+        } catch (err) {
+          console.warn("APIキー保存エラー:", err);
+        }
+        updateAiButtonAppearance();
+      }
+
+      function shuffleArray(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = copy[i];
+          copy[i] = copy[j];
+          copy[j] = tmp;
+        }
+        return copy;
+      }
+
+      function simpleHash(str) {
+        let hash = 0;
+        for (let i = 0; i < str.length; i++) {
+          hash = ((hash << 5) - hash) + str.charCodeAt(i);
+          hash |= 0;
+        }
+        return "h_" + Math.abs(hash).toString(36);
+      }
+
+      // 安全なHTMLサニタイズ（ruby / rt / rp / mark / span / br のみ許可）
+      function sanitizePassageHtml(rawHtml) {
+        const parser = new DOMParser();
+        const doc = parser.parseFromString("<div>" + rawHtml + "</div>", "text/html");
+        const allowedTags = new Set(["RUBY", "RT", "RP", "MARK", "SPAN", "BR", "EM"]);
+
+        function cleanNode(node) {
+          if (node.nodeType === Node.TEXT_NODE) {
+            return document.createTextNode(node.textContent || "");
+          }
+          if (node.nodeType !== Node.ELEMENT_NODE) {
+            return document.createTextNode("");
+          }
+          const tag = node.tagName.toUpperCase();
+          if (!allowedTags.has(tag)) {
+            const frag = document.createDocumentFragment();
+            Array.from(node.childNodes).forEach((child) => frag.appendChild(cleanNode(child)));
+            return frag;
+          }
+          const cleanEl = document.createElement(tag.toLowerCase());
+          if (tag === "MARK" && node.classList.contains("target-word")) {
+            cleanEl.className = "target-word";
+          } else if (tag === "MARK") {
+            cleanEl.className = "target-word";
+          } else if (tag === "SPAN" && node.classList.contains("antecedent")) {
+            cleanEl.className = "antecedent";
+          }
+          Array.from(node.childNodes).forEach((child) => cleanEl.appendChild(cleanNode(child)));
+          return cleanEl;
+        }
+
+        const wrapper = document.createElement("div");
+        const root = doc.body.firstElementChild;
+        if (root) {
+          Array.from(root.childNodes).forEach((child) => wrapper.appendChild(cleanNode(child)));
+        }
+        return wrapper.innerHTML;
+      }
+
+      function showBanner(type, text) {
+        el.statusBanner.className = "status-banner visible " + type;
+        el.statusBannerText.textContent = text;
+      }
+
+      function hideBanner() {
+        el.statusBanner.className = "status-banner";
+      }
+
+      /* =====================================================================
+         6. UI更新ヘルパー
+         ===================================================================== */
+      function applyDisplayPrefs() {
+        document.body.classList.toggle("hide-ruby", !state.showRuby);
+        el.btnRubyToggle.classList.toggle("active", state.showRuby);
+        el.btnRubyToggle.setAttribute("aria-pressed", String(state.showRuby));
+        el.btnRubyToggle.textContent = state.showRuby ? "ふりがな：表示" : "ふりがな：非表示";
+
+        document.body.classList.toggle("font-large", state.largeFont);
+        el.btnFontToggle.classList.toggle("active", state.largeFont);
+        el.btnFontToggle.setAttribute("aria-pressed", String(state.largeFont));
+        el.btnFontToggle.textContent = state.largeFont ? "文字：大きめ" : "文字：標準";
+      }
+
+      function updateAiButtonAppearance() {
+        const hasKey = Boolean(getActiveApiKey());
+        el.btnAiModal.classList.remove("ai-ready", "ai-active");
+        if (state.aiAutoMode && hasKey) {
+          el.btnAiModal.classList.add("ai-active");
+          el.btnAiModal.textContent = "✦ AI無限生成：ON";
+        } else if (hasKey) {
+          el.btnAiModal.classList.add("ai-ready");
+          el.btnAiModal.textContent = "✦ AI無限生成（設定済）";
+        } else {
+          el.btnAiModal.textContent = "✦ AI無限生成";
+        }
+      }
+
+      function updateStatsUi() {
+        el.statSolved.textContent = String(state.stats.solved);
+        if (state.stats.solved > 0) {
+          const pct = Math.round((state.stats.correct / state.stats.solved) * 100);
+          el.statAccuracy.textContent = pct + "%";
+        } else {
+          el.statAccuracy.textContent = "-";
+        }
+        el.statStreak.textContent = String(state.stats.streak);
+        el.wrongCountBadge.textContent = String(state.wrongIds.length);
+      }
+
+      function setLoading(isLoading, message, subMessage) {
+        state.isLoading = isLoading;
+        el.loadingOverlay.classList.toggle("visible", isLoading);
+        if (message) el.loadingMessage.textContent = message;
+        if (subMessage) el.loadingSubMessage.textContent = subMessage;
+        if (isLoading) {
+          el.quizBody.style.display = "none";
+          el.completePanel.classList.remove("visible");
+        }
+      }
+
+      /* =====================================================================
+         7. 内蔵問題プールからの未出題優先ランダム抽出
+         ===================================================================== */
+      function getFilteredBuiltinPool() {
+        if (state.levelFilter === "wrong") {
+          return BUILTIN_QUESTIONS.filter((q) => state.wrongIds.includes(q.id));
+        }
+        if (state.levelFilter === "all") {
+          return BUILTIN_QUESTIONS;
+        }
+        return BUILTIN_QUESTIONS.filter((q) => q.level === state.levelFilter);
+      }
+
+      function pickNextBuiltinQuestion(excludeId) {
+        const pool = getFilteredBuiltinPool();
+        if (pool.length === 0) {
+          return { question: null, remainingCount: 0, totalCount: 0 };
+        }
+
+        // 復習モードでは間違えた問題全体からランダムに選ぶ
+        if (state.levelFilter === "wrong") {
+          let candidates = pool.filter((q) => q.id !== excludeId);
+          if (candidates.length === 0) candidates = pool;
+          const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+          return { question: chosen, remainingCount: pool.length, totalCount: pool.length };
+        }
+
+        // 通常モード：未出題の問題を最優先してランダム抽出
+        let unseen = pool.filter((q) => !state.seenIds.includes(q.id) && q.id !== excludeId);
+        if (unseen.length === 0) {
+          // 現在表示中を除いたら0件だが、未出題自体はまだ1件ある場合
+          unseen = pool.filter((q) => !state.seenIds.includes(q.id));
+        }
+        if (unseen.length === 0) {
+          return { question: null, remainingCount: 0, totalCount: pool.length };
+        }
+        const chosen = unseen[Math.floor(Math.random() * unseen.length)];
+        return { question: chosen, remainingCount: unseen.length, totalCount: pool.length };
+      }
+
+      /* =====================================================================
+         8. 問題描画・採点ロジック
+         ===================================================================== */
+      function renderQuestion(q, metaInfo) {
+        state.currentQuestion = q;
+        state.isAnswered = false;
+        setLoading(false);
+        el.completePanel.classList.remove("visible");
+        el.quizBody.style.display = "block";
+        el.quizCard.classList.remove("answered");
+
+        // 難易度バッジ
+        const lvl = q.level || "intermediate";
+        el.badgeLevel.className = "badge badge-" + lvl;
+        el.badgeLevel.textContent = LEVEL_LABELS[lvl] || "中級";
+
+        // モード・残数バッジ
+        if (q.isAiGenerated) {
+          el.badgeMode.className = "badge badge-ai";
+          el.badgeMode.textContent = "✦ AI新規生成";
+          el.badgeRemaining.textContent = "青空文庫から毎回新規作成";
+        } else {
+          el.badgeMode.className = "badge badge-source";
+          el.badgeMode.textContent = state.levelFilter === "wrong" ? "苦手復習" : "内蔵厳選";
+          if (metaInfo) {
+            el.badgeRemaining.textContent =
+              state.levelFilter === "wrong"
+                ? "復習対象 " + metaInfo.totalCount + " 問"
+                : "未出題 残り " + metaInfo.remainingCount + " / " + metaInfo.totalCount + " 問";
+          }
+        }
+
+        // 出典情報
+        el.workAuthor.textContent = q.author || "青空文庫収録";
+        el.workTitle.textContent = q.title || "引用作品";
+        el.workLink.href = q.aozoraUrl || "https://www.aozora.gr.jp/";
+
+        // 本文描画
+        el.targetWordChip.textContent = "対象の指示語：「" + (q.targetWord || "下線部") + "」";
+        el.passageBody.innerHTML = sanitizePassageHtml(q.passageHtml);
+
+        // 設問・ヒント
+        el.questionText.textContent = q.question;
+        el.hintBox.textContent = q.hint || "指示語の直前の文脈を中心に、何を指しているか確認してみましょう。";
+        el.hintBox.classList.remove("visible");
+        el.btnHint.style.display = "inline-flex";
+
+        // 選択肢を毎回シャッフルして描画
+        const indexedChoices = q.choices.map((text, idx) => ({
+          text: text,
+          isCorrect: idx === (typeof q.answerIndex === "number" ? q.answerIndex : 0)
+        }));
+        const shuffled = shuffleArray(indexedChoices);
+        state.currentShuffledChoices = shuffled;
+        state.currentCorrectIndex = shuffled.findIndex((item) => item.isCorrect);
+
+        el.choicesList.innerHTML = "";
+        const labels = ["1", "2", "3", "4"];
+        shuffled.forEach((choice, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "choice-btn";
+          btn.dataset.index = String(idx);
+
+          const numSpan = document.createElement("span");
+          numSpan.className = "choice-num";
+          numSpan.textContent = labels[idx] || String(idx + 1);
+
+          const textSpan = document.createElement("span");
+          textSpan.className = "choice-text";
+          textSpan.textContent = choice.text;
+
+          btn.appendChild(numSpan);
+          btn.appendChild(textSpan);
+          btn.addEventListener("click", () => handleAnswer(idx));
+          el.choicesList.appendChild(btn);
+        });
+
+        // 解説パネルを隠す
+        el.feedbackPanel.className = "feedback-panel";
+        el.btnNext.textContent = state.aiAutoMode && getActiveApiKey() ? "✦ 次のAI問題を生成 →" : "次の新しい問題へ →";
+      }
+
+      function handleAnswer(selectedIndex) {
+        if (state.isAnswered || !state.currentQuestion) return;
+        state.isAnswered = true;
+        el.quizCard.classList.add("answered");
+        el.btnHint.style.display = "none";
+
+        const isCorrect = selectedIndex === state.currentCorrectIndex;
+        const buttons = Array.from(el.choicesList.querySelectorAll(".choice-btn"));
+
+        buttons.forEach((btn, idx) => {
+          btn.disabled = true;
+          if (idx === state.currentCorrectIndex) {
+            btn.classList.add("is-correct");
+          } else if (idx === selectedIndex && !isCorrect) {
+            btn.classList.add("is-wrong");
+          } else {
+            btn.classList.add("is-dimmed");
+          }
+        });
+
+        // 成績・出題履歴を更新
+        state.stats.solved += 1;
+        if (isCorrect) {
+          state.stats.correct += 1;
+          state.stats.streak += 1;
+        } else {
+          state.stats.streak = 0;
+        }
+
+        const q = state.currentQuestion;
+        if (!q.isAiGenerated && q.id) {
+          if (!state.seenIds.includes(q.id)) {
+            state.seenIds.push(q.id);
+          }
+          if (isCorrect) {
+            state.wrongIds = state.wrongIds.filter((id) => id !== q.id);
+          } else if (!state.wrongIds.includes(q.id)) {
+            state.wrongIds.push(q.id);
+          }
+        }
+
+        saveState();
+        updateStatsUi();
+
+        // 解説パネル表示
+        el.feedbackPanel.className = "feedback-panel visible " + (isCorrect ? "correct" : "wrong");
+        el.feedbackTitle.textContent = isCorrect
+          ? "○ 正解！ 見事に指示内容を読み取れました。"
+          : "× 惜しい！ 正解は「" + (state.currentCorrectIndex + 1) + "」です。";
+        el.feedbackExplanation.textContent = q.explanation;
+
+        // 残数バッジを更新
+        if (!q.isAiGenerated) {
+          const pool = getFilteredBuiltinPool();
+          if (state.levelFilter === "wrong") {
+            el.badgeRemaining.textContent = "復習対象 " + pool.length + " 問";
+          } else {
+            const unseenCount = pool.filter((item) => !state.seenIds.includes(item.id)).length;
+            el.badgeRemaining.textContent = "未出題 残り " + unseenCount + " / " + pool.length + " 問";
+          }
+        }
+      }
+
+      function showCompleteScreen() {
+        setLoading(false);
+        el.quizBody.style.display = "none";
+        el.completePanel.classList.add("visible");
+
+        if (state.levelFilter === "wrong") {
+          el.completeTitle.textContent = "復習する問題はありません！";
+          el.completeDesc.textContent = "間違えた問題をすべて克服したか、まだ間違いがありません。別の難易度で新しい問題に挑戦しましょう。";
+          el.btnResetCategory.textContent = "「すべて」の問題に戻る";
+        } else {
+          const label = state.levelFilter === "all" ? "すべて" : LEVEL_LABELS[state.levelFilter];
+          el.completeTitle.textContent = "「" + label + "」の内蔵問題を全問制覇しました！";
+          el.completeDesc.textContent = "履歴をリセットしてシャッフル再挑戦するか、AI無限生成で青空文庫のまだ見ぬ一節から新しい問題を作れます。";
+          el.btnResetCategory.textContent = "この区分の履歴をリセットして再挑戦";
+        }
+      }
+
+      /* =====================================================================
+         9. 青空文庫 実本文の取得＆Gemini APIによる無限問題生成
+         ===================================================================== */
+      async function fetchAozoraWorkParagraphs(work) {
+        if (workParagraphCache.has(work.id)) {
+          return workParagraphCache.get(work.id);
+        }
+        const url = "https://raw.githubusercontent.com/aozorabunko/aozorabunko/master/" + work.path;
+        const res = await fetch(url);
+        if (!res.ok) {
+          throw new Error("青空文庫本文の取得に失敗しました (HTTP " + res.status + ")");
+        }
+        const buffer = await res.arrayBuffer();
+        let htmlText;
+        try {
+          htmlText = new TextDecoder("shift_jis").decode(buffer);
+        } catch (e) {
+          htmlText = new TextDecoder("utf-8").decode(buffer);
+        }
+
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(htmlText, "text/html");
+        const mainText = doc.querySelector(".main_text");
+        if (!mainText) {
+          throw new Error("作品本文(.main_text)を解析できませんでした。");
+        }
+
+        // 注記（［＃...］）や外字画像などを整理しつつ、ルビ付きHTML段落を抽出
+        mainText.querySelectorAll(".notes, .jisage_1, .jisage_2, img").forEach((n) => {
+          if (n.classList.contains("notes")) n.remove();
+        });
+
+        // <br> 区切りで段落配列を構築
+        const rawBlocks = mainText.innerHTML
+          .split(/<br\s*\/?>/i)
+          .map((block) => block.trim())
+          .filter((block) => block.length > 0);
+
+        const paragraphs = [];
+        for (const block of rawBlocks) {
+          const temp = document.createElement("div");
+          temp.innerHTML = block;
+          // プレーンテキスト（ルビを除く）の長さを計算
+          const clone = temp.cloneNode(true);
+          clone.querySelectorAll("rt, rp").forEach((n) => n.remove());
+          const plain = (clone.textContent || "").replace(/\s+/g, " ").trim();
+          if (plain.length >= 25) {
+            paragraphs.push({
+              html: sanitizePassageHtml(temp.innerHTML),
+              plain: plain
+            });
+          }
+        }
+
+        workParagraphCache.set(work.id, paragraphs);
+        return paragraphs;
+      }
+
+      // 指示語を含む未出題の抜粋（150〜420文字程度）をランダム抽出
+      function pickFreshExcerpt(paragraphs) {
+        const shijigoRegex = /(それ|これ|あれ|その|この|あの|そこ|ここ|あそこ|そう|こう|そんな|こんな|あんな)/;
+        const candidates = [];
+
+        for (let i = 0; i < paragraphs.length; i++) {
+          let combinedPlain = paragraphs[i].plain;
+          let combinedHtml = paragraphs[i].html;
+          let endIdx = i;
+
+          while (combinedPlain.length < 180 && endIdx + 1 < paragraphs.length) {
+            endIdx += 1;
+            combinedPlain += "\n" + paragraphs[endIdx].plain;
+            combinedHtml += "<br>" + paragraphs[endIdx].html;
+          }
+
+          if (combinedPlain.length >= 110 && combinedPlain.length <= 520 && shijigoRegex.test(combinedPlain)) {
+            const hash = simpleHash(combinedPlain.slice(0, 140));
+            candidates.push({
+              plain: combinedPlain,
+              html: combinedHtml,
+              hash: hash,
+              used: state.usedExcerptHashes.includes(hash)
+            });
+          }
+        }
+
+        if (candidates.length === 0) {
+          throw new Error("この作品から指示語を含む適切な長さの抜粋を見つけられませんでした。");
+        }
+
+        const fresh = candidates.filter((c) => !c.used);
+        const pool = fresh.length > 0 ? fresh : candidates;
+        return pool[Math.floor(Math.random() * pool.length)];
+      }
+
+      async function callGeminiForQuestion({ author, title, cardUrl, level, excerptHtml, excerptPlain }) {
+        const apiKey = getActiveApiKey();
+        if (!apiKey) {
+          throw new Error("Gemini APIキーが設定されていません。");
+        }
+
+        const model = el.selectModel.value || state.aiModel || "gemini-2.5-flash";
+        const endpoint =
+          "https://generativelanguage.googleapis.com/v1beta/models/" +
+          encodeURIComponent(model) +
+          ":generateContent?key=" +
+          encodeURIComponent(apiKey);
+
+        const prompt = [
+          "あなたは日本の国語科の熟練した作問者です。",
+          "以下の青空文庫（または提供された日本語文学）の抜粋から、指示語（これ・それ・あれ・この・その・あの・そこ・そう・こんな 等）が指す内容を問う4択問題を1問作成してください。",
+          "",
+          "【厳守ルール】",
+          "1. 原文の文章を改変せず、そのまま正確に引用してください（ただし読みやすさのため難読漢字に <ruby>漢字<rt>かんじ</rt></ruby> を付けてよい）。",
+          "2. 抜粋の中にある明確な指示語を1つ選び、その1か所だけを <mark class=\"target-word\">指示語</mark> で囲ってください。",
+          "3. その指示語が指している本文中の手がかり部分（指示内容）を <span class=\"antecedent\">...</span> で囲ってください。",
+          "4. 選択肢は4つ作成し、正解は1つだけ明確に定まるようにしてください。4つの選択肢のうち【3つ（正解1つ＋紛らわしい誤答2つ）】は必ず引用本文中に実際に登場する語句・人物・出来事をもとに作り、残り【1つ】だけを本文に出てこない誤答にしてください。",
+          "5. すべて自然な日本語で出力し、解説では「なぜその答えになるのか」を分かりやすく説明してください。",
+          "",
+          "【作品情報】",
+          "著者: " + (author || "不明"),
+          "作品名: " + (title || "提供テキスト"),
+          "",
+          "【引用原文（ルビ付きHTMLまたはプレーンテキスト）】",
+          excerptHtml || excerptPlain
+        ].join("\n");
+
+        const requestBody = {
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: {
+            responseMimeType: "application/json",
+            responseSchema: {
+              type: "OBJECT",
+              properties: {
+                level: { type: "STRING", enum: ["beginner", "intermediate", "advanced"] },
+                targetWord: { type: "STRING" },
+                passageHtml: { type: "STRING" },
+                question: { type: "STRING" },
+                hint: { type: "STRING" },
+                choices: {
+                  type: "ARRAY",
+                  items: { type: "STRING" }
+                },
+                answerIndex: { type: "INTEGER" },
+                explanation: { type: "STRING" }
+              },
+              required: [
+                "level",
+                "targetWord",
+                "passageHtml",
+                "question",
+                "hint",
+                "choices",
+                "answerIndex",
+                "explanation"
+              ]
+            }
+          }
+        };
+
+        const response = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(requestBody)
+        });
+
+        if (!response.ok) {
+          let detail = "";
+          try {
+            const errJson = await response.json();
+            detail = errJson.error && errJson.error.message ? " — " + errJson.error.message : "";
+          } catch (_) {}
+          throw new Error("Gemini APIエラー (HTTP " + response.status + ")" + detail);
+        }
+
+        const data = await response.json();
+        const text =
+          data.candidates &&
+          data.candidates[0] &&
+          data.candidates[0].content &&
+          data.candidates[0].content.parts &&
+          data.candidates[0].content.parts[0] &&
+          data.candidates[0].content.parts[0].text;
+
+        if (!text) {
+          throw new Error("Gemini APIから有効な問題データが返りませんでした。");
+        }
+
+        const parsed = JSON.parse(text);
+        if (!Array.isArray(parsed.choices) || parsed.choices.length < 4) {
+          throw new Error("選択肢が4つ生成されませんでした。もう一度お試しください。");
+        }
+
+        let passageHtml = parsed.passageHtml || excerptHtml || excerptPlain;
+        // 万一 <mark class="target-word"> が抜け落ちていた場合の安全補完
+        if (!passageHtml.includes("target-word") && parsed.targetWord) {
+          passageHtml = passageHtml.replace(
+            parsed.targetWord,
+            '<mark class="target-word">' + parsed.targetWord + "</mark>"
+          );
+        }
+
+        const safeAnswerIdx =
+          typeof parsed.answerIndex === "number" && parsed.answerIndex >= 0 && parsed.answerIndex < 4
+            ? parsed.answerIndex
+            : 0;
+
+        return {
+          id: "ai_" + Date.now(),
+          isAiGenerated: true,
+          level: parsed.level || level || "intermediate",
+          title: title || "提供テキスト",
+          author: author || "青空文庫",
+          aozoraUrl: cardUrl || "https://www.aozora.gr.jp/",
+          targetWord: parsed.targetWord || "下線部",
+          passageHtml: passageHtml,
+          question: parsed.question || "本文中の下線部は何を指していますか。",
+          hint: parsed.hint || "指示語の直前に書かれている内容に注目してみましょう。",
+          choices: parsed.choices.slice(0, 4),
+          answerIndex: safeAnswerIdx,
+          explanation: parsed.explanation || "文脈から直前の内容を受けています。"
+        };
+      }
+
+      async function generateAiQuestionFromAozora() {
+        hideBanner();
+        const apiKey = getActiveApiKey();
+        if (!apiKey) {
+          openAiModal("paneAuto");
+          showBanner("warn", "AI無限生成を使うには Gemini API キーを入力してください。");
+          return;
+        }
+
+        // 対象作品を決定
+        let candidates = AOZORA_CATALOG;
+        const selectedWorkId = el.selectWork.value;
+        if (selectedWorkId && selectedWorkId !== "random") {
+          candidates = AOZORA_CATALOG.filter((w) => w.id === selectedWorkId);
+        } else if (state.levelFilter !== "all" && state.levelFilter !== "wrong") {
+          candidates = AOZORA_CATALOG.filter((w) => w.level === state.levelFilter);
+        }
+        const work = candidates[Math.floor(Math.random() * candidates.length)] || AOZORA_CATALOG[0];
+
+        setLoading(
+          true,
+          "『" + work.title + "』（" + work.author + "）から新しい問題を作成中...",
+          "青空文庫の本文を取得し、未出題の場面から指示語問題を生成しています"
+        );
+
+        try {
+          const paragraphs = await fetchAozoraWorkParagraphs(work);
+          const excerpt = pickFreshExcerpt(paragraphs);
+          const aiQuestion = await callGeminiForQuestion({
+            author: work.author,
+            title: work.title,
+            cardUrl: work.cardUrl,
+            level: work.level,
+            excerptHtml: excerpt.html,
+            excerptPlain: excerpt.plain
+          });
+
+          if (!state.usedExcerptHashes.includes(excerpt.hash)) {
+            state.usedExcerptHashes.push(excerpt.hash);
+            saveState();
+          }
+
+          renderQuestion(aiQuestion);
+        } catch (err) {
+          console.error(err);
+          setLoading(false);
+          el.quizBody.style.display = "block";
+          showBanner(
+            "error",
+            "AI問題生成に失敗しました: " + (err && err.message ? err.message : String(err)) + "（内蔵問題で引き続き学習できます）"
+          );
+          // まだ問題が一度も描画されていない場合は内蔵問題を出す
+          if (!state.currentQuestion) {
+            loadNextQuestion(true);
+          }
+        }
+      }
+
+      async function generateAiQuestionFromCustomText() {
+        hideBanner();
+        const apiKey = getActiveApiKey();
+        if (!apiKey) {
+          showBanner("warn", "Gemini API キーを入力してください。");
+          return;
+        }
+        const rawText = el.inputCustomText.value.trim();
+        if (rawText.length < 40) {
+          showBanner("warn", "本文は40文字以上貼り付けてください。");
+          return;
+        }
+
+        closeAiModal();
+        setLoading(
+          true,
+          "貼り付けた文章から指示語問題を作成中...",
+          "Gemini API が指示語・4択選択肢・解説を生成しています"
+        );
+
+        try {
+          const customLabel = el.inputCustomTitle.value.trim();
+          const aiQuestion = await callGeminiForQuestion({
+            author: customLabel ? "自由入力" : "ユーザー引用",
+            title: customLabel || "貼り付けテキスト",
+            cardUrl: "https://www.aozora.gr.jp/",
+            level: state.levelFilter === "beginner" || state.levelFilter === "advanced" ? state.levelFilter : "intermediate",
+            excerptHtml: "",
+            excerptPlain: rawText
+          });
+          renderQuestion(aiQuestion);
+        } catch (err) {
+          console.error(err);
+          setLoading(false);
+          el.quizBody.style.display = "block";
+          showBanner("error", "問題の作成に失敗しました: " + (err && err.message ? err.message : String(err)));
+        }
+      }
+
+      /* =====================================================================
+         10. 出題フロー制御
+         ===================================================================== */
+      function loadNextQuestion(forceBuiltin) {
+        hideBanner();
+
+        // AI自動モードがONかつAPIキーがあり、復習モードでない場合はAIで新規生成
+        if (!forceBuiltin && state.aiAutoMode && getActiveApiKey() && state.levelFilter !== "wrong") {
+          generateAiQuestionFromAozora();
+          return;
+        }
+
+        const excludeId = state.currentQuestion ? state.currentQuestion.id : null;
+        const result = pickNextBuiltinQuestion(excludeId);
+        if (!result.question) {
+          showCompleteScreen();
+          return;
+        }
+        renderQuestion(result.question, result);
+      }
+
+      /* =====================================================================
+         11. モーダル制御
+         ===================================================================== */
+      function openAiModal(initialPane) {
+        el.selectModel.value = state.aiModel;
+        el.chkAiAutoMode.checked = state.aiAutoMode;
+        if (initialPane) {
+          switchModalPane(initialPane);
+        }
+        el.aiModalBackdrop.classList.add("open");
+      }
+
+      function closeAiModal() {
+        el.aiModalBackdrop.classList.remove("open");
+      }
+
+      function switchModalPane(paneId) {
+        el.modalTabs.forEach((tab) => {
+          tab.classList.toggle("active", tab.dataset.pane === paneId);
+        });
+        el.paneAuto.classList.toggle("active", paneId === "paneAuto");
+        el.paneCustom.classList.toggle("active", paneId === "paneCustom");
+      }
+
+      /* =====================================================================
+         12. イベント登録・初期化
+         ===================================================================== */
+      function populateWorkSelect() {
+        const groups = {
+          beginner: "初級（童話・名作入門）",
+          intermediate: "中級（中学・高校定番）",
+          advanced: "上級（文豪・受験レベル）"
+        };
+        Object.keys(groups).forEach((lvl) => {
+          const optgroup = document.createElement("optgroup");
+          optgroup.label = groups[lvl];
+          AOZORA_CATALOG.filter((w) => w.level === lvl).forEach((w) => {
+            const opt = document.createElement("option");
+            opt.value = w.id;
+            opt.textContent = w.author + "『" + w.title + "』";
+            optgroup.appendChild(opt);
+          });
+          el.selectWork.appendChild(optgroup);
+        });
+      }
+
+      function bindEvents() {
+        // ふりがな切替
+        el.btnRubyToggle.addEventListener("click", () => {
+          state.showRuby = !state.showRuby;
+          applyDisplayPrefs();
+          saveState();
+        });
+
+        // 文字サイズ切替
+        el.btnFontToggle.addEventListener("click", () => {
+          state.largeFont = !state.largeFont;
+          applyDisplayPrefs();
+          saveState();
+        });
+
+        // 難易度タブ切替
+        el.levelTabs.forEach((tab) => {
+          tab.addEventListener("click", () => {
+            const nextLevel = tab.dataset.level;
+            state.levelFilter = nextLevel;
+            el.levelTabs.forEach((t) => {
+              const isSelected = t === tab;
+              t.classList.toggle("active", isSelected);
+              t.setAttribute("aria-selected", String(isSelected));
+            });
+            loadNextQuestion(false);
+          });
+        });
+
+        // ヒント表示
+        el.btnHint.addEventListener("click", () => {
+          el.hintBox.classList.toggle("visible");
+        });
+
+        // 次の問題・別問題ボタン
+        el.btnNext.addEventListener("click", () => loadNextQuestion(false));
+        el.btnSkip.addEventListener("click", () => loadNextQuestion(false));
+
+        // 完了画面ボタン
+        el.btnResetCategory.addEventListener("click", () => {
+          if (state.levelFilter === "wrong") {
+            state.levelFilter = "all";
+            el.levelTabs.forEach((t) => {
+              const isAll = t.dataset.level === "all";
+              t.classList.toggle("active", isAll);
+              t.setAttribute("aria-selected", String(isAll));
+            });
+          } else {
+            const poolIds = getFilteredBuiltinPool().map((q) => q.id);
+            state.seenIds = state.seenIds.filter((id) => !poolIds.includes(id));
+            saveState();
+          }
+          loadNextQuestion(true);
+        });
+
+        el.btnOpenAiFromComplete.addEventListener("click", () => openAiModal("paneAuto"));
+
+        // バナー閉じる
+        el.statusBannerClose.addEventListener("click", hideBanner);
+
+        // AIモーダル関連
+        el.btnAiModal.addEventListener("click", () => openAiModal("paneAuto"));
+        el.btnCloseModal.addEventListener("click", closeAiModal);
+        el.aiModalBackdrop.addEventListener("click", (e) => {
+          if (e.target === el.aiModalBackdrop) closeAiModal();
+        });
+
+        el.modalTabs.forEach((tab) => {
+          tab.addEventListener("click", () => switchModalPane(tab.dataset.pane));
+        });
+
+        el.inputApiKey.addEventListener("input", syncApiKeyStorage);
+        el.chkSaveKey.addEventListener("change", syncApiKeyStorage);
+
+        el.selectModel.addEventListener("change", () => {
+          state.aiModel = el.selectModel.value;
+          saveState();
+        });
+
+        el.chkAiAutoMode.addEventListener("change", () => {
+          state.aiAutoMode = el.chkAiAutoMode.checked;
+          saveState();
+          updateAiButtonAppearance();
+        });
+
+        el.btnDisableAi.addEventListener("click", () => {
+          state.aiAutoMode = false;
+          el.chkAiAutoMode.checked = false;
+          saveState();
+          updateAiButtonAppearance();
+          closeAiModal();
+          loadNextQuestion(true);
+          showBanner("info", "内蔵厳選モードに切り替えました。");
+        });
+
+        el.btnGenerateAiNow.addEventListener("click", () => {
+          syncApiKeyStorage();
+          state.aiAutoMode = el.chkAiAutoMode.checked;
+          state.aiModel = el.selectModel.value;
+          saveState();
+          updateAiButtonAppearance();
+          closeAiModal();
+          generateAiQuestionFromAozora();
+        });
+
+        el.btnGenerateCustom.addEventListener("click", () => {
+          syncApiKeyStorage();
+          state.aiModel = el.selectModel.value;
+          saveState();
+          generateAiQuestionFromCustomText();
+        });
+
+        // キーボードショートカット
+        document.addEventListener("keydown", (e) => {
+          if (el.aiModalBackdrop.classList.contains("open")) {
+            if (e.key === "Escape") closeAiModal();
+            return;
+          }
+          if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.tagName === "SELECT")) {
+            return;
+          }
+          if (state.isLoading) return;
+
+          if (["1", "2", "3", "4"].includes(e.key) && !state.isAnswered) {
+            const idx = Number(e.key) - 1;
+            if (idx >= 0 && idx < state.currentShuffledChoices.length) {
+              handleAnswer(idx);
+            }
+          } else if ((e.key === "Enter" || e.key === "n" || e.key === "N") && state.isAnswered) {
+            e.preventDefault();
+            loadNextQuestion(false);
+          } else if (e.key === "r" || e.key === "R") {
+            state.showRuby = !state.showRuby;
+            applyDisplayPrefs();
+            saveState();
+          }
+        });
+      }
+
+      // 起動シーケンス
+      loadSavedState();
+      populateWorkSelect();
+      applyDisplayPrefs();
+      updateAiButtonAppearance();
+      updateStatsUi();
+      bindEvents();
+      loadNextQuestion(true);
+    })();
+  </script>
+</body>
+</html>

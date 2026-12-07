@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>3D Cube Minesweeper - 立体マインスイーパー</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- Three.js & OrbitControls -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <!-- Canvas Confetti for win celebration -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+</head>
+<body>
+  <!-- メインUIオーバーレイ -->
+  <div id="ui-container">
+    <!-- ヘッダーバー -->
+    <header id="header-bar">
+      <div class="stat-box" id="mine-counter-box" title="残り地雷数">
+        <span class="icon">🚩</span>
+        <span id="mine-count">000</span>
+      </div>
+
+      <div class="header-controls">
+        <button id="retry-same-btn" class="header-action-btn" title="同じ地雷の場所で最初からスタート（1手目以降に有効）" disabled>
+          🔁 同じ地雷で開始
+        </button>
+
+        <button id="reset-face-btn" class="face-btn" title="地雷の場所もリセットして新しいゲームを開始">
+          <span id="face-icon">😊</span>
+        </button>
+
+        <button id="reset-mines-btn" class="header-action-btn" title="地雷の場所もリセットして最初からスタート">
+          🎲 地雷をリセット
+        </button>
+      </div>
+
+      <div class="stat-box" id="timer-box" title="経過時間">
+        <span class="icon">⏱️</span>
+        <span id="timer">00:00</span>
+      </div>
+    </header>
+
+    <!-- モバイル/タッチ向け操作モード切替（PCでも使用可能） -->
+    <div id="mode-selector">
+      <button id="mode-dig-btn" class="mode-btn active" title="ブロックを掘る (左クリック)">
+        ⛏️ 掘る (Dig)
+      </button>
+      <button id="mode-flag-btn" class="mode-btn" title="旗を立てる (右クリック)">
+        🚩 旗 (Flag)
+      </button>
+      <button id="mode-hint-btn" class="mode-btn" title="ヒントを見る (右長押しでも表示可)">
+        💡 ヒント (Hint)
+      </button>
+    </div>
+
+    <!-- ヒント表示バナー -->
+    <div id="hint-banner" class="hint-banner hidden">
+      <div class="hint-header">
+        <span id="hint-title" class="hint-title">💡 推理ヒント</span>
+        <button id="close-hint-btn" class="hint-close-btn" title="ヒントを閉じる">&times;</button>
+      </div>
+      <p id="hint-message" class="hint-message"></p>
+    </div>
+
+    <!-- 右長押しチャージインジケーター -->
+    <div id="long-press-indicator" class="long-press-indicator hidden">
+      <svg viewBox="0 0 36 36">
+        <circle class="lp-bg" cx="18" cy="18" r="15"></circle>
+        <circle id="lp-progress" class="lp-progress" cx="18" cy="18" r="15"></circle>
+      </svg>
+    </div>
+
+    <!-- コントロールトグルボタン -->
+    <button id="toggle-panel-btn" class="icon-button" title="設定パネルの開閉">⚙️ 設定 & 視覚補助</button>
+
+    <!-- サイド設定・スライスパネル -->
+    <aside id="side-panel">
+      <div class="panel-header">
+        <h3>設定 & 視覚補助</h3>
+        <button id="close-panel-btn" class="close-btn">&times;</button>
+      </div>
+
+      <!-- 難易度選択 -->
+      <div class="panel-section">
+        <label class="section-title">難易度 (ブロック数 / 地雷数)</label>
+        <div class="button-group">
+          <button class="diff-btn" data-x="3" data-y="3" data-z="3" data-mines="4">初級1 (3×3×3 / 地雷4)</button>
+          <button class="diff-btn active" data-x="4" data-y="4" data-z="4" data-mines="8">初級2 (4×4×4 / 地雷8)</button>
+          <button class="diff-btn" data-x="4" data-y="4" data-z="4" data-mines="12">中級 (4×4×4 / 地雷12)</button>
+          <button class="diff-btn" data-x="5" data-y="5" data-z="5" data-mines="24">上級 (5×5×5 / 地雷24)</button>
+          <button class="diff-btn" id="custom-diff-btn" data-custom="true">🛠️ カスタム (任意設定)</button>
+        </div>
+
+        <!-- カスタム設定パネル -->
+        <div id="custom-settings-panel" class="custom-panel hidden">
+          <div class="custom-row">
+            <span class="custom-label">横 (X):</span>
+            <div class="stepper">
+              <button type="button" class="step-btn" data-target="custom-x" data-delta="-1">−</button>
+              <input type="number" id="custom-x" min="2" max="10" value="4">
+              <button type="button" class="step-btn" data-target="custom-x" data-delta="1">＋</button>
+            </div>
+          </div>
+          <div class="custom-row">
+            <span class="custom-label">縦 (Y):</span>
+            <div class="stepper">
+              <button type="button" class="step-btn" data-target="custom-y" data-delta="-1">−</button>
+              <input type="number" id="custom-y" min="2" max="10" value="4">
+              <button type="button" class="step-btn" data-target="custom-y" data-delta="1">＋</button>
+            </div>
+          </div>
+          <div class="custom-row">
+            <span class="custom-label">奥行 (Z):</span>
+            <div class="stepper">
+              <button type="button" class="step-btn" data-target="custom-z" data-delta="-1">−</button>
+              <input type="number" id="custom-z" min="2" max="10" value="4">
+              <button type="button" class="step-btn" data-target="custom-z" data-delta="1">＋</button>
+            </div>
+          </div>
+          <div class="custom-row">
+            <span class="custom-label">地雷数:</span>
+            <div class="stepper">
+              <button type="button" class="step-btn" data-target="custom-mines" data-delta="-1">−</button>
+              <input type="number" id="custom-mines" min="1" max="63" value="8">
+              <button type="button" class="step-btn" data-target="custom-mines" data-delta="1">＋</button>
+            </div>
+          </div>
+          <div id="custom-info" class="custom-info">計 64 ブロック (地雷上限: 63)</div>
+          <button type="button" id="apply-custom-btn" class="apply-custom-btn">▶ この設定で開始</button>
+        </div>
+      </div>
+
+      <!-- 視覚補助（スライサー） -->
+      <div class="panel-section">
+        <label class="section-title">レイヤースライサー (内部を見る)</label>
+        <div class="slider-control">
+          <span>X軸 スライス:</span>
+          <input type="range" id="slice-x" min="1" max="4" value="4">
+          <span id="slice-x-val">4/4</span>
+        </div>
+        <div class="slider-control">
+          <span>Y軸 スライス:</span>
+          <input type="range" id="slice-y" min="1" max="4" value="4">
+          <span id="slice-y-val">4/4</span>
+        </div>
+        <div class="slider-control">
+          <span>Z軸 スライス:</span>
+          <input type="range" id="slice-z" min="1" max="4" value="4">
+          <span id="slice-z-val">4/4</span>
+        </div>
+        <button id="reset-slice-btn" class="sub-btn">スライスをリセット</button>
+      </div>
+
+      <!-- ブロック透過度 -->
+      <div class="panel-section">
+        <label class="section-title">ブロック透明度 (X線モード)</label>
+        <div class="slider-control">
+          <span>透明度:</span>
+          <input type="range" id="cube-opacity" min="0.2" max="1.0" step="0.05" value="0.95">
+          <span id="cube-opacity-val">95%</span>
+        </div>
+      </div>
+
+      <!-- カメラ & サウンド操作 -->
+      <div class="panel-section">
+        <label class="section-title">その他</label>
+        <div class="button-group">
+          <button id="reset-camera-btn" class="sub-btn">🎥 カメラ位置を初期化</button>
+          <button id="sound-toggle-btn" class="sub-btn">🔊 効果音: ON</button>
+        </div>
+      </div>
+
+      <!-- 操作説明 -->
+      <div class="panel-section help-section">
+        <label class="section-title">📖 操作方法</label>
+        <ul>
+          <li><strong>左ドラッグ</strong>: キューブを360度自由回転</li>
+          <li><strong>右ドラッグ</strong>: 平行移動 (パン)</li>
+          <li><strong>ホイール</strong>: ズームイン / ズームアウト</li>
+          <li><strong>左クリック</strong>: ブロックを掘る（開く）</li>
+          <li><strong>右クリック</strong>: 旗（フラグ）を立てる / 解除</li>
+          <li><strong>右ボタン長押し</strong>: ブロックの危険・安全ヒントを表示</li>
+          <li><strong>開いた数字</strong>: 周囲26マスの地雷数</li>
+        </ul>
+      </div>
+    </aside>
+
+    <!-- ゲームオーバー / クリア モーダル -->
+    <div id="game-modal" class="modal hidden">
+      <div class="modal-content">
+        <h2 id="modal-title">ゲームオーバー</h2>
+        <p id="modal-message">地雷を踏んでしまいました！💥</p>
+        <div class="modal-stats">
+          <div>クリア時間: <span id="modal-time">00:00</span></div>
+          <div>サイズ: <span id="modal-size">4×4×4</span></div>
+        </div>
+        <div class="modal-actions">
+          <button id="modal-retry-same-btn" class="secondary-btn">🔁 同じ地雷でやり直す</button>
+          <button id="modal-restart-btn" class="primary-btn">🎲 地雷をリセットして開始</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3Dレンダリング用コンテナ -->
+  <div id="canvas-container"></div>
+
+  <!-- ゲームスクリプト -->
+  <script src="game.js"></script>
+</body>
+</html>

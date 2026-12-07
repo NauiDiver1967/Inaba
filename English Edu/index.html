@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>英文法トレーニング｜トップページ</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="top-shell">
+    <header class="top-header">
+      <div class="top-nav-row">
+        <a href="../index.html" class="portal-back-link">← 全体ポータルへ戻る</a>
+      </div>
+      <div class="top-brand">
+        <span class="brand-badge">English Grammar</span>
+        <h1 class="top-title">英文法トレーニング</h1>
+      </div>
+      <p class="top-subtitle">学習内容・出題形式・難易度を選んで練習を始めましょう。</p>
+    </header>
+
+    <main class="top-main">
+      <!-- 1. 学習内容の選択 -->
+      <section class="panel">
+        <h2 class="panel-title">1. 学習内容を選ぶ</h2>
+        <div class="unit-grid">
+          <label class="unit-card">
+            <input type="radio" name="studyUnit" value="pronoun" checked />
+            <div class="unit-card-body">
+              <div class="unit-card-head">
+                <span class="unit-icon">👤</span>
+                <strong>代名詞</strong>
+                <span class="unit-tag">穴埋め・表選択</span>
+              </div>
+              <p class="unit-desc">
+                英文（日本語訳付き）の空欄に合う代名詞を、画面下部の代名詞表から押して答えます。Gemini AI による毎回新規出題にも対応しています。
+              </p>
+            </div>
+          </label>
+
+          <label class="unit-card">
+            <input type="radio" name="studyUnit" value="beVerb" />
+            <div class="unit-card-body">
+              <div class="unit-card-head">
+                <span class="unit-icon">📘</span>
+                <strong>Be動詞</strong>
+                <span class="unit-tag unit-tag-be">Level 1〜3・200問収録</span>
+              </div>
+              <p class="unit-desc">
+                見分け（Level 1）→ 現在形穴埋め（Level 2）→ 現在・過去・未来の穴埋め（Level 3）を順番に練習できます。AI生成にも対応。
+              </p>
+            </div>
+          </label>
+        </div>
+      </section>
+
+      <!-- 2A. 代名詞の設定パネル -->
+      <section id="pronounOptionsPanel" class="panel">
+        <h2 class="panel-title">2. 代名詞の出題形式・難易度を選ぶ</h2>
+
+        <div class="sub-group">
+          <span class="sub-label">出題形式（出題元）</span>
+          <div class="choice-row choice-row-2">
+            <label class="option-card">
+              <input type="radio" name="pronounSource" value="local" checked />
+              <div>
+                <strong>内蔵問題（APIキー不要）</strong>
+                <small id="pronounLocalSummary">収録49問（＋AI保存分）から10問出題</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="pronounSource" value="gemini" />
+              <div>
+                <strong>Gemini AI（毎回新しい10問を作成）</strong>
+                <small>出題のたびにAIが英文と日本語訳を生成</small>
+              </div>
+            </label>
+          </div>
+
+          <div id="topGeminiBox" class="gemini-box hidden">
+            <label for="topApiKeyInput" class="sub-label">Gemini API キー</label>
+            <input
+              id="topApiKeyInput"
+              type="password"
+              class="text-input"
+              placeholder="AIza...（ブラウザに保存され、そのまま代名詞ページへ引き継がれます）"
+              autocomplete="off"
+            />
+          </div>
+        </div>
+
+        <div class="sub-group">
+          <span class="sub-label">難易度</span>
+          <div class="choice-row choice-row-3">
+            <label class="option-card">
+              <input type="radio" name="pronounDifficulty" value="mixed" checked />
+              <div>
+                <strong>バランスよく</strong>
+                <small>基礎〜標準を混合</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="pronounDifficulty" value="basic" />
+              <div>
+                <strong>中学基礎</strong>
+                <small>短く基本的な文</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="pronounDifficulty" value="standard" />
+              <div>
+                <strong>高校・日常会話</strong>
+                <small>やや長め・応用</small>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="checkbox-list">
+          <label class="checkbox-item">
+            <input id="topReflexiveCheck" type="checkbox" />
+            <span>再帰代名詞（myself, yourself 等）も含める</span>
+          </label>
+          <label class="checkbox-item">
+            <input id="topLabelsCheck" type="checkbox" checked />
+            <span>代名詞表に日本語（人称・格）を表示する</span>
+          </label>
+          <label class="checkbox-item">
+            <input id="topStrictCheck" type="checkbox" />
+            <span>格（列）まで一致したときのみ正解にする（厳密判定）</span>
+          </label>
+        </div>
+      </section>
+
+      <!-- 2B. Be動詞の設定パネル -->
+      <section id="beVerbOptionsPanel" class="panel hidden">
+        <h2 class="panel-title">2. Be動詞のレベル・出題形式を選ぶ</h2>
+
+        <div class="sub-group">
+          <span class="sub-label">学習レベル</span>
+          <div class="choice-row choice-row-3">
+            <label class="option-card">
+              <input type="radio" name="beLevel" value="1" checked />
+              <div>
+                <strong>Level 1：見分け（3択）</strong>
+                <small>Be動詞と一般動詞を日本文から見分ける（100文）</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="beLevel" value="2" />
+              <div>
+                <strong>Level 2：現在形穴埋め</strong>
+                <small>主語を強調表示・am / is / are を選択（50問）</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="beLevel" value="3" />
+              <div>
+                <strong>Level 3：現在・過去・未来</strong>
+                <small>主語と時制を強調表示・am〜be を選択（50問）</small>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="sub-group">
+          <span class="sub-label">出題形式（出題元）</span>
+          <div class="choice-row choice-row-2">
+            <label class="option-card">
+              <input type="radio" name="beSource" value="local" checked />
+              <div>
+                <strong>内蔵問題（APIキー不要）</strong>
+                <small id="beLocalSummary">収録問題＋AI保存分から出題</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="beSource" value="gemini" />
+              <div>
+                <strong>Gemini AI（毎回新規作成）</strong>
+                <small>選択中のレベルに合わせてAIが問題生成</small>
+              </div>
+            </label>
+          </div>
+
+          <div id="topBeGeminiBox" class="gemini-box hidden">
+            <label for="topBeApiKeyInput" class="sub-label">Gemini API キー</label>
+            <input
+              id="topBeApiKeyInput"
+              type="password"
+              class="text-input"
+              placeholder="AIza...（代名詞アプリと共用できます）"
+              autocomplete="off"
+            />
+          </div>
+        </div>
+
+        <div class="sub-group" id="topBeDifficultyGroup">
+          <span class="sub-label">Level 1 の難易度</span>
+          <div class="choice-row choice-row-3">
+            <label class="option-card">
+              <input type="radio" name="beDifficulty" value="mixed" checked />
+              <div>
+                <strong>標準（全100文）</strong>
+                <small>ランダムにバランス出題</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="beDifficulty" value="basic" />
+              <div>
+                <strong>基礎中心</strong>
+                <small>わかりやすい基本文</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="beDifficulty" value="standard" />
+              <div>
+                <strong>ひっかけ多め</strong>
+                <small>like / live / 場所など要注意文</small>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="sub-group">
+          <span class="sub-label">1回の出題数（内蔵モード時）</span>
+          <div class="choice-row choice-row-3">
+            <label class="option-card">
+              <input type="radio" name="beCount" value="10" checked />
+              <div>
+                <strong>10問（標準）</strong>
+                <small>10問終了後に正答率表示</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="beCount" value="5" />
+              <div>
+                <strong>5問</strong>
+                <small>サクッと短時間練習</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="beCount" value="20" />
+              <div>
+                <strong>20問</strong>
+                <small>じっくり総復習</small>
+              </div>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- スタート操作バー -->
+      <div class="launch-bar">
+        <button id="launchBtn" class="btn-launch" type="button">
+          ▶ この設定でスタートする
+        </button>
+        <div class="direct-links">
+          <span>各単元のページを直接開く：</span>
+          <a href="./代名詞/index.html">代名詞フォルダ</a>
+          <span>／</span>
+          <a href="./Be動詞/index.html">Be動詞フォルダ</a>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script defer src="top.js"></script>
+</body>
+</html>

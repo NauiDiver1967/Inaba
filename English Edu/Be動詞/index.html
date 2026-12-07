@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Be動詞トレーニング（Level 1〜3）</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ヘッダー -->
+    <header class="app-header">
+      <div class="header-left">
+        <h1 class="app-title">Be動詞トレーニング</h1>
+        <span id="modeBadge" class="mode-badge">Level 1・内蔵問題</span>
+      </div>
+
+      <div class="header-center" id="progressArea">
+        <div class="progress-text">
+          <span id="questionCounter">第 1 / 10 問</span>
+          <span id="scoreCounter" class="score-pill">正解 0</span>
+        </div>
+        <div class="progress-track" aria-hidden="true">
+          <div id="progressBar" class="progress-fill" style="width: 10%;"></div>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <a href="../index.html" class="btn btn-ghost btn-sm" title="トップページ（学習単元の選択）へ戻る">
+          🏠 トップ
+        </a>
+        <button id="restartBtn" class="btn btn-ghost btn-sm" type="button" title="最初からやり直す">
+          ↻ やり直す
+        </button>
+        <button id="openSettingsBtn" class="btn btn-outline btn-sm" type="button">
+          ⚙ AI・設定
+        </button>
+      </div>
+    </header>
+
+    <!-- レベル切り替えタブバー -->
+    <nav class="level-bar" aria-label="レベル選択">
+      <button class="level-tab" type="button" data-level="1">
+        <strong>Level 1</strong>
+        <span>Be動詞 vs 一般動詞（3択）</span>
+      </button>
+      <button class="level-tab" type="button" data-level="2">
+        <strong>Level 2</strong>
+        <span>現在形の穴埋め（am / is / are）</span>
+      </button>
+      <button class="level-tab" type="button" data-level="3">
+        <strong>Level 3</strong>
+        <span>現在・過去・未来（am〜be）</span>
+      </button>
+    </nav>
+
+    <!-- メイン領域 -->
+    <main class="main-stage">
+      <!-- Level 1：3択見分けビュー -->
+      <section id="level1View" class="quiz-stage hidden" aria-live="polite">
+        <div class="prompt-banner">
+          <span class="prompt-badge">Level 1：見分け</span>
+          <p class="prompt-text">
+            下の3つの日本文のうち、<strong>英訳したときに「Be動詞（am / is / are）」を使う文</strong>を1つ選んでボタンを押してください。
+          </p>
+        </div>
+
+        <div id="choicesGrid" class="choices-grid">
+          <!-- JavaScriptで A / B / C のカードと選択ボタンを生成 -->
+        </div>
+
+        <div id="feedbackBar" class="feedback-bar hidden">
+          <div class="feedback-bar-left">
+            <span id="feedbackBadge" class="feedback-badge"></span>
+            <span id="feedbackSummary" class="feedback-summary"></span>
+          </div>
+          <button id="nextBtnL1" class="btn btn-primary" type="button">
+            次の問題へ →
+          </button>
+        </div>
+      </section>
+
+      <!-- Level 2 / 3：英文穴埋めビュー -->
+      <section id="fillView" class="fill-stage hidden" aria-live="polite">
+        <div class="question-card">
+          <div class="question-meta">
+            <span id="fillLevelBadge" class="tag">Level 2：現在形</span>
+            <span id="fillSourceBadge" class="tag tag-subtle">内蔵問題</span>
+            <div class="highlight-legend">
+              <span class="legend-chip legend-subject">青＝主語</span>
+              <span id="legendTenseChip" class="legend-chip legend-tense hidden">橙＝時制の目印</span>
+            </div>
+            <button id="fillSpeakBtn" class="btn btn-ghost btn-xs" type="button" title="英文を読み上げる">
+              🔊 音声を聞く
+            </button>
+          </div>
+
+          <!-- 主語・時制強調付きの英文 -->
+          <p id="fillSentenceDisplay" class="sentence-display"></p>
+
+          <!-- 日本語訳 -->
+          <p id="fillTranslationDisplay" class="translation-display"></p>
+
+          <!-- 解答後のフィードバック -->
+          <div id="fillFeedbackBox" class="feedback-box hidden">
+            <div class="feedback-header">
+              <span id="fillFeedbackBadge" class="feedback-badge"></span>
+              <span id="fillFeedbackDetail" class="feedback-detail"></span>
+            </div>
+            <p id="fillExplanationText" class="explanation-text"></p>
+            <div class="feedback-actions">
+              <button id="nextBtnFill" class="btn btn-primary" type="button">
+                次の問題へ →
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- AI生成中ローディングビュー -->
+      <section id="loadingView" class="center-card hidden" aria-live="polite">
+        <div class="spinner" aria-hidden="true"></div>
+        <h2 class="loading-title">Gemini AIが新しい問題を作成中...</h2>
+        <p id="loadingSubtext" class="loading-subtext">
+          英文・日本語訳・解説を生成しています。数秒お待ちください。
+        </p>
+      </section>
+
+      <!-- AIエラービュー -->
+      <section id="errorView" class="center-card hidden" role="alert">
+        <h2 class="error-title">AI生成でエラーが発生しました</h2>
+        <p id="errorMessageText" class="error-message"></p>
+        <p id="errorRawText" class="error-raw hidden"></p>
+        <div class="error-actions">
+          <button id="retryAiBtn" class="btn btn-primary" type="button">もう一度AIで生成</button>
+          <button id="fallbackLocalBtn" class="btn btn-outline" type="button">内蔵問題で開始</button>
+          <button id="openSettingsFromErrorBtn" class="btn btn-ghost" type="button">設定を確認</button>
+        </div>
+      </section>
+
+      <!-- 終了時の結果ビュー -->
+      <section id="resultView" class="result-stage hidden" aria-live="polite">
+        <div class="result-summary-card">
+          <p id="resultLabel" class="result-label">トレーニング完了！</p>
+          <div class="result-rate-wrap">
+            <span class="result-rate-caption">正答率</span>
+            <strong id="accuracyRate" class="result-rate">0%</strong>
+          </div>
+          <p id="resultFraction" class="result-fraction">10問中 0問 正解</p>
+          <p id="resultSavedNotice" class="result-saved-notice hidden"></p>
+          <p id="resultComment" class="result-comment"></p>
+
+          <div class="result-actions">
+            <button id="playAgainBtn" class="btn btn-primary" type="button">
+              新しい問題に挑戦する
+            </button>
+            <button id="retryWrongBtn" class="btn btn-outline hidden" type="button">
+              間違えた問題だけ復習する
+            </button>
+            <a href="../index.html" class="btn btn-ghost">
+              🏠 トップへ戻る
+            </a>
+          </div>
+        </div>
+
+        <div class="review-section">
+          <h3 class="review-heading">全問の振り返り</h3>
+          <ul id="reviewList" class="review-list"></ul>
+        </div>
+      </section>
+    </main>
+
+    <!-- Level 2 / 3 用：画面下部の Be動詞選択ボタンパネル -->
+    <footer id="beButtonsFooter" class="be-buttons-footer hidden">
+      <div class="board-header">
+        <span id="beBoardTitle" class="board-title">当てはまるBe動詞を押して解答してください</span>
+        <span id="beBoardHint" class="board-hint">主語（青い下線）に注目して選びましょう</span>
+      </div>
+      <div id="beButtonsContainer" class="be-buttons-container">
+        <!-- JavaScriptで Level 2 (am/is/are) または Level 3 (現在/過去/未来) ボタンを生成 -->
+      </div>
+    </footer>
+  </div>
+
+  <!-- 設定・AI・問題プール管理モーダル -->
+  <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="settingsModalTitle">出題・Gemini AI・問題プール設定</h2>
+        <button id="closeSettingsBtn" class="btn btn-ghost btn-sm" type="button" aria-label="閉じる">✕</button>
+      </div>
+
+      <form id="settingsForm" class="modal-body">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="levelSelect" class="form-label">学習レベル</label>
+            <select id="levelSelect" class="form-select">
+              <option value="1">Level 1：Be動詞 vs 一般動詞（3択）</option>
+              <option value="2">Level 2：現在形の穴埋め（am/is/are）</option>
+              <option value="3">Level 3：現在・過去・未来（am〜be）</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="questionCountSelect" class="form-label">1回の問題数（内蔵モード時）</label>
+            <select id="questionCountSelect" class="form-select">
+              <option value="10">10問（標準）</option>
+              <option value="20">20問</option>
+              <option value="5">5問（サクッと練習）</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">出題ソース</label>
+          <div class="radio-group">
+            <label class="radio-card">
+              <input type="radio" name="sourceMode" value="local" />
+              <div>
+                <strong>内蔵問題モード（APIキー不要）</strong>
+                <p>収録されている問題＋AIで保存した問題からランダムに出題します。</p>
+              </div>
+            </label>
+            <label class="radio-card">
+              <input type="radio" name="sourceMode" value="gemini" />
+              <div>
+                <strong>Gemini AI 出題モード</strong>
+                <p>選んだレベルに合わせた新しい問題をGeminiが毎回作成します。</p>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div id="geminiSettingsGroup" class="gemini-settings-group">
+          <div class="form-group">
+            <label for="apiKeyInput" class="form-label">Gemini API キー</label>
+            <input
+              id="apiKeyInput"
+              type="password"
+              class="form-input"
+              placeholder="AIza..."
+              autocomplete="off"
+            />
+            <p class="form-help">
+              キーはこのブラウザの localStorage にのみ保存されます（代名詞アプリと共用できます）。
+            </p>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="modelSelect" class="form-label">使用モデル</label>
+              <select id="modelSelect" class="form-select">
+                <option value="gemini-3.8-flash">gemini-3.8-flash（推奨・高速）</option>
+                <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite（軽量）</option>
+                <option value="gemini-2.5-flash">gemini-2.5-flash（従来版）</option>
+                <option value="custom">カスタムモデル名を入力...</option>
+              </select>
+            </div>
+            <div class="form-group" id="customModelGroup" style="display: none;">
+              <label for="customModelInput" class="form-label">カスタムモデルID</label>
+              <input
+                id="customModelInput"
+                type="text"
+                class="form-input"
+                placeholder="例: gemini-4-hydrogen"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group" id="l1DifficultyGroup">
+          <label for="l1DifficultySelect" class="form-label">Level 1 の難易度（内蔵モード時）</label>
+          <select id="l1DifficultySelect" class="form-select">
+            <option value="mixed">標準（全収録文からランダム）</option>
+            <option value="basic">基礎中心（わかりやすい文）</option>
+            <option value="standard">ひっかけ多め（間違いやすい文中心）</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="checkbox-row">
+            <input id="autoSaveAiCheck" type="checkbox" />
+            <span>AIが作成した新しい問題を自動で既存の問題プールに追加する</span>
+          </label>
+        </div>
+
+        <div class="pool-manage-box">
+          <div class="pool-manage-header">
+            <strong id="poolManageTitle">Level 1 問題プール管理</strong>
+            <span id="poolCountText" class="pool-count-text">元の問題 100文 ＋ AI追加 0文</span>
+          </div>
+          <p class="form-help">
+            現在選択中のレベルに保存された AI 問題を確認・書き出し・削除できます。
+          </p>
+          <div class="pool-actions">
+            <button id="copyJsBtn" class="btn btn-outline btn-xs" type="button">questions.js用にコピー</button>
+            <button id="exportJsonBtn" class="btn btn-outline btn-xs" type="button">JSON書き出し</button>
+            <button id="importJsonBtn" class="btn btn-outline btn-xs" type="button">JSON読み込み</button>
+            <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden" />
+            <button id="clearSavedBankBtn" class="btn btn-ghost btn-xs btn-danger-text" type="button">AI追加分を削除</button>
+          </div>
+          <p id="poolActionStatus" class="pool-action-status"></p>
+        </div>
+
+        <div class="modal-footer">
+          <button id="testApiBtn" class="btn btn-outline" type="button">API接続テスト</button>
+          <span id="testApiStatus" class="test-status"></span>
+          <button type="submit" class="btn btn-primary">保存して開始</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script defer src="questions.js"></script>
+  <script defer src="gemini.js"></script>
+  <script defer src="app.js"></script>
+</body>
+</html>

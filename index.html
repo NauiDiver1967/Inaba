@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>学習・ゲーム ポータルページ</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --border: #dce3ee;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --game: #7c3aed;
+      --game-soft: #f3e8ff;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      font-family: "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .portal-shell {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 24px 16px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    /* ヘッダー */
+    .portal-header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .portal-title {
+      margin: 0 0 4px;
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .portal-subtitle {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .filter-tabs {
+      display: inline-flex;
+      gap: 6px;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 999px;
+    }
+
+    .filter-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .filter-tab.is-active {
+      background: #ffffff;
+      color: var(--primary);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+
+    /* セクション */
+    .category-section {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .category-section.hidden {
+      display: none;
+    }
+
+    .section-heading {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-count {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #334155;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 14px;
+    }
+
+    .app-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .app-card:hover {
+      transform: translateY(-2px);
+      border-color: #93c5fd;
+      box-shadow: 0 12px 26px rgba(37, 99, 235, 0.12);
+    }
+
+    .app-card.is-game:hover {
+      border-color: #c4b5fd;
+      box-shadow: 0 12px 26px rgba(124, 58, 237, 0.12);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .card-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .card-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--primary-soft);
+      font-size: 1.25rem;
+      flex-shrink: 0;
+    }
+
+    .is-game .card-icon {
+      background: var(--game-soft);
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.06rem;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .card-folder {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-family: Consolas, monospace;
+    }
+
+    .card-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      white-space: nowrap;
+    }
+
+    .is-game .card-badge {
+      background: var(--game-soft);
+      color: var(--game);
+    }
+
+    .card-desc {
+      margin: 0;
+      font-size: 0.86rem;
+      color: #475569;
+    }
+
+    .card-sublinks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .sublink-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: #334155;
+      font-size: 0.76rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background-color 0.14s, border-color 0.14s;
+    }
+
+    .sublink-pill:hover {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .card-open-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 0.92rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: background-color 0.14s;
+    }
+
+    .card-open-btn:hover {
+      background: var(--primary-hover);
+    }
+
+    .is-game .card-open-btn {
+      background: var(--game);
+    }
+
+    .is-game .card-open-btn:hover {
+      background: #6d28d9;
+    }
+
+    .portal-footer {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      padding-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="portal-shell">
+    <header class="portal-header">
+      <div>
+        <h1 class="portal-title">学習・ゲーム ポータル</h1>
+        <p class="portal-subtitle">使いたい学習教材やゲームを選んで開けます。</p>
+      </div>
+      <div class="filter-tabs" role="tablist" aria-label="カテゴリ絞り込み">
+        <button class="filter-tab is-active" type="button" data-filter="all">すべて</button>
+        <button class="filter-tab" type="button" data-filter="study">学習アプリ</button>
+        <button class="filter-tab" type="button" data-filter="game">ゲーム</button>
+      </div>
+    </header>
+
+    <!-- 学習アプリ一覧 -->
+    <section id="studySection" class="category-section" data-category="study">
+      <h2 class="section-heading">
+        📚 学習アプリ
+        <span class="section-count">5件</span>
+      </h2>
+      <div class="cards-grid">
+        <article class="app-card">
+          <div class="card-top">
+            <div class="card-title-wrap">
+              <span class="card-icon">🔤</span>
+              <div>
+                <h3 class="card-title">英語（英文法）</h3>
+                <span class="card-folder">English Edu/</span>
+              </div>
+            </div>
+            <span class="card-badge">学習</span>
+          </div>
+          <p class="card-desc">
+            代名詞の穴埋めトレーニングや、Be動詞（Level 1〜3）をステップごとに練習できます。
+          </p>
+          <div class="card-sublinks">
+            <a class="sublink-pill" href="./English%20Edu/%E4%BB%A3%E5%90%8D%E8%A9%9E/index.html">代名詞へ</a>
+            <a class="sublink-pill" href="./English%20Edu/Be%E5%8B%95%E8%A9%9E/index.html">Be動詞へ</a>
+          </div>
+          <a class="card-open-btn" href="./English%20Edu/index.html">英語トップを開く →</a>
+        </article>
+
+        <article class="app-card">
+          <div class="card-top">
+            <div class="card-title-wrap">
+              <span class="card-icon">🔢</span>
+              <div>
+                <h3 class="card-title">数学・算数（Trump Math）</h3>
+                <span class="card-folder">math/trump-math.html</span>
+              </div>
+            </div>
+            <span class="card-badge">学習</span>
+          </div>
+          <p class="card-desc">
+            数学・算数の学習用コンテンツ（trump-math.html）を開きます。
+          </p>
+          <a class="card-open-btn" href="./math/trump-math.html">数学を開く →</a>
+        </article>
+
+        <article class="app-card">
+          <div class="card-top">
+            <div class="card-title-wrap">
+              <span class="card-icon">🗾</span>
+              <div>
+                <h3 class="card-title">地理</h3>
+                <span class="card-folder">Geography/</span>
+              </div>
+            </div>
+            <span class="card-badge">学習</span>
+          </div>
+          <p class="card-desc">
+            都道府県や日本地図データを使った地理の学習アプリを開きます。
+          </p>
+          <a class="card-open-btn" href="./Geography/index.html">地理を開く →</a>
+        </article>
+
+        <article class="app-card">
+          <div class="card-top">
+            <div class="card-title-wrap">
+              <span class="card-icon">🏛️</span>
+              <div>
+                <h3 class="card-title">歴史</h3>
+                <span class="card-folder">history/</span>
+              </div>
+            </div>
+            <span class="card-badge">学習</span>
+          </div>
+          <p class="card-desc">
+            歴史の学習アプリを開きます。
+          </p>
+          <a class="card-open-btn" href="./history/index.html">歴史を開く →</a>
+        </article>
+
+        <article class="app-card">
+          <div class="card-top">
+            <div class="card-title-wrap">
+              <span class="card-icon">📖</span>
+              <div>
+                <h3 class="card-title">国語・日本語</h3>
+                <span class="card-folder">Japanese/</span>
+              </div>
+            </div>
+            <span class="card-badge">学習</span>
+          </div>
+          <p class="card-desc">
+            国語・日本語の学習アプリを開きます。
+          </p>
+          <a class="card-open-btn" href="./Japanese/index.html">国語を開く →</a>
+        </article>
+      </div>
+    </section>
+
+    <!-- ゲーム一覧 -->
+    <section id="gameSection" class="category-section" data-category="game">
+      <h2 class="section-heading">
+        🎮 ゲーム
+        <span class="section-count">1件</span>
+      </h2>
+      <div class="cards-grid">
+        <article class="app-card is-game">
+          <div class="card-top">
+            <div class="card-title-wrap">
+              <span class="card-icon">💣</span>
+              <div>
+                <h3 class="card-title">3D Minesweeper</h3>
+                <span class="card-folder">3D Mine Sweeper/</span>
+              </div>
+            </div>
+            <span class="card-badge">ゲーム</span>
+          </div>
+          <p class="card-desc">
+            立体ボードで遊べる 3D マインスイーパーゲームを起動します。
+          </p>
+          <a class="card-open-btn" href="./3D%20Mine%20Sweeper/index.html">3D Minesweeper を遊ぶ →</a>
+        </article>
+      </div>
+    </section>
+
+    <footer class="portal-footer">
+      フォルダ階層ポータル（<code>index.html</code>）
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const tabs = document.querySelectorAll(".filter-tab");
+      const sections = document.querySelectorAll(".category-section");
+
+      tabs.forEach((tab) => {
+        tab.addEventListener("click", () => {
+          const filter = tab.dataset.filter;
+          tabs.forEach((t) => t.classList.toggle("is-active", t === tab));
+          sections.forEach((sec) => {
+            const show = filter === "all" || sec.dataset.category === filter;
+            sec.classList.toggle("hidden", !show);
+          });
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
