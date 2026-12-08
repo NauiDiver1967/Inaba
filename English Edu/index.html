@@ -70,10 +70,24 @@
             </label>
             <label class="option-card">
               <input type="radio" name="pronounSource" value="gemini" />
-              <div>
-                <strong>Gemini AI（毎回新しい10問を作成）</strong>
-                <small>出題のたびにAIが英文と日本語訳を生成</small>
-              </div>
+              <div id="topGeminiBox" class="gemini-box hidden">
+            <label for="topApiKeyInput" class="sub-label">Gemini API キー</label>
+            <div class="api-key-row">
+              <input
+                id="topApiKeyInput"
+                type="password"
+                class="text-input"
+                placeholder="AIza...（ブラウザに保存され、そのまま代名詞ページへ引き継がれます）"
+                autocomplete="off"
+              />
+              <button id="deletePronounApiKeyBtn" class="btn-danger-outline" type="button">
+                🗑️ このデバイスから削除
+              </button>
+            </div>
+            <small id="pronounApiKeyStatus" class="api-key-status"></small>
+          </div>
+        </div>
+
             </label>
           </div>
 
