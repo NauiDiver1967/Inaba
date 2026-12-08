@@ -70,7 +70,14 @@
             </label>
             <label class="option-card">
               <input type="radio" name="pronounSource" value="gemini" />
-              <div id="topGeminiBox" class="gemini-box hidden">
+              <div>
+                <strong>Gemini AI（毎回新しい10問を作成）</strong>
+                <small>出題のたびにAIが英文と日本語訳を生成</small>
+              </div>
+            </label>
+          </div>
+
+          <div id="topGeminiBox" class="gemini-box hidden">
             <label for="topApiKeyInput" class="sub-label">Gemini API キー</label>
             <div class="api-key-row">
               <input
@@ -85,21 +92,6 @@
               </button>
             </div>
             <small id="pronounApiKeyStatus" class="api-key-status"></small>
-          </div>
-        </div>
-
-            </label>
-          </div>
-
-          <div id="topGeminiBox" class="gemini-box hidden">
-            <label for="topApiKeyInput" class="sub-label">Gemini API キー</label>
-            <input
-              id="topApiKeyInput"
-              type="password"
-              class="text-input"
-              placeholder="AIza...（ブラウザに保存され、そのまま代名詞ページへ引き継がれます）"
-              autocomplete="off"
-            />
           </div>
         </div>
 
@@ -198,13 +190,19 @@
 
           <div id="topBeGeminiBox" class="gemini-box hidden">
             <label for="topBeApiKeyInput" class="sub-label">Gemini API キー</label>
-            <input
-              id="topBeApiKeyInput"
-              type="password"
-              class="text-input"
-              placeholder="AIza...（代名詞アプリと共用できます）"
-              autocomplete="off"
-            />
+            <div class="api-key-row">
+              <input
+                id="topBeApiKeyInput"
+                type="password"
+                class="text-input"
+                placeholder="AIza...（代名詞アプリと共用できます）"
+                autocomplete="off"
+              />
+              <button id="deleteBeApiKeyBtn" class="btn-danger-outline" type="button">
+                🗑️ このデバイスから削除
+              </button>
+            </div>
+            <small id="beApiKeyStatus" class="api-key-status"></small>
           </div>
         </div>
 
@@ -262,6 +260,14 @@
           </div>
         </div>
       </section>
+
+      <!-- デバイス保存中のAPIキー通知バー -->
+      <div id="deviceKeyBanner" class="device-key-banner hidden">
+        <span id="deviceKeyBannerText"></span>
+        <button id="deleteDeviceApiKeyBtn" class="btn-danger-outline" type="button">
+          🗑️ このデバイスからAPIキーを削除
+        </button>
+      </div>
 
       <!-- スタート操作バー -->
       <div class="launch-bar">
