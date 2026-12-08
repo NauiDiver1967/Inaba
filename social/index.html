@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>社会メニュー｜学習する分野を選ぶ</title>
+  <style>
+    :root {
+      --bg: #f3f6fa;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --border: #d8e1ec;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --blue: #1d4ed8;
+      --blue-hover: #1e40af;
+      --blue-soft: #eff6ff;
+      --amber: #b45309;
+      --amber-hover: #92400e;
+      --amber-soft: #fef3c7;
+      --radius-lg: 16px;
+      --radius-sm: 10px;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .shell {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 24px 16px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .top-nav { display: flex; }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--blue);
+      font-size: 0.84rem;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .back-link:hover { background: var(--blue-soft); border-color: var(--blue); }
+    .page-header { text-align: center; }
+    .badge {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 3px 12px;
+      border-radius: 999px;
+      background: var(--amber-soft);
+      color: var(--amber);
+      margin-bottom: 6px;
+    }
+    .page-title { margin: 0 0 6px; font-size: 1.6rem; font-weight: 800; }
+    .page-sub { margin: 0; font-size: 0.92rem; color: var(--text-muted); }
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+    }
+    .item-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      transition: transform 0.14s, border-color 0.14s;
+    }
+    .item-card:hover { transform: translateY(-2px); border-color: #93c5fd; }
+    .card-head { display: flex; align-items: center; gap: 12px; }
+    .card-icon {
+      width: 44px; height: 44px; border-radius: 12px;
+      display: grid; place-items: center; font-size: 1.35rem;
+      background: var(--blue-soft); flex-shrink: 0;
+    }
+    .card-icon.amber { background: var(--amber-soft); }
+    .card-title { margin: 0; font-size: 1.12rem; font-weight: 800; }
+    .card-tag { font-size: 0.76rem; color: var(--text-muted); font-weight: 600; }
+    .card-desc { margin: 10px 0 0; font-size: 0.88rem; color: var(--text-muted); }
+    .sublinks { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .sublink-pill {
+      display: inline-flex; align-items: center;
+      padding: 4px 10px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--surface-subtle);
+      color: #334155; font-size: 0.76rem; font-weight: 600; text-decoration: none;
+    }
+    .sublink-pill:hover { background: var(--blue-soft); border-color: var(--blue); color: var(--blue); }
+    .open-btn {
+      display: inline-flex; align-items: center; justify-content: center; width: 100%;
+      padding: 11px 16px; border-radius: var(--radius-sm);
+      background: var(--blue); color: #fff; font-size: 0.94rem; font-weight: 700;
+      text-decoration: none; transition: background-color 0.14s;
+    }
+    .open-btn:hover { background: var(--blue-hover); }
+    .open-btn.amber { background: var(--amber); }
+    .open-btn.amber:hover { background: var(--amber-hover); }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <nav class="top-nav">
+      <a href="../index.html" class="back-link">← トップポータルに戻る</a>
+    </nav>
+
+    <header class="page-header">
+      <span class="badge">Social Studies / 社会</span>
+      <h1 class="page-title">社会 学習メニュー</h1>
+      <p class="page-sub">学習したい分野（地理・歴史）を選んでスタートしてください。</p>
+    </header>
+
+    <main class="cards-grid">
+      <article class="item-card">
+        <div>
+          <div class="card-head">
+            <span class="card-icon">🗾</span>
+            <div>
+              <h2 class="card-title">地理（日本都道府県マスター）</h2>
+              <span class="card-tag">Geography/</span>
+            </div>
+          </div>
+          <p class="card-desc">
+            日本地図をクリックして、47都道府県や県庁所在地、難関18自治体を楽しく覚えます。
+          </p>
+          <div class="sublinks">
+            <a class="sublink-pill" href="../Geography/map-quiz.html?mode=prefecture">都道府県名へ</a>
+            <a class="sublink-pill" href="../Geography/map-quiz.html?mode=capital">県庁所在地へ</a>
+            <a class="sublink-pill" href="../Geography/map-quiz.html?mode=capital&amp;diff=1">難関18自治体へ</a>
+          </div>
+        </div>
+        <a href="../Geography/index.html" class="open-btn">地理メニューを開く →</a>
+      </article>
+
+      <article class="item-card">
+        <div>
+          <div class="card-head">
+            <span class="card-icon amber">🏛️</span>
+            <div>
+              <h2 class="card-title">歴史（タイムライン学習）</h2>
+              <span class="card-tag">history/</span>
+            </div>
+          </div>
+          <p class="card-desc">
+            歴史上の出来事ブロックを時代バーへ並べて、日本史・世界史の流れをつかみます。
+          </p>
+          <div class="sublinks">
+            <a class="sublink-pill" href="../history/timeline.html?category=japan">日本史へ</a>
+            <a class="sublink-pill" href="../history/timeline.html?category=world">世界史へ</a>
+          </div>
+        </div>
+        <a href="../history/index.html" class="open-btn amber">歴史メニューを開く →</a>
+      </article>
+    </main>
+  </div>
+</body>
+</html>

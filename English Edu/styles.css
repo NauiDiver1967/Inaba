@@ -286,6 +286,74 @@ body {
   background: #ffffff;
 }
 
+.api-key-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.api-key-row .text-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.btn-danger-outline {
+  padding: 8px 12px;
+  border: 1px solid #fca5a5;
+  border-radius: var(--radius-sm);
+  background: #ffffff;
+  color: #dc2626;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.14s, border-color 0.14s, opacity 0.14s;
+}
+
+.btn-danger-outline:hover:not(:disabled) {
+  background: #fef2f2;
+  border-color: #ef4444;
+}
+
+.btn-danger-outline:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.api-key-status {
+  display: block;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.api-key-status.is-cleared {
+  color: #15803d;
+  font-weight: 700;
+}
+
+/* デバイス保存中のAPIキー通知バー */
+.device-key-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid #fcd34d;
+  background: #fffbeb;
+  color: #92400e;
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.device-key-banner.is-cleared {
+  border-color: #86efac;
+  background: #f0fdf4;
+  color: #166534;
+}
+
 .checkbox-list {
   display: flex;
   flex-wrap: wrap;
@@ -360,5 +428,9 @@ body {
   .choice-row-2,
   .choice-row-3 {
     grid-template-columns: 1fr;
+  }
+
+  .api-key-row {
+    flex-direction: column;
   }
 }

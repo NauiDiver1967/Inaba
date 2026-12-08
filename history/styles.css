@@ -153,6 +153,8 @@ body.is-dragging {
 }
 
 .action-btn {
+  display: inline-flex;
+  align-items: center;
   border: 1px solid var(--border-color);
   background: #ffffff;
   color: var(--text-main);
@@ -161,6 +163,7 @@ body.is-dragging {
   padding: 7px 12px;
   border-radius: 10px;
   cursor: pointer;
+  text-decoration: none;
   transition: all var(--transition-fast);
   font-family: inherit;
 }

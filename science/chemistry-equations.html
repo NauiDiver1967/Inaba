@@ -1,0 +1,1995 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>化学反応式・熱化学方程式 意味チェック（3択）｜理科トレーニング</title>
+  <style>
+    :root {
+      --bg-lab: #f2f9f6;
+      --bg-card: #ffffff;
+      --bg-subtle: #e9f3ef;
+      --ink-main: #0f172a;
+      --ink-muted: #475569;
+      --ink-light: #64748b;
+      --accent-teal: #0f766e;
+      --accent-teal-hover: #115e59;
+      --accent-teal-soft: #ccfbf1;
+      --accent-blue: #1d4ed8;
+      --accent-blue-soft: #dbeafe;
+      --accent-amber: #b45309;
+      --accent-amber-soft: #fef3c7;
+      --accent-red: #b91c1c;
+      --accent-red-soft: #fee2e2;
+      --accent-green: #15803d;
+      --accent-green-soft: #dcfce7;
+      --border-soft: #cde4da;
+      --border-strong: #9cc4b4;
+      --shadow-card: 0 10px 30px rgba(15, 23, 42, 0.08);
+      --radius-lg: 16px;
+      --radius-md: 10px;
+      --font-sans: "Yu Gothic UI", "Hiragino Kaku Gothic ProN", "Meiryo", system-ui, sans-serif;
+      --font-mono: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-lab);
+      background-image: radial-gradient(rgba(15, 118, 110, 0.08) 1px, transparent 0);
+      background-size: 24px 24px;
+      color: var(--ink-main);
+      font-family: var(--font-sans);
+      line-height: 1.65;
+      min-height: 100vh;
+    }
+
+    .app-shell {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+
+    /* ===== ヘッダー ===== */
+    .app-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 16px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-seal {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: var(--accent-teal);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 1.25rem;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 3px 10px rgba(15, 118, 110, 0.25);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.32rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    button {
+      font-family: var(--font-sans);
+      cursor: pointer;
+      transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.1s ease;
+    }
+
+    button:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--ink-main);
+      font-size: 0.84rem;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .btn-pill:hover:not(:disabled) {
+      background: var(--bg-subtle);
+    }
+
+    .btn-pill.active {
+      background: var(--accent-teal);
+      border-color: var(--accent-teal);
+      color: #ffffff;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 22px;
+      border-radius: var(--radius-md);
+      border: none;
+      background: var(--accent-teal);
+      color: #ffffff;
+      font-size: 0.96rem;
+      font-weight: 700;
+      box-shadow: 0 3px 12px rgba(15, 118, 110, 0.22);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-teal-hover);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--ink-main);
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--bg-subtle);
+    }
+
+    /* ===== コントロールバー ===== */
+    .control-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+
+    .level-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .level-tab {
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: var(--bg-subtle);
+      color: var(--ink-muted);
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    .level-tab:hover {
+      color: var(--ink-main);
+      border-color: var(--border-strong);
+    }
+
+    .level-tab.active {
+      background: var(--ink-main);
+      color: #ffffff;
+    }
+
+    .level-tab.review-tab.active {
+      background: var(--accent-red);
+      color: #ffffff;
+    }
+
+    .limit-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-soft);
+    }
+
+    .limit-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    .limit-select {
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--ink-main);
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 4px 10px;
+      cursor: pointer;
+    }
+
+    .custom-limit-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .custom-limit-wrap.hidden {
+      display: none;
+    }
+
+    .custom-limit-input {
+      width: 58px;
+      padding: 4px 8px;
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      font-weight: 700;
+      text-align: center;
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      background: var(--bg-card);
+    }
+
+    .custom-limit-btn {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: none;
+      background: var(--accent-teal);
+      color: #ffffff;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .stats-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+    }
+
+    .stat-item strong {
+      color: var(--ink-main);
+      font-size: 0.98rem;
+      margin-left: 3px;
+    }
+
+    .stat-streak strong {
+      color: var(--accent-teal);
+    }
+
+    /* ===== メイン問題カード ===== */
+    .quiz-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: 24px 26px 26px;
+    }
+
+    .quiz-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .meta-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 11px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .badge-junior { background: #dcfce7; color: #166534; }
+    .badge-high_std { background: #dbeafe; color: #1e40af; }
+    .badge-high_thermo { background: #fef3c7; color: #92400e; }
+    .badge-source { background: var(--bg-subtle); color: var(--ink-muted); }
+
+    .category-text {
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+      font-weight: 700;
+    }
+
+    body.hide-category .category-text {
+      visibility: hidden;
+    }
+
+    /* 化学反応式ディスプレイ */
+    .formula-stage {
+      background: #f8fcfb;
+      border: 1px solid var(--border-soft);
+      border-left: 5px solid var(--accent-teal);
+      border-radius: var(--radius-md);
+      padding: 24px 18px;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .formula-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--ink-light);
+      letter-spacing: 0.05em;
+      margin-bottom: 10px;
+    }
+
+    .formula-main {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: clamp(1.35rem, 3.8vw, 2.05rem);
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: var(--ink-main);
+      line-height: 1.55;
+      word-break: break-word;
+    }
+
+    .formula-main sub {
+      font-size: 0.68em;
+      vertical-align: -0.25em;
+    }
+
+    .formula-main sup {
+      font-size: 0.66em;
+      vertical-align: 0.45em;
+    }
+
+    .formula-note {
+      margin-top: 8px;
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+    }
+
+    /* ヒント */
+    .hint-area {
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .hint-toggle {
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px dashed #d97706;
+      background: var(--accent-amber-soft);
+      color: #92400e;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .hint-box {
+      display: none;
+      width: 100%;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      color: #78350f;
+    }
+
+    .hint-box.visible {
+      display: block;
+    }
+
+    /* 3択リスト */
+    .choices-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .choice-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      text-align: left;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--ink-main);
+      font-size: 0.96rem;
+      line-height: 1.55;
+    }
+
+    .choice-btn:hover:not(:disabled) {
+      border-color: var(--accent-teal);
+      background: #f0fdfa;
+    }
+
+    .choice-num {
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--bg-subtle);
+      color: var(--ink-muted);
+      font-weight: 700;
+      font-size: 0.84rem;
+      display: grid;
+      place-items: center;
+    }
+
+    .choice-btn.is-correct {
+      border-color: var(--accent-green);
+      background: var(--accent-green-soft);
+      color: #14532d;
+    }
+
+    .choice-btn.is-correct .choice-num {
+      background: var(--accent-green);
+      color: #ffffff;
+    }
+
+    .choice-btn.is-wrong {
+      border-color: var(--accent-red);
+      background: var(--accent-red-soft);
+      color: #7f1d1d;
+    }
+
+    .choice-btn.is-wrong .choice-num {
+      background: var(--accent-red);
+      color: #ffffff;
+    }
+
+    .choice-btn.is-dimmed {
+      opacity: 0.6;
+    }
+
+    /* 解説パネル */
+    .feedback-panel {
+      display: none;
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      margin-bottom: 18px;
+      border: 1px solid transparent;
+    }
+
+    .feedback-panel.visible {
+      display: block;
+    }
+
+    .feedback-panel.correct {
+      background: var(--accent-green-soft);
+      border-color: #86efac;
+    }
+
+    .feedback-panel.wrong {
+      background: var(--accent-red-soft);
+      border-color: #fca5a5;
+    }
+
+    .feedback-title {
+      margin: 0 0 8px;
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .feedback-panel.correct .feedback-title { color: var(--accent-green); }
+    .feedback-panel.wrong .feedback-title { color: var(--accent-red); }
+
+    .feedback-detail {
+      margin: 0 0 8px;
+      font-size: 0.92rem;
+      color: var(--ink-main);
+    }
+
+    .feedback-point {
+      margin: 0;
+      font-size: 0.85rem;
+      color: var(--ink-muted);
+      background: rgba(255, 255, 255, 0.72);
+      padding: 8px 12px;
+      border-radius: 8px;
+    }
+
+    /* フッター操作 */
+    .quiz-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-soft);
+    }
+
+    .footer-left {
+      font-size: 0.8rem;
+      color: var(--ink-light);
+    }
+
+    .kbd-tip {
+      display: inline-block;
+      padding: 1px 6px;
+      border: 1px solid var(--border-strong);
+      border-radius: 4px;
+      background: var(--bg-subtle);
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+    }
+
+    .footer-right {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* 完了画面 */
+    .complete-panel {
+      display: none;
+      text-align: center;
+      padding: 28px 16px;
+    }
+
+    .complete-panel.visible {
+      display: block;
+    }
+
+    .complete-panel h2 {
+      font-size: 1.4rem;
+      margin: 0 0 10px;
+    }
+
+    .complete-panel p {
+      color: var(--ink-muted);
+      margin: 0 0 20px;
+    }
+
+    .complete-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    @media (max-width: 640px) {
+      .quiz-card { padding: 18px 16px; }
+      .brand-title { font-size: 1.12rem; }
+      .formula-main { font-size: 1.28rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ヘッダー -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-seal" aria-hidden="true">化学</div>
+        <div>
+          <h1 class="brand-title">化学反応式・熱化学方程式 意味チェック（3択）</h1>
+          <p class="brand-sub">化学式が表す変化・反応の種類・熱の出入りを中学基礎から高校レベルまで3択で理解しよう</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="btnCategoryToggle" class="btn-pill active" aria-pressed="true" title="反応分野の表示・非表示を切り替え（ショートカット: C）">
+          分野：表示
+        </button>
+        <a href="./index.html" class="btn-pill" title="理科メニューへ戻る">
+          ← 理科メニュー
+        </a>
+        <a href="../index.html" class="btn-pill" title="一番上のトップポータルへ戻る">
+          ← トップポータルに戻る
+        </a>
+      </div>
+    </header>
+
+    <!-- コントロールバー -->
+    <section class="control-bar" aria-label="難易度と問題数設定">
+      <div class="level-tabs" role="tablist" aria-label="レベルフィルター">
+        <button type="button" class="level-tab active" data-level="all" role="tab" aria-selected="true">すべて</button>
+        <button type="button" class="level-tab" data-level="junior" role="tab" aria-selected="false">中学（基礎）</button>
+        <button type="button" class="level-tab" data-level="high_std" role="tab" aria-selected="false">高校・標準</button>
+        <button type="button" class="level-tab" data-level="high_thermo" role="tab" aria-selected="false">高校・熱化学</button>
+        <button type="button" class="level-tab review-tab" data-level="wrong" role="tab" aria-selected="false" id="tabWrong">
+          復習 (<span id="wrongCountBadge">0</span>)
+        </button>
+      </div>
+
+      <div class="limit-wrap">
+        <label for="selectQuestionLimit" class="limit-label">問題数：</label>
+        <select id="selectQuestionLimit" class="limit-select" aria-label="挑戦する問題数を選択">
+          <option value="all">全問（制限なし）</option>
+          <option value="5">5問</option>
+          <option value="10">10問</option>
+          <option value="15">15問</option>
+          <option value="20">20問</option>
+          <option value="30">30問</option>
+          <option value="custom">自分で決める…</option>
+        </select>
+        <span id="customLimitWrap" class="custom-limit-wrap hidden">
+          <input type="number" id="inputCustomLimit" class="custom-limit-input" min="1" max="60" value="10" aria-label="挑戦する問題数">
+          <span class="limit-label">問</span>
+          <button type="button" id="btnApplyCustomLimit" class="custom-limit-btn">決定</button>
+        </span>
+      </div>
+
+      <div class="stats-group">
+        <span class="stat-item">解答数 <strong id="statSolved">0</strong></span>
+        <span class="stat-item">正答率 <strong id="statAccuracy">-</strong></span>
+        <span class="stat-item stat-streak">連続正解 <strong id="statStreak">0</strong></span>
+      </div>
+    </section>
+
+    <!-- メイン問題カード -->
+    <main id="quizCard" class="quiz-card">
+      <div id="completePanel" class="complete-panel">
+        <h2 id="completeTitle">全問制覇！</h2>
+        <p id="completeDesc"></p>
+        <div class="complete-actions">
+          <button type="button" id="btnResetCategory" class="btn-primary">もう一度挑戦する</button>
+        </div>
+      </div>
+
+      <div id="quizBody">
+        <div class="quiz-meta">
+          <div class="meta-badges">
+            <span id="badgeLevel" class="badge badge-junior">中学（基礎）</span>
+            <span id="badgeRemaining" class="badge badge-source">未出題 残り 60 問</span>
+          </div>
+          <div id="categoryText" class="category-text">分野：化合・燃焼</div>
+        </div>
+
+        <div class="formula-stage">
+          <div class="formula-label">この化学式・方程式が表している変化として正しいものを選びましょう</div>
+          <h2 id="formulaMain" class="formula-main"></h2>
+          <div id="formulaNote" class="formula-note"></div>
+        </div>
+
+        <div class="hint-area">
+          <button type="button" id="btnHint" class="hint-toggle">💡 反応のヒントを見る</button>
+          <div id="hintBox" class="hint-box"></div>
+        </div>
+
+        <div id="choicesList" class="choices-list" role="group" aria-label="3択の選択肢"></div>
+
+        <section id="feedbackPanel" class="feedback-panel" aria-live="polite">
+          <h3 id="feedbackTitle" class="feedback-title"></h3>
+          <p id="feedbackDetail" class="feedback-detail"></p>
+          <p id="feedbackPoint" class="feedback-point"></p>
+        </section>
+
+        <div class="quiz-footer">
+          <div class="footer-left">
+            操作：<span class="kbd-tip">1</span>〜<span class="kbd-tip">3</span> 解答 / <span class="kbd-tip">Enter</span> 次の問題 / <span class="kbd-tip">C</span> 分野表示
+          </div>
+          <div class="footer-right">
+            <button type="button" id="btnSkip" class="btn-secondary">別の問題にする</button>
+            <button type="button" id="btnNext" class="btn-primary">次の問題へ →</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      // 化学反応式・熱化学方程式 3択問題データ（計60問：中学基礎20・高校標準22・高校熱化学18）
+      // 化学式表記：_{...} は下付き、^{...} は上付きとしてレンダリングする
+      // choices[0] が正答（出題時に毎回シャッフル）
+      const CHEM_QUESTIONS = [
+        /* ---------- 中学（基礎：20問） ---------- */
+        {
+          id: "c001", level: "junior", category: "化合・燃焼",
+          formula: "2H_{2} + O_{2} → 2H_{2}O",
+          note: "気体どうしの激しい反応（点火すると爆発的に反応）",
+          hint: "H2 は水素、O2 は酸素、H2O は水を表す化学式です。",
+          choices: [
+            "水素と酸素が燃焼して水になる。",
+            "水を電気分解すると水素と酸素に分かれる。",
+            "過酸化水素水に二酸化マンガンを加えると酸素と水が発生する。"
+          ],
+          detail: "2分子の水素と1分子の酸素が結びついて（化合・燃焼して）、2分子の水ができる反応です。",
+          point: "重要ポイント：水素を空気中で燃やすとポンと音を立てて水ができ、ロケット燃料にも利用されています。"
+        },
+        {
+          id: "c002", level: "junior", category: "電気分解",
+          formula: "2H_{2}O → 2H_{2} + O_{2}",
+          note: "水酸化ナトリウムなどを少量溶かした水に電流を流す",
+          hint: "矢印の左（反応物）が水だけなので、1つの物質が2つに分かれる「分解」です。",
+          choices: [
+            "水を電気分解すると、水素と酸素に分かれる。",
+            "水素と酸素を混ぜて火をつけると、水ができる。",
+            "水蒸気を冷やすと、液体の水と酸素に分かれる。"
+          ],
+          detail: "水に電気エネルギーを加えることで、陰極に水素（H2）、陽極に酸素（O2）が体積比 2 : 1 で発生します。",
+          point: "重要ポイント：化学反応式の係数の比「2 : 1」が、そのまま発生する気体の体積比（水素が酸素の2倍）になります。"
+        },
+        {
+          id: "c003", level: "junior", category: "熱分解",
+          formula: "2Ag_{2}O → 4Ag + O_{2}",
+          note: "黒色の粉末を試験管に入れて加熱する実験",
+          hint: "Ag は銀、Ag2O は酸化銀です。加熱すると光沢のある金属に戻ります。",
+          choices: [
+            "黒色の酸化銀を加熱して分解すると、白色の銀と酸素ができる。",
+            "銀を空気中で加熱すると酸化して、黒色の酸化銀ができる。",
+            "酸化銀に塩酸を加えると溶けて、銀と水素が発生する。"
+          ],
+          detail: "酸化銀（黒色）を加熱すると、酸素が離れて単体の銀（磨くと金属光沢が出る白色）と酸素に分かれます。",
+          point: "重要ポイント：銀はこすると金属光沢が出て電気をよく通すようになり、酸素は火のついた線香を激しく燃やします。"
+        },
+        {
+          id: "c004", level: "junior", category: "熱分解",
+          formula: "2NaHCO_{3} → Na_{2}CO_{3} + H_{2}O + CO_{2}",
+          note: "ホットケーキやカルメ焼きがふくらむ反応と同じ仕組み",
+          hint: "NaHCO3 は炭酸水素ナトリウム（重曹）です。3つの物質に分かれます。",
+          choices: [
+            "炭酸水素ナトリウムを加熱すると、炭酸ナトリウム・水・二酸化炭素に分解する。",
+            "炭酸ナトリウムに水と二酸化炭素を加えると、激しく燃えて重曹になる。",
+            "食塩水を電気分解すると、炭酸ナトリウムと二酸化炭素が発生する。"
+          ],
+          detail: "炭酸水素ナトリウムを加熱して熱分解すると、元の物質より水に溶けやすくアルカリ性の強い炭酸ナトリウムと、水・二酸化炭素ができます。",
+          point: "重要ポイント：試験管の口を少し下げて加熱するのは、発生した水が加熱部に逆流して試験管が割れるのを防ぐためです。"
+        },
+        {
+          id: "c005", level: "junior", category: "酸化・燃焼",
+          formula: "2Mg + O_{2} → 2MgO",
+          note: "まぶしい光を出して激しく燃える金属リボン",
+          hint: "Mg はマグネシウムです。酸素と結びついて白色の灰になります。",
+          choices: [
+            "マグネシウムが酸素と激しく結びついて燃焼し、酸化マグネシウムになる。",
+            "酸化マグネシウムを熱分解すると、マグネシウムと酸素に分かれる。",
+            "マグネシウムにうすい塩酸を加えると、酸素が発生して溶ける。"
+          ],
+          detail: "金属のマグネシウムは空気中で点火するとまぶしい白い光を出して燃焼し、白色の酸化マグネシウム（MgO）になります。",
+          point: "重要ポイント：反応後の酸化マグネシウムは、結びついた酸素の分だけ元のマグネシウムより質量が大きくなります。"
+        },
+        {
+          id: "c006", level: "junior", category: "酸化",
+          formula: "2Cu + O_{2} → 2CuO",
+          note: "ステンレス皿に赤褐色の銅粉を広げてガスバーナーで加熱",
+          hint: "Cu は赤褐色の銅、CuO は黒色の酸化銅です。",
+          choices: [
+            "銅を加熱して空気中の酸素と化合させると、黒色の酸化銅ができる。",
+            "黒色の酸化銅を水で洗うと、赤褐色の銅に戻る。",
+            "銅と炭素を混ぜて加熱すると、酸化銅が発生する。"
+          ],
+          detail: "赤褐色の銅粉を空気中で十分に加熱すると、酸素と結びついて（酸化されて）黒色の酸化銅になります。",
+          point: "重要ポイント：銅の質量と結びつく酸素の質量は常に「4 : 1」の比になる定比例の法則の定番実験です。"
+        },
+        {
+          id: "c007", level: "junior", category: "化合",
+          formula: "Fe + S → FeS",
+          note: "試験管に入れて上部を熱すると、火を止めても反応が進む",
+          hint: "Fe は鉄（磁石につく）、S は黄色の硫黄です。",
+          choices: [
+            "鉄と硫黄の混合物を加熱して化合させると、黒色の硫化鉄ができる。",
+            "硫化鉄に酸素を吹き込むと、鉄と硫黄に分解する。",
+            "鉄を水中で保管すると、硫黄と反応して赤さびになる。"
+          ],
+          detail: "鉄と硫黄が化合してまったく別の性質を持つ硫化鉄（FeS）になります。できた硫化鉄は磁石につかず、塩酸を加えると腐卵臭のある硫化水素を発生します。",
+          point: "重要ポイント：反応熱が大きいため、一度加熱して反応が始まると火を消しても全体まで反応が広がります。"
+        },
+        {
+          id: "c008", level: "junior", category: "還元・酸化",
+          formula: "2CuO + C → 2Cu + CO_{2}",
+          note: "酸化銅と炭素の粉末を混ぜて加熱し、石灰水に通じる実験",
+          hint: "酸化銅（CuO）から酸素（O）が奪われて銅（Cu）に戻っています。",
+          choices: [
+            "酸化銅と炭素を混ぜて加熱すると、酸化銅が還元されて銅になり二酸化炭素が発生する。",
+            "銅と二酸化炭素を反応させると、酸化銅と炭素に分かれる。",
+            "炭素だけで加熱した銅を冷やすと、黒色の酸化銅に変化する。"
+          ],
+          detail: "炭素の方が銅よりも酸素と結びつきやすいため、酸化銅から酸素を奪って（還元して）銅に戻し、炭素自身は酸化されて二酸化炭素になります。",
+          point: "重要ポイント：酸化と還元は必ず同時に起こります。この反応では酸化銅が還元され、炭素が酸化されています。"
+        },
+        {
+          id: "c009", level: "junior", category: "還元・酸化",
+          formula: "CuO + H_{2} → Cu + H_{2}O",
+          note: "加熱した黒色の粉末に気体を通じると赤褐色に変化する",
+          hint: "水素（H2）が酸化銅（CuO）から酸素を奪い取っています。",
+          choices: [
+            "加熱した酸化銅に水素を通じると、酸化銅が還元されて銅と水ができる。",
+            "水蒸気を銅に吹きかけると、酸化銅と水素が大量に発生する。",
+            "酸化銅と水を混ぜて加熱すると、水素だけを取り出すことができる。"
+          ],
+          detail: "水素が酸化銅から酸素を奪うことで、酸化銅は銅に還元され、水素は酸素と結びついて水に酸化されます。",
+          point: "重要ポイント：金属の製錬で酸素を取り除く「還元」反応の代表的な例のひとつです。"
+        },
+        {
+          id: "c010", level: "junior", category: "酸化・燃焼",
+          formula: "C + O_{2} → CO_{2}",
+          note: "木炭などが十分な酸素の中で燃える反応",
+          hint: "C は炭素（炭）、O2 は酸素です。",
+          choices: [
+            "炭素が十分な酸素と結びついて完全燃焼し、二酸化炭素ができる。",
+            "二酸化炭素が分解して、炭素と酸素に戻る。",
+            "炭素に水を加えると、二酸化炭素と水素が発生する。"
+          ],
+          detail: "木炭や石炭などの主成分である炭素が、十分な酸素と反応して二酸化炭素になる完全燃焼の反応です。",
+          point: "重要ポイント：酸素が不足すると不完全燃焼となり、有毒な一酸化炭素（CO）が発生してしまいます。"
+        },
+        {
+          id: "c011", level: "junior", category: "金属と酸の反応",
+          formula: "2HCl + Zn → ZnCl_{2} + H_{2}",
+          note: "うすい塩酸に金属片を入れると泡が出て気体が発生する",
+          hint: "HCl は塩酸、Zn は亜鉛です。発生する気体 H2 は火を近づけると音を立てて燃えます。",
+          choices: [
+            "うすい塩酸に亜鉛を加えると溶けて、塩化亜鉛ができ水素が発生する。",
+            "塩化亜鉛の水溶液に水素を通じると、亜鉛と塩酸に戻る。",
+            "亜鉛を水に入れるだけで塩酸と塩素が激しく発生する。"
+          ],
+          detail: "塩酸（HCl水溶液）に亜鉛（Zn）を入れると、亜鉛がイオン（Zn2+）になって溶け出し、水素イオンが電子を受け取って水素ガスが発生します。",
+          point: "重要ポイント：実験室で水素を発生させるときによく使われる、うすい塩酸と亜鉛（またはマグネシウム）の反応です。"
+        },
+        {
+          id: "c012", level: "junior", category: "気体の発生",
+          formula: "CaCO_{3} + 2HCl → CaCl_{2} + H_{2}O + CO_{2}",
+          note: "貝殻やチョーク、大理石にうすい塩酸をかけると泡が出る",
+          hint: "CaCO3 は炭酸カルシウム（石灰石）です。石灰水を白く濁らせる気体が出ます。",
+          choices: [
+            "石灰石（炭酸カルシウム）にうすい塩酸を加えると、二酸化炭素が発生する。",
+            "塩化カルシウムと水を混ぜると、固体の石灰石と塩酸ができる。",
+            "石灰石を加熱するだけで、塩化カルシウムと水素が発生する。"
+          ],
+          detail: "石灰石や大理石、卵の殻などの主成分である炭酸カルシウムに塩酸を加えると、塩化カルシウム・水とともに二酸化炭素（CO2）が発生します。",
+          point: "重要ポイント：中学理科における二酸化炭素の実験室での定番の作り方です。"
+        },
+        {
+          id: "c013", level: "junior", category: "中和と塩",
+          formula: "HCl + NaOH → NaCl + H_{2}O",
+          note: "酸性とアルカリ性の水溶液を混ぜて中性にする反応",
+          hint: "HCl は塩酸、NaOH は水酸化ナトリウム、NaCl は食塩（塩化ナトリウム）です。",
+          choices: [
+            "塩酸と水酸化ナトリウム水溶液が中和して、塩化ナトリウムと水ができる。",
+            "食塩水に電気を流すと、塩酸と水酸化ナトリウムに分かれる。",
+            "水酸化ナトリウムに水を加えると塩酸に変化して中性になる。"
+          ],
+          detail: "酸性の塩酸が出す水素イオン（H+）と、アルカリ性の水酸化ナトリウムが出す水酸化物イオン（OH-）が結びついて水（H2O）になり、残りのイオンから塩（NaCl）ができます。",
+          point: "重要ポイント：酸とアルカリが互いの性質を打ち消し合う反応を「中和」といい、水と「塩（えん）」ができます。"
+        },
+        {
+          id: "c014", level: "junior", category: "中和と沈殿",
+          formula: "H_{2}SO_{4} + Ba(OH)_{2} → BaSO_{4} + 2H_{2}O",
+          note: "混ぜると白い沈殿が生じ、ちょうど中和した点で電流が流れにくくなる",
+          hint: "H2SO4 は硫酸、Ba(OH)2 は水酸化バリウム、BaSO4 は水に溶けない白い塩です。",
+          choices: [
+            "硫酸と水酸化バリウム水溶液が中和し、水に溶けない硫酸バリウムの白色沈殿と水ができる。",
+            "硫酸バリウムを水に溶かすと、強い電気を通す硫酸と水酸化バリウムになる。",
+            "硫酸にバリウム金属を入れると、爆発して水酸化バリウムになる。"
+          ],
+          detail: "硫酸と水酸化バリウムが中和すると、水に溶けない硫酸バリウム（BaSO4）が白い固体として沈殿し、水溶液中のイオンが減少します。",
+          point: "重要ポイント：ちょうど過不足なく中和した点では水溶液中にイオンがほとんど残らないため、電流計の針がゼロ近くまで下がります。"
+        },
+        {
+          id: "c015", level: "junior", category: "電離",
+          formula: "CuCl_{2} → Cu^{2+} + 2Cl^{-}",
+          note: "青色の水溶液中で電気を運ぶ粒子に分かれる様子",
+          hint: "固体が水に溶けて陽イオン（＋）と陰イオン（－）に分かれる式です。",
+          choices: [
+            "塩化銅が水に溶けて電離し、銅イオンと塩化物イオンに分かれる。",
+            "銅イオンと塩化物イオンを電気分解すると、すべて水に変わる。",
+            "銅の金属板が水に触れるだけで塩化物イオンを放出する。"
+          ],
+          detail: "電解質である塩化銅（CuCl2）を水に溶かすと、正の電気を帯びた銅イオン（Cu2+）1個と、負の電気を帯びた塩化物イオン（Cl-）2個に電離します。",
+          point: "重要ポイント：Cu2+ イオンが存在するため塩化銅水溶液は青色になり、電流が流れるようになります。"
+        },
+        {
+          id: "c016", level: "junior", category: "イオン化傾向と電池",
+          formula: "Cu + 2Ag^{+} → Cu^{2+} + 2Ag",
+          note: "硝酸銀水溶液に銅線を入れると銀の結晶がきらきらと析出する",
+          hint: "銅（Cu）が銀イオン（Ag+）に電子を渡して自分がイオンになり、銀が金属に戻ります。",
+          choices: [
+            "銅が銀イオンに電子を渡して溶け出し、金属の銀が析出する。",
+            "銀が銅イオンから電子を奪って溶け、銅が析出する。",
+            "銀と銅が化合して、電気を通さない1つの金属塊になる。"
+          ],
+          detail: "銅の方が銀よりもイオンになりやすいため、銅原子が電子を2個放出して Cu2+ になり（溶液が青くなる）、その電子を Ag+ が受け取って銀の結晶として析出します。",
+          point: "重要ポイント：金属のイオンへのなりやすさ（イオン化傾向）の違いを利用した典型的な反応です。"
+        },
+        {
+          id: "c017", level: "junior", category: "イオン化傾向と電池",
+          formula: "Zn + Cu^{2+} → Zn^{2+} + Cu",
+          note: "硫酸銅水溶液に亜鉛板を入れると、赤褐色の銅が付着する（ダニエル電池の原理）",
+          hint: "亜鉛（Zn）は銅（Cu）よりもイオンになりやすい金属です。",
+          choices: [
+            "亜鉛が銅イオンに電子を渡して溶け出し、金属の銅が析出する。",
+            "銅イオンが亜鉛板をすべて保護して、どちらの金属も変化しない。",
+            "銅板が亜鉛イオンに変化して水溶液が濃い青色に変わる。"
+          ],
+          detail: "イオンになりやすい亜鉛が電子を2個手放して Zn2+ として溶け出し、銅イオンがその電子を受け取って金属の銅（Cu）になります。",
+          point: "重要ポイント：この電子のやり取りを導線を通して取り出すように工夫したものが「ダニエル電池」です。"
+        },
+        {
+          id: "c018", level: "junior", category: "触媒と分解",
+          formula: "2H_{2}O_{2} → 2H_{2}O + O_{2}",
+          note: "消毒液に二酸化マンガン（またはジャガイモ片など）を入れる反応",
+          hint: "H2O2 は過酸化水素です。常温でも触媒の助けで激しく泡が出ます。",
+          choices: [
+            "過酸化水素水（オキシドール）が分解して、水と酸素ができる。",
+            "水と酸素を冷やして混ぜると、自然に過酸化水素水ができる。",
+            "二酸化マンガン自体が溶けて、酸素とマンガンガスになる。"
+          ],
+          detail: "過酸化水素（H2O2）が二酸化マンガンなどの触媒の働きによって素早く分解され、水と酸素が発生します。",
+          point: "重要ポイント：触媒（二酸化マンガンなど）自身は反応前後で変化しないため、化学反応式の中には書きません。"
+        },
+        {
+          id: "c019", level: "junior", category: "気体の発生",
+          formula: "NH_{4}Cl + NaOH → NaCl + H_{2}O + NH_{3}",
+          note: "試験管に2つの白い粉末を混ぜて温めると刺激臭のある気体が出る",
+          hint: "NH3 は水にとてもよく溶け、フェノールフタレイン溶液を赤くするアルカリ性の気体です。",
+          choices: [
+            "塩化アンモニウムと水酸化ナトリウムを反応させると、アンモニアが発生する。",
+            "食塩水にアンモニアを溶かすと、塩化アンモニウムに分解する。",
+            "水酸化ナトリウムを加熱するだけで、塩化アンモニウムと水ができる。"
+          ],
+          detail: "塩化アンモニウムと水酸化ナトリウム（または水酸化カルシウム）を混ぜて温めると、水と塩化ナトリウムとともに刺激臭のあるアンモニア（NH3）が発生します。",
+          point: "重要ポイント：アンモニアは空気より軽く水に非常に溶けやすいため、実験では「上方置換法」で集めます。"
+        },
+        {
+          id: "c020", level: "junior", category: "光合成",
+          formula: "6CO_{2} + 6H_{2}O → C_{6}H_{12}O_{6} + 6O_{2}",
+          note: "植物の葉緑体で光のエネルギーを受けて行われる反応",
+          hint: "二酸化炭素（CO2）と水（H2O）を材料にして、栄養分（C6H12O6）と酸素（O2）を作ります。",
+          choices: [
+            "植物が光エネルギーを使って、二酸化炭素と水からブドウ糖と酸素をつくる（光合成）。",
+            "動物が体内でブドウ糖を酸素と反応させてエネルギーを取り出す（呼吸）。",
+            "植物の根が土からデンプンを吸い上げて二酸化炭素を放出する。"
+          ],
+          detail: "植物の葉緑体が太陽などの光のエネルギーを使い、二酸化炭素と水を材料にして有機物（ブドウ糖 C6H12O6、のちにデンプンになる）と酸素を作り出す反応です。",
+          point: "重要ポイント：矢印を逆向きにした式（C6H12O6 + 6O2 → 6CO2 + 6H2O）は、生物の「呼吸」を表しています。"
+        },
+
+        /* ---------- 高校・標準（22問） ---------- */
+        {
+          id: "c021", level: "high_std", category: "有機化合物の燃焼",
+          formula: "CH_{4} + 2O_{2} → CO_{2} + 2H_{2}O",
+          note: "都市ガス（天然ガス）の主成分が燃える反応",
+          hint: "CH4 は最も簡単なアルカンであるメタンです。",
+          choices: [
+            "メタンが十分な酸素と反応して完全燃焼し、二酸化炭素と水になる。",
+            "二酸化炭素と水を高温で混ぜると、メタンと酸素が合成される。",
+            "メタンが酸素なしで熱分解し、炭素の単体と水蒸気だけになる。"
+          ],
+          detail: "天然ガスの主成分であるメタン（CH4）1mol が、酸素（O2）2mol と結びついて完全に燃焼し、二酸化炭素 1mol と水 2mol が生じます。",
+          point: "重要ポイント：炭化水素が完全燃焼すると、必ず C は CO2 に、H は H2O になります。"
+        },
+        {
+          id: "c022", level: "high_std", category: "有機化合物の燃焼",
+          formula: "C_{3}H_{8} + 5O_{2} → 3CO_{2} + 4H_{2}O",
+          note: "プロパンガス（LPガス）の主成分が燃える反応",
+          hint: "炭素原子が3つのアルカン C3H8 はプロパンです。",
+          choices: [
+            "プロパンが完全燃焼して、二酸化炭素と水ができる。",
+            "プロパンに水を付加させると、二酸化炭素と酸素が発生する。",
+            "プロパンが不完全燃焼して、一酸化炭素と黒鉛が生じる。"
+          ],
+          detail: "プロパン（C3H8）1mol の完全燃焼には酸素が 5mol 必要で、反応後に二酸化炭素 3mol と水 4mol が生成します。",
+          point: "重要ポイント：有機物の燃焼反応式は、左辺の炭化水素の係数を 1 として、C→H→O の順に右辺と左辺の原子数を合わせると確実に係数を決められます。"
+        },
+        {
+          id: "c023", level: "high_std", category: "化学平衡・工業製法",
+          formula: "N_{2} + 3H_{2} ⇄ 2NH_{3}",
+          note: "鉄を主成分とする触媒を用い、高温・高圧で行う工業的製法",
+          hint: "⇄ は可逆反応を表します。窒素と水素からできる気体は NH3 です。",
+          choices: [
+            "窒素と水素からアンモニアを合成する可逆反応（ハーバー・ボッシュ法）。",
+            "アンモニアを白金触媒で酸化して硝酸をつくる反応（オストワルト法）。",
+            "窒素と水素が常温・常圧で一瞬にして完全に反応しきる不可逆反応。"
+          ],
+          detail: "空気中の窒素（N2）と水素（H2）を四酸化三鉄系触媒のもと高温・高圧で反応させ、アンモニア（NH3）を合成するハーバー・ボッシュ法の化学反応式です。",
+          point: "重要ポイント：化学肥料の原料となるアンモニアを大量生産できるようになり、世界の食料生産を大きく支えています。"
+        },
+        {
+          id: "c024", level: "high_std", category: "酸化還元（濃硝酸）",
+          formula: "Cu + 4HNO_{3} (濃) → Cu(NO_{3})_{2} + 2NO_{2} + 2H_{2}O",
+          note: "反応すると赤褐色の気体が発生し、溶液が青緑色になる",
+          hint: "イオン化傾向が水素より小さい銅（Cu）も、強い酸化力を持つ濃硝酸には溶けます。",
+          choices: [
+            "銅が濃硝酸と酸化還元反応を起こし、赤褐色の二酸化窒素を発生して溶ける。",
+            "銅が濃硝酸と通常の中和反応を起こし、水素ガスを発生して溶ける。",
+            "硝酸銅に水を加えると、金属の銅と赤褐色の濃硝酸が析出する。"
+          ],
+          detail: "銅は希塩酸や希硫酸には溶けませんが、酸化力の強い濃硝酸（HNO3）とは酸化還元反応を起こし、硝酸銅(II)となって溶け、赤褐色の二酸化窒素（NO2）を発生します。",
+          point: "重要ポイント：濃硝酸との反応では「NO2（赤褐色）」、希硝酸との反応では「NO（無色）」が発生する違いが入試頻出です。"
+        },
+        {
+          id: "c025", level: "high_std", category: "酸化還元（希硝酸）",
+          formula: "3Cu + 8HNO_{3} (希) → 3Cu(NO_{3})_{2} + 2NO + 4H_{2}O",
+          note: "水上置換で集められる無色の気体が発生し、空気に触れると赤褐色になる",
+          hint: "係数が「3, 8 → 3, 2, 4」になる有名な銅と希硝酸の反応です。",
+          choices: [
+            "銅が希硝酸と酸化還元反応を起こし、無色の一酸化窒素を発生して溶ける。",
+            "銅が希硝酸と反応し、無色の水素ガスと水酸化銅が沈殿する。",
+            "一酸化窒素が希硝酸を還元し、単体の銅を析出させる反応。"
+          ],
+          detail: "銅に希硝酸を反応させると、酸化還元反応によって無色の一酸化窒素（NO）が発生します。NO は水に溶けにくいですが、空気中の酸素と反応するとすぐ赤褐色の NO2 になります。",
+          point: "重要ポイント：半反応式どうしを電子 e- が消えるように組み合わせると「3Cu + 8HNO3 → 3Cu(NO3)2 + 2NO + 4H2O」が導けます。"
+        },
+        {
+          id: "c026", level: "high_std", category: "酸化還元（熱濃硫酸）",
+          formula: "Cu + 2H_{2}SO_{4} (熱濃) → CuSO_{4} + SO_{2} + 2H_{2}O",
+          note: "濃硫酸を銅に加えて加熱したときにのみ起こる反応",
+          hint: "希硫酸には溶けない銅が、熱い濃硫酸によって酸化されます。SO2 が発生します。",
+          choices: [
+            "銅が熱濃硫酸によって酸化されて溶け、刺激臭のある二酸化硫黄が発生する。",
+            "銅が冷たい希硫酸と反応し、水素ガスと硫酸銅ができる。",
+            "硫酸銅を加熱すると分解して、銅と濃硫酸に元通り戻る。"
+          ],
+          detail: "常温の希硫酸には溶けない銅も、加熱した濃硫酸（熱濃硫酸）の強い酸化作用により酸化されて溶け、還元された硫酸から二酸化硫黄（SO2）が発生します。",
+          point: "重要ポイント：発生した SO2 には漂白作用や還元性があり、酸性雨の原因物質の1つでもあります。"
+        },
+        {
+          id: "c027", level: "high_std", category: "アルカリ金属の反応",
+          formula: "2Na + 2H_{2}O → 2NaOH + H_{2}",
+          note: "金属片を水面に浮かべると激しく動き回りながら溶けて、溶液が強塩基性になる",
+          hint: "1族のアルカリ金属（Na）はイオン化傾向が非常に大きく、冷水とも反応します。",
+          choices: [
+            "ナトリウムが水と激しく反応し、水酸化ナトリウム水溶液になって水素を発生する。",
+            "水酸化ナトリウムに水素を吹き込むと、金属ナトリウムが析出する。",
+            "ナトリウムは水の中で沈んで変化せず、ゆっくり酸素を放出する。"
+          ],
+          detail: "ナトリウムは非常にイオン化傾向が大きいため、常温の水とも激しく反応して電子を渡し、水酸化ナトリウム水溶液と水素ガスを生じます。",
+          point: "重要ポイント：そのため金属ナトリウムは、空気中の水分や酸素と触れないよう灯油（石油）の中に保存します。"
+        },
+        {
+          id: "c028", level: "high_std", category: "両性元素の反応",
+          formula: "2Al + 2NaOH + 6H_{2}O → 2Na[Al(OH)_{4}] + 3H_{2}",
+          note: "酸だけでなく強い塩基の水溶液にも溶けて気体が発生する現象",
+          hint: "アルミニウム（Al）は酸にも塩基にも溶ける両性金属の代表です。",
+          choices: [
+            "両性金属のアルミニウムが強塩基の水酸化ナトリウム水溶液に溶け、水素を発生する。",
+            "アルミニウムが塩基と反応して固体の水酸化ナトリウムへと沈殿する。",
+            "鉄や銅と同じように、アルミニウムは水酸化ナトリウム水溶液にまったく溶けない。"
+          ],
+          detail: "アルミニウム・亜鉛・スズ・鉛（あ・あ・す・な）は両性元素と呼ばれ、酸だけでなく強塩基（NaOH水溶液）にも錯イオンを作って溶け、水素を発生します。",
+          point: "重要ポイント：アルミニウムは濃硝酸に対しては表面に緻密な酸化皮膜を作るため溶けなくなる「不動態」になる点も対比して押さえましょう。"
+        },
+        {
+          id: "c029", level: "high_std", category: "製鉄（還元反応）",
+          formula: "Fe_{2}O_{3} + 3CO → 2Fe + 3CO_{2}",
+          note: "高炉（溶鉱炉）の中で鉄鉱石から鉄を取り出す反応",
+          hint: "Fe2O3 は酸化鉄(III)（赤鉄鉱の主成分）、CO は還元剤の一酸化炭素です。",
+          choices: [
+            "溶鉱炉で酸化鉄(III)が一酸化炭素によって還元され、単体の鉄と二酸化炭素になる。",
+            "鉄が二酸化炭素と結びついて酸化鉄(III)の赤さびになる。",
+            "一酸化炭素が鉄を酸化させ、より純度の高い酸化鉄に変える。"
+          ],
+          detail: "溶鉱炉内でコークスなどから生じた一酸化炭素（CO）が、鉄鉱石（Fe2O3）から酸素を奪って還元し、銑鉄（鉄）を取り出す工業的に極めて重要な反応です。",
+          point: "重要ポイント：CO 自身が酸素を受け取って CO2 に酸化されることで、相手の Fe2O3 を Fe へ還元しています。"
+        },
+        {
+          id: "c030", level: "high_std", category: "ハロゲンの酸化力",
+          formula: "Cl_{2} + 2KI → 2KCl + I_{2}",
+          note: "無色の水溶液に黄緑色の気体を通じると褐色に変化する",
+          hint: "酸化力の強さは「F2 ＞ Cl2 ＞ Br2 ＞ I2」の順です。",
+          choices: [
+            "塩素がヨウ化物イオンから電子を奪って酸化し、ヨウ素の単体が遊離する。",
+            "ヨウ素が塩化物イオンを酸化して、黄緑色の塩素ガスを追い出す。",
+            "塩素とヨウ化カリウムが中和して、無色の固体のヨウ素ができる。"
+          ],
+          detail: "単体の塩素（Cl2）はヨウ素（I2）より酸化力が強いため、ヨウ化カリウム（KI）水溶液中の I- を酸化して単体のヨウ素（I2）を遊離させます。",
+          point: "重要ポイント：ヨウ素が遊離するとデンプン溶液を加えたときに青紫色に呈色することで確認できます。"
+        },
+        {
+          id: "c031", level: "high_std", category: "酸化還元（硫黄の析出）",
+          formula: "SO_{2} + 2H_{2}S → 3S + 2H_{2}O",
+          note: "火山ガスどうしが反応して黄色い固体を生じる反応",
+          hint: "SO2 は酸化剤として、H2S は還元剤として働きます。",
+          choices: [
+            "二酸化硫黄と硫化水素が酸化還元反応を起こし、黄色の硫黄の単体が析出する。",
+            "硫黄を水と混ぜて加熱すると、二酸化硫黄と硫化水素が発生する。",
+            "二酸化硫黄と硫化水素が中和して、無色透明な硫酸水溶液になる。"
+          ],
+          detail: "酸化数 +4 の SO2 が還元され、酸化数 -2 の H2S が酸化されることで、両方から酸化数 0 の単体の硫黄（S）が生成します。",
+          point: "重要ポイント：二酸化硫黄は通常は還元剤として働くことが多いですが、より強い還元剤である硫化水素（H2S）に対しては酸化剤として働きます。"
+        },
+        {
+          id: "c032", level: "high_std", category: "塩素の実験室製法",
+          formula: "MnO_{2} + 4HCl → MnCl_{2} + Cl_{2} + 2H_{2}O",
+          note: "フラスコで加熱し、水と濃硫酸に通してから下方置換で集める気体",
+          hint: "酸化マンガン(IV)（MnO2）に濃塩酸を加えて加熱する反応です。",
+          choices: [
+            "酸化マンガン(IV)に濃塩酸を加えて加熱すると、酸化還元反応により塩素が発生する。",
+            "塩化マンガン(II)に水を加えると、酸化マンガン(IV)と塩酸に分解する。",
+            "酸化マンガン(IV)が触媒となり、塩酸が水素と塩素にそのまま分解する。"
+          ],
+          detail: "酸化マンガン(IV)（MnO2）が酸化剤、濃塩酸中の塩化物イオン（Cl-）が還元剤として働き、刺激臭のある黄緑色の有毒ガス・塩素（Cl2）を発生させます。",
+          point: "重要ポイント：発生ガスには HCl と水蒸気が混ざるため、順に「水（HCl除去）」→「濃硫酸（乾燥）」を通して精製します。"
+        },
+        {
+          id: "c033", level: "high_std", category: "弱酸の遊離",
+          formula: "Na_{2}SO_{3} + H_{2}SO_{4} → Na_{2}SO_{4} + H_{2}O + SO_{2}",
+          note: "弱酸の塩に強酸を加えて気体を発生させる実験",
+          hint: "Na2SO3 は亜硫酸ナトリウム。亜硫酸（H2SO3）は不安定ですぐ H2O と SO2 に分かれます。",
+          choices: [
+            "亜硫酸ナトリウムに強酸の硫酸を加えると、弱酸の遊離により二酸化硫黄が発生する。",
+            "硫酸ナトリウムに二酸化硫黄を通じると、亜硫酸ナトリウムが沈殿する。",
+            "硫酸が亜硫酸ナトリウムを還元して、硫化水素（H2S）を発生させる。"
+          ],
+          detail: "亜硫酸（弱酸）の塩である Na2SO3 に強酸の硫酸を加えると、弱酸である亜硫酸（H2SO3）が追い出され、さらに水と二酸化硫黄（SO2）に分解して発生します。",
+          point: "重要ポイント：実験室で二酸化硫黄を作る代表的な方法です（銅＋熱濃硫酸の方法とともに重要です）。"
+        },
+        {
+          id: "c034", level: "high_std", category: "弱酸の遊離",
+          formula: "CH_{3}COONa + HCl → CH_{3}COOH + NaCl",
+          note: "弱酸由来の塩に強酸を加えたときの反応",
+          hint: "CH3COONa は酢酸ナトリウム、CH3COOH は酢酸（お酢の成分）です。",
+          choices: [
+            "酢酸ナトリウムに強酸の塩酸を加えると、弱酸である酢酸が遊離する。",
+            "酢酸に食塩水を加えると、強酸の塩酸が新しく生成する。",
+            "酢酸ナトリウムと塩酸が激しく酸化還元反応を起こし、メタンが発生する。"
+          ],
+          detail: "弱酸の塩（CH3COONa）に強酸（HCl）を加えると、電離しにくい弱酸（CH3COOH）の分子が元に戻る「弱酸の遊離反応」が起こります。",
+          point: "重要ポイント：「弱酸（または弱塩基）の塩 ＋ 強酸（強塩基） → 強酸（強塩基）の塩 ＋ 弱酸（弱塩基）」は化学の基本法則です。"
+        },
+        {
+          id: "c035", level: "high_std", category: "沈殿生成反応",
+          formula: "Ca(OH)_{2} + CO_{2} → CaCO_{3} + H_{2}O",
+          note: "気体の検出に広く使われる白濁反応",
+          hint: "Ca(OH)2 水溶液は石灰水、CaCO3 は水に溶けにくい炭酸カルシウムです。",
+          choices: [
+            "石灰水に二酸化炭素を通じると、炭酸カルシウムの白色沈殿が生じて白く濁る。",
+            "炭酸カルシウムを水に溶かすと、強い塩基性の石灰水になる。",
+            "二酸化炭素に水酸化カルシウムをかけると、酸素が発生して澄んだ水になる。"
+          ],
+          detail: "水酸化カルシウム水溶液（石灰水）が二酸化炭素を吸収すると、水に難溶の炭酸カルシウム（CaCO3）が生じるため溶液が白く濁ります。",
+          point: "重要ポイント：高校化学では、このあとさらに二酸化炭素を通じ続けると濁りが消える反応までセットで理解します。"
+        },
+        {
+          id: "c036", level: "high_std", category: "鍾乳洞の生成・溶解反応",
+          formula: "CaCO_{3} + H_{2}O + CO_{2} → Ca(HCO_{3})_{2}",
+          note: "白く濁った石灰水に、さらに過剰の気体を吹き込むと透明に戻る現象",
+          hint: "水に溶けない炭酸カルシウムが、炭酸水素カルシウムになって水に溶けます。",
+          choices: [
+            "白濁した石灰水に過剰の二酸化炭素を通じると、水溶性の炭酸水素カルシウムとなり透明に戻る。",
+            "炭酸水素カルシウムが沈殿して、石灰水がさらに濃く白濁する。",
+            "炭酸カルシウムが水と二酸化炭素を吸収して、固体の生石灰に変わる。"
+          ],
+          detail: "不溶性の CaCO3 に水と過剰の二酸化炭素が反応すると、水によく溶ける炭酸水素カルシウム Ca(HCO3)2 になるため白濁が消えます。",
+          point: "重要ポイント：石灰岩が二酸化炭素を含む雨水に溶けてできる「鍾乳洞」の形成と、同じ逆反応（鍾乳石の成長）の仕組みです。"
+        },
+        {
+          id: "c037", level: "high_std", category: "ヨウ素滴定",
+          formula: "2Na_{2}S_{2}O_{3} + I_{2} → Na_{2}S_{4}O_{6} + 2NaI",
+          note: "酸化剤や還元剤の定量分析に使われる褐色の脱色反応",
+          hint: "Na2S2O3 はチオ硫酸ナトリウムです。I2（褐色）が I-（無色）に還元されます。",
+          choices: [
+            "ヨウ素がチオ硫酸ナトリウムによって還元され、ヨウ素の褐色が消える。",
+            "ヨウ化物イオンが塩素を酸化して、チオ硫酸ナトリウムを沈殿させる。",
+            "チオ硫酸ナトリウムが水と反応して、濃い青紫色のヨウ素が析出する。"
+          ],
+          detail: "チオ硫酸イオン（S2O3^2-）が還元剤として働き、ヨウ素（I2）を無色のヨウ化物イオン（I-）へ還元するヨウ素滴定（ヨードメトリー）の反応です。",
+          point: "重要ポイント：終点付近でデンプン水溶液を加え、青紫色が消えた瞬間を終点として正確に判定します。"
+        },
+        {
+          id: "c038", level: "high_std", category: "エステル化",
+          formula: "CH_{3}COOH + C_{2}H_{5}OH ⇄ CH_{3}COOC_{2}H_{5} + H_{2}O",
+          note: "少量の濃硫酸を加えて温めると、果実のような甘い芳香のある液体ができる",
+          hint: "カルボン酸（酢酸）とアルコール（エタノール）が脱水縮合する反応です。",
+          choices: [
+            "酢酸とエタノールが脱水縮合し、酢酸エチル（エステル）と水になる。",
+            "酢酸エチルを完全燃焼させると、酢酸とエタノールが生じる。",
+            "酢酸にエタノールを混ぜると、二酸化炭素を発生しながら爆発的に酸化する。"
+          ],
+          detail: "酢酸のカルボキシ基とエタノールのヒドロキシ基から水分子が1つとれて結びつき、酢酸エチルというエステルが生じる可逆反応（エステル化）です。",
+          point: "重要ポイント：逆向きの反応（エステル＋水 → カルボン酸＋アルコール）は「加水分解」と呼びます。"
+        },
+        {
+          id: "c039", level: "high_std", category: "アルコールの燃焼",
+          formula: "C_{2}H_{5}OH + 3O_{2} → 2CO_{2} + 3H_{2}O",
+          note: "アルコールランプなどで燃料として使われる液体の燃焼",
+          hint: "C2H5OH は消毒用や燃料に使われるエタノールです。",
+          choices: [
+            "エタノールが酸素と結びついて完全燃焼し、二酸化炭素と水になる。",
+            "エタノールが脱水してエチレンと酸素に分かれる。",
+            "二酸化炭素と水から、太陽光の力だけでエタノールが直接できる。"
+          ],
+          detail: "エタノール（C2H5OH）1mol が酸素 3mol と反応して完全燃焼し、二酸化炭素 2mol と水 3mol になります。",
+          point: "重要ポイント：反応式の係数合わせの際、エタノール分子自体の中にすでに酸素原子 O が1個含まれている点を見落とさないのがコツです。"
+        },
+        {
+          id: "c040", level: "high_std", category: "付加反応",
+          formula: "C_{2}H_{4} + H_{2} → C_{2}H_{6}",
+          note: "白金やニッケル触媒のもとで二重結合が開いて起こる反応",
+          hint: "不飽和炭化水素のエチレン（C2H4）に水素がくっついて飽和炭化水素のエタンになります。",
+          choices: [
+            "二重結合を持つエチレンに水素が付加反応して、エタンになる。",
+            "エタンから水素が2分子抜けて、二重結合を持つエチレンに戻る。",
+            "エチレンが酸素なしで分解し、炭素とメタンに変化する。"
+          ],
+          detail: "二重結合を1つ持つ不飽和炭化水素（アルケン）のエチレンに、水素分子が1つ割り込むように結合する「付加反応」によってエタン（アルカン）になります。",
+          point: "重要ポイント：この付加反応の仕組みは、液体の植物油に水素を付加させて固体のマーガリンなどを作る技術にも応用されています。"
+        },
+        {
+          id: "c041", level: "high_std", category: "アルキンの製法",
+          formula: "CaC_{2} + 2H_{2}O → C_{2}H_{2} + Ca(OH)_{2}",
+          note: "カーバイドランプにも使われた、三重結合を持つ気体を得る反応",
+          hint: "CaC2 は炭化カルシウム（カルシウムカーバイド）、C2H2 はアセチレンです。",
+          choices: [
+            "カルシウムカーバイドに水を加えると、アセチレンと水酸化カルシウムができる。",
+            "アセチレンを石灰水に通じると、カルシウムカーバイドの結晶が析出する。",
+            "水酸化カルシウムを加熱すると、カルシウムカーバイドと酸素に分解する。"
+          ],
+          detail: "炭化カルシウム（CaC2）に水を滴下すると、直線形の三重結合を持つ気体・アセチレン（C2H2）が直ちに発生します。",
+          point: "重要ポイント：アセチレンを酸素と混ぜて燃やす（酸素アセチレン炎）と約3000℃の高温になり、金属の溶接や切断に用いられます。"
+        },
+        {
+          id: "c042", level: "high_std", category: "オストワルト法",
+          formula: "4NH_{3} + 5O_{2} → 4NO + 6H_{2}O",
+          note: "白金（Pt）触媒を用い約800℃で行う、硝酸の工業的製法の第1段階",
+          hint: "アンモニア（NH3）を酸素で酸化して一酸化窒素（NO）に変える反応です。",
+          choices: [
+            "アンモニアを白金触媒のもとで酸化し、一酸化窒素を得る反応（オストワルト法）。",
+            "窒素と酸素を直接反応させてアンモニアを大量合成する反応。",
+            "一酸化窒素に水を加えて直接アンモニアへ還元する反応。"
+          ],
+          detail: "硝酸の工業的製法である「オストワルト法」の第1段階です。このあと NO をさらに酸化して NO2 とし、温水に吸収させて硝酸（HNO3）を製造します。",
+          point: "重要ポイント：ハーバー・ボッシュ法で作った NH3 を原料に硝酸を製造するため、工業化学では両方を連続して覚えます。"
+        },
+
+        /* ---------- 高校・熱化学方程式（18問） ---------- */
+        {
+          id: "c043", level: "high_thermo", category: "熱化学（燃焼熱・生成熱）",
+          formula: "C(黒鉛) + O_{2}(気) = CO_{2}(気) + 394 kJ",
+          note: "黒鉛1mol、25℃・1atm におけるエネルギーの出入りを示す式",
+          hint: "右辺が「+ 394 kJ」なので、反応によって熱が外へ放出される発熱反応です。",
+          choices: [
+            "黒鉛 1 mol が完全燃焼して二酸化炭素になるとき、394 kJ の熱を放出する（発熱反応）。",
+            "黒鉛 1 mol を燃焼させるには、外部から 394 kJ の熱を与え続けなければならない（吸熱反応）。",
+            "二酸化炭素 1 mol が常温で自然に黒鉛と酸素に分解し、394 kJ 発熱する。"
+          ],
+          detail: "黒鉛 1 mol の燃焼熱が 394 kJ/mol（かつ単体からできるため CO2 の生成熱も 394 kJ/mol）であることを表す熱化学方程式です。",
+          point: "重要ポイント：熱化学方程式の「+ Q kJ」は発熱反応を意味します（エンタルピー変化表記では ΔH = -394 kJ となります）。"
+        },
+        {
+          id: "c044", level: "high_thermo", category: "熱化学（燃焼熱・生成熱）",
+          formula: "H_{2}(気) + 1/2 O_{2}(気) = H_{2}O(液) + 286 kJ",
+          note: "生成する水の状態は「(液)」である点に注目",
+          hint: "水素 1 mol が燃えて「液体の水」になる式。係数の 1/2 は熱化学方程式でよく使われます。",
+          choices: [
+            "水素 1 mol が完全燃焼して液体の水になるとき、286 kJ の熱を放出する（発熱反応）。",
+            "液体の水 1 mol を水素と酸素に分解すると、286 kJ の熱が余分に放出される。",
+            "水素 1 mol が燃焼して気体の水蒸気になるとき、286 kJ の熱を吸収する（吸熱反応）。"
+          ],
+          detail: "対象物質（ここでは H2 や生成する H2O(液)）の係数を 1 にそろえるため、O2 の係数が 1/2 になっています。水素の燃焼熱・水(液)の生成熱を表します。",
+          point: "重要ポイント：熱化学方程式では生成物の状態（液か気か）によって反応熱の値が変わるため、状態記号の明記が必須です。"
+        },
+        {
+          id: "c045", level: "high_thermo", category: "熱化学（状態と反応熱の差）",
+          formula: "H_{2}(気) + 1/2 O_{2}(気) = H_{2}O(気) + 242 kJ",
+          note: "生成する水が「H2O(液)」ではなく「H2O(気)」である式",
+          hint: "液体の水（+286 kJ）よりも放出する熱が 44 kJ 少ない理由は、蒸発熱の分だけエネルギーが使われるためです。",
+          choices: [
+            "水素 1 mol が燃焼して気体の水蒸気になるとき、242 kJ の熱を放出する（発熱反応）。",
+            "水蒸気 1 mol が液体の水に凝縮するとき、242 kJ の熱を外部から吸収する。",
+            "水素 1 mol が酸素と反応して水蒸気になるとき、242 kJ の熱を吸収する（吸熱反応）。"
+          ],
+          detail: "水素 1 mol が酸素と反応して水蒸気（気体）1 mol になるときの生成熱は 242 kJ/mol です。水(液)との差 44 kJ は水の蒸発熱に一致します。",
+          point: "重要ポイント：エネルギー図を書くと、H2O(液) の方が H2O(気) より 44 kJ だけ低いエネルギー状態にあることがわかります。"
+        },
+        {
+          id: "c046", level: "high_thermo", category: "熱化学（生成熱）",
+          formula: "C(黒鉛) + 2H_{2}(気) = CH_{4}(気) + 75 kJ",
+          note: "成分元素の単体のみから目的化合物 1 mol が作られる式",
+          hint: "左辺は黒鉛と水素（ともに単体）、右辺はメタン 1 mol です。",
+          choices: [
+            "黒鉛と水素の単体からメタン 1 mol が生成するとき、75 kJ の熱を放出する（メタンの生成熱）。",
+            "メタン 1 mol が完全燃焼するときに発生する熱が 75 kJ である（メタンの燃焼熱）。",
+            "メタン 1 mol を単体の黒鉛と水素に分解すると、さらに 75 kJ の熱を放出する。"
+          ],
+          detail: "成分元素の単体（黒鉛と水素分子）から、化合物（メタン）1 mol が生成するときの反応熱を「生成熱」といい、メタンの生成熱は 75 kJ/mol（発熱）です。",
+          point: "重要ポイント：生成熱は「右辺の化合物を 1 mol にして、左辺をその成分元素の単体だけにする」のがルールです。"
+        },
+        {
+          id: "c047", level: "high_thermo", category: "熱化学（燃焼熱）",
+          formula: "CH_{4}(気) + 2O_{2}(気) = CO_{2}(気) + 2H_{2}O(液) + 891 kJ",
+          note: "メタン 1 mol が酸素と反応して完全に酸化される式",
+          hint: "右辺は CO2(気) と H2O(液)、そして +891 kJ の発熱です。",
+          choices: [
+            "メタン 1 mol が完全燃焼して二酸化炭素と液体の水になるとき、891 kJ の熱を放出する。",
+            "二酸化炭素と水からメタン 1 mol が作られるとき、891 kJ の熱を放出する。",
+            "メタン 1 mol を燃焼させるためには、あらかじめ 891 kJ の熱を吸収させる必要がある。"
+          ],
+          detail: "メタン 1 mol の燃焼熱が 891 kJ/mol であることを表す熱化学方程式です（生成物と反応物の生成熱からもヘスの法則で 394 + 2×286 - 75 = 891 kJ と求められます）。",
+          point: "重要ポイント：反応熱 ＝（生成物の生成熱の総和）－（反応物の生成熱の総和）の関係が成り立ちます。"
+        },
+        {
+          id: "c048", level: "high_thermo", category: "熱化学（一酸化炭素の生成熱）",
+          formula: "C(黒鉛) + 1/2 O_{2}(気) = CO(気) + 111 kJ",
+          note: "実験で直接測定しにくいため、ヘスの法則で計算して求める定番の式",
+          hint: "黒鉛から不完全燃焼で一酸化炭素（CO）1 mol ができる反応です。",
+          choices: [
+            "黒鉛と酸素から一酸化炭素 1 mol が生成するとき、111 kJ の熱を放出する（一酸化炭素の生成熱）。",
+            "一酸化炭素 1 mol がさらに燃焼して二酸化炭素になるとき、111 kJ 発熱する。",
+            "黒鉛 1 mol が完全燃焼して二酸化炭素になるときの発熱量は 111 kJ である。"
+          ],
+          detail: "一酸化炭素（CO）1 mol が単体から生成するときの反応熱（生成熱 111 kJ/mol）を表す式です。黒鉛の燃焼熱 394 kJ から CO の燃焼熱 283 kJ を引いて求められます。",
+          point: "重要ポイント：途中の反応を実際に単独で起こすのが難しい場合でも、ヘスの法則（総熱量保存の法則）で反応熱を正確に計算できます。"
+        },
+        {
+          id: "c049", level: "high_thermo", category: "熱化学（一酸化炭素の燃焼熱）",
+          formula: "CO(気) + 1/2 O_{2}(気) = CO_{2}(気) + 283 kJ",
+          note: "可燃性ガスである一酸化炭素 1 mol が燃える反応",
+          hint: "CO 1 mol に酸素 1/2 mol が反応して CO2 1 mol になり、熱が出ます。",
+          choices: [
+            "一酸化炭素 1 mol が完全燃焼して二酸化炭素になるとき、283 kJ の熱を放出する（燃焼熱）。",
+            "一酸化炭素 1 mol を生成するためには、必ず 283 kJ の熱を吸収させる必要がある。",
+            "二酸化炭素 1 mol が酸素を吸収して一酸化炭素に変わるとき、283 kJ 発熱する。"
+          ],
+          detail: "一酸化炭素（CO）1 mol が完全燃焼して二酸化炭素（CO2）になるときに 283 kJ 発熱することを表す、一酸化炭素の燃焼熱の熱化学方程式です。",
+          point: "重要ポイント：CO の生成熱（111 kJ）＋ CO の燃焼熱（283 kJ）＝ 黒鉛の燃焼熱（394 kJ）が成り立ちます。"
+        },
+        {
+          id: "c050", level: "high_thermo", category: "熱化学（吸熱反応）",
+          formula: "N_{2}(気) + O_{2}(気) = 2NO(気) - 181 kJ",
+          note: "右辺の熱量の符号が「マイナス（-）」になっている点に注意",
+          hint: "右辺が「- 181 kJ」ということは、反応が起こるとき周囲から熱を奪う「吸熱反応」です。",
+          choices: [
+            "窒素と酸素から一酸化窒素 2 mol が生じるとき、181 kJ の熱を吸収する（吸熱反応）。",
+            "窒素と酸素から一酸化窒素 2 mol が生じるとき、181 kJ の熱を外へ放出する（発熱反応）。",
+            "一酸化窒素 1 mol が窒素と酸素に分解するとき、181 kJ の熱を吸収する。"
+          ],
+          detail: "右辺に「- 181 kJ」とあるため吸熱反応です。NO が 2 mol 生じるときの反応熱なので、NO 1 mol あたりの生成熱は -90.5 kJ/mol（約 -90 kJ/mol）となります。",
+          point: "重要ポイント：非常に高い温度（雷や自動車エンジン内など）でしか反応が進みにくいのは、このように大きな吸熱反応だからです。"
+        },
+        {
+          id: "c051", level: "high_thermo", category: "熱化学（生成熱と係数）",
+          formula: "N_{2}(気) + 3H_{2}(気) = 2NH_{3}(気) + 92 kJ",
+          note: "右辺の NH3 の係数が「2」になっている点に注意",
+          hint: "アンモニアが 2 mol できるときに 92 kJ 発熱します。1 mol あたりはその半分です。",
+          choices: [
+            "窒素 1 mol と水素 3 mol からアンモニア 2 mol が生成するとき、92 kJ の熱を放出する。",
+            "アンモニア 1 mol の生成熱は、この式のそのままの値である 92 kJ/mol である。",
+            "アンモニア 2 mol を合成するには、外部から 92 kJ の熱を吸収させなければならない。"
+          ],
+          detail: "N2 1 mol と H2 3 mol が反応して NH3 が 2 mol できるとき 92 kJ 発熱します。生成熱は「化合物 1 mol あたり」と定義されるため、NH3 の生成熱は 46 kJ/mol です。",
+          point: "重要ポイント：熱化学方程式の「+ Q kJ」は式に書かれた物質量（係数）に対応する熱量であることに注意しましょう。"
+        },
+        {
+          id: "c052", level: "high_thermo", category: "熱化学（中和熱）",
+          formula: "HCl(aq) + NaOH(aq) = NaCl(aq) + H_{2}O(液) + 56.5 kJ",
+          note: "(aq) は多量の水に溶かした希薄水溶液を表す記号",
+          hint: "希薄な強酸と強塩基が反応して水（H2O）が 1 mol できるとき、酸や塩基の種類によらずほぼ一定の熱が発生します。",
+          choices: [
+            "希薄な強酸と強塩基の中和で水 1 mol が生じるとき、56.5 kJ の熱を放出する（中和熱）。",
+            "塩化ナトリウム 1 mol を水に溶かすと、56.5 kJ の熱を吸収して冷たくなる。",
+            "塩酸に水酸化ナトリウムを加えると、56.5 kJ の熱を奪う吸熱反応になる。"
+          ],
+          detail: "実質的には H+(aq) + OH-(aq) = H2O(液) + 56.5 kJ の反応が起こっているため、強酸と強塩基の希薄溶液どうしの中和熱は種類に関わらず約 56.5 kJ/mol になります。",
+          point: "重要ポイント：2価の酸や塩基が関わるときも、「水 1 mol が生じるとき」の熱量を中和熱として定義します。"
+        },
+        {
+          id: "c053", level: "high_thermo", category: "熱化学（弱酸の中和熱）",
+          formula: "CH_{3}COOH(aq) + NaOH(aq) = CH_{3}COONa(aq) + H_{2}O(液) + 55.2 kJ",
+          note: "強酸どうしの中和熱（56.5 kJ）と比べて少し小さい値",
+          hint: "酢酸は「弱酸」なので、水中で大部分が分子のまま残っており、電離するために少しエネルギーが消費されます。",
+          choices: [
+            "弱酸の酢酸と水酸化ナトリウムの中和で水 1 mol が生じるとき、55.2 kJ の熱を放出する。",
+            "酢酸は弱酸なので中和反応が起こらず、熱はまったく発生しない。",
+            "弱酸の方が強酸よりも中和時に大きな熱を出すため、55.2 kJ もの熱を吸収する。"
+          ],
+          detail: "酢酸（弱酸）は水溶液中で一部しか電離していないため、中和が進む際に残りの分子が電離するための熱を消費し、中和熱が 56.5 kJ よりわずかに小さい 55.2 kJ になります。",
+          point: "重要ポイント：逆にフッ化水素酸（HF）のように、電離自体が大きな発熱になる弱酸では中和熱が 56.5 kJ より大きくなる例もあります。"
+        },
+        {
+          id: "c054", level: "high_thermo", category: "熱化学（溶解熱・発熱）",
+          formula: "H_{2}SO_{4}(液) + aq = H_{2}SO_{4}(aq) + 95 kJ",
+          note: "左辺の「+ aq」は多量の水を加えることを意味する",
+          hint: "濃硫酸を水に溶かすと非常に高温になる経験とも結びつく発熱反応です。",
+          choices: [
+            "濃硫酸 1 mol を多量の水に溶かすとき、95 kJ の熱を放出する（発熱の溶解熱）。",
+            "希硫酸から水を蒸発させて濃硫酸に戻すとき、95 kJ の熱を放出する。",
+            "濃硫酸に水を加えると周囲から 95 kJ の熱を奪って氷のように冷たくなる。"
+          ],
+          detail: "液体の濃硫酸 1 mol を多量の水（aq）に溶かして希薄水溶液にするとき、95 kJ の熱が放出される（溶解熱が 95 kJ/mol の発熱）ことを示しています。",
+          point: "重要ポイント：濃硫酸を薄める際に水へ少しずつ混ぜてかき混ぜるのは、この大きな溶解熱で水が突沸するのを防ぐためです。"
+        },
+        {
+          id: "c055", level: "high_thermo", category: "熱化学（溶解熱・吸熱）",
+          formula: "NH_{4}NO_{3}(固) + aq = NH_{4}NO_{3}(aq) - 26 kJ",
+          note: "瞬間冷却パックなどに利用されている身近な化学反応",
+          hint: "右辺が「- 26 kJ」の吸熱反応。溶かす前より溶液の温度が下がります。",
+          choices: [
+            "硝酸アンモニウム 1 mol を多量の水に溶かすとき、26 kJ の熱を吸収して冷たくなる（吸熱）。",
+            "硝酸アンモニウムを水に溶かすと、26 kJ の熱を出して激しく沸騰する。",
+            "硝酸アンモニウムが水と酸化還元反応を起こし、アンモニアガスを発生する。"
+          ],
+          detail: "固体の硝酸アンモニウム 1 mol を多量の水に溶かすとき、周囲から 26 kJ の熱を奪うため（溶解熱が -26 kJ/mol の吸熱）、水溶液の温度が大きく下がります。",
+          point: "重要ポイント：スポーツ用の瞬間冷却剤（たたいて中の水袋を破ると冷たくなるパック）では、この吸熱の溶解熱が利用されています。"
+        },
+        {
+          id: "c056", level: "high_thermo", category: "熱化学（状態変化・融解熱）",
+          formula: "H_{2}O(固) = H_{2}O(液) - 6.0 kJ",
+          note: "化学式は両辺とも H2O だが、状態記号（固 → 液）が変化している",
+          hint: "氷が溶けて水になるときは、外から熱を吸収します。",
+          choices: [
+            "氷（固体）1 mol が融解して液体になるとき、6.0 kJ の熱を吸収する（融解熱）。",
+            "液体の水 1 mol が凍って氷になるとき、6.0 kJ の熱を吸収する。",
+            "氷 1 mol が溶けるとき、周囲へ 6.0 kJ の熱を放出する（発熱反応）。"
+          ],
+          detail: "0℃・1atm で氷 1 mol が融解して液体の水 1 mol に変わるとき、結晶の水素結合などを緩めるために 6.0 kJ の熱（融解熱）を吸収します。",
+          point: "重要ポイント：逆に水 1 mol が凝固して氷になるときは、まったく同じ量である 6.0 kJ の熱を放出します（凝固熱）。"
+        },
+        {
+          id: "c057", level: "high_thermo", category: "熱化学（状態変化・蒸発熱）",
+          formula: "H_{2}O(液) = H_{2}O(気) - 44 kJ",
+          note: "打ち水や汗が乾くときに涼しく感じる理由を表す式",
+          hint: "液体の水が気体の水蒸気になる状態変化なので「蒸発」による吸熱です。",
+          choices: [
+            "液体の水 1 mol が蒸発して気体の水蒸気になるとき、44 kJ の熱を吸収する（蒸発熱）。",
+            "水蒸気 1 mol が冷えて水になるとき、44 kJ の熱をさらに吸収する。",
+            "水 1 mol が電気分解して水素と酸素になるとき、44 kJ 発熱する。"
+          ],
+          detail: "液体の水 1 mol が分子間の引力を断ち切って気体の水蒸気になるとき、外部から 44 kJ の熱（蒸発熱・気化熱）を吸収します。",
+          point: "重要ポイント：逆に水蒸気 1 mol が凝縮して水になるときには 44 kJ の熱を放出するため、やけどは熱湯よりも水蒸気の方が危険と言われます。"
+        },
+        {
+          id: "c058", level: "high_thermo", category: "熱化学（同素体と反応熱）",
+          formula: "C(黒鉛) = C(ダイヤモンド) - 1.9 kJ",
+          note: "同じ炭素の単体（同素体）どうしのエネルギー差を表す式",
+          hint: "右辺がマイナスなので吸熱です。黒鉛の方がダイヤモンドよりエネルギー的に安定であることを意味します。",
+          choices: [
+            "黒鉛 1 mol がダイヤモンドに変化するとき、1.9 kJ の熱を吸収する（吸熱）。",
+            "ダイヤモンド 1 mol が黒鉛に変化するとき、さらに 1.9 kJ の熱を吸収する。",
+            "黒鉛とダイヤモンドの燃焼熱は、まったく同じ値になる。"
+          ],
+          detail: "黒鉛 1 mol からダイヤモンド 1 mol に変わるには 1.9 kJ だけエネルギーを高める必要がある（吸熱）ため、ダイヤモンドの燃焼熱は 394 + 1.9 ≈ 396 kJ/mol になります。",
+          point: "重要ポイント：この式のように同じ単体でも結晶構造（同素体）が異なるとエネルギーが異なるため、炭素では黒鉛が標準状態の基準に選ばれます。"
+        },
+        {
+          id: "c059", level: "high_thermo", category: "熱化学（アルコールの燃焼熱）",
+          formula: "C_{2}H_{5}OH(液) + 3O_{2}(気) = 2CO_{2}(気) + 3H_{2}O(液) + 1368 kJ",
+          note: "バイオエタノールなどの液体燃料が燃えるときの熱量を表す式",
+          hint: "液体のエタノール 1 mol が完全燃焼して CO2 と液体の水になり、大きく発熱しています。",
+          choices: [
+            "液体のエタノール 1 mol が完全燃焼するとき、1368 kJ の熱を放出する（燃焼熱）。",
+            "液体のエタノール 1 mol を蒸発させるために 1368 kJ の熱を吸収する。",
+            "二酸化炭素と水からエタノールが生成するときに 1368 kJ の熱を放出する。"
+          ],
+          detail: "エタノール（液）1 mol が十分な酸素と反応して二酸化炭素と水（液）になるときに 1368 kJ 発熱することを表す、エタノールの燃焼熱の式です。",
+          point: "重要ポイント：CO2 の生成熱（394 kJ）×2 ＋ H2O(液)の生成熱（286 kJ）×3 － 1368 kJ を計算すると、エタノールの生成熱（約 278 kJ/mol）も求められます。"
+        },
+        {
+          id: "c060", level: "high_thermo", category: "熱化学（糖類の燃焼熱）",
+          formula: "C_{6}H_{12}O_{6}(固) + 6O_{2}(気) = 6CO_{2}(気) + 6H_{2}O(液) + 2803 kJ",
+          note: "生体内のエネルギー源であるブドウ糖の完全酸化（呼吸に相当）",
+          hint: "C6H12O6(固) はグルコース（ブドウ糖）。1 mol あたり 2803 kJ の大きな発熱です。",
+          choices: [
+            "固体のグルコース（ブドウ糖）1 mol が完全燃焼するとき、2803 kJ の熱を放出する。",
+            "光合成によってグルコース 1 mol が作られるとき、2803 kJ の熱を放出する。",
+            "グルコース 1 mol を水に溶かすとき、2803 kJ の熱を吸収して溶ける。"
+          ],
+          detail: "単糖類のグルコース 1 mol が完全燃焼すると 2803 kJ の熱エネルギーを放出します。逆に植物が光合成でグルコース 1 mol を作るときは、同じ 2803 kJ 分のエネルギーを取り込んでいます。",
+          point: "重要ポイント：生体内での呼吸は、この大きなエネルギーを一度に熱として逃がさず、少しずつ ATP というエネルギー通貨に変えて活用する反応です。"
+        }
+      ];
+
+      const STORAGE_KEY = "science_chem_equations_state_v1";
+      const LEVEL_LABELS = {
+        junior: "中学（基礎）",
+        high_std: "高校・標準",
+        high_thermo: "高校・熱化学"
+      };
+
+      const state = {
+        levelFilter: "all",
+        questionLimitMode: "all",
+        questionLimit: null,
+        sessionAnswered: 0,
+        sessionCorrect: 0,
+        sessionAskedIds: [],
+        showCategory: true,
+        seenIds: [],
+        wrongIds: [],
+        stats: { solved: 0, correct: 0, streak: 0 },
+        currentQuestion: null,
+        currentShuffledChoices: [],
+        currentCorrectIndex: 0,
+        isAnswered: false
+      };
+
+      const el = {
+        btnCategoryToggle: document.getElementById("btnCategoryToggle"),
+        levelTabs: Array.from(document.querySelectorAll(".level-tab")),
+        selectQuestionLimit: document.getElementById("selectQuestionLimit"),
+        customLimitWrap: document.getElementById("customLimitWrap"),
+        inputCustomLimit: document.getElementById("inputCustomLimit"),
+        btnApplyCustomLimit: document.getElementById("btnApplyCustomLimit"),
+        wrongCountBadge: document.getElementById("wrongCountBadge"),
+        statSolved: document.getElementById("statSolved"),
+        statAccuracy: document.getElementById("statAccuracy"),
+        statStreak: document.getElementById("statStreak"),
+        completePanel: document.getElementById("completePanel"),
+        completeTitle: document.getElementById("completeTitle"),
+        completeDesc: document.getElementById("completeDesc"),
+        btnResetCategory: document.getElementById("btnResetCategory"),
+        quizBody: document.getElementById("quizBody"),
+        badgeLevel: document.getElementById("badgeLevel"),
+        badgeRemaining: document.getElementById("badgeRemaining"),
+        categoryText: document.getElementById("categoryText"),
+        formulaMain: document.getElementById("formulaMain"),
+        formulaNote: document.getElementById("formulaNote"),
+        btnHint: document.getElementById("btnHint"),
+        hintBox: document.getElementById("hintBox"),
+        choicesList: document.getElementById("choicesList"),
+        feedbackPanel: document.getElementById("feedbackPanel"),
+        feedbackTitle: document.getElementById("feedbackTitle"),
+        feedbackDetail: document.getElementById("feedbackDetail"),
+        feedbackPoint: document.getElementById("feedbackPoint"),
+        btnSkip: document.getElementById("btnSkip"),
+        btnNext: document.getElementById("btnNext")
+      };
+
+      // _{...} と ^{...} を安全に <sub> / <sup> DOMノードへ変換して描画する
+      function renderChemFormula(container, formulaStr) {
+        container.textContent = "";
+        const tokenRegex = /(_|\^)\{([^}]+)\}/g;
+        let lastIndex = 0;
+        let match;
+
+        while ((match = tokenRegex.exec(formulaStr)) !== null) {
+          if (match.index > lastIndex) {
+            container.appendChild(document.createTextNode(formulaStr.slice(lastIndex, match.index)));
+          }
+          const tag = match[1] === "_" ? "sub" : "sup";
+          const node = document.createElement(tag);
+          node.textContent = match[2];
+          container.appendChild(node);
+          lastIndex = tokenRegex.lastIndex;
+        }
+
+        if (lastIndex < formulaStr.length) {
+          container.appendChild(document.createTextNode(formulaStr.slice(lastIndex)));
+        }
+      }
+
+      // 問題表示用（テキスト取得用に記号を除いたプレーン文字列を返す）
+      function toPlainFormula(formulaStr) {
+        return formulaStr.replace(/(_|\^)\{([^}]+)\}/g, "$2");
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const p = JSON.parse(raw);
+          if (Array.isArray(p.seenIds)) state.seenIds = p.seenIds;
+          if (Array.isArray(p.wrongIds)) state.wrongIds = p.wrongIds;
+          if (typeof p.showCategory === "boolean") state.showCategory = p.showCategory;
+          if (typeof p.questionLimitMode === "string") state.questionLimitMode = p.questionLimitMode;
+          if (typeof p.questionLimit === "number" && p.questionLimit >= 1) {
+            state.questionLimit = Math.min(60, Math.floor(p.questionLimit));
+          } else if (p.questionLimit === null) {
+            state.questionLimit = null;
+          }
+          if (p.stats) {
+            state.stats.solved = Number(p.stats.solved) || 0;
+            state.stats.correct = Number(p.stats.correct) || 0;
+            state.stats.streak = Number(p.stats.streak) || 0;
+          }
+        } catch (_) {}
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            seenIds: state.seenIds,
+            wrongIds: state.wrongIds,
+            showCategory: state.showCategory,
+            questionLimitMode: state.questionLimitMode,
+            questionLimit: state.questionLimit,
+            stats: state.stats
+          }));
+        } catch (_) {}
+      }
+
+      function shuffleArray(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function applyCategoryPref() {
+        document.body.classList.toggle("hide-category", !state.showCategory);
+        el.btnCategoryToggle.classList.toggle("active", state.showCategory);
+        el.btnCategoryToggle.setAttribute("aria-pressed", String(state.showCategory));
+        el.btnCategoryToggle.textContent = state.showCategory ? "分野：表示" : "分野：非表示";
+      }
+
+      function syncQuestionLimitUi() {
+        el.selectQuestionLimit.value = state.questionLimitMode;
+        el.customLimitWrap.classList.toggle("hidden", state.questionLimitMode !== "custom");
+        if (state.questionLimit !== null) {
+          el.inputCustomLimit.value = String(state.questionLimit);
+        }
+      }
+
+      function resetSessionProgress() {
+        state.sessionAnswered = 0;
+        state.sessionCorrect = 0;
+        state.sessionAskedIds = [];
+      }
+
+      function updateStatsUi() {
+        el.statSolved.textContent = String(state.stats.solved);
+        el.statAccuracy.textContent = state.stats.solved > 0
+          ? Math.round((state.stats.correct / state.stats.solved) * 100) + "%"
+          : "-";
+        el.statStreak.textContent = String(state.stats.streak);
+        el.wrongCountBadge.textContent = String(state.wrongIds.length);
+      }
+
+      function getFilteredPool() {
+        if (state.levelFilter === "wrong") {
+          return CHEM_QUESTIONS.filter((q) => state.wrongIds.includes(q.id));
+        }
+        if (state.levelFilter === "all") return CHEM_QUESTIONS;
+        return CHEM_QUESTIONS.filter((q) => q.level === state.levelFilter);
+      }
+
+      function pickNextQuestion(excludeId) {
+        const pool = getFilteredPool();
+        if (pool.length === 0) return { question: null, remainingCount: 0, totalCount: 0 };
+
+        if (state.levelFilter === "wrong") {
+          let candidates = pool.filter((q) => q.id !== excludeId);
+          if (candidates.length === 0) candidates = pool;
+          return {
+            question: candidates[Math.floor(Math.random() * candidates.length)],
+            remainingCount: pool.length,
+            totalCount: pool.length
+          };
+        }
+
+        let unseen = pool.filter((q) => !state.seenIds.includes(q.id) && !state.sessionAskedIds.includes(q.id) && q.id !== excludeId);
+        if (unseen.length === 0) unseen = pool.filter((q) => !state.seenIds.includes(q.id) && q.id !== excludeId);
+        if (unseen.length === 0) unseen = pool.filter((q) => !state.seenIds.includes(q.id));
+
+        if (unseen.length === 0 && state.questionLimit !== null) {
+          let sessionUnused = pool.filter((q) => !state.sessionAskedIds.includes(q.id) && q.id !== excludeId);
+          if (sessionUnused.length === 0) {
+            state.sessionAskedIds = excludeId ? [excludeId] : [];
+            sessionUnused = pool.filter((q) => q.id !== excludeId);
+            if (sessionUnused.length === 0) sessionUnused = pool;
+          }
+          return {
+            question: sessionUnused[Math.floor(Math.random() * sessionUnused.length)],
+            remainingCount: pool.length,
+            totalCount: pool.length
+          };
+        }
+
+        if (unseen.length === 0) return { question: null, remainingCount: 0, totalCount: pool.length };
+        return {
+          question: unseen[Math.floor(Math.random() * unseen.length)],
+          remainingCount: unseen.length,
+          totalCount: pool.length
+        };
+      }
+
+      function renderQuestion(q, meta) {
+        state.currentQuestion = q;
+        state.isAnswered = false;
+        el.completePanel.classList.remove("visible");
+        el.quizBody.style.display = "block";
+        el.btnSkip.style.display = "";
+        el.btnNext.textContent = "次の問題へ →";
+
+        if (q.id && !state.sessionAskedIds.includes(q.id)) {
+          state.sessionAskedIds.push(q.id);
+        }
+
+        el.badgeLevel.className = "badge badge-" + q.level;
+        el.badgeLevel.textContent = LEVEL_LABELS[q.level] || "中学（基礎）";
+        el.categoryText.textContent = "分野：" + q.category;
+
+        if (state.questionLimit !== null) {
+          const currentNo = Math.min(state.sessionAnswered + 1, state.questionLimit);
+          el.badgeRemaining.textContent = "挑戦 第 " + currentNo + " / " + state.questionLimit + " 問（正解 " + state.sessionCorrect + "）";
+        } else {
+          el.badgeRemaining.textContent = state.levelFilter === "wrong"
+            ? "復習対象 " + meta.totalCount + " 問"
+            : "未出題 残り " + meta.remainingCount + " / " + meta.totalCount + " 問";
+        }
+
+        renderChemFormula(el.formulaMain, q.formula);
+        el.formulaNote.textContent = q.note;
+        el.hintBox.textContent = q.hint;
+        el.hintBox.classList.remove("visible");
+        el.btnHint.style.display = "inline-flex";
+
+        const indexed = q.choices.map((text, idx) => ({ text, isCorrect: idx === 0 }));
+        const shuffled = shuffleArray(indexed);
+        state.currentShuffledChoices = shuffled;
+        state.currentCorrectIndex = shuffled.findIndex((c) => c.isCorrect);
+
+        el.choicesList.innerHTML = "";
+        shuffled.forEach((choice, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "choice-btn";
+          const numSpan = document.createElement("span");
+          numSpan.className = "choice-num";
+          numSpan.textContent = String(idx + 1);
+          const textSpan = document.createElement("span");
+          textSpan.className = "choice-text";
+          textSpan.textContent = choice.text;
+          btn.appendChild(numSpan);
+          btn.appendChild(textSpan);
+          btn.addEventListener("click", () => handleAnswer(idx));
+          el.choicesList.appendChild(btn);
+        });
+
+        el.feedbackPanel.className = "feedback-panel";
+      }
+
+      function handleAnswer(selectedIndex) {
+        if (state.isAnswered || !state.currentQuestion) return;
+        state.isAnswered = true;
+        el.btnHint.style.display = "none";
+
+        const isCorrect = selectedIndex === state.currentCorrectIndex;
+        const buttons = Array.from(el.choicesList.querySelectorAll(".choice-btn"));
+        buttons.forEach((btn, idx) => {
+          btn.disabled = true;
+          if (idx === state.currentCorrectIndex) btn.classList.add("is-correct");
+          else if (idx === selectedIndex && !isCorrect) btn.classList.add("is-wrong");
+          else btn.classList.add("is-dimmed");
+        });
+
+        state.stats.solved += 1;
+        state.sessionAnswered += 1;
+        if (isCorrect) {
+          state.stats.correct += 1;
+          state.stats.streak += 1;
+          state.sessionCorrect += 1;
+        } else {
+          state.stats.streak = 0;
+        }
+
+        const q = state.currentQuestion;
+        if (!state.seenIds.includes(q.id)) state.seenIds.push(q.id);
+        if (isCorrect) {
+          state.wrongIds = state.wrongIds.filter((id) => id !== q.id);
+        } else if (!state.wrongIds.includes(q.id)) {
+          state.wrongIds.push(q.id);
+        }
+
+        saveState();
+        updateStatsUi();
+
+        el.feedbackPanel.className = "feedback-panel visible " + (isCorrect ? "correct" : "wrong");
+        el.feedbackTitle.textContent = isCorrect
+          ? "○ 正解！ 「" + toPlainFormula(q.formula) + "」の意味を理解できました。"
+          : "× 惜しい！ 正解は「" + (state.currentCorrectIndex + 1) + "」です。";
+        el.feedbackDetail.textContent = q.detail;
+        el.feedbackPoint.textContent = q.point;
+
+        if (state.questionLimit !== null) {
+          el.badgeRemaining.textContent = "挑戦 第 " + state.sessionAnswered + " / " + state.questionLimit + " 問（正解 " + state.sessionCorrect + "）";
+          if (state.sessionAnswered >= state.questionLimit) {
+            el.btnNext.textContent = "結果を見る（目標達成！） →";
+            el.btnSkip.style.display = "none";
+          }
+        } else {
+          const pool = getFilteredPool();
+          if (state.levelFilter === "wrong") {
+            el.badgeRemaining.textContent = "復習対象 " + pool.length + " 問";
+          } else {
+            const unseenCount = pool.filter((item) => !state.seenIds.includes(item.id)).length;
+            el.badgeRemaining.textContent = "未出題 残り " + unseenCount + " / " + pool.length + " 問";
+          }
+        }
+      }
+
+      function showCompleteScreen(isLimitReached) {
+        el.quizBody.style.display = "none";
+        el.completePanel.classList.add("visible");
+
+        if (isLimitReached && state.questionLimit !== null) {
+          const acc = state.sessionAnswered > 0 ? Math.round((state.sessionCorrect / state.sessionAnswered) * 100) : 0;
+          el.completeTitle.textContent = "🎯 目標 " + state.questionLimit + " 問 チャレンジ達成！";
+          el.completeDesc.textContent = "今回の成績：" + state.sessionAnswered + " 問中 " + state.sessionCorrect + " 問正解（正答率 " + acc + "%）でした！";
+          el.btnResetCategory.textContent = "同じ " + state.questionLimit + " 問でもう一度挑戦";
+        } else if (state.levelFilter === "wrong") {
+          el.completeTitle.textContent = "復習する問題はありません！";
+          el.completeDesc.textContent = "間違えた化学反応式をすべて克服したか、まだ間違いがありません。別のレベルで挑戦しましょう。";
+          el.btnResetCategory.textContent = "「すべて」の問題に戻る";
+        } else {
+          const label = state.levelFilter === "all" ? "すべて" : LEVEL_LABELS[state.levelFilter];
+          el.completeTitle.textContent = "「" + label + "」の化学反応式を全問制覇しました！";
+          el.completeDesc.textContent = "履歴をリセットして、もう一度シャッフル出題で復習できます。";
+          el.btnResetCategory.textContent = "この区分の履歴をリセットして再挑戦";
+        }
+      }
+
+      function loadNextQuestion() {
+        if (state.questionLimit !== null && state.sessionAnswered >= state.questionLimit) {
+          showCompleteScreen(true);
+          return;
+        }
+        const excludeId = state.currentQuestion ? state.currentQuestion.id : null;
+        const result = pickNextQuestion(excludeId);
+        if (!result.question) {
+          showCompleteScreen(false);
+          return;
+        }
+        renderQuestion(result.question, result);
+      }
+
+      function bindEvents() {
+        el.btnCategoryToggle.addEventListener("click", () => {
+          state.showCategory = !state.showCategory;
+          applyCategoryPref();
+          saveState();
+        });
+
+        el.levelTabs.forEach((tab) => {
+          tab.addEventListener("click", () => {
+            state.levelFilter = tab.dataset.level;
+            el.levelTabs.forEach((t) => {
+              const sel = t === tab;
+              t.classList.toggle("active", sel);
+              t.setAttribute("aria-selected", String(sel));
+            });
+            resetSessionProgress();
+            loadNextQuestion();
+          });
+        });
+
+        const applyCustomLimit = () => {
+          const parsed = parseInt(el.inputCustomLimit.value, 10);
+          const safe = Number.isNaN(parsed) ? 10 : Math.max(1, Math.min(60, parsed));
+          el.inputCustomLimit.value = String(safe);
+          state.questionLimitMode = "custom";
+          state.questionLimit = safe;
+          resetSessionProgress();
+          syncQuestionLimitUi();
+          saveState();
+          loadNextQuestion();
+        };
+
+        el.selectQuestionLimit.addEventListener("change", (e) => {
+          const val = e.target.value;
+          state.questionLimitMode = val;
+          if (val === "all") {
+            state.questionLimit = null;
+            resetSessionProgress();
+            syncQuestionLimitUi();
+            saveState();
+            loadNextQuestion();
+          } else if (val === "custom") {
+            if (state.questionLimit === null) state.questionLimit = 10;
+            syncQuestionLimitUi();
+            el.inputCustomLimit.focus();
+            el.inputCustomLimit.select();
+          } else {
+            state.questionLimit = Math.max(1, parseInt(val, 10) || 10);
+            resetSessionProgress();
+            syncQuestionLimitUi();
+            saveState();
+            loadNextQuestion();
+          }
+        });
+
+        el.btnApplyCustomLimit.addEventListener("click", applyCustomLimit);
+        el.inputCustomLimit.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            applyCustomLimit();
+          }
+        });
+
+        el.btnHint.addEventListener("click", () => el.hintBox.classList.toggle("visible"));
+        el.btnNext.addEventListener("click", loadNextQuestion);
+        el.btnSkip.addEventListener("click", loadNextQuestion);
+
+        el.btnResetCategory.addEventListener("click", () => {
+          if (state.questionLimit !== null) {
+            resetSessionProgress();
+            loadNextQuestion();
+            return;
+          }
+          if (state.levelFilter === "wrong") {
+            state.levelFilter = "all";
+            el.levelTabs.forEach((t) => {
+              const isAll = t.dataset.level === "all";
+              t.classList.toggle("active", isAll);
+              t.setAttribute("aria-selected", String(isAll));
+            });
+          } else {
+            const poolIds = getFilteredPool().map((q) => q.id);
+            state.seenIds = state.seenIds.filter((id) => !poolIds.includes(id));
+            saveState();
+          }
+          loadNextQuestion();
+        });
+
+        document.addEventListener("keydown", (e) => {
+          if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "SELECT")) return;
+          if (["1", "2", "3"].includes(e.key) && !state.isAnswered) {
+            const idx = Number(e.key) - 1;
+            if (idx >= 0 && idx < state.currentShuffledChoices.length) handleAnswer(idx);
+          } else if ((e.key === "Enter" || e.key === "n" || e.key === "N") && state.isAnswered) {
+            e.preventDefault();
+            loadNextQuestion();
+          } else if (e.key === "c" || e.key === "C") {
+            state.showCategory = !state.showCategory;
+            applyCategoryPref();
+            saveState();
+          }
+        });
+      }
+
+      loadState();
+      applyCategoryPref();
+      syncQuestionLimitUi();
+      updateStatsUi();
+      bindEvents();
+      loadNextQuestion();
+    })();
+  </script>
+</body>
+</html>

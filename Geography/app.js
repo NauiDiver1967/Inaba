@@ -18,6 +18,9 @@
     solvedCodes: new Set(),
     mistakeCodes: new Set(),
     mistakes: 0,
+    currentQuestionMistakes: 0,
+    guideFlashTimerId: null,
+    guideFlashTargetEl: null,
     hintStep: 0,        // 0: なし, 1: 地方ヒント, 2: 頭文字ヒント（県庁所在地モードのみ）
     soundEnabled: true,
     isCompleted: false,
@@ -358,11 +361,41 @@
   }
 
   // ==========================================
+  // 正解位置の3回フラッシュ演出制御
+  // ==========================================
+  function clearGuideFlash() {
+    if (state.guideFlashTimerId !== null) {
+      window.clearTimeout(state.guideFlashTimerId);
+      state.guideFlashTimerId = null;
+    }
+    if (state.guideFlashTargetEl) {
+      state.guideFlashTargetEl.classList.remove("guide-flash");
+      state.guideFlashTargetEl = null;
+    }
+  }
+
+  function triggerGuideFlash(code) {
+    const targetEl = prefElements.get(code);
+    if (!targetEl) return;
+
+    clearGuideFlash();
+    void targetEl.getBoundingClientRect();
+    targetEl.classList.add("guide-flash");
+    state.guideFlashTargetEl = targetEl;
+
+    // 0.55s × 3回 = 1.65s 経過後にクラスを除去
+    state.guideFlashTimerId = window.setTimeout(() => {
+      clearGuideFlash();
+    }, 1700);
+  }
+
+  // ==========================================
   // クイズ開始・リセット
   // ==========================================
   function startGame() {
     resetTimer();
     hideTooltip();
+    clearGuideFlash();
     dom.resultModal.classList.add("hidden");
 
     // 対象都道府県を抽出（通常は全47都道府県、特訓時は18自治体）
@@ -378,12 +411,13 @@
     state.solvedCodes.clear();
     state.mistakeCodes.clear();
     state.mistakes = 0;
+    state.currentQuestionMistakes = 0;
     state.hintStep = 0;
     state.isCompleted = false;
 
     // 地図の見た目を初期化
     prefElements.forEach((g, code) => {
-      g.classList.remove("solved", "just-solved", "wrong-flash", "inactive");
+      g.classList.remove("solved", "just-solved", "wrong-flash", "guide-flash", "inactive");
       if (!targetCodeSet.has(code)) {
         g.classList.add("inactive");
       }
@@ -418,6 +452,8 @@
   // ==========================================
   function renderCurrentQuestion() {
     state.hintStep = 0;
+    state.currentQuestionMistakes = 0;
+    clearGuideFlash();
     dom.hintDisplay.classList.add("hidden");
     dom.hintDisplay.textContent = "";
 
@@ -483,9 +519,10 @@
     if (clickedCode === current.code) {
       state.solvedCodes.add(clickedCode);
       state.queue.shift();
+      clearGuideFlash();
 
       // 都道府県を反転表示にする
-      clickedEl.classList.remove("wrong-flash");
+      clickedEl.classList.remove("wrong-flash", "guide-flash");
       clickedEl.classList.add("solved", "just-solved");
       window.setTimeout(() => {
         clickedEl.classList.remove("just-solved");
@@ -529,21 +566,30 @@
 
     // 不正解
     state.mistakes += 1;
+    state.currentQuestionMistakes += 1;
     state.mistakeCodes.add(current.code);
     playWrongSound();
 
     // クリックした都道府県を一瞬赤くフラッシュ
     clickedEl.classList.remove("wrong-flash");
-    void clickedEl.offsetWidth;
+    void clickedEl.getBoundingClientRect();
     clickedEl.classList.add("wrong-flash");
     window.setTimeout(() => {
       clickedEl.classList.remove("wrong-flash");
     }, 600);
 
+    // 同じ問題で2回以上間違えたら、正解の都道府県を地図上で3回フラッシュして案内
+    const shouldGuideFlash = state.currentQuestionMistakes >= 2;
+    if (shouldGuideFlash) {
+      triggerGuideFlash(current.code);
+    }
+
     setFeedback(
       "error",
       "❌",
-      `惜しい！ クリックしたのは「${clickedPref.name}（${clickedPref.capital}）」です`
+      shouldGuideFlash
+        ? `惜しい！ クリックしたのは「${clickedPref.name}（${clickedPref.capital}）」です（2回間違えたため、正解の場所が3回光ります✨）`
+        : `惜しい！ クリックしたのは「${clickedPref.name}（${clickedPref.capital}）」です`
     );
 
     updateStatsUI();
@@ -726,10 +772,24 @@
   // ==========================================
   // 起動
   // ==========================================
+  function applyLaunchParams() {
+    const params = new URLSearchParams(window.location.search);
+    const mode = params.get("mode");
+    if (mode === "prefecture" || mode === "capital") {
+      state.mode = mode;
+    }
+    const diff = params.get("diff");
+    if (diff === "1") {
+      state.diffOnly = true;
+      dom.chkDiffOnly.checked = true;
+    }
+  }
+
   function init() {
     initMap();
     initMapPanZoom();
     bindEvents();
+    applyLaunchParams();
     startGame();
   }
 

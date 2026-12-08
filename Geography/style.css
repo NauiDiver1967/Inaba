@@ -226,6 +226,10 @@ html, body {
   padding: 6px 12px;
   font-size: 0.82rem;
   font-weight: 700;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
 }
 
 .icon-btn:hover,
@@ -403,6 +407,41 @@ html, body {
   25%, 60% {
     fill: #dc2626;
     stroke: #fecaca;
+  }
+}
+
+/* 2回不正解時の正解位置ガイド（3回フラッシュ） */
+.geolonia-svg-map .prefecture.guide-flash {
+  animation: prefGuideFlash3 0.55s ease-in-out 3;
+}
+
+@keyframes prefGuideFlash3 {
+  0%, 100% {
+    fill: var(--pref-fill);
+    stroke: var(--pref-stroke);
+    stroke-width: 1.25;
+    filter: none;
+  }
+  50% {
+    fill: #f59e0b;
+    stroke: #b45309;
+    stroke-width: 3;
+    filter: drop-shadow(0 0 14px rgba(245, 158, 11, 0.95));
+  }
+}
+
+.geolonia-svg-map .prefecture.guide-flash[data-code="47"] .okinawa-hitbox {
+  animation: okinawaGuideFlash3 0.55s ease-in-out 3;
+}
+
+@keyframes okinawaGuideFlash3 {
+  0%, 100% {
+    fill: rgba(255, 255, 255, 0.001);
+    stroke: rgba(30, 58, 95, 0.14);
+  }
+  50% {
+    fill: rgba(245, 158, 11, 0.25);
+    stroke: #d97706;
   }
 }
 

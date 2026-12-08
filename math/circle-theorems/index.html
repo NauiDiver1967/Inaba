@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>円の性質アニメーション図鑑｜円周角・内接四角形・接弦定理</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ヘッダー -->
+    <header class="app-header">
+      <div class="header-left">
+        <a href="../index.html" class="back-link">← 数学メニュー</a>
+        <a href="../../index.html" class="back-link">← トップポータルに戻る</a>
+        <div class="title-group">
+          <span class="badge">数学・図形アニメーション</span>
+          <h1 class="app-title">円の定理ビジュアル解説</h1>
+        </div>
+      </div>
+
+      <!-- 定理切り替えタブ -->
+      <nav class="theorem-tabs" role="tablist" aria-label="定理の選択">
+        <button class="tab-btn is-active" type="button" data-theorem="inscribed">
+          <span class="tab-num">1</span>円周角の定理
+        </button>
+        <button class="tab-btn" type="button" data-theorem="cyclic">
+          <span class="tab-num">2</span>内接する四角形・外角
+        </button>
+        <button class="tab-btn" type="button" data-theorem="tangent">
+          <span class="tab-num">3</span>接弦定理
+        </button>
+        <button class="tab-btn tab-unified" type="button" data-theorem="unified">
+          <span class="tab-num">★</span>3定理をまとめて解説
+        </button>
+      </nav>
+    </header>
+
+    <!-- メインコンテンツ（左：インタラクティブキャンバス、右：解説＆操作パネル） -->
+    <main class="main-layout">
+      <!-- 左：図形ステージ -->
+      <section class="stage-card">
+        <div class="stage-topbar">
+          <div class="drag-hint" id="dragHintText">
+            💡 円周上の青い点（A, B, P など）をドラッグして自由に動かせます
+          </div>
+          <div class="view-toggles">
+            <label class="toggle-pill">
+              <input type="checkbox" id="showAnglesToggle" checked />
+              <span>角度の数値を表示</span>
+            </label>
+            <label class="toggle-pill">
+              <input type="checkbox" id="showLabelsToggle" checked />
+              <span>記号を表示</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas id="theoremCanvas"></canvas>
+          <div id="floatingFormula" class="floating-formula"></div>
+        </div>
+
+        <!-- ステップ＆再生コントロール -->
+        <div class="playback-bar">
+          <div class="step-dots" id="stepDots" aria-label="証明ステップ"></div>
+          <div class="playback-controls">
+            <button id="prevStepBtn" class="ctrl-btn" type="button" title="前のステップ">◀ 前へ</button>
+            <button id="playAnimBtn" class="ctrl-btn ctrl-primary" type="button" title="最初からアニメーション再生">
+              ▶ 証明をアニメ再生
+            </button>
+            <button id="nextStepBtn" class="ctrl-btn" type="button" title="次のステップ">次へ ▶</button>
+            <button id="demoSweepBtn" class="ctrl-btn ctrl-accent" type="button" title="点を動かして角度不変を体感">
+              🔄 点を動かすデモ
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 右：解説・数式・プリセットパネル -->
+      <aside class="info-card">
+        <div class="theorem-summary">
+          <h2 id="theoremHeading" class="theorem-heading">円周角の定理</h2>
+          <p id="theoremSubtitle" class="theorem-subtitle"></p>
+        </div>
+
+        <!-- 現在の数値リアルタイム比較 -->
+        <div class="live-metrics" id="liveMetrics"></div>
+
+        <!-- ステップ解説ボックス -->
+        <div class="step-explain-box">
+          <div class="step-badge-row">
+            <span id="stepBadge" class="step-badge">Step 0 / 4</span>
+            <h3 id="stepTitle" class="step-title">全体像を確認しよう</h3>
+          </div>
+          <p id="stepDescription" class="step-description"></p>
+          <div id="stepMathBox" class="step-math-box"></div>
+        </div>
+
+        <!-- クイックプリセット＆リセット -->
+        <div class="preset-section">
+          <span class="preset-label">おすすめの角度パターン（クリックで変形）</span>
+          <div id="presetButtons" class="preset-buttons"></div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script defer src="app.js"></script>
+</body>
+</html>

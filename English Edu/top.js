@@ -19,6 +19,8 @@
     pronounLocalSummary: document.getElementById("pronounLocalSummary"),
     topGeminiBox: document.getElementById("topGeminiBox"),
     topApiKeyInput: document.getElementById("topApiKeyInput"),
+    deletePronounApiKeyBtn: document.getElementById("deletePronounApiKeyBtn"),
+    pronounApiKeyStatus: document.getElementById("pronounApiKeyStatus"),
     topReflexiveCheck: document.getElementById("topReflexiveCheck"),
     topLabelsCheck: document.getElementById("topLabelsCheck"),
     topStrictCheck: document.getElementById("topStrictCheck"),
@@ -26,7 +28,12 @@
     beLocalSummary: document.getElementById("beLocalSummary"),
     topBeGeminiBox: document.getElementById("topBeGeminiBox"),
     topBeApiKeyInput: document.getElementById("topBeApiKeyInput"),
+    deleteBeApiKeyBtn: document.getElementById("deleteBeApiKeyBtn"),
+    beApiKeyStatus: document.getElementById("beApiKeyStatus"),
     topBeDifficultyGroup: document.getElementById("topBeDifficultyGroup"),
+    deviceKeyBanner: document.getElementById("deviceKeyBanner"),
+    deviceKeyBannerText: document.getElementById("deviceKeyBannerText"),
+    deleteDeviceApiKeyBtn: document.getElementById("deleteDeviceApiKeyBtn"),
     launchBtn: document.getElementById("launchBtn")
   };
 
@@ -55,6 +62,101 @@
       // 無視
     }
     return pSettings.apiKey || bSettings.apiKey || "";
+  }
+
+  function hasStoredApiKey() {
+    try {
+      if ((localStorage.getItem(SHARED_KEY_STORAGE) || "").trim()) return true;
+    } catch (_) {
+      // 無視
+    }
+    const pSettings = readJson(PRONOUN_SETTINGS_KEY, {});
+    const bSettings = readJson(BE_SETTINGS_KEY, {});
+    return Boolean((pSettings.apiKey || "").trim() || (bSettings.apiKey || "").trim());
+  }
+
+  function persistSharedApiKey(apiKey, transferField) {
+    try {
+      if (apiKey) {
+        localStorage.setItem(SHARED_KEY_STORAGE, apiKey);
+        window.name = JSON.stringify({ [transferField]: apiKey, __sharedApiKey: apiKey });
+      } else {
+        localStorage.removeItem(SHARED_KEY_STORAGE);
+        if (window.name && window.name.startsWith("{")) {
+          window.name = "";
+        }
+      }
+    } catch (_) {
+      // 無視
+    }
+  }
+
+  // このデバイスに保存されたAPIキーをすべて削除
+  function clearStoredApiKey() {
+    try {
+      localStorage.removeItem(SHARED_KEY_STORAGE);
+    } catch (_) {
+      // 無視
+    }
+
+    [PRONOUN_SETTINGS_KEY, BE_SETTINGS_KEY].forEach((settingsKey) => {
+      const saved = readJson(settingsKey, null);
+      if (saved && typeof saved === "object" && "apiKey" in saved) {
+        writeJson(settingsKey, { ...saved, apiKey: "" });
+      }
+    });
+
+    try {
+      if (window.name && window.name.startsWith("{")) {
+        const transfer = JSON.parse(window.name);
+        if (transfer && ("__sharedApiKey" in transfer || "__pronounApiKey" in transfer || "__beVerbApiKey" in transfer)) {
+          window.name = "";
+        }
+      }
+    } catch (_) {
+      window.name = "";
+    }
+
+    el.topApiKeyInput.value = "";
+    el.topBeApiKeyInput.value = "";
+    syncApiKeyStatus("cleared");
+  }
+
+  function syncApiKeyStatus(mode = "normal") {
+    const hasSaved = hasStoredApiKey();
+    const hasInput = Boolean(el.topApiKeyInput.value.trim() || el.topBeApiKeyInput.value.trim());
+    const canDelete = hasSaved || hasInput;
+
+    el.deletePronounApiKeyBtn.disabled = !canDelete;
+    el.deleteBeApiKeyBtn.disabled = !canDelete;
+
+    let statusText = "未設定（APIキーはこのデバイスに保存されていません）";
+    if (mode === "cleared") {
+      statusText = "✅ このデバイスからAPIキーを削除しました。";
+    } else if (hasSaved) {
+      statusText = "🔑 このデバイスのブラウザにAPIキーが保存されています。";
+    } else if (hasInput) {
+      statusText = "📝 未保存のAPIキーが入力されています（スタート時に保存されます）。";
+    }
+
+    [el.pronounApiKeyStatus, el.beApiKeyStatus].forEach((statusEl) => {
+      statusEl.textContent = statusText;
+      statusEl.classList.toggle("is-cleared", mode === "cleared");
+    });
+
+    if (mode === "cleared") {
+      el.deviceKeyBanner.classList.remove("hidden");
+      el.deviceKeyBanner.classList.add("is-cleared");
+      el.deviceKeyBannerText.textContent = "✅ このデバイスから Gemini API キーを削除しました。";
+      el.deleteDeviceApiKeyBtn.classList.add("hidden");
+    } else if (hasSaved) {
+      el.deviceKeyBanner.classList.remove("hidden", "is-cleared");
+      el.deviceKeyBannerText.textContent = "🔑 このデバイスに Gemini API キーが保存されています（共有端末では使用後に削除できます）。";
+      el.deleteDeviceApiKeyBtn.classList.remove("hidden");
+    } else {
+      el.deviceKeyBanner.classList.add("hidden");
+      el.deviceKeyBanner.classList.remove("is-cleared");
+    }
   }
 
   // 前回選択した単元と各単元の設定をUIへ反映
@@ -115,6 +217,7 @@
     if (bCountRadio) bCountRadio.checked = true;
 
     syncPanels();
+    syncApiKeyStatus("normal");
   }
 
   // 選択された単元・レベル・出題元に応じてパネルとサマリーを切り替え
@@ -175,14 +278,7 @@
         apiKey
       });
 
-      if (apiKey) {
-        try {
-          localStorage.setItem(SHARED_KEY_STORAGE, apiKey);
-          window.name = JSON.stringify({ __pronounApiKey: apiKey, __sharedApiKey: apiKey });
-        } catch (_) {
-          // 無視
-        }
-      }
+      persistSharedApiKey(apiKey, "__pronounApiKey");
 
       const params = new URLSearchParams({
         autostart: "1",
@@ -214,14 +310,7 @@
       apiKey
     });
 
-    if (apiKey) {
-      try {
-        localStorage.setItem(SHARED_KEY_STORAGE, apiKey);
-        window.name = JSON.stringify({ __beVerbApiKey: apiKey, __sharedApiKey: apiKey });
-      } catch (_) {
-        // 無視
-      }
-    }
+    persistSharedApiKey(apiKey, "__beVerbApiKey");
 
     const params = new URLSearchParams({
       level,
@@ -246,12 +335,18 @@
       r.addEventListener("change", syncPanels);
     });
 
-    // 代名詞とBe動詞のAPIキー入力欄をリアルタイム同期
+    // 代名詞とBe動詞のAPIキー入力欄をリアルタイム同期し、状態表示を更新
     el.topApiKeyInput.addEventListener("input", () => {
       el.topBeApiKeyInput.value = el.topApiKeyInput.value;
+      syncApiKeyStatus("normal");
     });
     el.topBeApiKeyInput.addEventListener("input", () => {
       el.topApiKeyInput.value = el.topBeApiKeyInput.value;
+      syncApiKeyStatus("normal");
+    });
+
+    [el.deletePronounApiKeyBtn, el.deleteBeApiKeyBtn, el.deleteDeviceApiKeyBtn].forEach((btn) => {
+      btn.addEventListener("click", clearStoredApiKey);
     });
 
     el.launchBtn.addEventListener("click", launchSelectedUnit);

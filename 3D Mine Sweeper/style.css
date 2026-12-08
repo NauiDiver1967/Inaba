@@ -172,11 +172,11 @@ body, html {
   box-shadow: 0 0 12px rgba(217, 119, 6, 0.6);
 }
 
-/* 設定パネル トグルボタン */
+/* トップポータル戻る & 設定パネル トグルボタン */
+#portal-back-btn,
 #toggle-panel-btn {
   position: absolute;
   top: 20px;
-  right: 20px;
   background: rgba(22, 27, 34, 0.75);
   backdrop-filter: blur(12px);
   border: 1px solid rgba(255, 255, 255, 0.15);
@@ -187,14 +187,33 @@ body, html {
   font-size: 0.9rem;
   cursor: pointer;
   pointer-events: auto;
+  text-decoration: none;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
   transition: all 0.2s;
 }
 
+#portal-back-btn {
+  left: 20px;
+}
+
+#toggle-panel-btn {
+  right: 20px;
+}
+
+#portal-back-btn:hover,
 #toggle-panel-btn:hover {
   background: rgba(255, 255, 255, 0.15);
   color: #38bdf8;
   border-color: #38bdf8;
+}
+
+@media (max-width: 960px) {
+  #portal-back-btn,
+  #toggle-panel-btn {
+    top: 84px;
+    padding: 8px 14px;
+    font-size: 0.82rem;
+  }
 }
 
 /* サイドパネル */

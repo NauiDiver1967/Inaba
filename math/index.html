@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>数学メニュー｜学習する項目を選ぶ</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --border: #dce3ee;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --emerald: #059669;
+      --emerald-hover: #047857;
+      --emerald-soft: #ecfdf5;
+      --radius-lg: 16px;
+      --radius-sm: 10px;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .shell {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 24px 16px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .top-nav { display: flex; }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--primary);
+      font-size: 0.84rem;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .back-link:hover { background: var(--primary-soft); border-color: var(--primary); }
+    .page-header { text-align: center; }
+    .badge {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 3px 12px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+    .page-title { margin: 0 0 6px; font-size: 1.6rem; font-weight: 800; color: #0f172a; }
+    .page-sub { margin: 0; font-size: 0.92rem; color: var(--text-muted); }
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+    }
+    .item-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      transition: transform 0.14s, border-color 0.14s;
+    }
+    .item-card:hover { transform: translateY(-2px); border-color: #93c5fd; }
+    .card-head { display: flex; align-items: center; gap: 12px; }
+    .card-icon {
+      width: 44px; height: 44px; border-radius: 12px;
+      display: grid; place-items: center; font-size: 1.35rem;
+      background: var(--emerald-soft); flex-shrink: 0;
+    }
+    .card-icon.blue { background: var(--primary-soft); }
+    .card-title { margin: 0; font-size: 1.1rem; font-weight: 800; color: #0f172a; }
+    .card-tag { font-size: 0.76rem; color: var(--text-muted); font-weight: 600; }
+    .card-desc { margin: 10px 0 0; font-size: 0.88rem; color: var(--text-muted); }
+    .open-btn {
+      display: inline-flex; align-items: center; justify-content: center; width: 100%;
+      padding: 11px 16px; border-radius: var(--radius-sm);
+      background: var(--emerald); color: #fff; font-size: 0.94rem; font-weight: 700;
+      text-decoration: none; transition: background-color 0.14s;
+    }
+    .open-btn:hover { background: var(--emerald-hover); }
+    .open-btn.blue { background: var(--primary); }
+    .open-btn.blue:hover { background: var(--primary-hover); }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <nav class="top-nav">
+      <a href="../index.html" class="back-link">← トップポータルに戻る</a>
+    </nav>
+
+    <header class="page-header">
+      <span class="badge">Mathematics / 数学・算数</span>
+      <h1 class="page-title">数学・算数 学習メニュー</h1>
+      <p class="page-sub">学習したい項目を選んでスタートしてください。</p>
+    </header>
+
+    <main class="cards-grid">
+      <article class="item-card">
+        <div>
+          <div class="card-head">
+            <span class="card-icon">🔢</span>
+            <div>
+              <h2 class="card-title">トランプ正負の計算ドリル</h2>
+              <span class="card-tag">四則計算 / 正の数・負の数</span>
+            </div>
+          </div>
+          <p class="card-desc">
+            黒のカードをプラス、赤のカードをマイナスに見立てて、正負の数のたし算・ひき算・かけ算・わり算を4択で練習できます。
+          </p>
+        </div>
+        <a href="./trump-math.html" class="open-btn">正負の計算を開く →</a>
+      </article>
+
+      <article class="item-card">
+        <div>
+          <div class="card-head">
+            <span class="card-icon blue">📐</span>
+            <div>
+              <h2 class="card-title">円の定理ビジュアル解説</h2>
+              <span class="card-tag">円周角・内接四角形と外角・接弦定理</span>
+            </div>
+          </div>
+          <p class="card-desc">
+            円周角の定理、円に内接する四角形の外角、接弦定理、および3定理をつなぐ統合ストーリーをアニメーションとドラッグ操作で学べます。
+          </p>
+        </div>
+        <a href="./circle-theorems/index.html" class="open-btn blue">円の定理を開く →</a>
+      </article>
+    </main>
+  </div>
+</body>
+</html>

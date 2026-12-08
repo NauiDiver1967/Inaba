@@ -1079,7 +1079,17 @@
     });
   }
 
-  // 起動
+  // 起動（URLパラメータで分野・難易度を受け取る）
+  const launchParams = new URLSearchParams(window.location.search);
+  const paramCat = launchParams.get('category');
+  if (paramCat === 'japan' || paramCat === 'world') {
+    state.category = paramCat;
+  }
+  const paramLvl = launchParams.get('level');
+  if (paramLvl === 'basic' || paramLvl === 'advanced') {
+    state.level = paramLvl;
+  }
+
   bindEvents();
   initGame();
 })();

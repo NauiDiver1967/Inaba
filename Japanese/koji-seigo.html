@@ -1,0 +1,2262 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>故事成語 意味チェック（3択）｜国語トレーニング</title>
+  <style>
+    :root {
+      --bg-paper: #f7f4ec;
+      --bg-card: #fffdf8;
+      --bg-subtle: #f1ece1;
+      --ink-main: #24201b;
+      --ink-muted: #5c5449;
+      --ink-light: #877d6f;
+      --accent-shu: #c44230;
+      --accent-shu-soft: #fbeae7;
+      --accent-indigo: #284b7a;
+      --accent-indigo-hover: #1e3a60;
+      --accent-green: #246a46;
+      --accent-green-soft: #e6f4ec;
+      --accent-gold: #b4821e;
+      --accent-gold-soft: #fbf2db;
+      --border-soft: #e2dacb;
+      --border-strong: #c9bea9;
+      --shadow-card: 0 10px 30px rgba(45, 35, 20, 0.08);
+      --radius-lg: 16px;
+      --radius-md: 10px;
+      --font-serif: "Yu Mincho", "YuMincho", "Hiragino Mincho ProN", "MS PMincho", Georgia, serif;
+      --font-sans: "Yu Gothic UI", "Hiragino Kaku Gothic ProN", "Meiryo", system-ui, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-paper);
+      background-image: radial-gradient(rgba(160, 140, 110, 0.08) 1px, transparent 0);
+      background-size: 24px 24px;
+      color: var(--ink-main);
+      font-family: var(--font-sans);
+      line-height: 1.7;
+      min-height: 100vh;
+    }
+
+    .app-shell {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+
+    /* ===== ヘッダー ===== */
+    .app-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 16px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-seal {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: var(--accent-shu);
+      color: #fffdf8;
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 1.15rem;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 3px 10px rgba(196, 66, 48, 0.25);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 1.38rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    button {
+      font-family: var(--font-sans);
+      cursor: pointer;
+      transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.1s ease;
+    }
+
+    button:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--ink-main);
+      font-size: 0.84rem;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .btn-pill:hover:not(:disabled) {
+      background: var(--bg-subtle);
+    }
+
+    .btn-pill.active {
+      background: var(--accent-indigo);
+      border-color: var(--accent-indigo);
+      color: #fff;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 22px;
+      border-radius: var(--radius-md);
+      border: none;
+      background: var(--accent-indigo);
+      color: #fff;
+      font-size: 0.96rem;
+      font-weight: 700;
+      box-shadow: 0 3px 12px rgba(40, 75, 122, 0.22);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-indigo-hover);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--ink-main);
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--bg-subtle);
+    }
+
+    /* ===== コントロールバー ===== */
+    .control-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 10px rgba(45, 35, 20, 0.04);
+    }
+
+    .level-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .level-tab {
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: var(--bg-subtle);
+      color: var(--ink-muted);
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .level-tab:hover {
+      color: var(--ink-main);
+      border-color: var(--border-strong);
+    }
+
+    .level-tab.active {
+      background: var(--ink-main);
+      color: #fffdf8;
+    }
+
+    .level-tab.review-tab.active {
+      background: var(--accent-shu);
+      color: #fff;
+    }
+
+    .limit-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-soft);
+    }
+
+    .limit-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    .limit-select {
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--ink-main);
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 4px 10px;
+      cursor: pointer;
+    }
+
+    .custom-limit-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .custom-limit-wrap.hidden {
+      display: none;
+    }
+
+    .custom-limit-input {
+      width: 58px;
+      padding: 4px 8px;
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      font-weight: 700;
+      text-align: center;
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      background: var(--bg-card);
+    }
+
+    .custom-limit-btn {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: none;
+      background: var(--accent-indigo);
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .stats-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+    }
+
+    .stat-item strong {
+      color: var(--ink-main);
+      font-size: 0.98rem;
+      margin-left: 3px;
+    }
+
+    .stat-streak strong {
+      color: var(--accent-shu);
+    }
+
+    /* ===== メイン問題カード ===== */
+    .quiz-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: 24px 26px 26px;
+    }
+
+    .quiz-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .meta-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .badge-beginner { background: #e6f4ec; color: #21633f; }
+    .badge-intermediate { background: #eaf0f8; color: #224472; }
+    .badge-advanced { background: #f5ebf7; color: #6b2b7a; }
+    .badge-source { background: var(--bg-subtle); color: var(--ink-muted); }
+
+    .origin-text {
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    /* 故事成語ディスプレイ */
+    .idiom-stage {
+      background: #fcfaf4;
+      border: 1px solid var(--border-soft);
+      border-left: 4px solid var(--accent-shu);
+      border-radius: var(--radius-md);
+      padding: 24px 20px;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .idiom-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--ink-light);
+      letter-spacing: 0.08em;
+      margin-bottom: 8px;
+    }
+
+    .idiom-word {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: clamp(1.85rem, 4.5vw, 2.55rem);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--ink-main);
+      line-height: 1.5;
+    }
+
+    .idiom-reading {
+      margin-top: 6px;
+      font-size: 0.96rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      letter-spacing: 0.06em;
+    }
+
+    body.hide-reading .idiom-reading {
+      visibility: hidden;
+    }
+
+    /* ヒント */
+    .hint-area {
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .hint-toggle {
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px dashed var(--accent-gold);
+      background: var(--accent-gold-soft);
+      color: #7c540b;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .hint-box {
+      display: none;
+      width: 100%;
+      background: #fefaf0;
+      border: 1px solid #ead8a4;
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      color: #5c4314;
+    }
+
+    .hint-box.visible {
+      display: block;
+    }
+
+    /* 3択リスト */
+    .choices-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .choice-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      text-align: left;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--ink-main);
+      font-size: 0.96rem;
+      line-height: 1.55;
+    }
+
+    .choice-btn:hover:not(:disabled) {
+      border-color: var(--accent-indigo);
+      background: #f4f7fb;
+    }
+
+    .choice-num {
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--bg-subtle);
+      color: var(--ink-muted);
+      font-weight: 700;
+      font-size: 0.84rem;
+      display: grid;
+      place-items: center;
+    }
+
+    .choice-btn.is-correct {
+      border-color: var(--accent-green);
+      background: var(--accent-green-soft);
+      color: #16482e;
+    }
+
+    .choice-btn.is-correct .choice-num {
+      background: var(--accent-green);
+      color: #fff;
+    }
+
+    .choice-btn.is-wrong {
+      border-color: var(--accent-shu);
+      background: var(--accent-shu-soft);
+      color: #7c2014;
+    }
+
+    .choice-btn.is-wrong .choice-num {
+      background: var(--accent-shu);
+      color: #fff;
+    }
+
+    .choice-btn.is-dimmed {
+      opacity: 0.6;
+    }
+
+    /* 解説パネル */
+    .feedback-panel {
+      display: none;
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      margin-bottom: 18px;
+      border: 1px solid transparent;
+    }
+
+    .feedback-panel.visible {
+      display: block;
+    }
+
+    .feedback-panel.correct {
+      background: var(--accent-green-soft);
+      border-color: #b7dec8;
+    }
+
+    .feedback-panel.wrong {
+      background: var(--accent-shu-soft);
+      border-color: #efc1b9;
+    }
+
+    .feedback-title {
+      margin: 0 0 8px;
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .feedback-panel.correct .feedback-title { color: var(--accent-green); }
+    .feedback-panel.wrong .feedback-title { color: var(--accent-shu); }
+
+    .feedback-story {
+      margin: 0 0 8px;
+      font-size: 0.92rem;
+      color: var(--ink-main);
+    }
+
+    .feedback-example {
+      margin: 0;
+      font-size: 0.85rem;
+      color: var(--ink-muted);
+      background: rgba(255, 255, 255, 0.65);
+      padding: 7px 11px;
+      border-radius: 8px;
+    }
+
+    /* フッター操作 */
+    .quiz-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-soft);
+    }
+
+    .footer-left {
+      font-size: 0.8rem;
+      color: var(--ink-light);
+    }
+
+    .kbd-tip {
+      display: inline-block;
+      padding: 1px 6px;
+      border: 1px solid var(--border-strong);
+      border-radius: 4px;
+      background: var(--bg-subtle);
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+    }
+
+    .footer-right {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* 完了画面 */
+    .complete-panel {
+      display: none;
+      text-align: center;
+      padding: 28px 16px;
+    }
+
+    .complete-panel.visible {
+      display: block;
+    }
+
+    .complete-panel h2 {
+      font-family: var(--font-serif);
+      font-size: 1.4rem;
+      margin: 0 0 10px;
+    }
+
+    .complete-panel p {
+      color: var(--ink-muted);
+      margin: 0 0 20px;
+    }
+
+    .complete-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    @media (max-width: 640px) {
+      .quiz-card { padding: 18px 16px; }
+      .brand-title { font-size: 1.18rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ヘッダー -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-seal" aria-hidden="true">故事</div>
+        <div>
+          <h1 class="brand-title">故事成語 意味チェック（3択）</h1>
+          <p class="brand-sub">歴史や逸話から生まれた言葉の意味と由来を3択で身につけよう</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="btnReadingToggle" class="btn-pill active" aria-pressed="true" title="読み仮名の表示・非表示を切り替え（ショートカット: R）">
+          読み：表示
+        </button>
+        <a href="./index.html" class="btn-pill" title="国語の単元選択ページへ戻る">
+          ← 国語メニュー
+        </a>
+        <a href="../index.html" class="btn-pill" title="一番上のトップポータルへ戻る">
+          ← トップポータルに戻る
+        </a>
+      </div>
+    </header>
+
+    <!-- コントロールバー -->
+    <section class="control-bar" aria-label="難易度と問題数設定">
+      <div class="level-tabs" role="tablist" aria-label="難易度フィルター">
+        <button type="button" class="level-tab active" data-level="all" role="tab" aria-selected="true">すべて</button>
+        <button type="button" class="level-tab" data-level="beginner" role="tab" aria-selected="false">初級</button>
+        <button type="button" class="level-tab" data-level="intermediate" role="tab" aria-selected="false">中級</button>
+        <button type="button" class="level-tab" data-level="advanced" role="tab" aria-selected="false">上級</button>
+        <button type="button" class="level-tab review-tab" data-level="wrong" role="tab" aria-selected="false" id="tabWrong">
+          復習 (<span id="wrongCountBadge">0</span>)
+        </button>
+      </div>
+
+      <div class="limit-wrap">
+        <label for="selectQuestionLimit" class="limit-label">問題数：</label>
+        <select id="selectQuestionLimit" class="limit-select" aria-label="挑戦する問題数を選択">
+          <option value="all">全問（制限なし）</option>
+          <option value="5">5問</option>
+          <option value="10">10問</option>
+          <option value="15">15問</option>
+          <option value="20">20問</option>
+          <option value="30">30問</option>
+          <option value="50">50問</option>
+          <option value="custom">自分で決める…</option>
+        </select>
+        <span id="customLimitWrap" class="custom-limit-wrap hidden">
+          <input type="number" id="inputCustomLimit" class="custom-limit-input" min="1" max="100" value="10" aria-label="挑戦する問題数">
+          <span class="limit-label">問</span>
+          <button type="button" id="btnApplyCustomLimit" class="custom-limit-btn">決定</button>
+        </span>
+      </div>
+
+      <div class="stats-group">
+        <span class="stat-item">解答数 <strong id="statSolved">0</strong></span>
+        <span class="stat-item">正答率 <strong id="statAccuracy">-</strong></span>
+        <span class="stat-item stat-streak">連続正解 <strong id="statStreak">0</strong></span>
+      </div>
+    </section>
+
+    <!-- メイン問題カード -->
+    <main id="quizCard" class="quiz-card">
+      <div id="completePanel" class="complete-panel">
+        <h2 id="completeTitle">全問制覇！</h2>
+        <p id="completeDesc"></p>
+        <div class="complete-actions">
+          <button type="button" id="btnResetCategory" class="btn-primary">もう一度挑戦する</button>
+        </div>
+      </div>
+
+      <div id="quizBody">
+        <div class="quiz-meta">
+          <div class="meta-badges">
+            <span id="badgeLevel" class="badge badge-beginner">初級</span>
+            <span id="badgeRemaining" class="badge badge-source">未出題 残り 100 問</span>
+          </div>
+          <div id="originText" class="origin-text">出典：『韓非子』</div>
+        </div>
+
+        <div class="idiom-stage">
+          <div class="idiom-label">この故事成語の意味として正しいものを選びましょう</div>
+          <h2 id="idiomWord" class="idiom-word">矛盾</h2>
+          <div id="idiomReading" class="idiom-reading">（むじゅん）</div>
+        </div>
+
+        <div class="hint-area">
+          <button type="button" id="btnHint" class="hint-toggle">💡 故事のヒントを見る</button>
+          <div id="hintBox" class="hint-box"></div>
+        </div>
+
+        <div id="choicesList" class="choices-list" role="group" aria-label="3択の選択肢"></div>
+
+        <section id="feedbackPanel" class="feedback-panel" aria-live="polite">
+          <h3 id="feedbackTitle" class="feedback-title"></h3>
+          <p id="feedbackStory" class="feedback-story"></p>
+          <p id="feedbackExample" class="feedback-example"></p>
+        </section>
+
+        <div class="quiz-footer">
+          <div class="footer-left">
+            操作：<span class="kbd-tip">1</span>〜<span class="kbd-tip">3</span> 解答 / <span class="kbd-tip">Enter</span> 次の問題 / <span class="kbd-tip">R</span> 読み表示
+          </div>
+          <div class="footer-right">
+            <button type="button" id="btnSkip" class="btn-secondary">別の問題にする</button>
+            <button type="button" id="btnNext" class="btn-primary">次の問題へ →</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // 故事成語 3択問題データ（計100問：初級30・中級40・上級30）
+      // choices[0] が正答（出題時に毎回シャッフル）
+      const IDIOM_QUESTIONS = [
+        {
+          id: "k001", level: "beginner", idiom: "矛盾", reading: "むじゅん", origin: "『韓非子』",
+          hint: "どんな盾も突き通す「矛」と、どんな矛も防ぐ「盾」を同じ商人が売った話。",
+          choices: [
+            "話の前後のつじつまが合わないこと。",
+            "二つの勢力が激しく対立し、ゆずらないこと。",
+            "どれほど注意しても防げない弱点があること。"
+          ],
+          story: "楚の国の商人が「どんな盾も貫く矛」と「どんな矛も防ぐ盾」を同時に自慢した際、客に「その矛でその盾を突いたらどうなるか」と問われて答えに詰まった故事に由来します。",
+          example: "例文：昨日の説明と今日の主張では、言っていることに矛盾がある。"
+        },
+        {
+          id: "k002", level: "beginner", idiom: "漁夫の利", reading: "ぎょふのり", origin: "『戦国策』",
+          hint: "シギ（鳥）とハマグリが争っている隙に、通りがかった漁師がどうしたか。",
+          choices: [
+            "二者が争ううちに、第三者が利益を横取りすること。",
+            "地道な努力を続けることで、思わぬ幸運をつかむこと。",
+            "見返りを求めず助けた相手に、あとで恩返しされること。"
+          ],
+          story: "口ばしを挟まれたシギと殻を閉じたハマグリが互いに譲らず動けずにいるところを、漁師が両方とも捕らえてしまった寓話が由来です。",
+          example: "例文：二強が値引き合戦で消耗したおかげで、三番手の会社が漁夫の利を得た。"
+        },
+        {
+          id: "k003", level: "beginner", idiom: "五十歩百歩", reading: "ごじっぽひゃっぽ", origin: "『孟子』",
+          hint: "戦場から50歩逃げた兵士が、100歩逃げた兵士を笑った話。",
+          choices: [
+            "少しの違いはあっても、本質は同じであること。",
+            "はじめの小さな一歩が、やがて大きな差になること。",
+            "目標に向かって少しずつ着実に前進すること。"
+          ],
+          story: "戦場で50歩逃げた者が100歩逃げた者を臆病と笑ったのに対し、孟子が「どちらも逃げたことに変わりはない」と諭した故事に基づきます。",
+          example: "例文：寝坊して5分遅刻しても30分遅刻しても、約束を破った点では五十歩百歩だ。"
+        },
+        {
+          id: "k004", level: "beginner", idiom: "完璧", reading: "かんぺき", origin: "『史記』（教科書は『十八史略』が多い）",
+          hint: "名宝の玉「和氏の璧（かしのへき）」を、傷ひとつなく持ち帰ったこと。",
+          choices: [
+            "欠点がまったくないこと。",
+            "どんな攻撃もはね返すほど堅固な守りであること。",
+            "約束を守るために自分の命さえ惜しまないこと。"
+          ],
+          story: "趙の藺相如が、秦王に奪われそうになった宝玉「和氏の璧」を、機転と覚悟によって傷一つつけず（全き璧のまま）趙へ持ち帰った故事に由来します。",
+          example: "例文：本番前のリハーサルまで準備を完璧に仕上げた。"
+        },
+        {
+          id: "k005", level: "intermediate", idiom: "刎頸の交わり", reading: "ふんけいのまじわり", origin: "『史記』",
+          hint: "「刎頸」とは自分の首をはねられること。それを恐れないほどの関係です。",
+          choices: [
+            "首をはねられても悔いないほどの深い友情。",
+            "利害が一致している間だけ手を結ぶ、一時的な協力関係。",
+            "一度裏切られてもなお相手を信じ続ける広い心。"
+          ],
+          story: "戦国時代の趙で、武将の廉頗と宰相の藺相如が反目を乗り越え、互いに命を捧げても惜しくないほどの親友となった故事から生まれました。",
+          example: "例文：苦楽を共にしてきた二人は、まさに刎頸の交わりを結んでいる。"
+        },
+        {
+          id: "k006", level: "beginner", idiom: "臥薪嘗胆", reading: "がしんしょうたん", origin: "『十八史略』",
+          hint: "硬い薪（たきぎ）の上に寝て、苦い胆（きも）をなめて復讐を誓った話。",
+          choices: [
+            "目的を果たすために、長い間苦労に耐えること。",
+            "衣食を節約して質素な生活を守り続けること。",
+            "一度決めた計画を最後まで貫き通す強い意志。"
+          ],
+          story: "呉王・夫差は父の仇を忘れないため薪の上に寝（臥薪）、越王・勾践は敗戦の屈辱を忘れないため苦い胆をなめて（嘗胆）、ともに再起を果たした故事に由来します。",
+          example: "例文：昨年の敗退をバネに、チームは臥薪嘗胆の日々を送ってきた。"
+        },
+        {
+          id: "k007", level: "beginner", idiom: "四面楚歌", reading: "しめんそか", origin: "『史記』",
+          hint: "四方すべてから故郷（楚）の歌が聞こえてきて、味方がいないと悟った場面。",
+          choices: [
+            "周りが敵ばかりで孤立すること。",
+            "故郷の仲間たちの応援に囲まれて勇気づけられること。",
+            "四方八方から喜びの声が上がるほどの大勝利を収めること。"
+          ],
+          story: "漢の劉邦軍に包囲された楚の項羽が、陣営の四方から楚の歌が聞こえるのを聞き、「楚の民まで皆漢に降ったのか」と絶望した垓下の戦いの故事が由来です。",
+          example: "例文：会議で自分の案に賛成する人が一人もおらず、四面楚歌の状態だった。"
+        },
+        {
+          id: "k008", level: "beginner", idiom: "三顧の礼", reading: "さんこのれい", origin: "『三国志』",
+          hint: "劉備が諸葛亮（孔明）の庵を三度も訪ねて協力を求めた話。",
+          choices: [
+            "礼を尽くして優れた人材を迎えること。",
+            "同じ過ちを三度くり返して周囲の信頼を失うこと。",
+            "目上の人のもとへ三度あいさつに出向く礼儀作法。"
+          ],
+          story: "蜀の劉備が、当時無名に近い扱いだった軍師・諸葛亮の住む草庵を三度自ら訪ね、ようやく迎え入れることができた故事に基づきます。",
+          example: "例文：新事業の責任者として、彼女を三顧の礼で迎え入れた。"
+        },
+        {
+          id: "k009", level: "beginner", idiom: "背水の陣", reading: "はいすいのじん", origin: "『史記』",
+          hint: "川を背にして陣を敷き、逃げ場をなくして戦った韓信の作戦。",
+          choices: [
+            "退路を断ち、決死の覚悟で物事に当たること。",
+            "有利な地形を選んで守りを固め、持久戦に持ち込むこと。",
+            "味方の背中を守りながら少しずつ後退していくこと。"
+          ],
+          story: "漢の名将・韓信が、あえて川を背にして兵に「逃げる道はない」と悟らせ、少数の軍で趙の大軍を破った井陘の戦いの故事が由来です。",
+          example: "例文：これが最後のチャンスだと考え、背水の陣で試験に臨んだ。"
+        },
+        {
+          id: "k010", level: "beginner", idiom: "呉越同舟", reading: "ごえつどうしゅう", origin: "『孫子』",
+          hint: "敵対していた「呉」と「越」の人が、嵐の中で同じ舟に乗り合わせた話。",
+          choices: [
+            "仲の悪い者どうしが同じ場所に居合わせること。",
+            "長年のライバルどうしが正式に和解して同盟を結ぶこと。",
+            "危険な旅路を気心の知れた仲間と協力して乗り切ること。"
+          ],
+          story: "仇敵である呉の人と越の人でも、同じ舟で大風にあえば助け合うという『孫子』のたとえが転じて、敵どうしが同じ場に居合わせる意味になりました。",
+          example: "例文：普段はいがみ合っている両社だが、共同研究では呉越同舟の協力関係にある。"
+        },
+        {
+          id: "k011", level: "advanced", idiom: "鴻門の会", reading: "こうもんのかい", origin: "『史記』",
+          hint: "項羽が劉邦を討とうと招いた宴会で、劉邦が危機一髪を切り抜けた出来事。",
+          choices: [
+            "項羽と劉邦が鴻門で行った、命がけの会見。",
+            "天下の英雄たちが平和を誓い合って開いた祝賀の宴。",
+            "政治の重大な方針を民衆の前で公開して議論する場。"
+          ],
+          story: "秦を滅ぼした後の覇権をめぐり、項羽が劉邦を鴻門の陣へ招いて暗殺を謀ったものの、張良や樊噲らの機転で劉邦が難を逃れた有名な歴史上の会見です。",
+          example: "例文：対立する両首脳の会談は、一歩間違えれば決裂しかねない鴻門の会のようだった。"
+        },
+        {
+          id: "k012", level: "beginner", idiom: "虎穴に入らずんば虎子を得ず", reading: "こけつにいらずんばこじをえず", origin: "『後漢書』",
+          hint: "虎の子をつかまえるには、危険を承知で虎の棲む穴に入らなければならない。",
+          choices: [
+            "危険を冒さなければ、大きな成功は得られない。",
+            "無謀な挑戦をすると、大切なものまで失ってしまう。",
+            "強い相手の懐に飛び込めば、どんな敵でも手なずけられる。"
+          ],
+          story: "後漢の武将・班超が、敵国の使者に先んじて奇襲をかける決断を部下に示した際に語った言葉に由来します。",
+          example: "例文：虎穴に入らずんば虎子を得ずと言うように、リスクを取らねば新しい市場は開拓できない。"
+        },
+        {
+          id: "k013", level: "beginner", idiom: "先んずれば人を制す", reading: "さきんずればひとをせいす", origin: "『史記』",
+          hint: "誰よりも先に動き出せば、主導権を握ることができる。",
+          choices: [
+            "人より先に行えば、有利な立場に立てる。",
+            "焦って先走ると、あとで他人に追い抜かれてしまう。",
+            "まず相手に行動させて様子を見るのが賢明である。"
+          ],
+          story: "秦末の乱で項梁が挙兵を決意した際、先手を取ることの重要性を説いて太守を討った場面に由来する言葉です。",
+          example: "例文：先んずれば人を制すというから、競合より早く企画を発表しよう。"
+        },
+        {
+          id: "k014", level: "intermediate", idiom: "彼を知り己を知れば百戦殆からず", reading: "かれをしりおのれをしればひゃくせんあやうからず", origin: "『孫子』",
+          hint: "相手（「彼」）の力と自分の実力（「己」）の両方を正確に把握すること。",
+          choices: [
+            "敵と味方をよく知れば、何度戦っても負けない。",
+            "多くの戦いを経験すれば、相手の考えが自然と読める。",
+            "自分の弱点を隠せば、百回戦っても破られることはない。"
+          ],
+          story: "兵法書『孫子』謀攻篇にある「知彼知己、百戦不殆」の訓読で、勝利には事前分析が不可欠であることを説いています。",
+          example: "例文：出題傾向と自分の弱点を分析するのは、まさに彼を知り己を知れば百戦殆からずの実践だ。"
+        },
+        {
+          id: "k015", level: "advanced", idiom: "宋襄の仁", reading: "そうじょうのじん", origin: "『春秋左氏伝』",
+          hint: "宋の襄公が「敵の陣形が整うまで待とう」として大敗した話。",
+          choices: [
+            "無用の情けをかけて、かえって痛い目にあうこと。",
+            "敗れた敵に対しても礼儀を忘れない高潔な思いやり。",
+            "どんな悪人に対しても分け隔てなく施しを与える慈悲の心。"
+          ],
+          story: "春秋時代、宋の襄公が楚軍と戦った際、敵が川を渡りきって陣を整えるまで攻撃を控えたために大敗し、世の笑いものになった故事が由来です。",
+          example: "例文：勝負の場で相手に甘くするのは宋襄の仁になりかねない。"
+        },
+        {
+          id: "k016", level: "beginner", idiom: "傍若無人", reading: "ぼうじゃくぶじん", origin: "『史記』",
+          hint: "「傍（かたわら）に人無きが若（ごと）し」＝周りに誰もいないかのようにふるまう。",
+          choices: [
+            "人前もはばからず、勝手気ままにふるまうこと。",
+            "周囲に誰もいなくても、常に礼儀正しく行動すること。",
+            "仲間の存在を忘れて孤独に黙々と作業へ没頭すること。"
+          ],
+          story: "刺客の荊軻が市中で友人の高漸離と酒を飲んでは泣き笑いし、周囲に人がいないかのようにふるまった故事から、のちに悪い意味で使われるようになりました。",
+          example: "例文：電車の中で大声で通話するなど、傍若無人な態度に周囲も眉をひそめた。"
+        },
+        {
+          id: "k017", level: "intermediate", idiom: "烏合の衆", reading: "うごうのしゅう", origin: "『後漢書』",
+          hint: "カラス（「烏」）が群れ集まっただけのように、まとまりがない集団。",
+          choices: [
+            "規律もまとまりもなく、寄り集まっただけの人々。",
+            "黒づくめの衣装で統一された精鋭部隊のこと。",
+            "危機に直面すると瞬時に結束力を発揮する仲間たち。"
+          ],
+          story: "後漢の光武帝が各地の反乱軍を指して「規律なく集まったカラスの群れ（烏合の衆）にすぎない」と評した故事に由来します。",
+          example: "例文：練習不足でチームワークもなければ、ただの烏合の衆になってしまう。"
+        },
+        {
+          id: "k018", level: "intermediate", idiom: "破竹の勢い", reading: "はちくのいきおい", origin: "『晋書』",
+          hint: "竹の節を二、三節割れば、あとは刃を迎えずに次々と裂けていく様子。",
+          choices: [
+            "止めようがないほど、猛烈な勢い。",
+            "途中で勢いが折れて、一気に失速してしまうこと。",
+            "しなやかに相手の攻撃を受け流して勝つ巧みな戦いぶり。"
+          ],
+          story: "晋の武将・杜預が呉への進撃を続けようとした際、「今の我々は竹を割るようなもので、数節割ればあとは一気に裂ける」と説いた故事が由来です。",
+          example: "例文：開幕から連勝を続け、わがチームは破竹の勢いで決勝へ進んだ。"
+        },
+        {
+          id: "k019", level: "intermediate", idiom: "怒髪冠を衝く", reading: "どはつかんむりをつく", origin: "『史記』",
+          hint: "怒りのあまり頭の毛が逆立って、かぶっている冠を押し上げるほど。",
+          choices: [
+            "激しい怒りで、髪の毛が逆立つほどであること。",
+            "あまりの驚きに言葉が出ず、ぼう然と立ち尽くすこと。",
+            "強い決意を胸に、堂々と冠をかぶり直して立ち上がること。"
+          ],
+          story: "趙の藺相如が秦王の約束違反を見抜いて激しく抗議した際、その怒りの激しさが「髪が冠を突き上げるほど」だったと描かれた故事が由来です。",
+          example: "例文：理不尽な言い訳を聞いた彼は、怒髪冠を衝く勢いで抗議した。"
+        },
+        {
+          id: "k020", level: "intermediate", idiom: "捲土重来", reading: "けんどちょうらい", origin: "杜牧「題烏江亭」",
+          hint: "土ぼこりを巻き上げて（「捲土」）、もう一度やって来る（「重来」）。",
+          choices: [
+            "一度敗れた者が、勢いを盛り返して再起すること。",
+            "大地を揺るがすほどの大人数で遠方へ撤退すること。",
+            "過去の栄光を忘れて新しい土地で一からやり直すこと。"
+          ],
+          story: "唐の詩人・杜牧が、項羽をしのんで「江東の子弟を率いれば土煙を巻いて再び攻め上れただろうに」と詠んだ詩から生まれました。",
+          example: "例文：去年の雪辱を果たすため、捲土重来を期して猛練習に励んでいる。"
+        },
+        {
+          id: "k021", level: "intermediate", idiom: "知音", reading: "ちいん", origin: "『列子』『呂氏春秋』",
+          hint: "琴の名手・伯牙の弾く音色を、一言も交わさず聴き分けた鍾子期の話。",
+          choices: [
+            "自分の心をよく理解してくれる親友。",
+            "どんな楽器でもたちどころに弾きこなす音楽の天才。",
+            "遠く離れた場所の噂や秘密を素早く聞きつける人物。"
+          ],
+          story: "伯牙が琴を弾くたび、親友の鍾子期はその音色から伯牙の心の情景を言い当て、子期の死後に伯牙が琴の弦を断ったという故事が由来です。",
+          example: "例文：言葉にしなくても考えが通じ合う、かけがえのない知音に出会えた。"
+        },
+        {
+          id: "k022", level: "intermediate", idiom: "管鮑の交わり", reading: "かんぽうのまじわり", origin: "『史記』",
+          hint: "管仲（かんちゅう）と鮑叔牙（ほうしゅくが）の、利益や誤解を超えた友情。",
+          choices: [
+            "互いを深く理解し合った、変わらない友情。",
+            "普段は厳しい批判をぶつけ合いながら切磋琢磨する師弟関係。",
+            "若いころだけ親しく、成長するにつれて疎遠になる関係。"
+          ],
+          story: "春秋時代の管仲と鮑叔は、商売の分配や戦場での行動で管仲が誤解されそうな時も鮑叔が常にかばい続け、終生変わらぬ友情を結んだ故事が由来です。",
+          example: "例文：どんな逆境でも信じ合える二人は、まさに管鮑の交わりだ。"
+        },
+        {
+          id: "k023", level: "intermediate", idiom: "水魚の交わり", reading: "すいぎょのまじわり", origin: "『三国志』",
+          hint: "魚にとって水が不可欠なように、片時も離れられない関係。",
+          choices: [
+            "水と魚のように、切り離せない親密な関係。",
+            "表向きは穏やかでも、内心では互いに警戒し合う関係。",
+            "相手の立場を考えず、一方的に依存してしまう関係。"
+          ],
+          story: "劉備が諸葛亮と親密に語り合うのを見て関羽や張飛が不満を漏らした際、劉備が「私が孔明を得たのは、魚が水を得たようなものだ」と答えた故事が由来です。",
+          example: "例文：新人のころから組んできた相棒とは、水魚の交わりのような絆がある。"
+        },
+        {
+          id: "k024", level: "beginner", idiom: "竹馬の友", reading: "ちくばのとも", origin: "『晋書』",
+          hint: "子どものころ、竹を馬に見立ててまたがり一緒に遊んだ友人。",
+          choices: [
+            "幼いころから親しくしている友達。",
+            "同じ部活動や習い事で腕を競い合ったライバル。",
+            "旅先で偶然出会い、意気投合した気さくな仲間。"
+          ],
+          story: "東晋の桓温が、幼なじみの殷浩と「かつて一緒に竹馬に乗って遊んだものだ」と昔を懐かしんだ故事から生まれました。",
+          example: "例文：小学校に入る前からの竹馬の友と、久しぶりに再会した。"
+        },
+        {
+          id: "k025", level: "beginner", idiom: "推敲", reading: "すいこう", origin: "『唐詩紀事』など",
+          hint: "詩の表現を「僧は推（お）す…」と「僧は敲（たた）く…」のどちらにするか悩んだ話。",
+          choices: [
+            "文章や詩を何度も練り直すこと。",
+            "思い浮かんだ言葉を一気に書き上げて修正しないこと。",
+            "他人の書いた文章を無断で書き換えてしまうこと。"
+          ],
+          story: "唐の詩人・賈島が「僧推月下門」の「推」を「敲」にすべきか馬上で考え込み、韓愈の行列にぶつかった際、韓愈が「敲」を勧めた故事に由来します。",
+          example: "例文：提出期限の直前まで、スピーチの原稿を何度も推敲した。"
+        },
+        {
+          id: "k026", level: "intermediate", idiom: "千里の馬", reading: "せんりのうま", origin: "韓愈「雑説」",
+          hint: "一日に千里も走る名馬。ただし見抜く人がいなければ並の馬と同じ扱いになる。",
+          choices: [
+            "すぐれた才能を持つ人材。",
+            "遠くの土地から急報を運んでくる特別な使者。",
+            "どんな困難な道でも休まず歩き続ける忍耐強い人。"
+          ],
+          story: "唐の韓愈が「世に伯楽（名馬を見抜く人）がいなければ、千里を走る名馬も粗末に扱われて埋もれてしまう」と論じた一節に由来します。",
+          example: "例文：まだ無名だが、あの若手は将来大化けする千里の馬に違いない。"
+        },
+        {
+          id: "k027", level: "advanced", idiom: "先従隗始", reading: "まずかいよりはじめよ", origin: "『戦国策』（教科書は『十八史略』が多い）",
+          hint: "郭隗（かくかい）が「まずは私のような凡人から厚遇してください」と進言した話。",
+          choices: [
+            "大事は手近なことから始めよ。言い出した人から始めよ。",
+            "重要な仕事は、最も実績のあるベテランから任せるべきだ。",
+            "遠い将来の計画よりも、目先の利益を最優先せよ。"
+          ],
+          story: "燕の昭王が賢者を招く方法を尋ねた際、臣下の郭隗が「まずこの隗から優遇なされば、もっと優れた人材も集まってきます」と答えた故事に基づきます。",
+          example: "例文：職場改革を提案したからには、先従隗始で自分の部署から実践しよう。"
+        },
+        {
+          id: "k028", level: "beginner", idiom: "虎の威を借る狐", reading: "とらのいをかるきつね", origin: "『戦国策』",
+          hint: "狐が虎の後ろをついて歩き、獣たちが虎を恐れて逃げるのを自分の力だと見せかけた話。",
+          choices: [
+            "強い者の力を利用して威張る人。",
+            "弱者が知恵を絞って強敵を打ち負かすこと。",
+            "強大な敵に正面から立ち向かう勇敢な人物。"
+          ],
+          story: "虎に捕まった狐が「自分が獣の王だ。後ろを歩けばわかる」と騙し、虎を恐れて逃げる獣を見た虎が狐を畏れたという寓話が由来です。",
+          example: "例文：社長の親戚だからといって横柄にふるまうのは、虎の威を借る狐そのものだ。"
+        },
+        {
+          id: "k029", level: "intermediate", idiom: "鶏口牛後", reading: "けいこうぎゅうご", origin: "『史記』（教科書は『十八史略』が多い）",
+          hint: "大きな牛の尻になるより、小さな鶏のくちばしになる方がよい。",
+          choices: [
+            "大きな集団の末端より、小さな集団の長になれ。",
+            "小さな場所で満足せず、大きな組織に入って腕を磨け。",
+            "弱い者どうしが集まっても、強い者にはかなわない。"
+          ],
+          story: "蘇秦が韓王に対し、強国・秦の家臣（牛後）となって恥をかくより、独立した国の主（鶏口）であるべきだと説得した故事に由来します。",
+          example: "例文：大手の下請けで指示待ちをするより、鶏口牛後を選んで独立起業した。"
+        },
+        {
+          id: "k030", level: "advanced", idiom: "漱石枕流", reading: "そうせきちんりゅう", origin: "『世説新語』",
+          hint: "「石に枕し流れに漱（くちすす）ぐ」と言うつもりを言い間違え、こじつけて言い張った話。",
+          choices: [
+            "負け惜しみで、屁理屈をこねて言い逃れること。",
+            "俗世を離れ、自然の中で清らかに暮らすこと。",
+            "川の流れのように柔軟に自分の考えを改めること。"
+          ],
+          story: "晋の孫楚が「石を枕にし川で口をすすぐ」と言うべきところを「石で口をすすぎ流れを枕にする」と言い間違え、「歯を磨き耳を洗うのだ」と言い張った故事が由来です。",
+          example: "例文：明らかな計算ミスなのに言い訳を重ねる姿は、まるで漱石枕流だ。"
+        },
+        {
+          id: "k031", level: "beginner", idiom: "出藍の誉れ", reading: "しゅつらんのほまれ", origin: "『荀子』",
+          hint: "青色の染料は、もとの草である「藍（あい）」から採れるが、藍よりもさらに濃い青になる。",
+          choices: [
+            "弟子が師よりすぐれること。",
+            "伝統的な技術を師匠から少しの狂いもなく受け継ぐこと。",
+            "苦労の末にようやく師匠と対等な実力に追いつくこと。"
+          ],
+          story: "『荀子』の「青は之を藍より取りて、藍よりも青し」という言葉に由来し、学問や技芸で教え子が師を超える栄誉を指します。",
+          example: "例文：師匠の記録を塗り替えて優勝した彼は、まさに出藍の誉れだ。"
+        },
+        {
+          id: "k032", level: "intermediate", idiom: "伯楽", reading: "はくらく", origin: "韓愈「雑説」",
+          hint: "伝説上の馬の鑑定の名人の名前。「千里の馬」を見抜く人です。",
+          choices: [
+            "人の才能を見抜いて、引き出し育てるのがうまい人。",
+            "どんな仕事でも人並み以上にこなす器用な実務家。",
+            "相手の欠点ばかりを厳しく指摘して正す指導者。"
+          ],
+          story: "春秋時代に名馬を見抜く達人とされた孫陽（字が伯楽）が由来で、転じて人間の隠れた才能を発掘し育てる人物を意味します。",
+          example: "例文：無名だった選手をスターへと育て上げた監督は、球界の名伯楽と呼ばれる。"
+        },
+        {
+          id: "k033", level: "intermediate", idiom: "白眉", reading: "はくび", origin: "『三国志』",
+          hint: "優秀な馬氏の五人兄弟の中でも、眉に白い毛があった長兄・馬良が特に優れていた話。",
+          choices: [
+            "多くの中で、最もすぐれている人や物。",
+            "年齢を重ねて深い知恵を身につけた長老のこと。",
+            "見た目ばかりが華やかで、実力が伴わない見かけ倒し。"
+          ],
+          story: "三国時代の蜀にいた馬氏五兄弟は皆秀才でしたが、中でも眉に白い毛交じりのあった馬良（字は季常）が抜きん出ていたことから生まれました。",
+          example: "例文：数ある展示作品の中でも、彼女の油絵はその年の白眉と言える出来だった。"
+        },
+        {
+          id: "k034", level: "intermediate", idiom: "泣いて馬謖を斬る", reading: "ないてばしょくをきる", origin: "『三国志』",
+          hint: "諸葛亮が信頼していた部下の馬謖を、命令違反による敗戦のけじめとして涙ながらに処刑した話。",
+          choices: [
+            "規律のため、愛する者でも私情を捨てて罰すること。",
+            "信頼していた部下に裏切られ、悲しみのあまり戦意を失うこと。",
+            "友人の失敗をかばうために、自らが責任を取って身を退くこと。"
+          ],
+          story: "街亭の戦いで諸葛亮の指示に背き大敗を招いた愛弟子・馬謖を、孔明が軍律を守るため涙をのんで処刑した故事に基づきます。",
+          example: "例文：長年支えてくれた側近の不正が発覚し、社長は泣いて馬謖を斬る決断を下した。"
+        },
+        {
+          id: "k035", level: "advanced", idiom: "苛政は虎よりも猛し", reading: "かせいはとらよりもたけし", origin: "『礼記』",
+          hint: "家族を虎に殺されても「ここには重い税を取り立てる政治がない」と山に残った婦人の話。",
+          choices: [
+            "むごい政治は、人を襲う虎よりも恐ろしい。",
+            "厳しい法律を定めなければ、国は獣のように乱れてしまう。",
+            "強大な権力を持つ君主は、虎のように恐れ敬われるべきだ。"
+          ],
+          story: "泰山のふもとで家族を相次いで虎に奪われた婦人が、孔子の問いに「ここには苛酷な政治（苛政）がないから移らない」と答えた故事に由来します。",
+          example: "例文：暮らしを圧迫するばかりの増税策に対し、苛政は虎よりも猛しとの批判が上がった。"
+        },
+        {
+          id: "k036", level: "advanced", idiom: "鶏鳴狗盗", reading: "けいめいくとう", origin: "『史記』",
+          hint: "犬のまねをして盗みを働く男と、鶏の鳴きまねが得意な男が主君を救った話。",
+          choices: [
+            "つまらない技芸しか持たない人のたとえ。",
+            "どんな卑怯な手段を使ってでも勝利をもぎ取る戦法。",
+            "夜明け前からこそこそと悪事を働く盗賊団のこと。"
+          ],
+          story: "斉の孟嘗君が秦に捕らえられた際、犬のまねで毛皮を盗み出した食客と、鶏の鳴きまねで関所を開けさせた食客に救われた故事に由来します。",
+          example: "例文：最初は鶏鳴狗盗の輩と馬鹿にされていた技術が、いざという時に役立った。"
+        },
+        {
+          id: "k037", level: "intermediate", idiom: "国士無双", reading: "こくしむそう", origin: "『史記』",
+          hint: "蕭何（しょうか）が韓信を「国の中で二人とない逸材だ」と劉邦に推挙した言葉。",
+          choices: [
+            "国じゅうで並ぶ者がいない、すぐれた人物。",
+            "国境を守り抜き、一度も敵を侵入させない精鋭の兵士。",
+            "国中の人々から恐れられ、誰もが逆らえない権力者。"
+          ],
+          story: "漢の劉邦のもとを去ろうとした韓信を蕭何が引き止め、「他の将軍は代わりがいるが、韓信は国士無双だ」と説得して大将軍に抜擢させた故事が由来です。",
+          example: "例文：国際大会で圧倒的な実績を残し、彼はまさに国士無双の選手と称えられた。"
+        },
+        {
+          id: "k038", level: "intermediate", idiom: "太公望", reading: "たいこうぼう", origin: "『史記』",
+          hint: "周の文王に見いだされるまで、渭水のほとりで釣りをしていた呂尚の呼び名。",
+          choices: [
+            "釣りをする人。釣り好きの人。",
+            "隠居してから農作業や園芸を楽しみながら暮らす老人。",
+            "大望を抱きながら、じっと出世の機会を待つ若い才能。"
+          ],
+          story: "周の文王が「わが太公（祖父）が待ち望んでいた人物だ」と喜んで迎えた呂尚が、それまで川で釣りをしていたことから「釣り人」の代名詞になりました。",
+          example: "例文：休日の防波堤には、朝早くから多くの太公望が釣り糸を垂れていた。"
+        },
+        {
+          id: "k039", level: "advanced", idiom: "鼎の軽重を問う", reading: "かなえのけいちょうをとう", origin: "『春秋左氏伝』",
+          hint: "楚の王が、周王朝の権威の象徴である「九鼎」の重さや大きさを尋ねた話。",
+          choices: [
+            "上に立つ者の力量を疑い、地位を奪おうとすること。",
+            "料理の味やもてなしの質を細かく吟味して品定めすること。",
+            "先祖から受け継いだ伝統の重みを後世へ問い直すこと。"
+          ],
+          story: "周王室の権威を表す宝器「九鼎」の重さを楚の荘王が尋ね、王権を奪う野心を示した故事から、指導者の資格や実力を疑問視する意味になりました。",
+          example: "例文：相次ぐ失策によって、ついに指導者の鼎の軽重を問う声が上がった。"
+        },
+        {
+          id: "k040", level: "intermediate", idiom: "鳴かず飛ばず", reading: "なかずとばず", origin: "『史記』",
+          hint: "「三年飛ばずまた鳴かず」と言われた大鳥が、やがて一度飛べば天を衝き、鳴けば人を驚かせる。",
+          choices: [
+            "長い間、何の活躍もせずにいること。",
+            "目立たないように息をひそめて敵の隙をうかがうこと。",
+            "才能があるのに謙遜して自分の実力を隠していること。"
+          ],
+          story: "楚の荘王が即位後3年間遊んでばかりだった際、臣下の諫言に「飛べば天を衝き、鳴けば人を驚かす鳥だ」と答え、のちに覇者となった故事が由来ですが、現在は主に不遇・不振の意味で使われます。",
+          example: "例文：鳴かず飛ばずの下積み時代を経て、ようやく大きなチャンスをつかんだ。"
+        },
+        {
+          id: "k041", level: "beginner", idiom: "逆鱗に触れる", reading: "げきりんにふれる", origin: "『韓非子』",
+          hint: "龍のあごの下に一枚だけ逆さに生えている鱗（うろこ）。そこを触れられると龍は必ず怒る。",
+          choices: [
+            "目上の人をひどく怒らせること。",
+            "相手の最も得意な分野で勝負を挑むこと。",
+            "隠していた秘密をうっかり口にしてしまうこと。"
+          ],
+          story: "龍はおとなしい生き物でも、喉元の逆さに生えた鱗に触れられると必ず人を殺すという『韓非子』のたとえから、君主や目上の人の激しい怒りを買うことを指します。",
+          example: "例文：冗談のつもりで放った一言が、上司の逆鱗に触れてしまった。"
+        },
+        {
+          id: "k042", level: "advanced", idiom: "狡兎死して走狗烹らる", reading: "こうとししてそうくにらる", origin: "『史記』",
+          hint: "すばしっこいウサギを捕り尽くすと、追いかけた猟犬も用済みになって煮て食べられてしまう。",
+          choices: [
+            "役目を終えた功労者が、用済みとして捨てられること。",
+            "敵がいなくなって油断すると、味方どうしで争いが起きること。",
+            "苦労して育てた部下ほど、一人前になると独立して去っていくこと。"
+          ],
+          story: "漢の建国に貢献した韓信が、劉邦に疑われて捕らえられた際、「ウサギが死ねば猟犬は煮られるものだ」と嘆いた故事に由来します。",
+          example: "例文：プロジェクト完了直後に功労者を冷遇するとは、まさに狡兎死して走狗烹らるだ。"
+        },
+        {
+          id: "k043", level: "beginner", idiom: "酒池肉林", reading: "しゅちにくりん", origin: "『史記』",
+          hint: "池を満たすほどの酒と、林のように吊るされた肉。",
+          choices: [
+            "酒や肉がありあまる、ぜいたくな酒宴。",
+            "珍しい食材を少しずつ上品に味わう宮廷料理。",
+            "自然の恵みに感謝して開かれる素朴な収穫祭。"
+          ],
+          story: "殷の暴君・紂王が、池に酒をたたえ、林のように肉を吊るして日夜放蕩の限りを尽くしたという記述に由来します。",
+          example: "例文：連日のように酒池肉林の宴会を開くなど、あまりにも浪費が激しい。"
+        },
+        {
+          id: "k044", level: "intermediate", idiom: "鶏群の一鶴", reading: "けいぐんのいっかく", origin: "『晋書』",
+          hint: "ニワトリの群れの中に、気高いツルが一羽だけ混ざっている様子。",
+          choices: [
+            "凡人の中に、すぐれた人が一人まじっていること。",
+            "平凡な仲間たちに囲まれて、自分の実力まで落ちてしまうこと。",
+            "一人の優れた指導者が大勢の弟子を育て上げること。"
+          ],
+          story: "晋の竹林の七賢の一人・嵆康の子である嵆紹が、雑踏の中でも群を抜く品格を持っていたため「鶏の群れの中の鶴のようだ」と評された故事が由来です。",
+          example: "例文：初心者ばかりの練習会の中で、全国経験者の彼は鶏群の一鶴だった。"
+        },
+        {
+          id: "k045", level: "beginner", idiom: "杞憂", reading: "きゆう", origin: "『列子』",
+          hint: "「杞（き）」という国の人が「天が落ちてきたらどうしよう」と心配し続けた話。",
+          choices: [
+            "無用な心配・取り越し苦労。",
+            "最悪の事態に備えてあらかじめ入念に対策しておくこと。",
+            "長い年月のあいだ心の中にしまっていた深い悲しみ。"
+          ],
+          story: "杞の国のある男が、天や地が崩れ落ちてきたら逃げ場がないと思い悩み寝食を忘れたという寓話が由来です。",
+          example: "例文：本番で失敗するのではないかという不安は、結果的には杞憂に終わった。"
+        },
+        {
+          id: "k046", level: "beginner", idiom: "蛇足", reading: "だそく", origin: "『戦国策』",
+          hint: "ヘビの絵を誰よりも早く描き終えた男が、余裕をみせて「足」まで描き足して負けた話。",
+          choices: [
+            "余計な付け足し。",
+            "細部まで丁寧に仕上げて作品の完成度を高めること。",
+            "物事の本質を見失い、肝心な部分を描き忘れること。"
+          ],
+          story: "蛇の絵を早く描く競争で一番に描き上げた男が、まだ時間があるからと蛇に足を描き加えたため、「蛇に足はない」と勝者の座を奪われた故事に由来します。",
+          example: "例文：簡潔でよい感想文だったのに、最後の言い訳が蛇足になってしまった。"
+        },
+        {
+          id: "k047", level: "intermediate", idiom: "守株", reading: "しゅしゅ", origin: "『韓非子』",
+          hint: "切り株（「株」）にぶつかって死んだウサギを拾った農夫が、畑仕事をやめてずっと切り株を見張った話。",
+          choices: [
+            "古いやり方にこだわって融通がきかないこと。",
+            "先祖から受け継いだ土地や家業を堅実に守り抜くこと。",
+            "一度失敗した場所を避けて、新しい道を探し求めること。"
+          ],
+          story: "宋の農夫が偶然切り株に激突した兎を得て、また同じことが起きると思い込み、鍬を捨てて株を守り続け笑いものになった故事が由来です。",
+          example: "例文：時代が変わったのに昔の成功法ばかり守株していては取り残される。"
+        },
+        {
+          id: "k048", level: "beginner", idiom: "朝三暮四", reading: "ちょうさんぼし", origin: "『列子』『荘子』",
+          hint: "トチの実を「朝に3個・暮れに4個」と言うと怒った猿たちが、「朝に4個・暮れに3個」に変えると喜んだ話。",
+          choices: [
+            "目先の違いにとらわれ、結果が同じことに気づかないこと。",
+            "朝と夕方では言っていることが正反対に変わること。",
+            "一日に何度も少しずつ食事を分けて健康を保つこと。"
+          ],
+          story: "猿回しから「トチの実を朝3つ夜4つ」と聞いて怒った猿が、「朝4つ夜3つ」と聞き直して満足したという、合計7つで変わらないことに気づかない寓話が由来です。",
+          example: "例文：手数料を下げて本体価格を上げるような割引は、朝三暮四のごまかしにすぎない。"
+        },
+        {
+          id: "k049", level: "beginner", idiom: "助長", reading: "じょちょう", origin: "『孟子』",
+          hint: "稲の苗が早く伸びるようにと手で引っ張り上げたら、かえって枯れてしまった話。",
+          choices: [
+            "余計な手助けで、かえって害を与えること。",
+            "困っている人を陰から支えて大きく成長させること。",
+            "計画的に少しずつ力を伸ばし、大きな成果へつなげること。"
+          ],
+          story: "宋の男が苗の成長（「長」じること）を「助」けようとして苗を引っ張ったところ、すべて枯れてしまったという『孟子』の寓話に由来します。",
+          example: "例文：過保護な手出しは子どもの自立を妨げ、かえって甘えを助長してしまう。"
+        },
+        {
+          id: "k050", level: "beginner", idiom: "塞翁が馬", reading: "さいおうがうま", origin: "『淮南子』",
+          hint: "逃げた馬が名馬を連れて戻り、その馬で息子が骨折し、そのおかげで戦争に行かずに済んだ話。",
+          choices: [
+            "人生の幸不幸は予測できないこと。",
+            "どれほど遠くへ逃げたものでも、縁があれば必ず戻ってくること。",
+            "大切な財産を失ったら、すぐにあきらめて次へ進むべきだということ。"
+          ],
+          story: "北方の塞（とりで）の老人の馬が逃げて不幸と思われたが名馬を連れて戻り、息子が落馬して骨折したおかげで徴兵を免れたという「人間万事塞翁が馬」の故事が由来です。",
+          example: "例文：第一志望には落ちたが、進学先で一生の恩師に出会えたのだから塞翁が馬だ。"
+        },
+        {
+          id: "k051", level: "intermediate", idiom: "一日千秋", reading: "いちじつせんしゅう", origin: "『詩経』",
+          hint: "たった一日が、千年にも（「千秋」）感じられるほど長く思えること。",
+          choices: [
+            "非常に待ち遠しいこと。",
+            "ほんの一日で季節がめぐるほど、時の流れが速く感じること。",
+            "一日の積み重ねが、千年先まで続く偉大な成果になること。"
+          ],
+          story: "『詩経』にある「一日見ざれば三秋（三年）の如し」という恋人を想う詩句がもとになり、さらに強調されて「一日が千年のようだ」という表現になりました。",
+          example: "例文：合格発表の日が一日千秋の思いで待ち遠しい。"
+        },
+        {
+          id: "k052", level: "beginner", idiom: "覆水盆に返らず", reading: "ふくすいぼんにかえらず", origin: "『拾遺記』",
+          hint: "一度ひっくり返してこぼれた水は、もとの盆の中に戻すことはできない。",
+          choices: [
+            "一度してしまったことは、取り返しがつかない。",
+            "失敗しても、反省してやり直せば元通りになる。",
+            "器にあふれた水は、必要な分だけ取って残りは捨てるべきだ。"
+          ],
+          story: "周の太公望（呂尚）が貧しい頃に去った妻が、のちに立身出世した太公望に復縁を求めた際、太公望が盆の水をこぼして「戻してみよ」と断った故事に由来します。",
+          example: "例文：感情に任せて大切な人を傷つけてしまってからでは、覆水盆に返らずだ。"
+        },
+        {
+          id: "k053", level: "advanced", idiom: "羹に懲りて膾を吹く", reading: "あつものにこりてなますをふく", origin: "『楚辞』",
+          hint: "熱い汁物（「羹」）で火傷した人が、冷たい料理（「膾」）まで息を吹いて冷まそうとすること。",
+          choices: [
+            "一度の失敗にこりて、必要以上に用心すること。",
+            "どんな料理も丁寧に冷ましてから味わう礼儀正しいふるまい。",
+            "同じ過ちを何度もくり返して少しも反省しないこと。"
+          ],
+          story: "熱い吸い物を飲んで口を火傷した経験から、本来冷たいはずのなますまで吹いて冷ますという『楚辞』の表現に由来します。",
+          example: "例文：以前詐欺に遭ったせいで正当な契約まで断るのは、羹に懲りて膾を吹くようなものだ。"
+        },
+        {
+          id: "k054", level: "intermediate", idiom: "良薬は口に苦し", reading: "りょうやくはくちににがし", origin: "『孔子家語』",
+          hint: "病気を治すよく効く薬ほど苦くて飲みにくいのと同じように、忠告も聞きづらいもの。",
+          choices: [
+            "ためになる忠告ほど、聞くのがつらいもの。",
+            "甘い言葉で励ましてくれる人ほど、本当の味方である。",
+            "厳しい訓練を乗り越えれば、どんな病気にもかからない。"
+          ],
+          story: "孔子が「良薬は口に苦けれど病に利あり、忠言は耳に逆らえども行いに利あり」と説いた言葉に由来します。",
+          example: "例文：良薬は口に苦しというから、厳しい指摘も素直に受け止めよう。"
+        },
+        {
+          id: "k055", level: "intermediate", idiom: "李下に冠を正さず", reading: "りかにかんむりをたださず", origin: "古楽府「君子行」",
+          hint: "スモモ（「李」）の木の下で手を上げて冠を直すと、実を盗もうとしていると疑われてしまう。",
+          choices: [
+            "人に疑われるような行いはするなという戒め。",
+            "旅の途中でも、常に服装を整えて礼儀を保てという教え。",
+            "他人の所有地にある果物には決して手を触れてはならないこと。"
+          ],
+          story: "「瓜田に履を納れず、李下に冠を正さず」（ウリ畑で靴をはき直さず、スモモの木の下で冠を直さない）という古詩の一節が由来です。",
+          example: "例文：不正を疑われないよう、李下に冠を正さずの心構えで行動する。"
+        },
+        {
+          id: "k056", level: "beginner", idiom: "五里霧中", reading: "ごりむちゅう", origin: "『後漢書』",
+          hint: "見渡す限りの濃い霧の中にいて、どっちへ進めばよいか分からなくなる様子。",
+          choices: [
+            "手がかりがなく、どうしてよいか迷うこと。",
+            "深い霧に隠れて、敵の追跡を巧みにかわすこと。",
+            "複雑な謎が一瞬で解けて、視界がすっきりと晴れること。"
+          ],
+          story: "後漢の張楷という仙術の達人が、五里四方にわたる深い霧を起こす術を使ったという故事から、状況が見通せず方針が立たない意味になりました。",
+          example: "例文：犯人の手がかりが何も見つからず、捜査は五里霧中の状態だ。"
+        },
+        {
+          id: "k057", level: "intermediate", idiom: "青天の霹靂", reading: "せいてんのへきれき", origin: "陸游の詩",
+          hint: "雲ひとつない晴れ渡った青空（「青天」）から、いきなり落雷（「霹靂」）が起きること。",
+          choices: [
+            "突然起こる、思いがけない大事件。",
+            "前ぶれを見逃さず、危機を事前に察知して防ぐこと。",
+            "激しい嵐のあとに訪れて、すべてが晴れ渡る爽快な瞬間。"
+          ],
+          story: "南宋の詩人・陸游が友人への詩の中で、力強い筆致の衝撃を「青天の霹靂」とたとえたことから、予期せぬ突然の出来事を指すようになりました。",
+          example: "例文：エース選手の突然の引退発表は、ファンにとって青天の霹靂だった。"
+        },
+        {
+          id: "k058", level: "intermediate", idiom: "断腸の思い", reading: "だんちょうのおもい", origin: "『世説新語』",
+          hint: "捕らわれた子ザルを悲しんで船を追いかけた母ザルが死に、腹を割くと腸が寸断されていた話。",
+          choices: [
+            "はらわたがちぎれるほど、悲しくつらい思い。",
+            "極度の緊張や空腹で、おなかが痛くなるほどの苦しみ。",
+            "長年の恨みを晴らして、心がすっきりする強い決意。"
+          ],
+          story: "晋の桓温の部下が子ザルを捕獲した際、悲鳴をあげて追ってきた母ザルが船に飛び乗って息絶え、調べると腸がずたずたに切れていたという故事に由来します。",
+          example: "例文：苦渋の末に店舗の閉鎖を決めるのは、まさに断腸の思いだった。"
+        },
+        {
+          id: "k059", level: "advanced", idiom: "病膏肓に入る", reading: "やまいこうこうにいる", origin: "『春秋左氏伝』",
+          hint: "心臓の下の「膏」と横隔膜の上の「肓」という、鍼も薬も届かない体の奥深くに病が入り込むこと。",
+          choices: [
+            "病気が重くなり、治る見込みがなくなること。",
+            "どんな難病でも、名医の治療によって奇跡的に回復すること。",
+            "軽い風邪だと思って油断していると、すぐ治ってしまうこと。"
+          ],
+          story: "晋の景公の夢に病魔が二人の童子となって現れ、「膏の下、肓の上」に逃げ込めば名医でも手を出せないと語った故事から、悪癖や趣味が直らないほど深まる意味にも使います。",
+          example: "例文：彼の収集癖はもはや病膏肓に入るレベルで、部屋が物であふれている。"
+        },
+        {
+          id: "k060", level: "advanced", idiom: "舟に刻みて剣を求む", reading: "ふねにきざみてけんをもとむ", origin: "『呂氏春秋』",
+          hint: "進んでいる舟から川に剣を落とした男が、舟べりに目印の傷をつけて、着いた先で川底を探した話。",
+          choices: [
+            "時の移り変わりに気づかず、古いやり方にこだわること。",
+            "大切な道具を失くさないよう、細かく記録をつけて管理すること。",
+            "船旅の途中で剣術の修業を怠らずに技を磨くこと。"
+          ],
+          story: "川を渡る途中で剣を落とした楚の男が、舟は動いているのに舟べりに印をつけ、舟が止まってからその真下の水を探したという『呂氏春秋』の寓話が由来です。",
+          example: "例文：社会の変化を無視して過去の規則にしがみつくのは、舟に刻みて剣を求むようなものだ。"
+        },
+        {
+          id: "k061", level: "advanced", idiom: "木に縁りて魚を求む", reading: "きによりてうおをもとむ", origin: "『孟子』",
+          hint: "山や森の「木」に登って、川にいるはずの「魚」を獲ろうとすること。",
+          choices: [
+            "やり方を誤ると、目的は達せられないこと。",
+            "地道な努力を重ねれば、思いがけない場所でも成果が出ること。",
+            "自然の恵みを余すところなく活用する知恵のこと。"
+          ],
+          story: "孟子が斉の宣王に対し、「武力で天下を治めようとするのは、木に登って魚を求めるようなものだ」と諫めた故事に由来します。",
+          example: "例文：基礎を勉強せずに応用問題ばかり解くのは、木に縁りて魚を求むに等しい。"
+        },
+        {
+          id: "k062", level: "advanced", idiom: "顰みに倣う", reading: "ひそみにならう", origin: "『荘子』",
+          hint: "美女・西施が胸を病んで眉をひそめた（「顰」）姿を見て、醜い女がそれだけ真似して余計に嫌われた話。",
+          choices: [
+            "善し悪しを考えず、むやみに人のまねをすること。",
+            "優れた先人の美意識や礼儀作法を手本として敬うこと。",
+            "失敗を恐れて、自分の意見を言わずに黙り込むこと。"
+          ],
+          story: "春秋時代の絶世の美女・西施が胸痛で眉をしかめた姿さえ美しかったため、近所の醜女が眉をしかめる真似をして人々を逃げ出させた『荘子』の寓話が由来です。",
+          example: "例文：流行しているからといって理由も考えず他社の真似をするのは、顰みに倣うだけだ。"
+        },
+        {
+          id: "k063", level: "advanced", idiom: "猿猴が月を取る", reading: "えんこうがつきをとる", origin: "『摩訶僧祇律』（仏典）",
+          hint: "木の枝につかまったサルたちが、水面に映った月を本物だと思って捕ろうとし、枝が折れて溺れた話。",
+          choices: [
+            "身の程を知らない望みを抱いて失敗すること。",
+            "仲間全員で力を合わせれば、不可能と思える目標も達成できること。",
+            "夜遅くまで自然の美しさを愛でながら詩を詠む風流な遊び。"
+          ],
+          story: "仏典『摩訶僧祇律』にある、500匹の猿が井戸の水に映った月を取ろうと手をつなぎ、重みで枝が折れて全滅したというたとえ話が由来です。",
+          example: "例文：実力をわきまえずに無謀な投資へ手を出すのは、猿猴が月を取るようなものだ。"
+        },
+        {
+          id: "k064", level: "advanced", idiom: "杯中の蛇影", reading: "はいちゅうのだえい", origin: "『風俗通』",
+          hint: "酒杯に映った弓の影を「小ヘビを飲んだ！」と思い込み、病気になるほど怯えた話。",
+          choices: [
+            "疑い出すと、何でもないことにまでおびえること。",
+            "油断していると、すぐ身近に危険が忍び寄ってくること。",
+            "酒の席での不用意な発言が、思いがけない災いを招くこと。"
+          ],
+          story: "楽広の客が、壁に掛かった弓の影が酒杯に映ったのを蛇だと見誤って体調を崩したものの、同じ席で種明かしを聞いてたちまち治ったという故事が由来です。",
+          example: "例文：風邪の噂を聞いただけで体調が悪い気がするのは、杯中の蛇影というやつだ。"
+        },
+        {
+          id: "k065", level: "advanced", idiom: "邯鄲の夢", reading: "かんたんのゆめ", origin: "『枕中記』",
+          hint: "盧生（ろせい）という青年が、宿屋で粟飯が炊けるあいだに一生の栄華を夢見た話。",
+          choices: [
+            "人生の栄華が、はかないことのたとえ。",
+            "どんなに遠い夢でも、強い願いを持ち続ければ必ずかなうこと。",
+            "旅先でぐっすり眠って心身の疲れをすっかり癒やすこと。"
+          ],
+          story: "唐の小説『枕中記』で、青年・盧生が道士から借りた枕で眠り、立身出世から老いまで80年の生涯を夢見たところ、目が覚めるとまだ粟飯が炊き上がっていなかった故事に由来します。",
+          example: "例文：バブル景気の華やかさも振り返れば一夜の夢で、まさに邯鄲の夢だった。"
+        },
+        {
+          id: "k066", level: "advanced", idiom: "胡蝶の夢", reading: "こちょうのゆめ", origin: "『荘子』",
+          hint: "荘子が夢の中で蝶になって楽しく飛び回り、目が覚めたあと「自分が蝶の夢を見ていたのか、蝶が自分の夢を見ているのか」と考えた話。",
+          choices: [
+            "夢と現実の区別がつかないこと。",
+            "春の野原を蝶のように軽やかに駆け回る無邪気な様子。",
+            "かなうはずのない非現実的な空想にふけってばかりいること。"
+          ],
+          story: "『荘子』斉物論にある有名な寓話で、夢と現（うつつ）、自分と物との境界さえあいまいではかない人生の喩えとして使われます。",
+          example: "例文：あまりに鮮明な夢だったので、起きた直後は胡蝶の夢の心地がした。"
+        },
+        {
+          id: "k067", level: "intermediate", idiom: "君子豹変", reading: "くんしひょうへん", origin: "『易経』",
+          hint: "ヒョウの毛皮の模様が生え替わって美しくなるように、徳のある人は過ちを悟れば素早く改める。",
+          choices: [
+            "すぐれた人は、過ちに気づくとすぐに改めること。",
+            "おとなしそうに見えた人が、怒ると猛獣のように凶暴になること。",
+            "状況に応じて有利な側へ次々と態度を裏返すこと。"
+          ],
+          story: "『易経』の「君子は豹変し、小人は面を革（あらた）む」が原義です。近年は「態度が急に変わること」の悪い意味で使われがちですが、本来は「素早く善に改める」良い意味です。",
+          example: "例文：誤りを指摘された直後に潔く方針を修正した態度は、まさに君子豹変だ。"
+        },
+        {
+          id: "k068", level: "beginner", idiom: "巧言令色", reading: "こうげんれいしょく", origin: "『論語』",
+          hint: "巧みなうまい言葉（「巧言」）と、愛想のよい顔つき（「令色」）。『論語』では「鮮（すく）なし仁」と続きます。",
+          choices: [
+            "言葉を飾り、顔つきをつくろって人にこびること。",
+            "美しい言葉と穏やかな表情で相手を思いやる誠実な態度。",
+            "豊富な語彙力を活かして、誰とでも上手に交渉する才能。"
+          ],
+          story: "『論語』学而篇の「巧言令色、鮮し仁（口先がうまく愛想のよい者に、本当の思いやりがある人は少ない）」という孔子の言葉に由来します。",
+          example: "例文：巧言令色でお世辞ばかり言う人より、誠実に向き合ってくれる友人を信じたい。"
+        },
+        {
+          id: "k069", level: "intermediate", idiom: "大同小異", reading: "だいどうしょうい", origin: "『荘子』（とされる）",
+          hint: "大きな部分は同じ（「大同」）で、細かいところだけが少し違う（「小異」）。",
+          choices: [
+            "細かい違いはあっても、大体は同じであること。",
+            "意見が真っ向から対立して、合意点が見つからないこと。",
+            "小さな違いを放置したせいで、やがて大きな亀裂になること。"
+          ],
+          story: "『荘子』天下篇に「大同して小異と為す」とあることに由来し、細部の差はあっても全体としてはほぼ同じである様子を表します。",
+          example: "例文：A案とB案は表現が違うだけで、中身は大同小異だ。"
+        },
+        {
+          id: "k070", level: "advanced", idiom: "牛刀割鶏", reading: "ぎゅうとうかっけい", origin: "『論語』",
+          hint: "小さなニワトリをさばくのに、わざわざ牛を切るための大きな包丁を持ち出すこと。",
+          choices: [
+            "小さなことに、大げさな手段を用いること。",
+            "どんな小さな仕事でも、最高の道具を使って丁寧に仕上げること。",
+            "強大な力を持つ者が、弱い者をたやすく圧倒すること。"
+          ],
+          story: "『論語』陽貨篇で、小さな町の長となった弟子・子游が音楽で民を治めるのを聞き、孔子が「鶏を割くにいずくんぞ牛刀を用いん」と冗談まじりに笑った故事に由来します。",
+          example: "例文：簡単な計算のために大型サーバーを借りるのは、牛刀割鶏の感がある。"
+        },
+        {
+          id: "k071", level: "intermediate", idiom: "自暴自棄", reading: "じぼうじき", origin: "『孟子』",
+          hint: "自分を傷つけ（「自暴」）、自分を見捨てて投げ出す（「自棄」）こと。",
+          choices: [
+            "思いどおりにならず、やけになって自分を粗末にすること。",
+            "誰の助けも借りず、自分ひとりの力だけで責任を引き受けること。",
+            "過去の失敗をきっぱり忘れて、新しい道へ踏み出すこと。"
+          ],
+          story: "『孟子』離婁上篇で「自ら暴（そこな）う者は共に言うべからず、自ら棄つる者は共に為すべからず」と説かれた言葉に由来します。",
+          example: "例文：一度の不合格で自暴自棄にならず、次の機会に向けて備えよう。"
+        },
+        {
+          id: "k072", level: "advanced", idiom: "梁上の君子", reading: "りょうじょうのくんし", origin: "『後漢書』",
+          hint: "家の屋根裏の梁（はり）の上に隠れていた人を見て、主人が「徳のある人だ」と遠回しに諭した話。",
+          choices: [
+            "どろぼうのこと。",
+            "高い見識を持ち、世俗から超然として暮らす賢人のこと。",
+            "天井や屋根の修理を得意とする熟練の大工のこと。"
+          ],
+          story: "後漢の陳寔が、家の梁の上に潜んでいた盗人に気づきながら、子孫を諭すふりをして「梁上の君子」と呼んで恥じ入らせ、改心させた故事が由来です。",
+          example: "例文：留守宅に忍び込んだ梁上の君子が、防犯カメラに映っていた。"
+        },
+        {
+          id: "k073", level: "beginner", idiom: "温故知新", reading: "おんこちしん", origin: "『論語』",
+          hint: "「故（ふる）きを温（たず）ねて新しきを知る」。昔の知識をじっくり学び直すことが新しい発見につながる。",
+          choices: [
+            "昔のことを学び、新しい知識や考えを得ること。",
+            "古いしきたりをすべて捨てて、最新のやり方だけを取り入れること。",
+            "年長者の話を聞くだけで、自分では何も調べずに済ませること。"
+          ],
+          story: "『論語』為政篇の「故きを温ねて新しきを知れば、以て師と為るべし」という孔子の教えに由来します。",
+          example: "例文：古典の名作を読み返して現代の創作に活かすのは、まさに温故知新だ。"
+        },
+        {
+          id: "k074", level: "intermediate", idiom: "蛍雪の功", reading: "けいせつのこう", origin: "『晋書』『蒙求』",
+          hint: "貧しくて灯油が買えない車胤がホタルの光で、孫康が雪の明かりで本を読んだ話。",
+          choices: [
+            "苦労して学問に励んだ成果。",
+            "自然の美しさを愛でながら、のんびりと読書を楽しむこと。",
+            "夜通し遊んで過ごしたために、成果が出ないまま朝になること。"
+          ],
+          story: "東晋の車胤が夏は蛍を袋に集めて照らし（蛍窓）、孫康が冬は雪の反射光で読書して（雪案）ともに立身した故事に由来します。",
+          example: "例文：難関試験の合格通知を手にして、これまでの蛍雪の功が報われたと実感した。"
+        },
+        {
+          id: "k075", level: "intermediate", idiom: "過ぎたるは猶及ばざるが如し", reading: "すぎたるはなおおよばざるがごとし", origin: "『論語』",
+          hint: "「やりすぎ（過ぎたる）」は、「足りないこと（及ばざる）」と同じくらい良くない。",
+          choices: [
+            "やりすぎは、足りないのと同じくよくない。",
+            "足りないよりは、思いきってやりすぎるくらいの方がよい。",
+            "一度通り過ぎてしまった時間は、二度と追いつくことができない。"
+          ],
+          story: "『論語』先進篇で、弟子たちの優劣を問われた孔子が「師（子張）は過ぎ、商（子夏）は及ばず」と評し、どちらも中庸を欠くと説いた言葉です。",
+          example: "例文：塩も愛情も過ぎたるは猶及ばざるが如しで、ほどよい加減が大切だ。"
+        },
+        {
+          id: "k076", level: "advanced", idiom: "杜撰", reading: "ずさん", origin: "『野客叢書』",
+          hint: "唐の詩人・杜黙（ともく）の作る（「撰」）詩が、決まりに外れたものばかりだったという話。",
+          choices: [
+            "いい加減で誤りが多いこと。",
+            "独創的で型破りな発想にあふれていること。",
+            "厳しい規則に縛られて融通がまったくきかないこと。"
+          ],
+          story: "宋代の書『野客叢書』によると、杜黙という人物が作った文章や詩に典拠や規則の誤りが多かったことから、「杜（黙）の撰（作）」が転じて「ずさん」となりました。",
+          example: "例文：計算ミスだらけの杜撰な報告書を提出し、やり直しを命じられた。"
+        },
+        {
+          id: "k077", level: "beginner", idiom: "百聞は一見に如かず", reading: "ひゃくぶんはいっけんにしかず", origin: "『漢書』",
+          hint: "人から百回話を聞くよりも、自分の目で一回見る（「一見」）方がずっと確かである。",
+          choices: [
+            "何度も聞くより、一度自分の目で見るほうが確か。",
+            "一度見ただけの印象に頼らず、百人の意見を聞くべきだ。",
+            "優れた風景や芸術は、百回見ても見飽きることがない。"
+          ],
+          story: "前漢の将軍・趙充国が、前線の状況を朝廷で尋ねられた際、「百聞は一見に如かず、現地へ赴いて軍略を決めましょう」と答えた故事が由来です。",
+          example: "例文：パンフレットを読むだけでなく実際に足を運んでみて、百聞は一見に如かずだとわかった。"
+        },
+        {
+          id: "k078", level: "beginner", idiom: "井の中の蛙大海を知らず", reading: "いのなかのかわずたいかいをしらず", origin: "『荘子』",
+          hint: "狭い井戸の中に棲むカエルは、外にある広大な海のことをまったく知らない。",
+          choices: [
+            "狭い世界にいて、広い世界を知らないこと。",
+            "自分の居場所を大切に守りながら、外敵から身を守ること。",
+            "小さな池からでも、努力しだいで広い海へ飛び出せること。"
+          ],
+          story: "『荘子』秋水篇で、井戸のカエルが「ここが一番楽しい」と自慢するのに対し、東海の大亀が海の広大さを語って聞かせた寓話に由来します。",
+          example: "例文：町一番で満足して外を見ないままでは、井の中の蛙大海を知らずになってしまう。"
+        },
+        {
+          id: "k079", level: "intermediate", idiom: "他山の石", reading: "たざんのいし", origin: "『詩経』",
+          hint: "よその山（「他山」）から出た粗末な石でも、自分の玉を磨くための砥石として役に立つ。",
+          choices: [
+            "他人のつまらない言行も、自分をみがく助けになる。",
+            "他人の成功や財産をうらやんでも、自分の実力にはならない。",
+            "よその土地で手に入れた珍しい宝物を大切に保管すること。"
+          ],
+          story: "『詩経』の「他山の石、以て玉を攻（みが）くべし」という詩句に由来し、他人の失敗や欠点さえ自分の成長の糧になることを意味します。",
+          example: "例文：ライバルの失敗談を他山の石として、自分の計画を見直した。"
+        },
+        {
+          id: "k080", level: "intermediate", idiom: "孟母三遷の教え", reading: "もうぼさんせんのおしえ", origin: "『列女伝』",
+          hint: "孟子の母が、子どもの成長によい環境を求めて住まいを三度も引っ越した（「三遷」）話。",
+          choices: [
+            "子どもの教育には、環境が大切だという教え。",
+            "住む場所を頻繁に変えると落ち着かなくなり、勉強に身が入らないという戒め。",
+            "親の職業を子どもにそのまま継がせるのが最もよいという考え方。"
+          ],
+          story: "孟子が幼い頃、墓地の近くでは葬式ごっこ、市場の近くでは商売ごっこを真似たため、母が学校の近くへ引っ越して礼儀を学ばせた故事が由来です。",
+          example: "例文：図書館や公園が近い静かな地域へ引っ越したのは、孟母三遷の教えにならってのことだ。"
+        },
+        {
+          id: "k081", level: "advanced", idiom: "韋編三絶", reading: "いへんさんぜつ", origin: "『史記』",
+          hint: "孔子が『易経』の竹簡（ちくかん）を綴じたなめし革のひも（「韋編」）が、三度も切れる（「三絶」）ほど読み込んだ話。",
+          choices: [
+            "同じ書物をくり返し、熱心に読むこと。",
+            "貴重な書物を読んだあと、誰にも見せないよう厳重に封印すること。",
+            "同じ本を三度読みかけては、途中で挫折してやめてしまうこと。"
+          ],
+          story: "晩年の孔子が『易経』を愛読し、竹の札を束ねていた丈夫な革ひもが三回もすり切れるまで熟読したという『史記』孔子世家の記述が由来です。",
+          example: "例文：辞書のカバーがすり切れるまで引き込んだ様子は、まさに韋編三絶だ。"
+        },
+        {
+          id: "k082", level: "beginner", idiom: "切磋琢磨", reading: "せっさたくま", origin: "『詩経』",
+          hint: "骨・象牙・玉・石を切ったり、研いだり、彫ったり、磨いたりして美しい細工品に仕上げること。",
+          choices: [
+            "仲間どうしで励まし合い、競い合って向上すること。",
+            "細かい作業に没頭して、周囲の人と口をきかなくなること。",
+            "ライバルの足を引っ張ってでも、自分ひとりが勝ち残ろうとすること。"
+          ],
+          story: "『詩経』で、品格ある君子が学問や修養を重ねる姿を、玉石を加工して磨き上げる工程「切る・磋（と）ぐ・琢（う）つ・磨く」になぞらえたのが由来です。",
+          example: "例文：同じ目標を持つクラスメートと切磋琢磨しながら実力を伸ばした。"
+        },
+        {
+          id: "k083", level: "intermediate", idiom: "画竜点睛", reading: "がりょうてんせい", origin: "『歴代名画記』",
+          hint: "壁に描いた龍に、最後の仕上げとして瞳（「睛」）を描き入れたら、本物の龍になって空へ昇っていった話。",
+          choices: [
+            "物事を完成させる、最後の大切な仕上げ。",
+            "絵の細部ばかりにこだわって、全体の構図を台なしにすること。",
+            "どんなに立派な計画でも、肝心な部分が抜けていて使えないこと。"
+          ],
+          story: "梁の画家・張僧繇が寺の壁に龍を描き、「瞳を描き入れると飛び去る」と言われて試したところ、本当に雷雲とともに天へ昇った故事に由来します。",
+          example: "例文：最後の締めくくりの一言がすばらしく、まさに画竜点睛を欠かさない発表だった。"
+        },
+        {
+          id: "k084", level: "advanced", idiom: "呉下の阿蒙", reading: "ごかのあもう", origin: "『三国志』",
+          hint: "呉にいた頃の無学な呂蒙（あだ名が「阿蒙」）。学問を始めて見違えたのに対し、進歩しないままの者をこう呼びます。",
+          choices: [
+            "昔のままで、少しも進歩のない人。",
+            "短期間の猛勉強で見違えるほど成長した人物。",
+            "田舎から都へ出てきて、人々の注目を集める無邪気な若者。"
+          ],
+          story: "呉の武将・呂蒙が孫権に勧められて必死に勉学へ励み、再会した魯粛に「もはや昔の呉にいた頃の阿蒙（呂蒙）ではない」と驚かれた故事の裏返しとして使われます。",
+          example: "例文：何年経っても同じミスを繰り返すようでは、いつまでも呉下の阿蒙のままだ。"
+        },
+        {
+          id: "k085", level: "advanced", idiom: "多岐亡羊", reading: "たきぼうよう", origin: "『列子』",
+          hint: "逃げた羊を追いかけていたら、道が何本にも枝分かれ（「多岐」）していて見失ってしまった話。",
+          choices: [
+            "方針が多すぎて、どれを選べばよいか迷うこと。",
+            "多くの仲間と協力して探せば、失くしたものもすぐ見つかること。",
+            "いろいろな分野に手を出して、すべてで大きな成功を収めること。"
+          ],
+          story: "楊朱の隣人が逃げた羊を追ったものの、道の分かれ目がさらに細かく分かれていて見つけられなかった故事から、学問や方針が多岐にわたって本質を見失うことを指します。",
+          example: "例文：参考書を何冊も買い込みすぎて、かえって多岐亡羊に陥ってしまった。"
+        },
+        {
+          id: "k086", level: "advanced", idiom: "曲学阿世", reading: "きょくがくあせい", origin: "『史記』",
+          hint: "学問の筋道をねじ曲げ（「曲学」）、世間や権力者におもねる（「阿世」）こと。",
+          choices: [
+            "真理を曲げて、世間や権力者にこびること。",
+            "難しい学説をわかりやすくかみ砕いて、広く世の中に伝えること。",
+            "世間の流行に流されず、自分の信じる研究だけを黙々と続けること。"
+          ],
+          story: "漢の学者・轅固生が、若い儒学者の公孫弘に対して「正しい学説を曲げて世俗に迎合するな」と戒めた言葉が由来です。",
+          example: "例文：スポンサーの機嫌を取るために調査結果を改ざんするのは、曲学阿世のそしりを免れない。"
+        },
+        {
+          id: "k087", level: "advanced", idiom: "一字千金", reading: "いちじせんきん", origin: "『史記』",
+          hint: "『呂氏春秋』の完成時、一文字でも増減できたら千金を与えようと布告した話。",
+          choices: [
+            "一字に千金の価値があるほど、すぐれた文章。",
+            "高価な墨や紙を使って書かれた、装飾の美しい書物のこと。",
+            "わずかな誤字脱字のせいで、多額の賠償金を請求されること。"
+          ],
+          story: "秦の宰相・呂不韋が『呂氏春秋』を編纂させて城門に掲げ、「一字でも増減できる者には千金を与えよう」と誇示した故事に由来します。",
+          example: "例文：無駄が一つもなく研ぎ澄まされたその俳句は、まさに一字千金の響きがある。"
+        },
+        {
+          id: "k088", level: "intermediate", idiom: "玉石混交", reading: "ぎょくせきこんこう", origin: "『抱朴子』",
+          hint: "美しい宝石（「玉」）とただの石ころ（「石」）が、ごちゃ混ぜになっている状態。",
+          choices: [
+            "よいものと悪いものが入りまじっていること。",
+            "どんな石の中にも、磨けば宝石になる原石が隠れていること。",
+            "価値の高いものと低いものを厳密に選別して整理すること。"
+          ],
+          story: "晋の葛洪『抱朴子』の「真偽は同居し、玉石は混交す」から生まれた語で、優れたものと劣ったものが区別なく混在している様子を指します。",
+          example: "例文：ネット上の情報は玉石混交なので、信頼できる出典か自分で確かめる必要がある。"
+        },
+        {
+          id: "k089", level: "intermediate", idiom: "桃源郷", reading: "とうげんきょう", origin: "陶淵明「桃花源記」",
+          hint: "漁師が桃の花の林の奥で見つけた、戦乱を知らない平和な別天地。",
+          choices: [
+            "俗世間を離れた理想郷。",
+            "春になると桃の花が咲き誇る、にぎやかな観光名所。",
+            "現実逃避ばかりして働こうとしない怠け者たちの集まり。"
+          ],
+          story: "東晋の詩人・陶淵明の「桃花源記」で、武陵の漁師が桃花の林の奥の洞窟を抜けてたどり着いた、平和で豊かな別世界の物語が由来です。",
+          example: "例文：山あいに広がる静かな集落は、まるで現代の桃源郷のようだった。"
+        },
+        {
+          id: "k090", level: "intermediate", idiom: "朝令暮改", reading: "ちょうれいぼかい", origin: "『漢書』",
+          hint: "朝に出した命令（「朝令」）を、その日の夕方（「暮改」）にはもう変えてしまうこと。",
+          choices: [
+            "命令や方針がころころ変わること。",
+            "その日のうちに迅速に問題点を修正して改善につなげること。",
+            "朝から晩まで休む間もなく新しい規則を考え続ける勤勉さ。"
+          ],
+          story: "前漢の政治家・鼂錯が、税制や法令が頻繁に変わると民衆が信用しなくなると論じた文に由来します。",
+          example: "例文：毎週のようにルールが朝令暮改されるので、現場が混乱している。"
+        },
+        {
+          id: "k091", level: "advanced", idiom: "中原に鹿を逐う", reading: "ちゅうげんにしかをおう", origin: "魏徴「述懐」・『史記』",
+          hint: "「鹿」は帝位（天下）のたとえ。中国の広い平野（「中原」）で、みんなでその鹿を追いかけること。",
+          choices: [
+            "天下（高い地位）を得ようと争うこと。",
+            "広大な草原で仲間と楽しく狩猟をして親睦を深めること。",
+            "手に入りそうにない大きな獲物をあきらめて引き返すこと。"
+          ],
+          story: "『史記』の「秦はその鹿を失い、天下共に之を逐う」と唐の魏徴の詩「中原に鹿を還し逐う」に由来し、王座や覇権を競い合うことを表します。",
+          example: "例文：全国大会の頂点を目指し、各校の強豪がまさに中原に鹿を逐う戦いを繰り広げた。"
+        },
+        {
+          id: "k092", level: "advanced", idiom: "不忍人之心", reading: "ひとにしのびざるのこころ", origin: "『孟子』",
+          hint: "幼い子が井戸に落ちそうになっているのを見たら、誰でも思わず助けようとする心の働き。",
+          choices: [
+            "他人の不幸を見過ごせない心（性善説の根拠）。",
+            "どれほど恨みのある相手でも、絶対に許さない強い憤り。",
+            "恥ずかしさのあまり、人前で自分の気持ちを隠してしまう遠慮。"
+          ],
+          story: "『孟子』公孫丑上篇で、「人には皆、他人の苦しみに耐えられず見過ごせない心（不忍人之心＝惻隠の心）が備わっている」と性善説を説いた言葉です。",
+          example: "例文：困っている見知らぬ人に手を差し伸べる行動は、孟子の説く不忍人之心の表れだ。"
+        },
+        {
+          id: "k093", level: "intermediate", idiom: "登竜門", reading: "とうりゅうもん", origin: "『後漢書』",
+          hint: "黄河の急流「竜門」を登りきった鯉（こい）は、龍になって天へ昇るという伝説。",
+          choices: [
+            "そこを突破すれば出世できる、難しい関門。",
+            "誰にでも開かれていて、簡単に通過できる入門用の試験。",
+            "かつての栄光を誇示するために建てられた豪華な正門。"
+          ],
+          story: "黄河上流の竜門の滝を登った鯉は龍になるという伝説と、後漢の名士・李膺に認められることが出世の鍵だった故事から生まれました。",
+          example: "例文：この新人賞は、若手作家にとってプロへの登竜門として知られている。"
+        },
+        {
+          id: "k094", level: "intermediate", idiom: "大器晩成", reading: "たいきばんせい", origin: "『老子』",
+          hint: "大きな釣り鐘などの立派な器（「大器」）は、作るのにも長い時間がかかり、遅れて完成する。",
+          choices: [
+            "すぐれた人物は、遅れて大成するものだということ。",
+            "大きな仕事ほど、若いうちに手早く片づけてしまうべきだということ。",
+            "年齢を重ねるにつれて、才能が少しずつ衰えていくこと。"
+          ],
+          story: "『老子』第四十一章に由来し、大きな器ほど完成に時間がかかるように、大人物も晩年や長い年月ののちに大きく開花するという励ましの言葉です。",
+          example: "例文：今は目立たなくても、大器晩成型だと思って焦らず力を蓄えよう。"
+        },
+        {
+          id: "k095", level: "intermediate", idiom: "千里の道も一歩から", reading: "せんりのみちもいっぽから", origin: "『老子』",
+          hint: "はるか千里のかなたへ続く長い旅路も、まずは足元の「最初の一歩」を踏み出すことから始まる。",
+          choices: [
+            "大きな事も、手近なところから始まるということ。",
+            "長い道のりを歩くときは、最初の一歩に全力を注いで走り出せということ。",
+            "遠い目標を眺めているだけで満足し、足元を見ないことの危うさ。"
+          ],
+          story: "『老子』第六十四章の「千里の行も足下に始まる」が由来で、どれほど遠大な目標も地道な第一歩から始まることを教えています。",
+          example: "例文：漢字の学習は千里の道も一歩から、毎日五字ずつ確実に覚えよう。"
+        },
+        {
+          id: "k096", level: "intermediate", idiom: "雨垂れ石を穿つ", reading: "あまだれいしをうがつ", origin: "『漢書』",
+          hint: "屋根から落ちる小さな水滴（「雨垂れ」）でも、同じ場所に何年も落ち続ければ固い石に穴をあける（「穿つ」）。",
+          choices: [
+            "小さな努力も、続ければ大きな成果になる。",
+            "どんなに頑丈な建物でも、雨風を防がなければすぐに崩れる。",
+            "激しい豪雨のような勢いで、一気に難題を突破すること。"
+          ],
+          story: "『漢書』枚乗伝の「泰山の霤（あまだれ）は石を穿つ」に由来し、わずかな力でも絶え間なく続ければ必ず大きな成果につながるたとえです。",
+          example: "例文：1日15分の音読でも、雨垂れ石を穿つで一年続ければ確かな力になる。"
+        },
+        {
+          id: "k097", level: "advanced", idiom: "愚公山を移す", reading: "ぐこうやまをうつす", origin: "『列子』",
+          hint: "家の前の邪魔な山を、90歳の老人（愚公）が「子や孫の代まで掘り続ければ平らになる」と崩し始めた話。",
+          choices: [
+            "努力を続ければ、どんな大きなことも成し遂げられる。",
+            "計画性のない無謀な大事業は、周囲の人から笑われて終わること。",
+            "年老いて頑固になると、自分の考えをまったく変えなくなること。"
+          ],
+          story: "家の前の二つの大山を移そうと鍬を振るった90歳の老人「愚公」の執念に天帝が心を動かされ、山を運び去ってくれたという『列子』の寓話が由来です。",
+          example: "例文：地域全体の緑化計画を数十年かけて実現させた姿は、まさに愚公山を移すの精神だ。"
+        },
+        {
+          id: "k098", level: "advanced", idiom: "燕雀安くんぞ鴻鵠の志を知らんや", reading: "えんじゃくいずくんぞこうこくのこころざしをしらんや", origin: "『史記』",
+          hint: "ツバメやスズメ（「燕雀」）のような小鳥に、オオトリや白鳥（「鴻鵠」）の大きな志がわかるはずがない。",
+          choices: [
+            "小人物には、大人物の大きな志はわからない。",
+            "小さな生き物でも、大きな鳥に負けない高い志を持っている。",
+            "目先の小さな利益を大事にしない者は、大きな成功もつかめない。"
+          ],
+          story: "秦末に農夫として雇われていた陳勝が、「将来富貴になったら忘れないでくれ」と仲間に笑われた際に語った言葉で、のちに陳勝・呉広の乱を起こします。",
+          example: "例文：周囲に無理だと笑われても、燕雀安くんぞ鴻鵠の志を知らんやと信じて挑戦を続けた。"
+        },
+        {
+          id: "k099", level: "intermediate", idiom: "破天荒", reading: "はてんこう", origin: "『北夢瑣言』など",
+          hint: "長い間だれも科挙に合格できなかった土地（「天荒」）を、初めて合格者が出て打ち破った（「破」）話。",
+          choices: [
+            "今までだれもしなかったことを、初めて成し遂げること。",
+            "常識外れで乱暴なふるまいをして、周囲を困らせること。",
+            "荒れ果てた土地を徹底的に壊して、新しく作り直すこと。"
+          ],
+          story: "唐代、荊州から初めて科挙の合格者・劉蛻が出た際、未開の困難を意味する「天荒」を破った「破天荒」と称えられたのが由来です。豪快・無謀の意味は誤用とされます。",
+          example: "例文：10代の若さで全人未踏の記録を打ち立てたのは、まさに破天荒の快挙だ。"
+        },
+        {
+          id: "k100", level: "advanced", idiom: "上善若水", reading: "じょうぜんはみずのごとし", origin: "『老子』",
+          hint: "最上の善（「上善」）は、万物をうるおし、人と争わず低い場所へ流れる「水」のようである。",
+          choices: [
+            "最高の善は、水のようなあり方である。",
+            "善行を積んでも、水のようにすぐ跡形もなく消えてしまう。",
+            "どんな汚れも水で洗い流せば、すべて清らかな善に変わる。"
+          ],
+          story: "『老子』第八章にある言葉で、水はあらゆるものを生かしながら功績を競わず、人の嫌がる低い所へも自然に従うため、理想的な生き方の手本とされます。",
+          example: "例文：見返りを求めず静かに周囲を支える彼女の姿に、上善若水の精神を感じる。"
+        }
+      ];
+
+      const STORAGE_KEY = "aozora_koji_seigo_state_v2";
+      const LEVEL_LABELS = {
+        beginner: "初級",
+        intermediate: "中級",
+        advanced: "上級"
+      };
+
+      const state = {
+        levelFilter: "all",
+        questionLimitMode: "all",
+        questionLimit: null,
+        sessionAnswered: 0,
+        sessionCorrect: 0,
+        sessionAskedIds: [],
+        showReading: true,
+        seenIds: [],
+        wrongIds: [],
+        stats: { solved: 0, correct: 0, streak: 0 },
+        currentQuestion: null,
+        currentShuffledChoices: [],
+        currentCorrectIndex: 0,
+        isAnswered: false
+      };
+
+      const el = {
+        btnReadingToggle: document.getElementById("btnReadingToggle"),
+        levelTabs: Array.from(document.querySelectorAll(".level-tab")),
+        selectQuestionLimit: document.getElementById("selectQuestionLimit"),
+        customLimitWrap: document.getElementById("customLimitWrap"),
+        inputCustomLimit: document.getElementById("inputCustomLimit"),
+        btnApplyCustomLimit: document.getElementById("btnApplyCustomLimit"),
+        wrongCountBadge: document.getElementById("wrongCountBadge"),
+        statSolved: document.getElementById("statSolved"),
+        statAccuracy: document.getElementById("statAccuracy"),
+        statStreak: document.getElementById("statStreak"),
+        completePanel: document.getElementById("completePanel"),
+        completeTitle: document.getElementById("completeTitle"),
+        completeDesc: document.getElementById("completeDesc"),
+        btnResetCategory: document.getElementById("btnResetCategory"),
+        quizBody: document.getElementById("quizBody"),
+        badgeLevel: document.getElementById("badgeLevel"),
+        badgeRemaining: document.getElementById("badgeRemaining"),
+        originText: document.getElementById("originText"),
+        idiomWord: document.getElementById("idiomWord"),
+        idiomReading: document.getElementById("idiomReading"),
+        btnHint: document.getElementById("btnHint"),
+        hintBox: document.getElementById("hintBox"),
+        choicesList: document.getElementById("choicesList"),
+        feedbackPanel: document.getElementById("feedbackPanel"),
+        feedbackTitle: document.getElementById("feedbackTitle"),
+        feedbackStory: document.getElementById("feedbackStory"),
+        feedbackExample: document.getElementById("feedbackExample"),
+        btnSkip: document.getElementById("btnSkip"),
+        btnNext: document.getElementById("btnNext")
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const p = JSON.parse(raw);
+          if (Array.isArray(p.seenIds)) state.seenIds = p.seenIds;
+          if (Array.isArray(p.wrongIds)) state.wrongIds = p.wrongIds;
+          if (typeof p.showReading === "boolean") state.showReading = p.showReading;
+          if (typeof p.questionLimitMode === "string") state.questionLimitMode = p.questionLimitMode;
+          if (typeof p.questionLimit === "number" && p.questionLimit >= 1) {
+            state.questionLimit = Math.min(100, Math.floor(p.questionLimit));
+          } else if (p.questionLimit === null) {
+            state.questionLimit = null;
+          }
+          if (p.stats) {
+            state.stats.solved = Number(p.stats.solved) || 0;
+            state.stats.correct = Number(p.stats.correct) || 0;
+            state.stats.streak = Number(p.stats.streak) || 0;
+          }
+        } catch (_) {}
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            seenIds: state.seenIds,
+            wrongIds: state.wrongIds,
+            showReading: state.showReading,
+            questionLimitMode: state.questionLimitMode,
+            questionLimit: state.questionLimit,
+            stats: state.stats
+          }));
+        } catch (_) {}
+      }
+
+      function shuffleArray(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function applyReadingPref() {
+        document.body.classList.toggle("hide-reading", !state.showReading);
+        el.btnReadingToggle.classList.toggle("active", state.showReading);
+        el.btnReadingToggle.setAttribute("aria-pressed", String(state.showReading));
+        el.btnReadingToggle.textContent = state.showReading ? "読み：表示" : "読み：非表示";
+      }
+
+      function syncQuestionLimitUi() {
+        el.selectQuestionLimit.value = state.questionLimitMode;
+        el.customLimitWrap.classList.toggle("hidden", state.questionLimitMode !== "custom");
+        if (state.questionLimit !== null) {
+          el.inputCustomLimit.value = String(state.questionLimit);
+        }
+      }
+
+      function resetSessionProgress() {
+        state.sessionAnswered = 0;
+        state.sessionCorrect = 0;
+        state.sessionAskedIds = [];
+      }
+
+      function updateStatsUi() {
+        el.statSolved.textContent = String(state.stats.solved);
+        el.statAccuracy.textContent = state.stats.solved > 0
+          ? Math.round((state.stats.correct / state.stats.solved) * 100) + "%"
+          : "-";
+        el.statStreak.textContent = String(state.stats.streak);
+        el.wrongCountBadge.textContent = String(state.wrongIds.length);
+      }
+
+      function getFilteredPool() {
+        if (state.levelFilter === "wrong") {
+          return IDIOM_QUESTIONS.filter((q) => state.wrongIds.includes(q.id));
+        }
+        if (state.levelFilter === "all") return IDIOM_QUESTIONS;
+        return IDIOM_QUESTIONS.filter((q) => q.level === state.levelFilter);
+      }
+
+      function pickNextQuestion(excludeId) {
+        const pool = getFilteredPool();
+        if (pool.length === 0) return { question: null, remainingCount: 0, totalCount: 0 };
+
+        if (state.levelFilter === "wrong") {
+          let candidates = pool.filter((q) => q.id !== excludeId);
+          if (candidates.length === 0) candidates = pool;
+          return { question: candidates[Math.floor(Math.random() * candidates.length)], remainingCount: pool.length, totalCount: pool.length };
+        }
+
+        let unseen = pool.filter((q) => !state.seenIds.includes(q.id) && !state.sessionAskedIds.includes(q.id) && q.id !== excludeId);
+        if (unseen.length === 0) unseen = pool.filter((q) => !state.seenIds.includes(q.id) && q.id !== excludeId);
+        if (unseen.length === 0) unseen = pool.filter((q) => !state.seenIds.includes(q.id));
+
+        if (unseen.length === 0 && state.questionLimit !== null) {
+          let sessionUnused = pool.filter((q) => !state.sessionAskedIds.includes(q.id) && q.id !== excludeId);
+          if (sessionUnused.length === 0) {
+            state.sessionAskedIds = excludeId ? [excludeId] : [];
+            sessionUnused = pool.filter((q) => q.id !== excludeId);
+            if (sessionUnused.length === 0) sessionUnused = pool;
+          }
+          return { question: sessionUnused[Math.floor(Math.random() * sessionUnused.length)], remainingCount: pool.length, totalCount: pool.length };
+        }
+
+        if (unseen.length === 0) return { question: null, remainingCount: 0, totalCount: pool.length };
+        return { question: unseen[Math.floor(Math.random() * unseen.length)], remainingCount: unseen.length, totalCount: pool.length };
+      }
+
+      function renderQuestion(q, meta) {
+        state.currentQuestion = q;
+        state.isAnswered = false;
+        el.completePanel.classList.remove("visible");
+        el.quizBody.style.display = "block";
+        el.btnSkip.style.display = "";
+        el.btnNext.textContent = "次の問題へ →";
+
+        if (q.id && !state.sessionAskedIds.includes(q.id)) {
+          state.sessionAskedIds.push(q.id);
+        }
+
+        el.badgeLevel.className = "badge badge-" + q.level;
+        el.badgeLevel.textContent = LEVEL_LABELS[q.level] || "初級";
+        el.originText.textContent = "出典：" + q.origin;
+
+        if (state.questionLimit !== null) {
+          const currentNo = Math.min(state.sessionAnswered + 1, state.questionLimit);
+          el.badgeRemaining.textContent = "挑戦 第 " + currentNo + " / " + state.questionLimit + " 問（正解 " + state.sessionCorrect + "）";
+        } else {
+          el.badgeRemaining.textContent = state.levelFilter === "wrong"
+            ? "復習対象 " + meta.totalCount + " 問"
+            : "未出題 残り " + meta.remainingCount + " / " + meta.totalCount + " 問";
+        }
+
+        el.idiomWord.textContent = q.idiom;
+        el.idiomReading.textContent = "（" + q.reading + "）";
+        el.hintBox.textContent = q.hint;
+        el.hintBox.classList.remove("visible");
+        el.btnHint.style.display = "inline-flex";
+
+        const indexed = q.choices.map((text, idx) => ({ text, isCorrect: idx === 0 }));
+        const shuffled = shuffleArray(indexed);
+        state.currentShuffledChoices = shuffled;
+        state.currentCorrectIndex = shuffled.findIndex((c) => c.isCorrect);
+
+        el.choicesList.innerHTML = "";
+        shuffled.forEach((choice, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "choice-btn";
+          const numSpan = document.createElement("span");
+          numSpan.className = "choice-num";
+          numSpan.textContent = String(idx + 1);
+          const textSpan = document.createElement("span");
+          textSpan.className = "choice-text";
+          textSpan.textContent = choice.text;
+          btn.appendChild(numSpan);
+          btn.appendChild(textSpan);
+          btn.addEventListener("click", () => handleAnswer(idx));
+          el.choicesList.appendChild(btn);
+        });
+
+        el.feedbackPanel.className = "feedback-panel";
+      }
+
+      function handleAnswer(selectedIndex) {
+        if (state.isAnswered || !state.currentQuestion) return;
+        state.isAnswered = true;
+        el.btnHint.style.display = "none";
+
+        const isCorrect = selectedIndex === state.currentCorrectIndex;
+        const buttons = Array.from(el.choicesList.querySelectorAll(".choice-btn"));
+        buttons.forEach((btn, idx) => {
+          btn.disabled = true;
+          if (idx === state.currentCorrectIndex) btn.classList.add("is-correct");
+          else if (idx === selectedIndex && !isCorrect) btn.classList.add("is-wrong");
+          else btn.classList.add("is-dimmed");
+        });
+
+        state.stats.solved += 1;
+        state.sessionAnswered += 1;
+        if (isCorrect) {
+          state.stats.correct += 1;
+          state.stats.streak += 1;
+          state.sessionCorrect += 1;
+        } else {
+          state.stats.streak = 0;
+        }
+
+        const q = state.currentQuestion;
+        if (!state.seenIds.includes(q.id)) state.seenIds.push(q.id);
+        if (isCorrect) {
+          state.wrongIds = state.wrongIds.filter((id) => id !== q.id);
+        } else if (!state.wrongIds.includes(q.id)) {
+          state.wrongIds.push(q.id);
+        }
+
+        saveState();
+        updateStatsUi();
+
+        el.feedbackPanel.className = "feedback-panel visible " + (isCorrect ? "correct" : "wrong");
+        el.feedbackTitle.textContent = isCorrect
+          ? "○ 正解！ 「" + q.idiom + "（" + q.reading + "）」の意味を押さえました。"
+          : "× 惜しい！ 正解は「" + (state.currentCorrectIndex + 1) + "」です。";
+        el.feedbackStory.textContent = q.story;
+        el.feedbackExample.textContent = q.example;
+
+        if (state.questionLimit !== null) {
+          el.badgeRemaining.textContent = "挑戦 第 " + state.sessionAnswered + " / " + state.questionLimit + " 問（正解 " + state.sessionCorrect + "）";
+          if (state.sessionAnswered >= state.questionLimit) {
+            el.btnNext.textContent = "結果を見る（目標達成！） →";
+            el.btnSkip.style.display = "none";
+          }
+        } else {
+          const pool = getFilteredPool();
+          if (state.levelFilter === "wrong") {
+            el.badgeRemaining.textContent = "復習対象 " + pool.length + " 問";
+          } else {
+            const unseenCount = pool.filter((item) => !state.seenIds.includes(item.id)).length;
+            el.badgeRemaining.textContent = "未出題 残り " + unseenCount + " / " + pool.length + " 問";
+          }
+        }
+      }
+
+      function showCompleteScreen(isLimitReached) {
+        el.quizBody.style.display = "none";
+        el.completePanel.classList.add("visible");
+
+        if (isLimitReached && state.questionLimit !== null) {
+          const acc = state.sessionAnswered > 0 ? Math.round((state.sessionCorrect / state.sessionAnswered) * 100) : 0;
+          el.completeTitle.textContent = "🎯 目標 " + state.questionLimit + " 問 チャレンジ達成！";
+          el.completeDesc.textContent = "今回の成績：" + state.sessionAnswered + " 問中 " + state.sessionCorrect + " 問正解（正答率 " + acc + "%）でした！";
+          el.btnResetCategory.textContent = "同じ " + state.questionLimit + " 問でもう一度挑戦";
+        } else if (state.levelFilter === "wrong") {
+          el.completeTitle.textContent = "復習する故事成語はありません！";
+          el.completeDesc.textContent = "間違えた語句をすべて克服したか、まだ間違いがありません。別の難易度で挑戦しましょう。";
+          el.btnResetCategory.textContent = "「すべて」の問題に戻る";
+        } else {
+          const label = state.levelFilter === "all" ? "すべて" : LEVEL_LABELS[state.levelFilter];
+          el.completeTitle.textContent = "「" + label + "」の故事成語を全問制覇しました！";
+          el.completeDesc.textContent = "履歴をリセットして、もう一度シャッフル出題で復習できます。";
+          el.btnResetCategory.textContent = "この区分の履歴をリセットして再挑戦";
+        }
+      }
+
+      function loadNextQuestion() {
+        if (state.questionLimit !== null && state.sessionAnswered >= state.questionLimit) {
+          showCompleteScreen(true);
+          return;
+        }
+        const excludeId = state.currentQuestion ? state.currentQuestion.id : null;
+        const result = pickNextQuestion(excludeId);
+        if (!result.question) {
+          showCompleteScreen(false);
+          return;
+        }
+        renderQuestion(result.question, result);
+      }
+
+      function bindEvents() {
+        el.btnReadingToggle.addEventListener("click", () => {
+          state.showReading = !state.showReading;
+          applyReadingPref();
+          saveState();
+        });
+
+        el.levelTabs.forEach((tab) => {
+          tab.addEventListener("click", () => {
+            state.levelFilter = tab.dataset.level;
+            el.levelTabs.forEach((t) => {
+              const sel = t === tab;
+              t.classList.toggle("active", sel);
+              t.setAttribute("aria-selected", String(sel));
+            });
+            resetSessionProgress();
+            loadNextQuestion();
+          });
+        });
+
+        const applyCustomLimit = () => {
+          const parsed = parseInt(el.inputCustomLimit.value, 10);
+          const safe = Number.isNaN(parsed) ? 10 : Math.max(1, Math.min(100, parsed));
+          el.inputCustomLimit.value = String(safe);
+          state.questionLimitMode = "custom";
+          state.questionLimit = safe;
+          resetSessionProgress();
+          syncQuestionLimitUi();
+          saveState();
+          loadNextQuestion();
+        };
+
+        el.selectQuestionLimit.addEventListener("change", (e) => {
+          const val = e.target.value;
+          state.questionLimitMode = val;
+          if (val === "all") {
+            state.questionLimit = null;
+            resetSessionProgress();
+            syncQuestionLimitUi();
+            saveState();
+            loadNextQuestion();
+          } else if (val === "custom") {
+            if (state.questionLimit === null) state.questionLimit = 10;
+            syncQuestionLimitUi();
+            el.inputCustomLimit.focus();
+            el.inputCustomLimit.select();
+          } else {
+            state.questionLimit = Math.max(1, parseInt(val, 10) || 10);
+            resetSessionProgress();
+            syncQuestionLimitUi();
+            saveState();
+            loadNextQuestion();
+          }
+        });
+
+        el.btnApplyCustomLimit.addEventListener("click", applyCustomLimit);
+        el.inputCustomLimit.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            applyCustomLimit();
+          }
+        });
+
+        el.btnHint.addEventListener("click", () => el.hintBox.classList.toggle("visible"));
+        el.btnNext.addEventListener("click", loadNextQuestion);
+        el.btnSkip.addEventListener("click", loadNextQuestion);
+
+        el.btnResetCategory.addEventListener("click", () => {
+          if (state.questionLimit !== null) {
+            resetSessionProgress();
+            loadNextQuestion();
+            return;
+          }
+          if (state.levelFilter === "wrong") {
+            state.levelFilter = "all";
+            el.levelTabs.forEach((t) => {
+              const isAll = t.dataset.level === "all";
+              t.classList.toggle("active", isAll);
+              t.setAttribute("aria-selected", String(isAll));
+            });
+          } else {
+            const poolIds = getFilteredPool().map((q) => q.id);
+            state.seenIds = state.seenIds.filter((id) => !poolIds.includes(id));
+            saveState();
+          }
+          loadNextQuestion();
+        });
+
+        document.addEventListener("keydown", (e) => {
+          if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "SELECT")) return;
+          if (["1", "2", "3"].includes(e.key) && !state.isAnswered) {
+            const idx = Number(e.key) - 1;
+            if (idx >= 0 && idx < state.currentShuffledChoices.length) handleAnswer(idx);
+          } else if ((e.key === "Enter" || e.key === "n" || e.key === "N") && state.isAnswered) {
+            e.preventDefault();
+            loadNextQuestion();
+          } else if (e.key === "r" || e.key === "R") {
+            state.showReading = !state.showReading;
+            applyReadingPref();
+            saveState();
+          }
+        });
+      }
+
+      loadState();
+      applyReadingPref();
+      syncQuestionLimitUi();
+      updateStatsUi();
+      bindEvents();
+      loadNextQuestion();
+    })();
+  </script>
+</body>
+</html>

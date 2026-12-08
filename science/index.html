@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>理科メニュー｜学習する項目を選ぶ</title>
+  <style>
+    :root {
+      --bg: #f2f9f6;
+      --surface: #ffffff;
+      --border: #cde4da;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --teal: #0f766e;
+      --teal-soft: #ccfbf1;
+      --radius-lg: 16px;
+      --radius-sm: 10px;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .shell {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 24px 16px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .top-nav { display: flex; }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--teal);
+      font-size: 0.84rem;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .back-link:hover { background: var(--teal-soft); border-color: var(--teal); }
+    .page-header { text-align: center; }
+    .badge {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 3px 12px;
+      border-radius: 999px;
+      background: var(--teal-soft);
+      color: var(--teal);
+      margin-bottom: 6px;
+    }
+    .page-title { margin: 0 0 6px; font-size: 1.6rem; font-weight: 800; }
+    .page-sub { margin: 0; font-size: 0.92rem; color: var(--text-muted); }
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+    }
+    .item-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      transition: transform 0.14s, border-color 0.14s;
+    }
+    .item-card:hover { transform: translateY(-2px); border-color: #5eead4; }
+    .item-card.is-planned {
+      border-style: dashed;
+      opacity: 0.88;
+    }
+    .item-card.is-planned:hover { transform: none; border-color: var(--border); }
+    .card-head { display: flex; align-items: center; gap: 12px; }
+    .card-icon {
+      width: 44px; height: 44px; border-radius: 12px;
+      display: grid; place-items: center; font-size: 1.35rem;
+      background: var(--teal-soft); flex-shrink: 0;
+    }
+    .card-title { margin: 0; font-size: 1.1rem; font-weight: 800; }
+    .card-tag { font-size: 0.76rem; color: var(--text-muted); font-weight: 600; }
+    .card-desc { margin: 10px 0 0; font-size: 0.88rem; color: var(--text-muted); }
+    .open-btn {
+      display: inline-flex; align-items: center; justify-content: center; width: 100%;
+      padding: 11px 16px; border-radius: var(--radius-sm);
+      background: var(--teal); color: #fff; font-size: 0.94rem; font-weight: 700;
+      text-decoration: none; transition: background-color 0.14s;
+    }
+    .open-btn:hover { background: #115e59; }
+    .planned-label {
+      display: inline-flex; align-items: center; justify-content: center; width: 100%;
+      padding: 10px 16px; border-radius: var(--radius-sm);
+      background: #f1f5f9; color: #64748b; font-size: 0.88rem; font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <nav class="top-nav">
+      <a href="../index.html" class="back-link">← トップポータルに戻る</a>
+    </nav>
+
+    <header class="page-header">
+      <span class="badge">Science / 理科</span>
+      <h1 class="page-title">理科 学習メニュー</h1>
+      <p class="page-sub">学習したい項目を選んでスタートしてください。</p>
+    </header>
+
+    <main class="cards-grid">
+      <article class="item-card">
+        <div>
+          <div class="card-head">
+            <span class="card-icon">⚗️</span>
+            <div>
+              <h2 class="card-title">化学反応式・熱化学方程式（3択）</h2>
+              <span class="card-tag">中学基礎〜高校（熱化学含む） 全60問</span>
+            </div>
+          </div>
+          <p class="card-desc">
+            化学式・化学反応式・熱化学方程式が表す現象の意味を3択で選びます。レベル別の絞り込みや出題数の指定、間違えた問題の復習にも対応しています。
+          </p>
+        </div>
+        <a href="./chemistry-equations.html" class="open-btn">化学の学習を開く →</a>
+      </article>
+
+      <article class="item-card is-planned">
+        <div>
+          <div class="card-head">
+            <span class="card-icon">🔬</span>
+            <div>
+              <h2 class="card-title">物理・生物・地学（準備中）</h2>
+              <span class="card-tag">今後の拡張枠</span>
+            </div>
+          </div>
+          <p class="card-desc">
+            物理の公式、生物のしくみ、地学の観測などの学習項目を追加していく予定です。
+          </p>
+        </div>
+        <span class="planned-label">準備中</span>
+      </article>
+    </main>
+  </div>
+</body>
+</html>

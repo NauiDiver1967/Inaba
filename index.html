@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -284,6 +285,7 @@
     }
   </style>
 </head>
+
 <body>
   <div class="portal-shell">
     <header class="portal-header">
@@ -293,105 +295,101 @@
       </div>
       <div class="filter-tabs" role="tablist" aria-label="カテゴリ絞り込み">
         <button class="filter-tab is-active" type="button" data-filter="all">すべて</button>
-        <button class="filter-tab" type="button" data-filter="study">学習アプリ</button>
+        <button class="filter-tab" type="button" data-filter="study">教科</button>
         <button class="filter-tab" type="button" data-filter="game">ゲーム</button>
       </div>
     </header>
 
-    <!-- 学習アプリ一覧 -->
+    <!-- 教科一覧（5教科） -->
     <section id="studySection" class="category-section" data-category="study">
       <h2 class="section-heading">
-        📚 学習アプリ
-        <span class="section-count">5件</span>
+        📚 5教科を選ぶ
+        <span class="section-count">5教科</span>
       </h2>
       <div class="cards-grid">
         <article class="app-card">
           <div class="card-top">
             <div class="card-title-wrap">
-              <span class="card-icon">🔤</span>
-              <div>
-                <h3 class="card-title">英語（英文法）</h3>
-                <span class="card-folder">English Edu/</span>
-              </div>
-            </div>
-            <span class="card-badge">学習</span>
-          </div>
-          <p class="card-desc">
-            代名詞の穴埋めトレーニングや、Be動詞（Level 1〜3）をステップごとに練習できます。
-          </p>
-          <div class="card-sublinks">
-            <a class="sublink-pill" href="./English%20Edu/%E4%BB%A3%E5%90%8D%E8%A9%9E/index.html">代名詞へ</a>
-            <a class="sublink-pill" href="./English%20Edu/Be%E5%8B%95%E8%A9%9E/index.html">Be動詞へ</a>
-          </div>
-          <a class="card-open-btn" href="./English%20Edu/index.html">英語トップを開く →</a>
-        </article>
-
-        <article class="app-card">
-          <div class="card-top">
-            <div class="card-title-wrap">
-              <span class="card-icon">🔢</span>
-              <div>
-                <h3 class="card-title">数学・算数（Trump Math）</h3>
-                <span class="card-folder">math/trump-math.html</span>
-              </div>
-            </div>
-            <span class="card-badge">学習</span>
-          </div>
-          <p class="card-desc">
-            数学・算数の学習用コンテンツ（trump-math.html）を開きます。
-          </p>
-          <a class="card-open-btn" href="./math/trump-math.html">数学を開く →</a>
-        </article>
-
-        <article class="app-card">
-          <div class="card-top">
-            <div class="card-title-wrap">
-              <span class="card-icon">🗾</span>
-              <div>
-                <h3 class="card-title">地理</h3>
-                <span class="card-folder">Geography/</span>
-              </div>
-            </div>
-            <span class="card-badge">学習</span>
-          </div>
-          <p class="card-desc">
-            都道府県や日本地図データを使った地理の学習アプリを開きます。
-          </p>
-          <a class="card-open-btn" href="./Geography/index.html">地理を開く →</a>
-        </article>
-
-        <article class="app-card">
-          <div class="card-top">
-            <div class="card-title-wrap">
-              <span class="card-icon">🏛️</span>
-              <div>
-                <h3 class="card-title">歴史</h3>
-                <span class="card-folder">history/</span>
-              </div>
-            </div>
-            <span class="card-badge">学習</span>
-          </div>
-          <p class="card-desc">
-            歴史の学習アプリを開きます。
-          </p>
-          <a class="card-open-btn" href="./history/index.html">歴史を開く →</a>
-        </article>
-
-        <article class="app-card">
-          <div class="card-top">
-            <div class="card-title-wrap">
               <span class="card-icon">📖</span>
               <div>
-                <h3 class="card-title">国語・日本語</h3>
+                <h3 class="card-title">国語</h3>
                 <span class="card-folder">Japanese/</span>
               </div>
             </div>
-            <span class="card-badge">学習</span>
+            <span class="card-badge">教科</span>
           </div>
           <p class="card-desc">
-            国語・日本語の学習アプリを開きます。
+            次の画面で「青空文庫 指示語ドリル（4択）」「故事成語 意味チェック（3択）」を選びます。
           </p>
-          <a class="card-open-btn" href="./Japanese/index.html">国語を開く →</a>
+          <a class="card-open-btn" href="./Japanese/index.html">国語の学習項目を選ぶ →</a>
+        </article>
+
+        <article class="app-card">
+          <div class="card-top">
+            <div class="card-title-wrap">
+              <span class="card-icon">🌏</span>
+              <div>
+                <h3 class="card-title">社会</h3>
+                <span class="card-folder">social/</span>
+              </div>
+            </div>
+            <span class="card-badge">教科</span>
+          </div>
+          <p class="card-desc">
+            次の画面で「地理（都道府県・県庁所在地）」「歴史（日本史・世界史）」を選びます。
+          </p>
+          <a class="card-open-btn" href="./social/index.html">社会の学習項目を選ぶ →</a>
+        </article>
+
+        <article class="app-card">
+          <div class="card-top">
+            <div class="card-title-wrap">
+              <span class="card-icon">📐</span>
+              <div>
+                <h3 class="card-title">数学</h3>
+                <span class="card-folder">math/</span>
+              </div>
+            </div>
+            <span class="card-badge">教科</span>
+          </div>
+          <p class="card-desc">
+            次の画面で「トランプ正負の計算」「円の定理アニメーション」などの項目を選びます。
+          </p>
+          <a class="card-open-btn" href="./math/index.html">数学の学習項目を選ぶ →</a>
+        </article>
+
+        <article class="app-card">
+          <div class="card-top">
+            <div class="card-title-wrap">
+              <span class="card-icon">🔬</span>
+              <div>
+                <h3 class="card-title">理科</h3>
+                <span class="card-folder">science/</span>
+              </div>
+            </div>
+            <span class="card-badge">教科</span>
+          </div>
+          <p class="card-desc">
+            次の画面で「化学反応式・熱化学方程式（3択）」などの学習項目を選びます。
+          </p>
+          <a class="card-open-btn" href="./science/index.html">理科の学習項目を選ぶ →</a>
+        </article>
+
+        <article class="app-card">
+          <div class="card-top">
+            <div class="card-title-wrap">
+              <span class="card-icon">🔤</span>
+              <div>
+                <h3 class="card-title">英語</h3>
+                <span class="card-folder">English Edu/</span>
+              </div>
+            </div>
+            <span class="card-badge">教科</span>
+          </div>
+          <p class="card-desc">
+            次の画面で「代名詞」「Be動詞（Level 1〜3）」や出題方法を選んで学習します。
+          </p>
+          <a class="card-open-btn" href="./English%20Edu/index.html">英語の学習項目を選ぶ →</a>
         </article>
       </div>
     </section>
@@ -445,4 +443,5 @@
     })();
   </script>
 </body>
+
 </html>
