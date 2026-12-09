@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>一般動詞トレーニング｜単元ステップ選択</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --border: #dce3ee;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --emerald: #0f766e;
+      --emerald-soft: #ccfbf1;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 9px;
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      font-family: "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    .shell {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 22px 16px 44px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .top-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--primary);
+      font-size: 0.83rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: background-color 0.14s, border-color 0.14s;
+    }
+
+    .nav-pill:hover {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+    }
+
+    .page-header {
+      text-align: center;
+      padding: 4px 0;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 3px 12px;
+      border-radius: 999px;
+      background: var(--amber-soft);
+      color: var(--amber);
+      margin-bottom: 6px;
+      letter-spacing: 0.03em;
+    }
+
+    .page-title {
+      margin: 0 0 6px;
+      font-size: 1.62rem;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .page-sub {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+    }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(275px, 1fr));
+      gap: 16px;
+    }
+
+    .step-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+
+    .step-card:not(.is-planned):hover {
+      transform: translateY(-2px);
+      border-color: #93c5fd;
+    }
+
+    .step-card.is-planned {
+      border-style: dashed;
+      background: #fafbfd;
+      opacity: 0.9;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .step-pill {
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .step-card.is-planned .step-pill {
+      background: #e2e8f0;
+      color: #475569;
+    }
+
+    .count-tag {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--emerald);
+      background: var(--emerald-soft);
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .card-title {
+      margin: 0 0 8px;
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-desc {
+      margin: 0 0 12px;
+      font-size: 0.87rem;
+      color: #475569;
+    }
+
+    .level-list {
+      margin: 0;
+      padding: 10px 12px;
+      list-style: none;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 0.8rem;
+      color: #334155;
+    }
+
+    .level-list strong {
+      color: var(--primary);
+    }
+
+    .quick-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+    }
+
+    .quick-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: #334155;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: background-color 0.14s, border-color 0.14s;
+    }
+
+    .quick-pill:hover {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .open-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding: 11px 16px;
+      border-radius: var(--radius-sm);
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 0.94rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: background-color 0.14s;
+    }
+
+    .open-btn:hover {
+      background: var(--primary-hover);
+    }
+
+    .planned-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      background: #e2e8f0;
+      color: #64748b;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <nav class="top-nav" aria-label="階層ナビゲーション">
+      <a href="../../index.html" class="nav-pill">← トップポータルに戻る</a>
+      <a href="../index.html" class="nav-pill">← 英語トップへ戻る</a>
+    </nav>
+
+    <header class="page-header">
+      <span class="badge">General Verbs / 一般動詞</span>
+      <h1 class="page-title">一般動詞 トレーニングメニュー</h1>
+      <p class="page-sub">英語の語順（並べ替え）から始めて、今後「3人称単数現在形」「時制（現在・過去・未来）」へとステップアップしていきます。</p>
+    </header>
+
+    <main class="steps-grid">
+      <!-- Step 1：並べ替え -->
+      <article class="step-card">
+        <div>
+          <div class="card-top">
+            <span class="step-pill">STEP 1：語順</span>
+            <span class="count-tag">Level 1〜4・全72問</span>
+          </div>
+          <h2 class="card-title">🧩 英語の並べ替え問題</h2>
+          <p class="card-desc">
+            英語の基本となる「主語・動詞・目的語」の語順から、長い文・疑問文・否定文までをボタンで組み立てて身につけます。
+          </p>
+          <ul class="level-list">
+            <li><strong>Level 1</strong>：SVO 各1単語（3語の基本文・18問）</li>
+            <li><strong>Level 2</strong>：構成要素ごとの並べ替え（18問）</li>
+            <li><strong>Level 3</strong>：1単語ずつの並べ替え（18問）</li>
+            <li><strong>Level 4</strong>：疑問文・否定文の並べ替え（18問）</li>
+          </ul>
+          <div class="quick-links" aria-label="レベル別ショートカット">
+            <a href="./reorder.html?level=1" class="quick-pill">Level 1へ</a>
+            <a href="./reorder.html?level=2" class="quick-pill">Level 2へ</a>
+            <a href="./reorder.html?level=3" class="quick-pill">Level 3へ</a>
+            <a href="./reorder.html?level=4" class="quick-pill">Level 4へ</a>
+          </div>
+        </div>
+        <a href="./reorder.html" class="open-btn">並べ替えトレーニングを開く →</a>
+      </article>
+
+      <!-- Step 2：三人称単数現在形 -->
+      <article class="step-card">
+        <div>
+          <div class="card-top">
+            <span class="step-pill">STEP 2：活用①</span>
+            <span class="count-tag">Level 1〜5・全100問</span>
+          </div>
+          <h2 class="card-title">📝 三人称単数現在形トレーニング</h2>
+          <p class="card-desc">
+            人称の見分けから代名詞への言い換え、-s / -es / -ies の変化、does / doesn't の疑問・否定文まで5段階で確実に身につけます。
+          </p>
+          <ul class="level-list">
+            <li><strong>Level 1</strong>：人称分け（1人称・2人称・3人称・20問）</li>
+            <li><strong>Level 2</strong>：代名詞変換（he / she / it / they・20問）</li>
+            <li><strong>Level 3</strong>：動詞に s をつける？○×判定（20問）</li>
+            <li><strong>Level 4</strong>：動詞の変身（-s / -es / -ies / has・20問）</li>
+            <li><strong>Level 5</strong>：疑問文・否定文（s 吸い取り・20問）</li>
+          </ul>
+          <div class="quick-links" aria-label="ステップ別ショートカット">
+            <a href="./third-person.html?level=1" class="quick-pill">Level 1へ</a>
+            <a href="./third-person.html?level=2" class="quick-pill">Level 2へ</a>
+            <a href="./third-person.html?level=3" class="quick-pill">Level 3へ</a>
+            <a href="./third-person.html?level=4" class="quick-pill">Level 4へ</a>
+            <a href="./third-person.html?level=5" class="quick-pill">Level 5へ</a>
+          </div>
+        </div>
+        <a href="./third-person.html" class="open-btn">3単現トレーニングを開く →</a>
+      </article>
+
+      <!-- Step 3：現在・過去・未来 -->
+      <article class="step-card">
+        <div>
+          <div class="card-top">
+            <span class="step-pill">STEP 3：時制</span>
+            <span class="count-tag">Level 1〜5・全100問</span>
+          </div>
+          <h2 class="card-title">⏳ 現在・過去・未来トレーニング</h2>
+          <p class="card-desc">
+            時間の合図（yesterday / every day / tomorrow 等）の見抜き方から、規則・不規則過去形、will / be going to、疑問・否定文まで5段階で練習します。
+          </p>
+          <ul class="level-list">
+            <li><strong>Level 1</strong>：時の合図分け（過去・現在・未来・20問）</li>
+            <li><strong>Level 2</strong>：規則動詞の過去形（-ed）・will（20問）</li>
+            <li><strong>Level 3</strong>：重要不規則動詞の過去形（20問）</li>
+            <li><strong>Level 4</strong>：be going to・3単現とのミックス（20問）</li>
+            <li><strong>Level 5</strong>：時制ミックスの疑問文・否定文（20問）</li>
+          </ul>
+          <div class="quick-links" aria-label="時制レベル別ショートカット">
+            <a href="./tense.html?level=1" class="quick-pill">Level 1へ</a>
+            <a href="./tense.html?level=2" class="quick-pill">Level 2へ</a>
+            <a href="./tense.html?level=3" class="quick-pill">Level 3へ</a>
+            <a href="./tense.html?level=4" class="quick-pill">Level 4へ</a>
+            <a href="./tense.html?level=5" class="quick-pill">Level 5へ</a>
+          </div>
+        </div>
+        <a href="./tense.html" class="open-btn">時制トレーニングを開く →</a>
+      </article>
+    </main>
+  </div>
+</body>
+</html>

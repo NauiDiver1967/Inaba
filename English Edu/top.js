@@ -4,6 +4,7 @@
   const PRONOUN_SETTINGS_KEY = "pronoun_trainer_settings_v1";
   const PRONOUN_AI_BANK_KEY = "pronoun_trainer_ai_bank_v1";
   const BE_SETTINGS_KEY = "be_verb_step1_settings_v1";
+  const GV_SETTINGS_KEY = "english_edu_gv_top_settings_v1";
   const SHARED_KEY_STORAGE = "english_edu_shared_api_key_v1";
   const TOP_UNIT_KEY = "english_edu_last_unit_v1";
 
@@ -16,6 +17,7 @@
   const el = {
     pronounOptionsPanel: document.getElementById("pronounOptionsPanel"),
     beVerbOptionsPanel: document.getElementById("beVerbOptionsPanel"),
+    generalVerbOptionsPanel: document.getElementById("generalVerbOptionsPanel"),
     pronounLocalSummary: document.getElementById("pronounLocalSummary"),
     topGeminiBox: document.getElementById("topGeminiBox"),
     topApiKeyInput: document.getElementById("topApiKeyInput"),
@@ -31,6 +33,9 @@
     deleteBeApiKeyBtn: document.getElementById("deleteBeApiKeyBtn"),
     beApiKeyStatus: document.getElementById("beApiKeyStatus"),
     topBeDifficultyGroup: document.getElementById("topBeDifficultyGroup"),
+    gvReorderLevelGroup: document.getElementById("gvReorderLevelGroup"),
+    gvThirdLevelGroup: document.getElementById("gvThirdLevelGroup"),
+    gvTenseLevelGroup: document.getElementById("gvTenseLevelGroup"),
     deviceKeyBanner: document.getElementById("deviceKeyBanner"),
     deviceKeyBannerText: document.getElementById("deviceKeyBannerText"),
     deleteDeviceApiKeyBtn: document.getElementById("deleteDeviceApiKeyBtn"),
@@ -162,7 +167,7 @@
   // 前回選択した単元と各単元の設定をUIへ反映
   function restoreSelections() {
     const lastUnit = localStorage.getItem(TOP_UNIT_KEY);
-    if (lastUnit === "pronoun" || lastUnit === "beVerb") {
+    if (lastUnit === "pronoun" || lastUnit === "beVerb" || lastUnit === "generalVerb") {
       const unitRadio = document.querySelector(`input[name="studyUnit"][value="${lastUnit}"]`);
       if (unitRadio) unitRadio.checked = true;
     }
@@ -176,9 +181,15 @@
     const pSourceRadio = document.querySelector(`input[name="pronounSource"][value="${pSource}"]`);
     if (pSourceRadio) pSourceRadio.checked = true;
 
-    const pDiff = ["mixed", "basic", "standard"].includes(pSettings.difficulty)
-      ? pSettings.difficulty
-      : "mixed";
+    const rawDiff = pSettings.difficulty;
+    const pDiff =
+      rawDiff === "basic"
+        ? "jhs1"
+        : rawDiff === "standard"
+        ? "jhs23"
+        : ["mixed", "jhs1", "jhs23", "high"].includes(rawDiff)
+        ? rawDiff
+        : "mixed";
     const pDiffRadio = document.querySelector(`input[name="pronounDifficulty"][value="${pDiff}"]`);
     if (pDiffRadio) pDiffRadio.checked = true;
 
@@ -191,8 +202,8 @@
     const savedCount = Array.isArray(aiBank) ? aiBank.length : 0;
     el.pronounLocalSummary.textContent =
       savedCount > 0
-        ? `元の49問＋AI保存${savedCount}問から10問出題`
-        : "収録49問からランダムに10問出題";
+        ? `元の70問＋AI保存${savedCount}問から10問出題`
+        : "収録70問からランダムに10問出題";
 
     // Be動詞の復元
     const bLevel = [1, 2, 3].includes(Number(bSettings.level)) ? String(bSettings.level) : "1";
@@ -216,6 +227,38 @@
     const bCountRadio = document.querySelector(`input[name="beCount"][value="${bCount}"]`);
     if (bCountRadio) bCountRadio.checked = true;
 
+    // 一般動詞の復元
+    const gvSettings = readJson(GV_SETTINGS_KEY, {});
+    const gvStep = ["reorder", "thirdPerson", "tense"].includes(gvSettings.step)
+      ? gvSettings.step
+      : "reorder";
+    const gvStepRadio = document.querySelector(`input[name="gvStep"][value="${gvStep}"]`);
+    if (gvStepRadio) gvStepRadio.checked = true;
+
+    const gvReorderLv = ["1", "2", "3", "4"].includes(String(gvSettings.reorderLevel))
+      ? String(gvSettings.reorderLevel)
+      : "1";
+    const gvReorderRadio = document.querySelector(`input[name="gvReorderLevel"][value="${gvReorderLv}"]`);
+    if (gvReorderRadio) gvReorderRadio.checked = true;
+
+    const gvThirdLv = ["1", "2", "3", "4", "5"].includes(String(gvSettings.thirdLevel))
+      ? String(gvSettings.thirdLevel)
+      : "1";
+    const gvThirdRadio = document.querySelector(`input[name="gvThirdLevel"][value="${gvThirdLv}"]`);
+    if (gvThirdRadio) gvThirdRadio.checked = true;
+
+    const gvTenseLv = ["1", "2", "3", "4", "5"].includes(String(gvSettings.tenseLevel))
+      ? String(gvSettings.tenseLevel)
+      : "1";
+    const gvTenseRadio = document.querySelector(`input[name="gvTenseLevel"][value="${gvTenseLv}"]`);
+    if (gvTenseRadio) gvTenseRadio.checked = true;
+
+    const gvCnt = ["5", "10", "15", "all"].includes(String(gvSettings.count))
+      ? String(gvSettings.count)
+      : "10";
+    const gvCountRadio = document.querySelector(`input[name="gvCount"][value="${gvCnt}"]`);
+    if (gvCountRadio) gvCountRadio.checked = true;
+
     syncPanels();
     syncApiKeyStatus("normal");
   }
@@ -225,6 +268,7 @@
     const unit = document.querySelector('input[name="studyUnit"]:checked')?.value || "pronoun";
     el.pronounOptionsPanel.classList.toggle("hidden", unit !== "pronoun");
     el.beVerbOptionsPanel.classList.toggle("hidden", unit !== "beVerb");
+    el.generalVerbOptionsPanel.classList.toggle("hidden", unit !== "generalVerb");
 
     const pSource = document.querySelector('input[name="pronounSource"]:checked')?.value || "local";
     el.topGeminiBox.classList.toggle("hidden", pSource !== "gemini");
@@ -243,10 +287,26 @@
         ? `元の${baseCount}${unitWord}＋AI保存${beSavedCount}${unitWord}から出題`
         : `収録${baseCount}${unitWord}からランダムに出題`;
 
-    el.launchBtn.textContent =
-      unit === "pronoun"
-        ? "▶ 代名詞トレーニングをスタート"
-        : `▶ Be動詞 Level ${bLevel} をスタート`;
+    const gvStep = document.querySelector('input[name="gvStep"]:checked')?.value || "reorder";
+    el.gvReorderLevelGroup.classList.toggle("hidden", gvStep !== "reorder");
+    el.gvThirdLevelGroup.classList.toggle("hidden", gvStep !== "thirdPerson");
+    el.gvTenseLevelGroup.classList.toggle("hidden", gvStep !== "tense");
+    const gvReorderLv = document.querySelector('input[name="gvReorderLevel"]:checked')?.value || "1";
+    const gvThirdLv = document.querySelector('input[name="gvThirdLevel"]:checked')?.value || "1";
+    const gvTenseLv = document.querySelector('input[name="gvTenseLevel"]:checked')?.value || "1";
+
+    if (unit === "pronoun") {
+      el.launchBtn.textContent = "▶ 代名詞トレーニングをスタート";
+    } else if (unit === "generalVerb") {
+      el.launchBtn.textContent =
+        gvStep === "thirdPerson"
+          ? `▶ 一般動詞（3単現 Level ${gvThirdLv}）をスタート`
+          : gvStep === "tense"
+          ? `▶ 一般動詞（時制 Level ${gvTenseLv}）をスタート`
+          : `▶ 一般動詞（並べ替え Level ${gvReorderLv}）をスタート`;
+    } else {
+      el.launchBtn.textContent = `▶ Be動詞 Level ${bLevel} をスタート`;
+    }
   }
 
   // 選択した単元ページへ設定を引き継いで遷移
@@ -292,6 +352,41 @@
       return;
     }
 
+    if (unit === "generalVerb") {
+      const gvStep = document.querySelector('input[name="gvStep"]:checked')?.value || "reorder";
+      const gvReorderLv = document.querySelector('input[name="gvReorderLevel"]:checked')?.value || "1";
+      const gvThirdLv = document.querySelector('input[name="gvThirdLevel"]:checked')?.value || "1";
+      const gvTenseLv = document.querySelector('input[name="gvTenseLevel"]:checked')?.value || "1";
+      const gvCount = document.querySelector('input[name="gvCount"]:checked')?.value || "10";
+
+      writeJson(GV_SETTINGS_KEY, {
+        step: gvStep,
+        reorderLevel: gvReorderLv,
+        thirdLevel: gvThirdLv,
+        tenseLevel: gvTenseLv,
+        count: gvCount
+      });
+
+      const targetLevel =
+        gvStep === "thirdPerson"
+          ? gvThirdLv
+          : gvStep === "tense"
+          ? gvTenseLv
+          : gvReorderLv;
+      const targetPage =
+        gvStep === "thirdPerson"
+          ? "./一般動詞/third-person.html"
+          : gvStep === "tense"
+          ? "./一般動詞/tense.html"
+          : "./一般動詞/reorder.html";
+      const params = new URLSearchParams({
+        level: targetLevel,
+        count: gvCount
+      });
+      window.location.href = `${targetPage}?${params.toString()}`;
+      return;
+    }
+
     // Be動詞
     const level = document.querySelector('input[name="beLevel"]:checked')?.value || "1";
     const source = document.querySelector('input[name="beSource"]:checked')?.value || "local";
@@ -332,6 +427,9 @@
       r.addEventListener("change", syncPanels);
     });
     document.querySelectorAll('input[name="beSource"]').forEach((r) => {
+      r.addEventListener("change", syncPanels);
+    });
+    document.querySelectorAll('input[name="gvStep"], input[name="gvReorderLevel"], input[name="gvThirdLevel"], input[name="gvTenseLevel"]').forEach((r) => {
       r.addEventListener("change", syncPanels);
     });
 

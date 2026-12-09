@@ -1,0 +1,1851 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>一般動詞 英語並べ替えトレーニング（Level 1〜4）</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --border: #dce3ee;
+      --border-strong: #b9c5d8;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --emerald: #0f766e;
+      --emerald-soft: #ccfbf1;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --purple: #6d28d9;
+      --purple-soft: #ede9fe;
+      --correct: #15803d;
+      --correct-soft: #dcfce7;
+      --wrong: #b91c1c;
+      --wrong-soft: #fee2e2;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 9px;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      font-family: "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    .app-shell {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 18px 14px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* ===== ヘッダー ===== */
+    .app-header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 1.25rem;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.22rem;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .header-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: background-color 0.14s, border-color 0.14s;
+    }
+
+    .nav-pill:hover {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* ===== レベル・出題コントロールバー ===== */
+    .control-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .level-tabs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      gap: 8px;
+    }
+
+    .level-tab {
+      appearance: none;
+      text-align: left;
+      padding: 9px 12px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text-muted);
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transition: all 0.14s ease;
+    }
+
+    .level-tab strong {
+      font-size: 0.86rem;
+      color: #0f172a;
+    }
+
+    .level-tab span {
+      font-size: 0.74rem;
+    }
+
+    .level-tab:hover {
+      border-color: #93c5fd;
+    }
+
+    .level-tab.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.14);
+    }
+
+    .level-tab.active strong {
+      color: var(--primary);
+    }
+
+    .level-tab.review-tab.active {
+      border-color: var(--wrong);
+      background: var(--wrong-soft);
+      color: var(--wrong);
+    }
+
+    .level-tab.review-tab.active strong {
+      color: var(--wrong);
+    }
+
+    .control-subrow {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+    }
+
+    .limit-wrap {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .limit-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .limit-select {
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .custom-limit-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .custom-limit-wrap.hidden {
+      display: none;
+    }
+
+    .custom-limit-input {
+      width: 56px;
+      padding: 4px 8px;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      text-align: center;
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+    }
+
+    .custom-limit-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 5px 11px;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .stats-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .stat-item strong {
+      color: #0f172a;
+      font-size: 0.96rem;
+      margin-left: 3px;
+    }
+
+    .stat-streak strong {
+      color: #d97706;
+    }
+
+    /* ===== メインクイズカード ===== */
+    .quiz-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      padding: 20px 22px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .quiz-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .meta-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 800;
+    }
+
+    .badge-l1 { background: #dcfce7; color: #166534; }
+    .badge-l2 { background: #dbeafe; color: #1d4ed8; }
+    .badge-l3 { background: #ede9fe; color: #6d28d9; }
+    .badge-l4 { background: #fef3c7; color: #92400e; }
+    .badge-sub { background: #f1f5f9; color: #334155; }
+
+    .prompt-box {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+    }
+
+    .prompt-caption {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .prompt-jp {
+      margin: 0;
+      font-size: 1.24rem;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    /* 基本語順ガイドバー（だれが・どうする・なにを・場所・時間） */
+    .order-rule-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+    }
+
+    .order-rule-title {
+      font-weight: 800;
+      color: var(--text);
+      margin-right: 4px;
+    }
+
+    .order-arrow {
+      color: #94a3b8;
+      font-weight: 800;
+    }
+
+    .role-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.76rem;
+      border: 1px solid transparent;
+    }
+
+    .role-who   { background: #dbeafe; color: #1e40af; border-color: #93c5fd; }
+    .role-verb  { background: #dcfce7; color: #166534; border-color: #86efac; }
+    .role-what  { background: #ede9fe; color: #5b21b6; border-color: #c4b5fd; }
+    .role-place { background: #ffedd5; color: #9a3412; border-color: #fdba74; }
+    .role-time  { background: #fce7f3; color: #9d174d; border-color: #f9a8d4; }
+    .role-other { background: #f1f5f9; color: #334155; border-color: #cbd5e1; }
+
+    .order-rule-note {
+      margin-left: auto;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--amber);
+    }
+
+    .guide-toggle-btn {
+      appearance: none;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .guide-toggle-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    /* 組み立てエリア（解答枠） */
+    .answer-tray-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .tray-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .answer-tray {
+      min-height: 84px;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      border: 2px dashed var(--border-strong);
+      background: #fafcff;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      transition: border-color 0.16s, background-color 0.16s;
+    }
+
+    .answer-tray.is-ready {
+      border-style: solid;
+      border-color: var(--primary);
+      background: #f5f9ff;
+    }
+
+    .answer-tray.is-correct {
+      border-style: solid;
+      border-color: var(--correct);
+      background: var(--correct-soft);
+    }
+
+    .answer-tray.is-wrong {
+      border-style: solid;
+      border-color: var(--wrong);
+      background: var(--wrong-soft);
+    }
+
+    /* ドロップ先スロット */
+    .drop-slot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 72px;
+      min-height: 46px;
+      border-radius: var(--radius-sm);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease;
+    }
+
+    .drop-slot.is-empty {
+      padding: 4px 12px;
+      border: 2px dashed #cbd5e1;
+      background: rgba(255, 255, 255, 0.9);
+      color: #64748b;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .drop-slot.is-empty.role-who   { border-color: #93c5fd; color: #1e40af; background: #eff6ff; }
+    .drop-slot.is-empty.role-verb  { border-color: #86efac; color: #166534; background: #f0fdf4; }
+    .drop-slot.is-empty.role-what  { border-color: #c4b5fd; color: #5b21b6; background: #f5f3ff; }
+    .drop-slot.is-empty.role-place { border-color: #fdba74; color: #9a3412; background: #fff7ed; }
+    .drop-slot.is-empty.role-time  { border-color: #f9a8d4; color: #9d174d; background: #fdf2f8; }
+
+    .drop-slot.is-drag-over {
+      transform: scale(1.05);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.35);
+      border-color: var(--primary) !important;
+      background: #dbeafe !important;
+    }
+
+    /* ドラッグ＆ドロップ可能な単語ブロック */
+    .word-block {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 13px 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border-strong);
+      border-bottom: 3px solid #94a3b8;
+      background: var(--surface);
+      color: #0f172a;
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 800;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+      transition: transform 0.12s ease, border-color 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .word-block:hover:not(.is-locked):not(.is-used) {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+      border-bottom-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+      box-shadow: 0 5px 12px rgba(37, 99, 235, 0.16);
+    }
+
+    .word-block.in-slot {
+      border-color: var(--primary);
+      border-bottom-color: #1d4ed8;
+      background: #ffffff;
+      padding: 6px 11px 6px 9px;
+    }
+
+    .word-block.is-dragging-source {
+      opacity: 0.3;
+    }
+
+    .word-block.is-used {
+      opacity: 0.24;
+      cursor: default;
+      box-shadow: none;
+      border-style: dashed;
+      border-bottom-width: 1.5px;
+      background: #f1f5f9;
+      color: #94a3b8;
+    }
+
+    .word-block.is-locked {
+      cursor: default;
+    }
+
+    .block-grip {
+      font-size: 0.85rem;
+      line-height: 1;
+      color: #94a3b8;
+      letter-spacing: -1px;
+    }
+
+    .block-body {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+    }
+
+    .slot-role-tag {
+      font-size: 0.64rem;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      line-height: 1.2;
+    }
+
+    .drag-ghost {
+      position: fixed;
+      z-index: 9999;
+      pointer-events: none;
+      cursor: grabbing;
+      transform: scale(1.06) rotate(-1deg);
+      box-shadow: 0 14px 28px rgba(15, 23, 42, 0.24);
+      border-color: var(--primary);
+      border-bottom-color: #1d4ed8;
+      background: #ffffff;
+      color: #0f172a;
+      opacity: 0.96;
+    }
+
+    .tray-punct {
+      font-size: 1.45rem;
+      font-weight: 900;
+      color: #0f172a;
+      margin-left: 2px;
+      user-select: none;
+    }
+
+    /* 語句ブロック一覧 */
+    .bank-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .word-bank {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: var(--surface-subtle);
+      border: 2px solid var(--border);
+      min-height: 72px;
+      transition: border-color 0.14s ease, background-color 0.14s ease;
+    }
+
+    .word-bank.is-drop-return {
+      border-style: dashed;
+      border-color: #f59e0b;
+      background: #fffbeb;
+    }
+
+    /* 操作ボタン群 */
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .action-left,
+    .action-right {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn {
+      appearance: none;
+      font-family: inherit;
+      font-weight: 700;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background-color 0.14s, border-color 0.14s, transform 0.1s;
+    }
+
+    .btn-ghost {
+      padding: 8px 13px;
+      font-size: 0.85rem;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--surface-subtle);
+    }
+
+    .btn-hint {
+      padding: 8px 13px;
+      font-size: 0.84rem;
+      border: 1px dashed #d97706;
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    .btn-primary {
+      padding: 10px 20px;
+      font-size: 0.95rem;
+      border: none;
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.24);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-check {
+      padding: 10px 22px;
+      font-size: 0.96rem;
+      border: none;
+      background: var(--emerald);
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(15, 118, 110, 0.25);
+    }
+
+    .btn-check:hover:not(:disabled) {
+      background: #115e59;
+    }
+
+    .hint-box {
+      display: none;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      color: #78350f;
+    }
+
+    .hint-box.visible {
+      display: block;
+    }
+
+    /* フィードバックパネル */
+    .feedback-panel {
+      display: none;
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      border: 1px solid transparent;
+    }
+
+    .feedback-panel.visible {
+      display: block;
+    }
+
+    .feedback-panel.correct {
+      background: var(--correct-soft);
+      border-color: #86efac;
+    }
+
+    .feedback-panel.wrong {
+      background: var(--wrong-soft);
+      border-color: #fca5a5;
+    }
+
+    .feedback-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .feedback-title {
+      margin: 0;
+      font-size: 1.04rem;
+      font-weight: 800;
+    }
+
+    .feedback-panel.correct .feedback-title { color: var(--correct); }
+    .feedback-panel.wrong .feedback-title { color: var(--wrong); }
+
+    .correct-sentence-box {
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(15, 23, 42, 0.1);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .correct-sentence-text {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .roles-breakdown {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .role-chip {
+      display: inline-flex;
+      flex-direction: column;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      border-radius: 8px;
+      padding: 4px 8px;
+    }
+
+    .role-label {
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .role-word {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .feedback-exp {
+      margin: 0;
+      font-size: 0.88rem;
+      color: #1e293b;
+    }
+
+    .kbd-tip {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    /* 完了画面 */
+    .complete-panel {
+      display: none;
+      text-align: center;
+      padding: 26px 16px;
+    }
+
+    .complete-panel.visible {
+      display: block;
+    }
+
+    .complete-panel h2 {
+      margin: 0 0 8px;
+      font-size: 1.38rem;
+    }
+
+    .complete-panel p {
+      margin: 0 0 18px;
+      color: var(--text-muted);
+    }
+
+    .complete-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 640px) {
+      .quiz-card { padding: 16px 14px; }
+      .prompt-jp { font-size: 1.08rem; }
+      .word-block { font-size: 0.9rem; padding: 7px 10px 7px 8px; }
+      .drop-slot { min-width: 58px; min-height: 42px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ヘッダー -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">🧩</div>
+        <div>
+          <h1 class="brand-title">一般動詞 英語並べ替えトレーニング</h1>
+          <p class="brand-sub">Level 1（SVO 1語）→ Level 2（構成要素）→ Level 3（1単語ずつ）→ Level 4（疑問文・否定文）</p>
+        </div>
+      </div>
+      <div class="header-links">
+        <a href="./index.html" class="nav-pill">← 一般動詞メニュー</a>
+        <a href="../index.html" class="nav-pill">← 英語トップ</a>
+        <a href="../../index.html" class="nav-pill">← トップポータルに戻る</a>
+      </div>
+    </header>
+
+    <!-- コントロールバー -->
+    <section class="control-bar" aria-label="レベルと出題数設定">
+      <div class="level-tabs" role="tablist" aria-label="レベル選択">
+        <button type="button" class="level-tab active" data-level="1" role="tab" aria-selected="true">
+          <strong>Level 1：SVO 1単語</strong>
+          <span>基本の3語（S・V・O）</span>
+        </button>
+        <button type="button" class="level-tab" data-level="2" role="tab" aria-selected="false">
+          <strong>Level 2：構成要素ごと</strong>
+          <span>意味のまとまり単位で並べる</span>
+        </button>
+        <button type="button" class="level-tab" data-level="3" role="tab" aria-selected="false">
+          <strong>Level 3：単語ごと</strong>
+          <span>1語ずつボタンで並べる</span>
+        </button>
+        <button type="button" class="level-tab" data-level="4" role="tab" aria-selected="false">
+          <strong>Level 4：疑問文・否定文</strong>
+          <span>Do / Does / Did の語順</span>
+        </button>
+        <button type="button" class="level-tab review-tab" data-level="wrong" role="tab" aria-selected="false" id="tabWrong">
+          <strong>復習 (<span id="wrongCountBadge">0</span>)</strong>
+          <span>間違えた問題だけ再演習</span>
+        </button>
+      </div>
+
+      <div class="control-subrow">
+        <div class="limit-wrap">
+          <label for="selectQuestionLimit" class="limit-label">問題数：</label>
+          <select id="selectQuestionLimit" class="limit-select" aria-label="挑戦する問題数を選択">
+            <option value="10">10問（標準）</option>
+            <option value="5">5問</option>
+            <option value="15">15問</option>
+            <option value="all">全問（制限なし）</option>
+            <option value="custom">自分で決める…</option>
+          </select>
+          <span id="customLimitWrap" class="custom-limit-wrap hidden">
+            <input type="number" id="inputCustomLimit" class="custom-limit-input" min="1" max="72" value="10" aria-label="挑戦する問題数" />
+            <span class="limit-label">問</span>
+            <button type="button" id="btnApplyCustomLimit" class="custom-limit-btn">決定</button>
+          </span>
+        </div>
+
+        <div class="stats-group">
+          <button type="button" id="btnOrderGuide" class="guide-toggle-btn active" aria-pressed="true" title="スロットの語順ガイド表示を切り替え">
+            語順ガイド：表示
+          </button>
+          <span class="stat-item">解答数 <strong id="statSolved">0</strong></span>
+          <span class="stat-item">正答率 <strong id="statAccuracy">-</strong></span>
+          <span class="stat-item stat-streak">連続正解 <strong id="statStreak">0</strong></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- メイン問題カード -->
+    <main class="quiz-card">
+      <div id="completePanel" class="complete-panel">
+        <h2 id="completeTitle">チャレンジ達成！</h2>
+        <p id="completeDesc"></p>
+        <div class="complete-actions">
+          <button type="button" id="btnResetCategory" class="btn btn-primary">もう一度挑戦する</button>
+          <a href="./index.html" class="nav-pill">← 一般動詞メニューへ</a>
+        </div>
+      </div>
+
+      <div id="quizBody">
+        <div class="quiz-meta">
+          <div class="meta-badges">
+            <span id="badgeLevel" class="badge badge-l1">Level 1：SVO 1単語</span>
+            <span id="badgeSubtype" class="badge badge-sub hidden">疑問文</span>
+            <span id="badgeProgress" class="badge badge-sub">第 1 / 10 問</span>
+          </div>
+          <span class="kbd-tip">Backspace：1つ戻す ／ Enter：判定・次へ</span>
+        </div>
+
+        <div class="prompt-box">
+          <div class="prompt-caption">次の日本文に合う英文になるように、下のブロックを上の枠へドラッグ＆ドロップして並べ替えてください</div>
+          <p id="promptJp" class="prompt-jp"></p>
+        </div>
+
+        <!-- 英語の基本語順ガイド -->
+        <div id="orderRuleBar" class="order-rule-bar" aria-label="英語の基本語順">
+          <span class="order-rule-title">英語の基本語順：</span>
+          <span class="role-pill role-who">① だれが</span>
+          <span class="order-arrow">→</span>
+          <span class="role-pill role-verb">② どうする</span>
+          <span class="order-arrow">→</span>
+          <span class="role-pill role-what">③ なにを</span>
+          <span class="order-arrow">→</span>
+          <span class="role-pill role-place">④ 場所</span>
+          <span class="order-arrow">→</span>
+          <span class="role-pill role-time">⑤ 時間</span>
+          <span id="orderRuleNote" class="order-rule-note"></span>
+        </div>
+
+        <!-- 組み立てエリア -->
+        <div class="answer-tray-wrap">
+          <div class="tray-label">
+            <span>組み立てエリア（ブロックをドラッグして並べ替え・入れ替えできます）</span>
+            <span id="slotCounterText">0 / 3</span>
+          </div>
+          <div id="answerTray" class="answer-tray" aria-live="polite"></div>
+        </div>
+
+        <!-- 単語ブロックエリア -->
+        <div class="bank-wrap">
+          <div class="tray-label">
+            <span>単語ブロック（ドラッグして上の枠へドロップ／戻すときはここへドロップ）</span>
+          </div>
+          <div id="wordBank" class="word-bank" role="group" aria-label="並べ替え単語ブロック"></div>
+        </div>
+
+        <!-- ヒント -->
+        <div id="hintBox" class="hint-box"></div>
+
+        <!-- 操作ボタン -->
+        <div class="action-row">
+          <div class="action-left">
+            <button type="button" id="btnUndo" class="btn btn-ghost">↩ 1つ戻す</button>
+            <button type="button" id="btnClear" class="btn btn-ghost">🗑 リセット</button>
+            <button type="button" id="btnHint" class="btn btn-hint">💡 語順ヒント</button>
+          </div>
+          <div class="action-right">
+            <button type="button" id="btnSkip" class="btn btn-ghost">別の問題にする</button>
+            <button type="button" id="btnCheck" class="btn btn-check" disabled>✓ 答え合わせ</button>
+          </div>
+        </div>
+
+        <!-- 解説パネル -->
+        <section id="feedbackPanel" class="feedback-panel" aria-live="polite">
+          <div class="feedback-head">
+            <h3 id="feedbackTitle" class="feedback-title"></h3>
+            <button type="button" id="btnNext" class="btn btn-primary">次の問題へ →</button>
+          </div>
+          <div class="correct-sentence-box">
+            <span id="correctSentenceText" class="correct-sentence-text"></span>
+            <button type="button" id="btnSpeak" class="btn btn-ghost">🔊 英文を聞く</button>
+          </div>
+          <div id="rolesBreakdown" class="roles-breakdown"></div>
+          <p id="feedbackExp" class="feedback-exp"></p>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script src="./reorder-questions.js"></script>
+  <script>
+    (function () {
+      const QUESTIONS = Array.isArray(window.GENERAL_VERB_REORDER_QUESTIONS)
+        ? window.GENERAL_VERB_REORDER_QUESTIONS
+        : [];
+      const STORAGE_KEY = "general_verb_reorder_state_v1";
+
+      const LEVEL_META = {
+        1: { label: "Level 1：SVO 1単語", badgeClass: "badge-l1" },
+        2: { label: "Level 2：構成要素ごと", badgeClass: "badge-l2" },
+        3: { label: "Level 3：単語ごと", badgeClass: "badge-l3" },
+        4: { label: "Level 4：疑問文・否定文", badgeClass: "badge-l4" }
+      };
+
+      const state = {
+        levelFilter: "1",       // "1" | "2" | "3" | "4" | "wrong"
+        questionLimitMode: "10", // "5" | "10" | "15" | "all" | "custom"
+        questionLimit: 10,
+        showOrderGuide: true,
+        sessionAnswered: 0,
+        sessionCorrect: 0,
+        sessionAskedIds: [],
+        seenIds: [],
+        wrongIds: [],
+        stats: { solved: 0, correct: 0, streak: 0 },
+        currentQuestion: null,
+        bankItems: [],          // [{ id, text, used }]
+        slots: [],              // 各解答位置に入る bankIdx (未配置は null)
+        isAnswered: false
+      };
+
+      // ドラッグ中の状態管理
+      let dragState = null;
+
+      const el = {
+        levelTabs: Array.from(document.querySelectorAll(".level-tab")),
+        wrongCountBadge: document.getElementById("wrongCountBadge"),
+        selectQuestionLimit: document.getElementById("selectQuestionLimit"),
+        customLimitWrap: document.getElementById("customLimitWrap"),
+        inputCustomLimit: document.getElementById("inputCustomLimit"),
+        btnApplyCustomLimit: document.getElementById("btnApplyCustomLimit"),
+        statSolved: document.getElementById("statSolved"),
+        statAccuracy: document.getElementById("statAccuracy"),
+        statStreak: document.getElementById("statStreak"),
+        btnOrderGuide: document.getElementById("btnOrderGuide"),
+        orderRuleNote: document.getElementById("orderRuleNote"),
+        completePanel: document.getElementById("completePanel"),
+        completeTitle: document.getElementById("completeTitle"),
+        completeDesc: document.getElementById("completeDesc"),
+        btnResetCategory: document.getElementById("btnResetCategory"),
+        quizBody: document.getElementById("quizBody"),
+        badgeLevel: document.getElementById("badgeLevel"),
+        badgeSubtype: document.getElementById("badgeSubtype"),
+        badgeProgress: document.getElementById("badgeProgress"),
+        promptJp: document.getElementById("promptJp"),
+        slotCounterText: document.getElementById("slotCounterText"),
+        answerTray: document.getElementById("answerTray"),
+        wordBank: document.getElementById("wordBank"),
+        hintBox: document.getElementById("hintBox"),
+        btnUndo: document.getElementById("btnUndo"),
+        btnClear: document.getElementById("btnClear"),
+        btnHint: document.getElementById("btnHint"),
+        btnSkip: document.getElementById("btnSkip"),
+        btnCheck: document.getElementById("btnCheck"),
+        feedbackPanel: document.getElementById("feedbackPanel"),
+        feedbackTitle: document.getElementById("feedbackTitle"),
+        btnNext: document.getElementById("btnNext"),
+        correctSentenceText: document.getElementById("correctSentenceText"),
+        btnSpeak: document.getElementById("btnSpeak"),
+        rolesBreakdown: document.getElementById("rolesBreakdown"),
+        feedbackExp: document.getElementById("feedbackExp")
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const p = JSON.parse(raw);
+          if (Array.isArray(p.seenIds)) state.seenIds = p.seenIds;
+          if (Array.isArray(p.wrongIds)) state.wrongIds = p.wrongIds;
+          if (typeof p.levelFilter === "string" && ["1", "2", "3", "4", "wrong"].includes(p.levelFilter)) {
+            state.levelFilter = p.levelFilter;
+          }
+          if (typeof p.questionLimitMode === "string") state.questionLimitMode = p.questionLimitMode;
+          if (typeof p.showOrderGuide === "boolean") state.showOrderGuide = p.showOrderGuide;
+          if (typeof p.questionLimit === "number" && p.questionLimit >= 1) {
+            state.questionLimit = Math.min(72, Math.floor(p.questionLimit));
+          } else if (p.questionLimit === null) {
+            state.questionLimit = null;
+          }
+          if (p.stats) {
+            state.stats.solved = Number(p.stats.solved) || 0;
+            state.stats.correct = Number(p.stats.correct) || 0;
+            state.stats.streak = Number(p.stats.streak) || 0;
+          }
+        } catch (_) {}
+      }
+
+      function applyQueryParams() {
+        const params = new URLSearchParams(window.location.search);
+        const lv = params.get("level");
+        if (lv && ["1", "2", "3", "4"].includes(lv)) {
+          state.levelFilter = lv;
+        }
+        const cnt = params.get("count");
+        if (cnt === "all") {
+          state.questionLimitMode = "all";
+          state.questionLimit = null;
+        } else if (cnt && !Number.isNaN(Number(cnt)) && Number(cnt) >= 1) {
+          const safe = Math.min(72, Math.floor(Number(cnt)));
+          state.questionLimit = safe;
+          state.questionLimitMode = ["5", "10", "15"].includes(String(safe)) ? String(safe) : "custom";
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            seenIds: state.seenIds,
+            wrongIds: state.wrongIds,
+            levelFilter: state.levelFilter,
+            questionLimitMode: state.questionLimitMode,
+            questionLimit: state.questionLimit,
+            showOrderGuide: state.showOrderGuide,
+            stats: state.stats
+          }));
+        } catch (_) {}
+      }
+
+      function shuffleArray(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      // 並べ替えボタンは、正解の語順とまったく同じ並びにならないようシャッフルする
+      function shuffleDistinct(tokens) {
+        const indexed = tokens.map((text, idx) => ({ id: idx, text, used: false }));
+        if (indexed.length <= 1) return indexed;
+        for (let attempt = 0; attempt < 12; attempt++) {
+          const mixed = shuffleArray(indexed);
+          const sameOrder = mixed.every((item, idx) => item.text === tokens[idx]);
+          if (!sameOrder) return mixed;
+        }
+        return indexed.slice().reverse();
+      }
+
+      // 役割文字列から「だれが・どうする・なにを・場所・時間」の分類と短縮ラベルを返す
+      function classifyRole(roleStr) {
+        const s = String(roleStr || "");
+        if (s.includes("S") || s.includes("主語") || s.includes("だれが")) {
+          return { cls: "role-who", short: "だれが" };
+        }
+        if (s.includes("V") || s.includes("動詞") || s.includes("どうする") || s.includes("助動詞")) {
+          return { cls: "role-verb", short: s.includes("助動詞") ? "助動詞" : "どうする" };
+        }
+        if (s.includes("O") || s.includes("目的語") || s.includes("なにを")) {
+          return { cls: "role-what", short: "なにを" };
+        }
+        if (s.includes("場所") || s.includes("どこ")) {
+          return { cls: "role-place", short: "場所" };
+        }
+        if (s.includes("時間") || s.includes("時") || s.includes("いつ") || s.includes("頻度")) {
+          return { cls: "role-time", short: s.includes("頻度") ? "頻度" : "時間" };
+        }
+        if (s.includes("疑問詞")) return { cls: "role-who", short: "疑問詞" };
+        if (s.includes("否定")) return { cls: "role-verb", short: "否定" };
+        return { cls: "role-other", short: s.replace(/（.*?）|\(.*?\)/g, "") || "修飾" };
+      }
+
+      function applyOrderGuidePref() {
+        el.btnOrderGuide.classList.toggle("active", state.showOrderGuide);
+        el.btnOrderGuide.setAttribute("aria-pressed", String(state.showOrderGuide));
+        el.btnOrderGuide.textContent = state.showOrderGuide ? "語順ガイド：表示" : "語順ガイド：非表示";
+      }
+
+      function syncLevelTabsUi() {
+        el.levelTabs.forEach((tab) => {
+          const sel = tab.dataset.level === state.levelFilter;
+          tab.classList.toggle("active", sel);
+          tab.setAttribute("aria-selected", String(sel));
+        });
+      }
+
+      function syncQuestionLimitUi() {
+        el.selectQuestionLimit.value = state.questionLimitMode;
+        el.customLimitWrap.classList.toggle("hidden", state.questionLimitMode !== "custom");
+        if (state.questionLimit !== null) {
+          el.inputCustomLimit.value = String(state.questionLimit);
+        }
+      }
+
+      function resetSessionProgress() {
+        state.sessionAnswered = 0;
+        state.sessionCorrect = 0;
+        state.sessionAskedIds = [];
+      }
+
+      function updateStatsUi() {
+        el.statSolved.textContent = String(state.stats.solved);
+        el.statAccuracy.textContent = state.stats.solved > 0
+          ? Math.round((state.stats.correct / state.stats.solved) * 100) + "%"
+          : "-";
+        el.statStreak.textContent = String(state.stats.streak);
+        el.wrongCountBadge.textContent = String(state.wrongIds.length);
+      }
+
+      function getFilteredPool() {
+        if (state.levelFilter === "wrong") {
+          return QUESTIONS.filter((q) => state.wrongIds.includes(q.id));
+        }
+        const lvNum = Number(state.levelFilter);
+        return QUESTIONS.filter((q) => q.level === lvNum);
+      }
+
+      function pickNextQuestion(excludeId) {
+        const pool = getFilteredPool();
+        if (pool.length === 0) return { question: null, remainingCount: 0, totalCount: 0 };
+
+        if (state.levelFilter === "wrong") {
+          let candidates = pool.filter((q) => q.id !== excludeId);
+          if (candidates.length === 0) candidates = pool;
+          return {
+            question: candidates[Math.floor(Math.random() * candidates.length)],
+            remainingCount: pool.length,
+            totalCount: pool.length
+          };
+        }
+
+        let unseen = pool.filter((q) => !state.seenIds.includes(q.id) && !state.sessionAskedIds.includes(q.id) && q.id !== excludeId);
+        if (unseen.length === 0) unseen = pool.filter((q) => !state.seenIds.includes(q.id) && q.id !== excludeId);
+        if (unseen.length === 0) unseen = pool.filter((q) => !state.seenIds.includes(q.id));
+
+        if (unseen.length === 0 && state.questionLimit !== null) {
+          let sessionUnused = pool.filter((q) => !state.sessionAskedIds.includes(q.id) && q.id !== excludeId);
+          if (sessionUnused.length === 0) {
+            state.sessionAskedIds = excludeId ? [excludeId] : [];
+            sessionUnused = pool.filter((q) => q.id !== excludeId);
+            if (sessionUnused.length === 0) sessionUnused = pool;
+          }
+          return {
+            question: sessionUnused[Math.floor(Math.random() * sessionUnused.length)],
+            remainingCount: pool.length,
+            totalCount: pool.length
+          };
+        }
+
+        if (unseen.length === 0) return { question: null, remainingCount: 0, totalCount: pool.length };
+        return {
+          question: unseen[Math.floor(Math.random() * unseen.length)],
+          remainingCount: unseen.length,
+          totalCount: pool.length
+        };
+      }
+
+      function cleanupDrag() {
+        if (!dragState) return;
+        if (dragState.ghostEl && dragState.ghostEl.parentNode) {
+          dragState.ghostEl.parentNode.removeChild(dragState.ghostEl);
+        }
+        if (dragState.originEl) {
+          dragState.originEl.classList.remove("is-dragging-source");
+        }
+        clearDropHighlights();
+        window.removeEventListener("pointermove", onPointerMove);
+        window.removeEventListener("pointerup", onPointerUp);
+        window.removeEventListener("pointercancel", onPointerCancel);
+        dragState = null;
+      }
+
+      function clearDropHighlights() {
+        el.answerTray.querySelectorAll(".drop-slot.is-drag-over").forEach((node) => {
+          node.classList.remove("is-drag-over");
+        });
+        el.wordBank.classList.remove("is-drop-return");
+      }
+
+      function createBlockElement({ text, roleInfo, showRoleTag, inSlot, isUsed, isLocked }) {
+        const block = document.createElement("div");
+        block.className = "word-block"
+          + (inSlot ? " in-slot" : "")
+          + (isUsed ? " is-used" : "")
+          + (isLocked ? " is-locked" : "");
+        block.setAttribute("role", "button");
+        block.setAttribute("aria-label", text);
+
+        const grip = document.createElement("span");
+        grip.className = "block-grip";
+        grip.setAttribute("aria-hidden", "true");
+        grip.textContent = "⋮⋮";
+        block.appendChild(grip);
+
+        const body = document.createElement("span");
+        body.className = "block-body";
+
+        if (showRoleTag && roleInfo) {
+          const roleTag = document.createElement("span");
+          roleTag.className = "slot-role-tag " + roleInfo.cls;
+          roleTag.textContent = roleInfo.short;
+          body.appendChild(roleTag);
+        }
+
+        const wordSpan = document.createElement("span");
+        wordSpan.textContent = text;
+        body.appendChild(wordSpan);
+        block.appendChild(body);
+
+        return block;
+      }
+
+      // バンク・スロット間、またはスロットどうしの配置/入れ替えを実行
+      function placeOrSwapBlock(sourceType, bankIdx, fromSlot, targetSlot) {
+        if (targetSlot < 0 || targetSlot >= state.slots.length) return;
+
+        if (sourceType === "bank") {
+          const prevIdx = state.slots[targetSlot];
+          if (prevIdx !== null && state.bankItems[prevIdx]) {
+            state.bankItems[prevIdx].used = false;
+          }
+          state.bankItems[bankIdx].used = true;
+          state.slots[targetSlot] = bankIdx;
+        } else if (sourceType === "slot") {
+          if (fromSlot === targetSlot) return;
+          const targetIdx = state.slots[targetSlot];
+          state.slots[targetSlot] = bankIdx;
+          state.slots[fromSlot] = targetIdx;
+        }
+        renderBuilderArea();
+      }
+
+      function removeBlockFromSlot(slotIndex) {
+        const bankIdx = state.slots[slotIndex];
+        if (bankIdx === null || bankIdx === undefined) return;
+        if (state.bankItems[bankIdx]) {
+          state.bankItems[bankIdx].used = false;
+        }
+        state.slots[slotIndex] = null;
+        renderBuilderArea();
+      }
+
+      function startPointerDrag(e, sourceType, bankIdx, fromSlot, originEl) {
+        if (state.isAnswered) return;
+        if (e.pointerType === "mouse" && e.button !== 0) return;
+        if (sourceType === "bank" && state.bankItems[bankIdx]?.used) return;
+
+        e.preventDefault();
+        cleanupDrag();
+
+        const rect = originEl.getBoundingClientRect();
+        dragState = {
+          pointerId: e.pointerId,
+          sourceType,
+          bankIdx,
+          fromSlot,
+          originEl,
+          ghostEl: null,
+          startX: e.clientX,
+          startY: e.clientY,
+          offsetX: e.clientX - rect.left,
+          offsetY: e.clientY - rect.top,
+          width: rect.width,
+          moved: false
+        };
+
+        window.addEventListener("pointermove", onPointerMove);
+        window.addEventListener("pointerup", onPointerUp);
+        window.addEventListener("pointercancel", onPointerCancel);
+      }
+
+      function onPointerMove(e) {
+        if (!dragState || e.pointerId !== dragState.pointerId) return;
+        const dx = e.clientX - dragState.startX;
+        const dy = e.clientY - dragState.startY;
+
+        if (!dragState.moved) {
+          if (Math.hypot(dx, dy) < 6) return;
+          dragState.moved = true;
+
+          const item = state.bankItems[dragState.bankIdx];
+          const ghost = createBlockElement({
+            text: item.text,
+            roleInfo: null,
+            showRoleTag: false,
+            inSlot: true,
+            isUsed: false,
+            isLocked: false
+          });
+          ghost.classList.add("drag-ghost");
+          ghost.style.minWidth = Math.round(dragState.width) + "px";
+          document.body.appendChild(ghost);
+          dragState.ghostEl = ghost;
+          dragState.originEl.classList.add("is-dragging-source");
+        }
+
+        dragState.ghostEl.style.left = (e.clientX - dragState.offsetX) + "px";
+        dragState.ghostEl.style.top = (e.clientY - dragState.offsetY) + "px";
+
+        clearDropHighlights();
+        const hit = document.elementFromPoint(e.clientX, e.clientY);
+        if (!hit) return;
+
+        const slotEl = hit.closest(".drop-slot");
+        if (slotEl) {
+          slotEl.classList.add("is-drag-over");
+          return;
+        }
+        if (dragState.sourceType === "slot" && hit.closest("#wordBank")) {
+          el.wordBank.classList.add("is-drop-return");
+        }
+      }
+
+      function onPointerUp(e) {
+        if (!dragState || e.pointerId !== dragState.pointerId) return;
+        const currentDrag = dragState;
+
+        if (!currentDrag.moved) {
+          // ドラッグせずタップ/クリックしたときも直感的に配置・解除できる
+          cleanupDrag();
+          if (currentDrag.sourceType === "bank") {
+            const firstEmpty = state.slots.indexOf(null);
+            if (firstEmpty !== -1) {
+              placeOrSwapBlock("bank", currentDrag.bankIdx, -1, firstEmpty);
+            }
+          } else {
+            removeBlockFromSlot(currentDrag.fromSlot);
+          }
+          return;
+        }
+
+        const hit = document.elementFromPoint(e.clientX, e.clientY);
+        cleanupDrag();
+        if (!hit) return;
+
+        const slotEl = hit.closest(".drop-slot");
+        if (slotEl) {
+          const targetSlot = Number(slotEl.dataset.slotIndex);
+          placeOrSwapBlock(currentDrag.sourceType, currentDrag.bankIdx, currentDrag.fromSlot, targetSlot);
+          return;
+        }
+
+        if (currentDrag.sourceType === "bank" && hit.closest("#answerTray")) {
+          const firstEmpty = state.slots.indexOf(null);
+          if (firstEmpty !== -1) {
+            placeOrSwapBlock("bank", currentDrag.bankIdx, -1, firstEmpty);
+          }
+          return;
+        }
+
+        if (currentDrag.sourceType === "slot" && hit.closest("#wordBank")) {
+          removeBlockFromSlot(currentDrag.fromSlot);
+        }
+      }
+
+      function onPointerCancel(e) {
+        if (!dragState || e.pointerId !== dragState.pointerId) return;
+        cleanupDrag();
+      }
+
+      function renderBuilderArea() {
+        const q = state.currentQuestion;
+        if (!q) return;
+
+        const total = q.tokens.length;
+        const filled = state.slots.filter((v) => v !== null).length;
+        el.slotCounterText.textContent = filled + " / " + total;
+
+        el.answerTray.innerHTML = "";
+        el.answerTray.classList.toggle("is-ready", !state.isAnswered && filled === total);
+
+        for (let pos = 0; pos < total; pos++) {
+          const roleText = (q.roles && q.roles[pos]) ? q.roles[pos] : "";
+          const roleInfo = classifyRole(roleText);
+          const showSlotRole = state.showOrderGuide && (q.level === 1 || q.level === 2);
+          const bankIdx = state.slots[pos];
+
+          const slotWrap = document.createElement("div");
+          slotWrap.dataset.slotIndex = String(pos);
+
+          if (bankIdx !== null && state.bankItems[bankIdx]) {
+            const item = state.bankItems[bankIdx];
+            slotWrap.className = "drop-slot is-filled";
+            const block = createBlockElement({
+              text: item.text,
+              roleInfo,
+              showRoleTag: showSlotRole || state.isAnswered,
+              inSlot: true,
+              isUsed: false,
+              isLocked: state.isAnswered
+            });
+            block.title = state.isAnswered ? "" : "ドラッグで移動・入れ替え（クリックで戻す）";
+            if (!state.isAnswered) {
+              block.addEventListener("pointerdown", (e) => {
+                startPointerDrag(e, "slot", bankIdx, pos, block);
+              });
+            }
+            slotWrap.appendChild(block);
+          } else {
+            slotWrap.className = "drop-slot is-empty" + (showSlotRole ? " " + roleInfo.cls : "");
+            slotWrap.textContent = showSlotRole ? `${pos + 1}. ${roleInfo.short}` : String(pos + 1);
+          }
+
+          el.answerTray.appendChild(slotWrap);
+        }
+
+        const punct = document.createElement("span");
+        punct.className = "tray-punct";
+        punct.textContent = q.punctuation || ".";
+        el.answerTray.appendChild(punct);
+
+        // 単語ブロック一覧
+        el.wordBank.innerHTML = "";
+        state.bankItems.forEach((item, idx) => {
+          const block = createBlockElement({
+            text: item.text,
+            roleInfo: null,
+            showRoleTag: false,
+            inSlot: false,
+            isUsed: item.used,
+            isLocked: item.used || state.isAnswered
+          });
+          block.title = item.used || state.isAnswered ? "" : "上の枠へドラッグ＆ドロップ";
+          if (!item.used && !state.isAnswered) {
+            block.addEventListener("pointerdown", (e) => {
+              startPointerDrag(e, "bank", idx, -1, block);
+            });
+          }
+          el.wordBank.appendChild(block);
+        });
+
+        el.btnUndo.disabled = state.isAnswered || filled === 0;
+        el.btnClear.disabled = state.isAnswered || filled === 0;
+        el.btnCheck.disabled = state.isAnswered || filled !== total;
+      }
+
+      function renderQuestion(q, meta) {
+        cleanupDrag();
+        state.currentQuestion = q;
+        state.isAnswered = false;
+        state.slots = q.tokens.map(() => null);
+        state.bankItems = shuffleDistinct(q.tokens);
+
+        el.completePanel.classList.remove("visible");
+        el.quizBody.style.display = "block";
+        el.btnSkip.style.display = "";
+        el.btnNext.textContent = "次の問題へ →";
+        el.answerTray.className = "answer-tray";
+        el.feedbackPanel.className = "feedback-panel";
+        el.hintBox.classList.remove("visible");
+        el.btnHint.style.display = "inline-flex";
+
+        if (q.id && !state.sessionAskedIds.includes(q.id)) {
+          state.sessionAskedIds.push(q.id);
+        }
+
+        const lvMeta = LEVEL_META[q.level] || LEVEL_META[1];
+        el.badgeLevel.className = "badge " + lvMeta.badgeClass;
+        el.badgeLevel.textContent = lvMeta.label;
+
+        if (q.subtype === "question") {
+          el.badgeSubtype.textContent = "疑問文";
+          el.badgeSubtype.classList.remove("hidden");
+        } else if (q.subtype === "negative") {
+          el.badgeSubtype.textContent = "否定文";
+          el.badgeSubtype.classList.remove("hidden");
+        } else {
+          el.badgeSubtype.classList.add("hidden");
+        }
+
+        if (state.questionLimit !== null) {
+          const currentNo = Math.min(state.sessionAnswered + 1, state.questionLimit);
+          el.badgeProgress.textContent = "第 " + currentNo + " / " + state.questionLimit + " 問（正解 " + state.sessionCorrect + "）";
+        } else {
+          el.badgeProgress.textContent = state.levelFilter === "wrong"
+            ? "復習対象 " + meta.totalCount + " 問"
+            : "未出題 残り " + meta.remainingCount + " / " + meta.totalCount + " 問";
+        }
+
+        el.promptJp.textContent = q.jp;
+        el.hintBox.textContent = q.hint;
+        el.orderRuleNote.textContent = q.level === 4
+          ? "※疑問文は文頭に Do/Does/Did、否定文は動詞の前に don't/doesn't/didn't"
+          : "※この順番をいつも意識しよう";
+
+        renderBuilderArea();
+      }
+
+      function formatFullSentence(q) {
+        return q.tokens.join(" ") + (q.punctuation || ".");
+      }
+
+      function speakSentence(text) {
+        if (!("speechSynthesis" in window)) return;
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = "en-US";
+        utter.rate = 0.92;
+        window.speechSynthesis.speak(utter);
+      }
+
+      function checkAnswer() {
+        const q = state.currentQuestion;
+        if (!q || state.isAnswered || state.slots.some((v) => v === null)) return;
+        cleanupDrag();
+        state.isAnswered = true;
+        el.btnHint.style.display = "none";
+
+        const userTokens = state.slots.map((idx) => state.bankItems[idx].text);
+        const isCorrect = userTokens.every((t, idx) => t === q.tokens[idx]);
+
+        state.stats.solved += 1;
+        state.sessionAnswered += 1;
+        if (isCorrect) {
+          state.stats.correct += 1;
+          state.stats.streak += 1;
+          state.sessionCorrect += 1;
+        } else {
+          state.stats.streak = 0;
+        }
+
+        if (!state.seenIds.includes(q.id)) state.seenIds.push(q.id);
+        if (isCorrect) {
+          state.wrongIds = state.wrongIds.filter((id) => id !== q.id);
+        } else if (!state.wrongIds.includes(q.id)) {
+          state.wrongIds.push(q.id);
+        }
+
+        saveState();
+        updateStatsUi();
+        renderBuilderArea();
+
+        el.answerTray.classList.add(isCorrect ? "is-correct" : "is-wrong");
+        el.feedbackPanel.className = "feedback-panel visible " + (isCorrect ? "correct" : "wrong");
+        el.feedbackTitle.textContent = isCorrect
+          ? "○ 正解！ 語順がぴったり合っています。"
+          : "× おしい！ 正しい語順を下で確認しましょう。";
+
+        const fullSentence = formatFullSentence(q);
+        el.correctSentenceText.textContent = fullSentence;
+
+        el.rolesBreakdown.innerHTML = "";
+        q.tokens.forEach((tok, idx) => {
+          const roleText = (q.roles && q.roles[idx]) ? q.roles[idx] : ("語句" + (idx + 1));
+          const roleInfo = classifyRole(roleText);
+          const chip = document.createElement("div");
+          chip.className = "role-chip";
+          const roleEl = document.createElement("span");
+          roleEl.className = "role-label " + roleInfo.cls;
+          roleEl.style.padding = "1px 6px";
+          roleEl.style.borderRadius = "6px";
+          roleEl.textContent = roleText;
+          const wordEl = document.createElement("span");
+          wordEl.className = "role-word";
+          wordEl.textContent = tok;
+          chip.appendChild(roleEl);
+          chip.appendChild(wordEl);
+          el.rolesBreakdown.appendChild(chip);
+        });
+
+        el.feedbackExp.textContent = q.explanation;
+
+        if (state.questionLimit !== null) {
+          el.badgeProgress.textContent = "第 " + state.sessionAnswered + " / " + state.questionLimit + " 問（正解 " + state.sessionCorrect + "）";
+          if (state.sessionAnswered >= state.questionLimit) {
+            el.btnNext.textContent = "結果を見る（目標達成！） →";
+            el.btnSkip.style.display = "none";
+          }
+        }
+      }
+
+      function showCompleteScreen(isLimitReached) {
+        el.quizBody.style.display = "none";
+        el.completePanel.classList.add("visible");
+
+        if (isLimitReached && state.questionLimit !== null) {
+          const acc = state.sessionAnswered > 0 ? Math.round((state.sessionCorrect / state.sessionAnswered) * 100) : 0;
+          el.completeTitle.textContent = "🎯 " + state.questionLimit + " 問チャレンジ達成！";
+          el.completeDesc.textContent = "今回の成績：" + state.sessionAnswered + " 問中 " + state.sessionCorrect + " 問正解（正答率 " + acc + "%）でした！";
+          el.btnResetCategory.textContent = "同じ " + state.questionLimit + " 問でもう一度挑戦";
+        } else if (state.levelFilter === "wrong") {
+          el.completeTitle.textContent = "復習する問題はありません！";
+          el.completeDesc.textContent = "間違えた問題をすべて克服したか、まだ間違いがありません。別のレベルへ進みましょう。";
+          el.btnResetCategory.textContent = "Level 1 に戻る";
+        } else {
+          const meta = LEVEL_META[Number(state.levelFilter)] || LEVEL_META[1];
+          el.completeTitle.textContent = "「" + meta.label + "」を全問制覇しました！";
+          el.completeDesc.textContent = "出題履歴をリセットして、シャッフル出題で再練習できます。";
+          el.btnResetCategory.textContent = "このレベルの履歴をリセットして再挑戦";
+        }
+      }
+
+      function loadNextQuestion() {
+        if (state.questionLimit !== null && state.sessionAnswered >= state.questionLimit) {
+          showCompleteScreen(true);
+          return;
+        }
+        const excludeId = state.currentQuestion ? state.currentQuestion.id : null;
+        const result = pickNextQuestion(excludeId);
+        if (!result.question) {
+          showCompleteScreen(false);
+          return;
+        }
+        renderQuestion(result.question, result);
+      }
+
+      function bindEvents() {
+        el.btnOrderGuide.addEventListener("click", () => {
+          state.showOrderGuide = !state.showOrderGuide;
+          applyOrderGuidePref();
+          saveState();
+          renderBuilderArea();
+        });
+
+        el.levelTabs.forEach((tab) => {
+          tab.addEventListener("click", () => {
+            state.levelFilter = tab.dataset.level;
+            syncLevelTabsUi();
+            resetSessionProgress();
+            saveState();
+            loadNextQuestion();
+          });
+        });
+
+        const applyCustomLimit = () => {
+          const parsed = parseInt(el.inputCustomLimit.value, 10);
+          const safe = Number.isNaN(parsed) ? 10 : Math.max(1, Math.min(72, parsed));
+          el.inputCustomLimit.value = String(safe);
+          state.questionLimitMode = "custom";
+          state.questionLimit = safe;
+          resetSessionProgress();
+          syncQuestionLimitUi();
+          saveState();
+          loadNextQuestion();
+        };
+
+        el.selectQuestionLimit.addEventListener("change", (e) => {
+          const val = e.target.value;
+          state.questionLimitMode = val;
+          if (val === "all") {
+            state.questionLimit = null;
+            resetSessionProgress();
+            syncQuestionLimitUi();
+            saveState();
+            loadNextQuestion();
+          } else if (val === "custom") {
+            if (state.questionLimit === null) state.questionLimit = 10;
+            syncQuestionLimitUi();
+            el.inputCustomLimit.focus();
+            el.inputCustomLimit.select();
+          } else {
+            state.questionLimit = Math.max(1, parseInt(val, 10) || 10);
+            resetSessionProgress();
+            syncQuestionLimitUi();
+            saveState();
+            loadNextQuestion();
+          }
+        });
+
+        el.btnApplyCustomLimit.addEventListener("click", applyCustomLimit);
+        el.inputCustomLimit.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            applyCustomLimit();
+          }
+        });
+
+        el.btnUndo.addEventListener("click", () => {
+          if (state.isAnswered) return;
+          for (let i = state.slots.length - 1; i >= 0; i--) {
+            if (state.slots[i] !== null) {
+              removeBlockFromSlot(i);
+              return;
+            }
+          }
+        });
+
+        el.btnClear.addEventListener("click", () => {
+          if (state.isAnswered || state.slots.every((v) => v === null)) return;
+          state.slots = state.slots.map(() => null);
+          state.bankItems.forEach((it) => { it.used = false; });
+          renderBuilderArea();
+        });
+
+        el.btnHint.addEventListener("click", () => el.hintBox.classList.toggle("visible"));
+        el.btnCheck.addEventListener("click", checkAnswer);
+        el.btnNext.addEventListener("click", loadNextQuestion);
+        el.btnSkip.addEventListener("click", loadNextQuestion);
+
+        el.btnSpeak.addEventListener("click", () => {
+          if (state.currentQuestion) {
+            speakSentence(formatFullSentence(state.currentQuestion));
+          }
+        });
+
+        el.btnResetCategory.addEventListener("click", () => {
+          if (state.questionLimit !== null) {
+            resetSessionProgress();
+            loadNextQuestion();
+            return;
+          }
+          if (state.levelFilter === "wrong") {
+            state.levelFilter = "1";
+            syncLevelTabsUi();
+          } else {
+            const poolIds = getFilteredPool().map((q) => q.id);
+            state.seenIds = state.seenIds.filter((id) => !poolIds.includes(id));
+            saveState();
+          }
+          loadNextQuestion();
+        });
+
+        document.addEventListener("keydown", (e) => {
+          if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "SELECT")) return;
+          if (e.key === "Backspace" && !state.isAnswered && state.slots.some((v) => v !== null)) {
+            e.preventDefault();
+            el.btnUndo.click();
+          } else if (e.key === "Enter") {
+            if (!state.isAnswered && !el.btnCheck.disabled) {
+              e.preventDefault();
+              checkAnswer();
+            } else if (state.isAnswered) {
+              e.preventDefault();
+              loadNextQuestion();
+            }
+          }
+        });
+      }
+
+      loadState();
+      applyQueryParams();
+      applyOrderGuidePref();
+      syncLevelTabsUi();
+      syncQuestionLimitUi();
+      updateStatsUi();
+      bindEvents();
+      loadNextQuestion();
+    })();
+  </script>
+</body>
+</html>

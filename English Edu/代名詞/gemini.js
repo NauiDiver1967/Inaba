@@ -58,7 +58,13 @@
       const rawAnswer = typeof item.answer === "string" ? item.answer.trim().toLowerCase() : "";
       const caseType = typeof item.caseType === "string" ? item.caseType.trim() : "";
       const explanation = typeof item.explanation === "string" ? item.explanation.trim() : "";
-      const level = item.level === "standard" ? "standard" : "basic";
+      const rawLevel = typeof item.level === "string" ? item.level.trim() : "";
+      const level =
+        rawLevel === "jhs1" || rawLevel === "jhs23" || rawLevel === "high"
+          ? rawLevel
+          : rawLevel === "standard"
+          ? "jhs23"
+          : "jhs1";
 
       // 空欄がちょうど1つ存在することを確認
       const blankMatches = sentence.match(/___/g);
@@ -102,11 +108,13 @@
     const allowedWordsList = Array.from(new Set(wordMap.values())).join(", ");
 
     const difficultyInstruction =
-      difficulty === "basic"
-        ? "中学1〜2年レベルの短く分かりやすい日常英文を中心にしてください。"
-        : difficulty === "standard"
-        ? "中学3年〜高校基礎レベルの自然で実用的な日常会話・ビジネス寄りの英文を中心にしてください。"
-        : "中学基礎レベルと高校・日常会話レベルを半分ずつバランスよく混ぜてください。";
+      difficulty === "jhs1"
+        ? "中学1年レベルの短く基本的な単文（現在形中心、難しい接続詞や複文は使わない）を中心にしてください。"
+        : difficulty === "jhs23"
+        ? "中学2〜3年レベルのやや長めの日常英文（過去形・未来表現・接続詞・不定詞・動名詞などを含む）を中心にしてください。"
+        : difficulty === "high"
+        ? "高校レベルの自然で高度な英文（仮定法・分詞構文・倒置・形式目的語・アカデミックやビジネス寄りの語彙など）を中心にしてください。"
+        : "中学1年レベル・中学2〜3年レベル・高校レベルをバランスよく混ぜてください。";
 
     const caseInstruction = includeReflexive
       ? "主格(subject)・所有格(possessive)・目的格(object)・所有代名詞(possessivePronoun)・再帰代名詞(reflexive)から偏りなく出題してください。"
@@ -151,7 +159,7 @@
               },
               level: {
                 type: "STRING",
-                enum: ["basic", "standard"]
+                enum: ["jhs1", "jhs23", "high"]
               },
               explanation: { type: "STRING" }
             },

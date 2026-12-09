@@ -521,6 +521,94 @@
       border: 2px solid rgba(255, 255, 255, 0.45);
       user-select: none;
       line-height: 1;
+      transition: transform 0.22s ease, background 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    /* 引き算→足し算変換時の強調スタイル */
+    .op-badge.is-converted {
+      background: linear-gradient(145deg, #38bdf8, #0284c7);
+      border-color: #e0f2fe;
+      box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.35), 0 4px 12px rgba(0, 0, 0, 0.28);
+      animation: popSwap 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .playing-card.is-converted {
+      box-shadow: 0 0 0 3px #38bdf8, 0 10px 24px rgba(0, 0, 0, 0.35);
+      animation: flipSwap 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .signed-num.is-converted {
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.7), 0 4px 12px rgba(0, 0, 0, 0.22);
+      animation: popSwap 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .card-swap-badge {
+      position: absolute;
+      top: -9px;
+      right: -6px;
+      background: #0284c7;
+      color: #ffffff;
+      font-size: 0.65rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1.5px solid #e0f2fe;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+      z-index: 2;
+      white-space: nowrap;
+    }
+
+    @keyframes flipSwap {
+      0% { transform: rotateY(90deg) scale(0.92); }
+      100% { transform: rotateY(0deg) scale(1); }
+    }
+
+    @keyframes popSwap {
+      0% { transform: scale(0.78); }
+      65% { transform: scale(1.12); }
+      100% { transform: scale(1); }
+    }
+
+    .stage-convert-bar {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-top: 18px;
+      min-height: 38px;
+    }
+
+    .stage-convert-bar.hidden {
+      display: none;
+    }
+
+    .convert-sub-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 18px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(255, 255, 255, 0.55);
+      background: rgba(255, 255, 255, 0.94);
+      color: #0f4c3a;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+      transition: transform 0.14s ease, background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+    }
+
+    .convert-sub-btn:hover {
+      transform: translateY(-1px);
+      background: #ffffff;
+      border-color: #7dd3fc;
+    }
+
+    .convert-sub-btn.is-active {
+      background: #0284c7;
+      color: #ffffff;
+      border-color: #bae6fd;
     }
 
     .eq-symbol {
@@ -1108,6 +1196,13 @@
 
         <!-- 上段にトランプ、下段に符号付き数字と四則記号を揃えて配置 -->
         <div class="expression-grid cards-3" id="expressionGrid"></div>
+
+        <!-- 引き算を含む問題でのみ表示する変換ボタン -->
+        <div class="stage-convert-bar hidden" id="convertSubBar">
+          <button type="button" class="convert-sub-btn" id="convertSubBtn" aria-pressed="false">
+            ⇄ 引き算を足し算に変換（－ → ＋）
+          </button>
+        </div>
       </section>
 
       <!-- 4択回答エリア -->
@@ -1154,6 +1249,14 @@
         { id: 'diamond', symbol: '♦', name: 'ダイヤ', isPositive: false }
       ];
 
+      // 符号反転時のスート対応表（黒⇔赤で図柄を切り替える）
+      const FLIP_SUIT_MAP = {
+        spade: 'heart',
+        heart: 'spade',
+        club: 'diamond',
+        diamond: 'club'
+      };
+
       const OP_SYMBOL = {
         '+': '＋',
         '-': '－',
@@ -1179,6 +1282,7 @@
         correctCount: 0,
         streak: 0,
         answered: false,
+        isSubConverted: false,
         currentProblem: null,
         history: []
       };
@@ -1204,6 +1308,8 @@
         stageModeTag: document.getElementById('stageModeTag'),
         stageHint: document.getElementById('stageHint'),
         expressionGrid: document.getElementById('expressionGrid'),
+        convertSubBar: document.getElementById('convertSubBar'),
+        convertSubBtn: document.getElementById('convertSubBtn'),
         choicesGrid: document.getElementById('choicesGrid'),
         feedbackBox: document.getElementById('feedbackBox'),
         feedbackVerdict: document.getElementById('feedbackVerdict'),
@@ -1698,19 +1804,57 @@
       }
 
       // ===== 描画処理 =====
-      function createPlayingCardElement(card, delayIndex) {
+      function flipCardSuit(card) {
+        const nextSuitId = FLIP_SUIT_MAP[card.suit.id];
+        const nextSuit = SUITS.find(s => s.id === nextSuitId) || card.suit;
+        return {
+          suit: nextSuit,
+          rank: card.rank,
+          label: card.label,
+          value: -card.value
+        };
+      }
+
+      // 引き算→足し算変換状態に応じた表示用のカード配列・演算子配列を生成する
+      function buildDisplayStageData(problem, isConverted) {
+        const cards = problem.cards.slice();
+        const ops = problem.ops.slice();
+        const convertedCardFlags = cards.map(() => false);
+        const convertedOpFlags = ops.map(() => false);
+
+        if (isConverted) {
+          for (let i = 0; i < ops.length; i++) {
+            if (ops[i] === '-') {
+              ops[i] = '+';
+              convertedOpFlags[i] = true;
+              cards[i + 1] = flipCardSuit(cards[i + 1]);
+              convertedCardFlags[i + 1] = true;
+            }
+          }
+        }
+
+        return { cards, ops, convertedCardFlags, convertedOpFlags };
+      }
+
+      function createPlayingCardElement(card, delayIndex, isConverted, skipDealAnim) {
         const isFace = card.rank >= 11;
         const div = document.createElement('div');
-        div.className = `playing-card ${card.suit.isPositive ? 'pos' : 'neg'}${isFace ? ' face-card' : ''}`;
-        div.style.animationDelay = `${delayIndex * 60}ms`;
+        div.className = `playing-card ${card.suit.isPositive ? 'pos' : 'neg'}${isFace ? ' face-card' : ''}${isConverted ? ' is-converted' : ''}`;
+        if (skipDealAnim && !isConverted) {
+          div.style.animation = 'none';
+        } else if (!isConverted) {
+          div.style.animationDelay = `${delayIndex * 60}ms`;
+        }
         div.setAttribute(
           'aria-label',
           `${card.suit.name}の${card.label}（${formatSigned(card.value)}）`
         );
 
         const faceBadge = isFace ? `<span class="face-crown">${card.label}=${card.rank}</span>` : '';
+        const swapBadge = isConverted ? '<span class="card-swap-badge">符号反転</span>' : '';
 
         div.innerHTML = `
+          ${swapBadge}
           <div class="card-corner top-left">
             <span class="corner-rank">${card.label}</span>
             <span class="corner-suit">${card.suit.symbol}</span>
@@ -1727,30 +1871,39 @@
         return div;
       }
 
-      function renderProblem(problem) {
-        state.currentProblem = problem;
-        state.answered = false;
+      function updateConvertButtonUI(problem) {
+        const hasSub = problem.ops.includes('-');
+        el.convertSubBar.classList.toggle('hidden', !hasSub);
+        el.convertSubBtn.classList.toggle('is-active', state.isSubConverted);
+        el.convertSubBtn.setAttribute('aria-pressed', String(state.isSubConverted));
+        el.convertSubBtn.textContent = state.isSubConverted
+          ? '↩ 元の引き算に戻す（＋ → －）'
+          : '⇄ 引き算を足し算に変換（－ → ＋）';
+      }
 
-        // ステージ上部のタグ表示
-        const countLabel = `${problem.cards.length}枚`;
-        const opsLabels = Array.from(state.selectedOps).map(op => OP_SYMBOL[op]).join(' ');
-        el.stageModeTag.textContent = `${countLabel} ・ 出題範囲：${opsLabels}`;
-
-        if (problem.cards.length === 3 && !isMulDiv(problem.ops[0]) && isMulDiv(problem.ops[1])) {
+      function renderExpressionStage(problem, skipDealAnim = false) {
+        const hasSub = problem.ops.includes('-');
+        if (state.isSubConverted && hasSub) {
+          el.stageHint.textContent = '変換済み：「－」を「＋」にして、後ろのカードの図柄（符号）を反転しました';
+        } else if (problem.cards.length === 3 && !isMulDiv(problem.ops[0]) && isMulDiv(problem.ops[1])) {
           el.stageHint.textContent = 'ヒント：×・÷ が後ろにあるよ！計算の順番に注意';
+        } else if (hasSub) {
+          el.stageHint.textContent = 'ヒント：引き算は下のボタンで足し算に変換できるよ';
         } else {
           el.stageHint.textContent = '黒（♠♣）＝＋、赤（♥♦）＝－';
         }
 
+        const view = buildDisplayStageData(problem, state.isSubConverted);
+
         // トランプ（上段）と 符号付き数字＋四則記号（下段）を同じグリッドで整列表示
         const grid = el.expressionGrid;
         grid.innerHTML = '';
-        grid.className = `expression-grid cards-${problem.cards.length}`;
+        grid.className = `expression-grid cards-${view.cards.length}`;
 
         // --- 上段：トランプカード ---
-        problem.cards.forEach((card, idx) => {
-          grid.appendChild(createPlayingCardElement(card, idx));
-          if (idx < problem.cards.length - 1) {
+        view.cards.forEach((card, idx) => {
+          grid.appendChild(createPlayingCardElement(card, idx, view.convertedCardFlags[idx], skipDealAnim));
+          if (idx < view.cards.length - 1) {
             const spacer = document.createElement('div');
             spacer.className = 'grid-spacer';
             grid.appendChild(spacer);
@@ -1765,17 +1918,22 @@
         grid.appendChild(spacerAns);
 
         // --- 下段：プラス・マイナスの数字 と 間の四則記号 ---
-        problem.cards.forEach((card, idx) => {
+        view.cards.forEach((card, idx) => {
+          const isCardConverted = view.convertedCardFlags[idx];
           const numEl = document.createElement('div');
-          numEl.className = `signed-num ${card.suit.isPositive ? 'pos' : 'neg'}`;
+          numEl.className = `signed-num ${card.suit.isPositive ? 'pos' : 'neg'}${isCardConverted ? ' is-converted' : ''}`;
+          if (skipDealAnim && !isCardConverted) {
+            numEl.style.animation = 'none';
+          }
           numEl.textContent = formatParen(card.value);
           grid.appendChild(numEl);
 
-          if (idx < problem.ops.length) {
+          if (idx < view.ops.length) {
+            const isOpConverted = view.convertedOpFlags[idx];
             const opEl = document.createElement('div');
-            opEl.className = 'op-badge';
-            opEl.textContent = OP_SYMBOL[problem.ops[idx]];
-            opEl.setAttribute('aria-label', OP_NAME[problem.ops[idx]]);
+            opEl.className = `op-badge${isOpConverted ? ' is-converted' : ''}`;
+            opEl.textContent = OP_SYMBOL[view.ops[idx]];
+            opEl.setAttribute('aria-label', OP_NAME[view.ops[idx]]);
             grid.appendChild(opEl);
           }
         });
@@ -1788,8 +1946,28 @@
         const slotEl = document.createElement('div');
         slotEl.className = 'answer-slot';
         slotEl.id = 'answerSlot';
-        slotEl.textContent = '？';
+        if (state.answered) {
+          slotEl.textContent = formatSigned(problem.answer);
+          slotEl.classList.add('revealed');
+        } else {
+          slotEl.textContent = '？';
+        }
         grid.appendChild(slotEl);
+
+        updateConvertButtonUI(problem);
+      }
+
+      function renderProblem(problem) {
+        state.currentProblem = problem;
+        state.answered = false;
+        state.isSubConverted = false;
+
+        // ステージ上部のタグ表示
+        const countLabel = `${problem.cards.length}枚`;
+        const opsLabels = Array.from(state.selectedOps).map(op => OP_SYMBOL[op]).join(' ');
+        el.stageModeTag.textContent = `${countLabel} ・ 出題範囲：${opsLabels}`;
+
+        renderExpressionStage(problem, false);
 
         // --- 4択ボタン ---
         el.choicesGrid.innerHTML = '';
@@ -2045,6 +2223,13 @@
         state.quizMode = btn.dataset.mode;
         el.modeSelector.querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('active', b === btn));
         resetSession(true);
+      });
+
+      // 引き算を足し算に変換（トグル）
+      el.convertSubBtn.addEventListener('click', () => {
+        if (!state.currentProblem || !state.currentProblem.ops.includes('-')) return;
+        state.isSubConverted = !state.isSubConverted;
+        renderExpressionStage(state.currentProblem, true);
       });
 
       // 別の問題にする

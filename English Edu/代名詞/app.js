@@ -10,12 +10,32 @@
     apiKey: "",
     model: "gemini-3.8-flash",
     customModel: "",
-    difficulty: "mixed", // "mixed" | "basic" | "standard"
+    difficulty: "mixed", // "mixed" | "jhs1" | "jhs23" | "high"
     strictCase: "word", // "word" | "strict"
     includeReflexive: false,
     autoSaveAiQuestions: true,
     showPronounLabels: true
   };
+
+  // 旧レベル値（basic/standard）を新レベル値（jhs1/jhs23/high）へ変換する互換ヘルパー
+  function normalizeDifficulty(val) {
+    if (val === "basic") return "jhs1";
+    if (val === "standard") return "jhs23";
+    if (val === "jhs1" || val === "jhs23" || val === "high" || val === "mixed") return val;
+    return "mixed";
+  }
+
+  function normalizeQuestionLevel(val) {
+    if (val === "basic") return "jhs1";
+    if (val === "standard") return "jhs23";
+    if (val === "jhs1" || val === "jhs23" || val === "high") return val;
+    return "jhs1";
+  }
+
+  function getLevelLabel(level) {
+    const norm = normalizeQuestionLevel(level);
+    return (window.PRONOUN_LEVEL_LABELS && window.PRONOUN_LEVEL_LABELS[norm]) || "中学1年";
+  }
 
   // アプリケーション状態
   const state = {
@@ -117,7 +137,11 @@
     try {
       const saved = localStorage.getItem(SETTINGS_KEY);
       if (!saved) return { ...DEFAULT_SETTINGS };
-      return { ...DEFAULT_SETTINGS, ...JSON.parse(saved) };
+      const parsed = JSON.parse(saved);
+      if (parsed && parsed.difficulty) {
+        parsed.difficulty = normalizeDifficulty(parsed.difficulty);
+      }
+      return { ...DEFAULT_SETTINGS, ...parsed };
     } catch (_) {
       return { ...DEFAULT_SETTINGS };
     }
@@ -125,7 +149,9 @@
 
   // 設定の保存
   function saveSettings(newSettings) {
-    state.settings = { ...DEFAULT_SETTINGS, ...newSettings };
+    const merged = { ...DEFAULT_SETTINGS, ...newSettings };
+    merged.difficulty = normalizeDifficulty(merged.difficulty);
+    state.settings = merged;
     try {
       localStorage.setItem(SETTINGS_KEY, JSON.stringify(state.settings));
     } catch (_) {
@@ -203,7 +229,7 @@
         translation: q.translation.trim(),
         answer: q.answer.trim(),
         caseType: q.caseType,
-        level: q.level === "standard" ? "standard" : "basic",
+        level: normalizeQuestionLevel(q.level),
         explanation: typeof q.explanation === "string" ? q.explanation.trim() : "",
         savedAt: new Date().toISOString()
       });
@@ -228,9 +254,10 @@
       return true;
     });
 
+    const diff = normalizeDifficulty(difficulty);
     let primaryPool = basePool;
-    if (difficulty === "basic" || difficulty === "standard") {
-      primaryPool = basePool.filter((q) => q.level === difficulty);
+    if (diff === "jhs1" || diff === "jhs23" || diff === "high") {
+      primaryPool = basePool.filter((q) => normalizeQuestionLevel(q.level) === diff);
     }
 
     const picked = shuffleArray(primaryPool).slice(0, count);
@@ -301,7 +328,7 @@
     const sourceRadio = el.startView.querySelector(`input[name="startSourceMode"][value="${s.sourceMode}"]`);
     if (sourceRadio) sourceRadio.checked = true;
 
-    const diffRadio = el.startView.querySelector(`input[name="startDifficulty"][value="${s.difficulty}"]`);
+    const diffRadio = el.startView.querySelector(`input[name="startDifficulty"][value="${normalizeDifficulty(s.difficulty)}"]`);
     if (diffRadio) diffRadio.checked = true;
 
     el.startApiKeyInput.value = s.apiKey || "";
@@ -445,7 +472,7 @@
     updateHeaderAndBoardMeta();
     updateProgressUI();
 
-    el.questionLevelBadge.textContent = q.level === "standard" ? "標準" : "基礎";
+    el.questionLevelBadge.textContent = getLevelLabel(q.level);
     el.questionSourceBadge.textContent =
       q.source === "gemini"
         ? "AI生成問題"
@@ -792,7 +819,7 @@
     el.apiKeyInput.value = s.apiKey || "";
     el.modelSelect.value = s.model || "gemini-3.8-flash";
     el.customModelInput.value = s.customModel || "";
-    el.difficultySelect.value = s.difficulty || "mixed";
+    el.difficultySelect.value = normalizeDifficulty(s.difficulty);
     el.strictCaseSelect.value = s.strictCase || "word";
     el.showLabelsCheck.checked = s.showPronounLabels !== false;
     el.includeReflexiveCheck.checked = Boolean(s.includeReflexive);
@@ -1017,8 +1044,8 @@
     }
 
     const difficulty = params.get("difficulty");
-    if (difficulty === "mixed" || difficulty === "basic" || difficulty === "standard") {
-      nextSettings.difficulty = difficulty;
+    if (["mixed", "jhs1", "jhs23", "high", "basic", "standard"].includes(difficulty)) {
+      nextSettings.difficulty = normalizeDifficulty(difficulty);
       updated = true;
     }
 

@@ -51,6 +51,20 @@
               </p>
             </div>
           </label>
+
+          <label class="unit-card">
+            <input type="radio" name="studyUnit" value="generalVerb" />
+            <div class="unit-card-body">
+              <div class="unit-card-head">
+                <span class="unit-icon">🧩</span>
+                <strong>一般動詞</strong>
+                <span class="unit-tag">並べ替え・3単現・時制（全272問）</span>
+              </div>
+              <p class="unit-desc">
+                英語の並べ替え（L1〜4）、3人称単数現在形（L1〜5）、現在・過去・未来の時制（L1〜5）をステップ順に学習できます。
+              </p>
+            </div>
+          </label>
         </div>
       </section>
 
@@ -65,7 +79,7 @@
               <input type="radio" name="pronounSource" value="local" checked />
               <div>
                 <strong>内蔵問題（APIキー不要）</strong>
-                <small id="pronounLocalSummary">収録49問（＋AI保存分）から10問出題</small>
+                <small id="pronounLocalSummary">収録70問（＋AI保存分）から10問出題</small>
               </div>
             </label>
             <label class="option-card">
@@ -97,26 +111,33 @@
 
         <div class="sub-group">
           <span class="sub-label">難易度</span>
-          <div class="choice-row choice-row-3">
+          <div class="choice-row choice-row-4">
             <label class="option-card">
               <input type="radio" name="pronounDifficulty" value="mixed" checked />
               <div>
                 <strong>バランスよく</strong>
-                <small>基礎〜標準を混合</small>
+                <small>中1〜高校を混合</small>
               </div>
             </label>
             <label class="option-card">
-              <input type="radio" name="pronounDifficulty" value="basic" />
+              <input type="radio" name="pronounDifficulty" value="jhs1" />
               <div>
-                <strong>中学基礎</strong>
-                <small>短く基本的な文</small>
+                <strong>中学1年</strong>
+                <small>基本の短い単文</small>
               </div>
             </label>
             <label class="option-card">
-              <input type="radio" name="pronounDifficulty" value="standard" />
+              <input type="radio" name="pronounDifficulty" value="jhs23" />
               <div>
-                <strong>高校・日常会話</strong>
-                <small>やや長め・応用</small>
+                <strong>中学2・3年</strong>
+                <small>複文・助動詞・再帰</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="pronounDifficulty" value="high" />
+              <div>
+                <strong>高校レベル</strong>
+                <small>仮定法・分詞構文など</small>
               </div>
             </label>
           </div>
@@ -261,6 +282,188 @@
         </div>
       </section>
 
+      <!-- 2C. 一般動詞の設定パネル -->
+      <section id="generalVerbOptionsPanel" class="panel hidden">
+        <h2 class="panel-title">2. 一般動詞の学習メニュー・レベルを選ぶ</h2>
+
+        <div class="sub-group">
+          <span class="sub-label">学習メニュー（単元を選ぶ）</span>
+          <div class="choice-row choice-row-3">
+            <label class="option-card">
+              <input type="radio" name="gvStep" value="reorder" checked />
+              <div>
+                <strong>STEP 1：英語の並べ替え</strong>
+                <small>Level 1〜4（SVO〜疑問文・否定文）72問収録</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="gvStep" value="thirdPerson" />
+              <div>
+                <strong>STEP 2：三人称単数現在形</strong>
+                <small>Level 1〜5（人称分け〜疑問・否定）100問収録</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="gvStep" value="tense" />
+              <div>
+                <strong>STEP 3：現在・過去・未来</strong>
+                <small>Level 1〜5（時の合図〜疑問・否定）100問収録</small>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="sub-group" id="gvReorderLevelGroup">
+          <span class="sub-label">STEP 1：並べ替えのレベル</span>
+          <div class="choice-row choice-row-4">
+            <label class="option-card">
+              <input type="radio" name="gvReorderLevel" value="1" checked />
+              <div>
+                <strong>Level 1：SVO 1単語</strong>
+                <small>基本の3語（S・V・O）</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="gvReorderLevel" value="2" />
+              <div>
+                <strong>Level 2：構成要素ごと</strong>
+                <small>意味のまとまり単位で並べる</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="gvReorderLevel" value="3" />
+              <div>
+                <strong>Level 3：単語ごと</strong>
+                <small>1語ずつブロックで並べる</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="gvReorderLevel" value="4" />
+              <div>
+                <strong>Level 4：疑問文・否定文</strong>
+                <small>Do / Does / Did の語順</small>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="sub-group hidden" id="gvThirdLevelGroup">
+          <span class="sub-label">STEP 2：三人称単数現在形のレベル</span>
+          <div class="choice-row choice-row-4">
+            <label class="option-card">
+              <input type="radio" name="gvThirdLevel" value="1" checked />
+              <div>
+                <strong>Level 1：人称分け</strong>
+                <small>1人称・2人称・3人称</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="gvThirdLevel" value="2" />
+              <div>
+                <strong>Level 2：代名詞変換</strong>
+                <small>he / she / it / they に直す</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="gvThirdLevel" value="3" />
+              <div>
+                <strong>Level 3：sをつける？</strong>
+                <small>主語と時制を見て○×判定</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="gvThirdLevel" value="4" />
+              <div>
+                <strong>Level 4：動詞の変身</strong>
+                <small>-s / -es / -ies / has 穴埋め</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="gvThirdLevel" value="5" />
+              <div>
+                <strong>Level 5：疑問文・否定文</strong>
+                <small>does/doesn't の s吸い取り</small>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="sub-group hidden" id="gvTenseLevelGroup">
+          <span class="sub-label">STEP 3：動詞の時制（現在・過去・未来）のレベル</span>
+          <div class="choice-row choice-row-4">
+            <label class="option-card">
+              <input type="radio" name="gvTenseLevel" value="1" checked />
+              <div>
+                <strong>Level 1：時の合図分け</strong>
+                <small>過去・現在・未来を見抜く</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="gvTenseLevel" value="2" />
+              <div>
+                <strong>Level 2：規則過去・will</strong>
+                <small>-ed / -d / -ied / will</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="gvTenseLevel" value="3" />
+              <div>
+                <strong>Level 3：不規則動詞</strong>
+                <small>went / saw / bought など</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="gvTenseLevel" value="4" />
+              <div>
+                <strong>Level 4：未来・3単現総合</strong>
+                <small>be going to / 時制ミックス</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="gvTenseLevel" value="5" />
+              <div>
+                <strong>Level 5：疑問文・否定文</strong>
+                <small>Did / Does / Will と原形</small>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="sub-group">
+          <span class="sub-label">1回の出題数</span>
+          <div class="choice-row choice-row-4">
+            <label class="option-card">
+              <input type="radio" name="gvCount" value="10" checked />
+              <div>
+                <strong>10問（標準）</strong>
+                <small>バランスよく演習</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="gvCount" value="5" />
+              <div>
+                <strong>5問</strong>
+                <small>サクッと短時間練習</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="gvCount" value="15" />
+              <div>
+                <strong>15問</strong>
+                <small>しっかり集中演習</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="gvCount" value="all" />
+              <div>
+                <strong>全問（制限なし）</strong>
+                <small>収録問題をすべて練習</small>
+              </div>
+            </label>
+          </div>
+        </div>
+      </section>
+
       <!-- デバイス保存中のAPIキー通知バー -->
       <div id="deviceKeyBanner" class="device-key-banner hidden">
         <span id="deviceKeyBannerText"></span>
@@ -279,6 +482,8 @@
           <a href="./代名詞/index.html">代名詞フォルダ</a>
           <span>／</span>
           <a href="./Be動詞/index.html">Be動詞フォルダ</a>
+          <span>／</span>
+          <a href="./一般動詞/index.html">一般動詞フォルダ</a>
         </div>
       </div>
     </main>

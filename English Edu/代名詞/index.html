@@ -92,21 +92,28 @@
                 <input type="radio" name="startDifficulty" value="mixed" />
                 <div>
                   <strong>バランスよく</strong>
-                  <small>基礎〜標準</small>
+                  <small>中1〜高校を混合</small>
                 </div>
               </label>
               <label class="start-diff-card">
-                <input type="radio" name="startDifficulty" value="basic" />
+                <input type="radio" name="startDifficulty" value="jhs1" />
                 <div>
-                  <strong>中学基礎</strong>
-                  <small>短く基本的な文</small>
+                  <strong>中学1年</strong>
+                  <small>基本の短い単文</small>
                 </div>
               </label>
               <label class="start-diff-card">
-                <input type="radio" name="startDifficulty" value="standard" />
+                <input type="radio" name="startDifficulty" value="jhs23" />
                 <div>
-                  <strong>高校・日常会話</strong>
-                  <small>やや長め・応用</small>
+                  <strong>中学2・3年</strong>
+                  <small>複文・助動詞・再帰</small>
+                </div>
+              </label>
+              <label class="start-diff-card">
+                <input type="radio" name="startDifficulty" value="high" />
+                <div>
+                  <strong>高校レベル</strong>
+                  <small>仮定法・分詞構文など</small>
                 </div>
               </label>
             </div>
@@ -310,9 +317,10 @@
           <div class="form-group">
             <label for="difficultySelect" class="form-label">問題レベル</label>
             <select id="difficultySelect" class="form-select">
-              <option value="mixed">バランスよく出題（基礎〜標準）</option>
-              <option value="basic">中学基礎レベル（短く基本的な文）</option>
-              <option value="standard">高校・日常会話レベル</option>
+              <option value="mixed">バランスよく出題（中1〜高校）</option>
+              <option value="jhs1">中学1年レベル（基本の短い文）</option>
+              <option value="jhs23">中学2・3年レベル（複文・助動詞・再帰）</option>
+              <option value="high">高校レベル（仮定法・分詞構文・応用）</option>
             </select>
           </div>
 
@@ -343,7 +351,7 @@
         <div class="pool-manage-box">
           <div class="pool-manage-header">
             <strong>内蔵問題プール管理</strong>
-            <span id="poolCountText" class="pool-count-text">元の問題 49問 ＋ AI追加 0問</span>
+            <span id="poolCountText" class="pool-count-text">元の問題 70問 ＋ AI追加 0問</span>
           </div>
           <p class="form-help">
             AI出題モードで生成した問題はブラウザ内に保存され、内蔵問題モードでも出題されます。
