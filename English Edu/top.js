@@ -168,7 +168,12 @@
 
   // 前回選択した単元と各単元の設定をUIへ反映
   function restoreSelections() {
-    const lastUnit = localStorage.getItem(TOP_UNIT_KEY);
+    let lastUnit = null;
+    try {
+      lastUnit = localStorage.getItem(TOP_UNIT_KEY);
+    } catch (_) {
+      lastUnit = null;
+    }
     if (
       lastUnit === "pronoun" ||
       lastUnit === "beVerb" ||
