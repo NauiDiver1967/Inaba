@@ -5,6 +5,7 @@
   const PRONOUN_AI_BANK_KEY = "pronoun_trainer_ai_bank_v1";
   const BE_SETTINGS_KEY = "be_verb_step1_settings_v1";
   const GV_SETTINGS_KEY = "english_edu_gv_top_settings_v1";
+  const PP_SETTINGS_KEY = "english_edu_pp_top_settings_v1";
   const SHARED_KEY_STORAGE = "english_edu_shared_api_key_v1";
   const TOP_UNIT_KEY = "english_edu_last_unit_v1";
 
@@ -18,6 +19,7 @@
     pronounOptionsPanel: document.getElementById("pronounOptionsPanel"),
     beVerbOptionsPanel: document.getElementById("beVerbOptionsPanel"),
     generalVerbOptionsPanel: document.getElementById("generalVerbOptionsPanel"),
+    presentPerfectOptionsPanel: document.getElementById("presentPerfectOptionsPanel"),
     pronounLocalSummary: document.getElementById("pronounLocalSummary"),
     topGeminiBox: document.getElementById("topGeminiBox"),
     topApiKeyInput: document.getElementById("topApiKeyInput"),
@@ -167,7 +169,12 @@
   // 前回選択した単元と各単元の設定をUIへ反映
   function restoreSelections() {
     const lastUnit = localStorage.getItem(TOP_UNIT_KEY);
-    if (lastUnit === "pronoun" || lastUnit === "beVerb" || lastUnit === "generalVerb") {
+    if (
+      lastUnit === "pronoun" ||
+      lastUnit === "beVerb" ||
+      lastUnit === "generalVerb" ||
+      lastUnit === "presentPerfect"
+    ) {
       const unitRadio = document.querySelector(`input[name="studyUnit"][value="${lastUnit}"]`);
       if (unitRadio) unitRadio.checked = true;
     }
@@ -259,6 +266,20 @@
     const gvCountRadio = document.querySelector(`input[name="gvCount"][value="${gvCnt}"]`);
     if (gvCountRadio) gvCountRadio.checked = true;
 
+    // 現在完了形の復元
+    const ppSettings = readJson(PP_SETTINGS_KEY, {});
+    const ppLv = ["1", "2", "3", "4", "5"].includes(String(ppSettings.level))
+      ? String(ppSettings.level)
+      : "1";
+    const ppLevelRadio = document.querySelector(`input[name="ppLevel"][value="${ppLv}"]`);
+    if (ppLevelRadio) ppLevelRadio.checked = true;
+
+    const ppCnt = ["5", "10", "15", "all"].includes(String(ppSettings.count))
+      ? String(ppSettings.count)
+      : "10";
+    const ppCountRadio = document.querySelector(`input[name="ppCount"][value="${ppCnt}"]`);
+    if (ppCountRadio) ppCountRadio.checked = true;
+
     syncPanels();
     syncApiKeyStatus("normal");
   }
@@ -269,6 +290,7 @@
     el.pronounOptionsPanel.classList.toggle("hidden", unit !== "pronoun");
     el.beVerbOptionsPanel.classList.toggle("hidden", unit !== "beVerb");
     el.generalVerbOptionsPanel.classList.toggle("hidden", unit !== "generalVerb");
+    el.presentPerfectOptionsPanel.classList.toggle("hidden", unit !== "presentPerfect");
 
     const pSource = document.querySelector('input[name="pronounSource"]:checked')?.value || "local";
     el.topGeminiBox.classList.toggle("hidden", pSource !== "gemini");
@@ -295,6 +317,8 @@
     const gvThirdLv = document.querySelector('input[name="gvThirdLevel"]:checked')?.value || "1";
     const gvTenseLv = document.querySelector('input[name="gvTenseLevel"]:checked')?.value || "1";
 
+    const ppLv = document.querySelector('input[name="ppLevel"]:checked')?.value || "1";
+
     if (unit === "pronoun") {
       el.launchBtn.textContent = "▶ 代名詞トレーニングをスタート";
     } else if (unit === "generalVerb") {
@@ -304,6 +328,8 @@
           : gvStep === "tense"
           ? `▶ 一般動詞（時制 Level ${gvTenseLv}）をスタート`
           : `▶ 一般動詞（並べ替え Level ${gvReorderLv}）をスタート`;
+    } else if (unit === "presentPerfect") {
+      el.launchBtn.textContent = `▶ 現在完了形 Level ${ppLv} をスタート`;
     } else {
       el.launchBtn.textContent = `▶ Be動詞 Level ${bLevel} をスタート`;
     }
@@ -387,6 +413,21 @@
       return;
     }
 
+    if (unit === "presentPerfect") {
+      const ppLevel = document.querySelector('input[name="ppLevel"]:checked')?.value || "1";
+      const ppCount = document.querySelector('input[name="ppCount"]:checked')?.value || "10";
+      writeJson(PP_SETTINGS_KEY, {
+        level: ppLevel,
+        count: ppCount
+      });
+      const params = new URLSearchParams({
+        level: ppLevel,
+        count: ppCount
+      });
+      window.location.href = `./現在完了形/index.html?${params.toString()}`;
+      return;
+    }
+
     // Be動詞
     const level = document.querySelector('input[name="beLevel"]:checked')?.value || "1";
     const source = document.querySelector('input[name="beSource"]:checked')?.value || "local";
@@ -430,6 +471,9 @@
       r.addEventListener("change", syncPanels);
     });
     document.querySelectorAll('input[name="gvStep"], input[name="gvReorderLevel"], input[name="gvThirdLevel"], input[name="gvTenseLevel"]').forEach((r) => {
+      r.addEventListener("change", syncPanels);
+    });
+    document.querySelectorAll('input[name="ppLevel"]').forEach((r) => {
       r.addEventListener("change", syncPanels);
     });
 

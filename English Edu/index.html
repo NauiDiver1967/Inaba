@@ -65,6 +65,20 @@
               </p>
             </div>
           </label>
+
+          <label class="unit-card">
+            <input type="radio" name="studyUnit" value="presentPerfect" />
+            <div class="unit-card-body">
+              <div class="unit-card-head">
+                <span class="unit-icon">⏳</span>
+                <strong>現在完了形</strong>
+                <span class="unit-tag">have/has＋過去分詞（全150問）</span>
+              </div>
+              <p class="unit-desc">
+                過去（点）との違いから、不規則p.p.、3用法と合図単語（just/already/yet/ever/for/since）、高校準備まで5段階で習得できます。
+              </p>
+            </div>
+          </label>
         </div>
       </section>
 
@@ -464,6 +478,86 @@
         </div>
       </section>
 
+      <!-- STEP 2D: 現在完了形の詳細設定 -->
+      <section id="presentPerfectOptionsPanel" class="card hidden" aria-label="現在完了形の設定">
+        <h2 class="section-title"><span class="step-badge">2</span> 現在完了形の学習設定</h2>
+
+        <div class="sub-group">
+          <span class="sub-label">学習レベル（5段階ステップアップ）</span>
+          <div class="choice-row choice-row-3">
+            <label class="option-card">
+              <input type="radio" name="ppLevel" value="1" checked />
+              <div>
+                <strong>Level 1：イメージ判定</strong>
+                <small>過去の点 vs 今への線（30問）</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="ppLevel" value="2" />
+              <div>
+                <strong>Level 2：パーツ作り</strong>
+                <small>have/has＋不規則p.p.（30問）</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="ppLevel" value="3" />
+              <div>
+                <strong>Level 3：3用法と合図語</strong>
+                <small>just/already/yet/for/since（30問）</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="ppLevel" value="4" />
+              <div>
+                <strong>Level 4：疑問否定と語順</strong>
+                <small>挟み込み位置と文末位置（30問）</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="ppLevel" value="5" />
+              <div>
+                <strong>Level 5：総合＆高校準備</strong>
+                <small>過去比較・完了進行形・since節（30問）</small>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="sub-group">
+          <span class="sub-label">1回の出題数</span>
+          <div class="choice-row choice-row-4">
+            <label class="option-card">
+              <input type="radio" name="ppCount" value="10" checked />
+              <div>
+                <strong>10問（標準）</strong>
+                <small>バランスよく演習</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="ppCount" value="5" />
+              <div>
+                <strong>5問</strong>
+                <small>サクッと短時間練習</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="ppCount" value="15" />
+              <div>
+                <strong>15問</strong>
+                <small>しっかり集中演習</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="ppCount" value="all" />
+              <div>
+                <strong>全問（30問）</strong>
+                <small>収録問題をすべて練習</small>
+              </div>
+            </label>
+          </div>
+        </div>
+      </section>
+
       <!-- デバイス保存中のAPIキー通知バー -->
       <div id="deviceKeyBanner" class="device-key-banner hidden">
         <span id="deviceKeyBannerText"></span>
@@ -484,6 +578,8 @@
           <a href="./Be動詞/index.html">Be動詞フォルダ</a>
           <span>／</span>
           <a href="./一般動詞/index.html">一般動詞フォルダ</a>
+          <span>／</span>
+          <a href="./現在完了形/index.html">現在完了形フォルダ</a>
         </div>
       </div>
     </main>
