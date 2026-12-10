@@ -1,0 +1,1445 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>化学ステップアップ演習（中学基礎〜高校化学基礎・全180問）｜理科トレーニング</title>
+  <style>
+    :root {
+      --bg: #fffaf3;
+      --surface: #ffffff;
+      --surface-subtle: #fff7ed;
+      --border: #fed7aa;
+      --border-strong: #fdba74;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --accent: #c2410c;
+      --accent-hover: #9a3412;
+      --accent-soft: #ffedd5;
+      --accent-border: #fb923c;
+      --indigo: #4f46e5;
+      --indigo-soft: #eef2ff;
+      --indigo-border: #a5b4fc;
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --amber-border: #fcd34d;
+      --correct: #15803d;
+      --correct-soft: #dcfce7;
+      --wrong: #b91c1c;
+      --wrong-soft: #fee2e2;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 9px;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif;
+      background-color: var(--bg);
+      background-image: radial-gradient(rgba(194, 65, 12, 0.07) 1px, transparent 0);
+      background-size: 24px 24px;
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    .app-shell {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 18px 14px 52px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* ===== 分数・化学式の上付き/下付き ===== */
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 3px;
+      line-height: 1.1;
+      font-size: 0.9em;
+    }
+    .frac-top { padding: 0 4px 2px; border-bottom: 1.5px solid currentColor; font-weight: 800; }
+    .frac-bot { padding: 2px 4px 0; font-weight: 800; }
+    sup { font-size: 0.72em; line-height: 0; vertical-align: super; }
+    sub { font-size: 0.72em; line-height: 0; vertical-align: sub; }
+    .emph { color: var(--accent-hover); font-weight: 900; }
+
+    /* ===== ヘッダー ===== */
+    .app-header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+
+    .brand-badge {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #ea580c, #6366f1);
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 1.35rem;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title { margin: 0; font-size: 1.15rem; font-weight: 800; }
+    .brand-sub { margin: 2px 0 0; font-size: 0.79rem; color: var(--text-muted); }
+
+    .header-links { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--accent);
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: background-color 0.14s, border-color 0.14s;
+    }
+
+    .nav-pill:hover { background: var(--accent-soft); border-color: var(--accent); }
+
+    /* ===== コントロールバー ===== */
+    .control-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .level-tabs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 7px;
+    }
+
+    .level-tab {
+      appearance: none;
+      border: 1.5px solid var(--border);
+      background: var(--surface-subtle);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      font-family: inherit;
+    }
+
+    .level-tab strong { display: block; font-size: 0.8rem; color: var(--text); }
+    .level-tab span { display: block; font-size: 0.7rem; color: var(--text-muted); margin-top: 2px; }
+
+    .level-tab:hover { border-color: var(--accent); background: var(--accent-soft); }
+    .level-tab.active { border-color: var(--accent); background: var(--accent); color: #ffffff; }
+    .level-tab.active strong, .level-tab.active span { color: #ffffff; }
+    .level-tab.hs-tab.active { border-color: var(--indigo); background: var(--indigo); }
+    .level-tab.review-tab.active { border-color: #475569; background: #475569; }
+
+    .control-subrow {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .limit-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .limit-select, .limit-input {
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border-strong);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text);
+      background: #ffffff;
+    }
+
+    .limit-input { width: 72px; text-align: center; }
+
+    .score-chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    .chip {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-size: 0.79rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .chip b { color: var(--accent); }
+
+    /* ===== 解説＋シミュレーターパネル ===== */
+    .story-drawer {
+      background: var(--surface);
+      border: 1.5px solid var(--accent-border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .story-summary {
+      list-style: none;
+      padding: 11px 16px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--accent-hover);
+      background: var(--accent-soft);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      user-select: none;
+    }
+
+    .story-summary::-webkit-details-marker { display: none; }
+
+    .story-body {
+      padding: 14px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .story-catch { font-size: 0.98rem; font-weight: 900; color: var(--accent-hover); }
+    .story-text { margin: 0; font-size: 0.87rem; color: var(--text); line-height: 1.7; }
+
+    .flow-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 12px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    .flow-step {
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: #ffffff;
+      border: 1.5px solid var(--accent-border);
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .flow-arrow { font-weight: 900; color: var(--accent); font-size: 0.9rem; }
+
+    .kw-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 7px;
+    }
+
+    .kw-pill {
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      color: #78350f;
+      font-size: 0.79rem;
+      font-weight: 700;
+      line-height: 1.45;
+    }
+
+    /* ===== ビジュアルシミュレーター ===== */
+    .sim-box {
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      background: #fffdfb;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sim-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .sim-title { font-size: 0.88rem; font-weight: 900; color: var(--accent-hover); }
+
+    .sim-mode-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .sim-mode-btn {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .sim-mode-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .sim-content {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 12px;
+      align-items: center;
+    }
+
+    @media (max-width: 720px) {
+      .sim-content { grid-template-columns: 1fr; }
+    }
+
+    .sim-svg-wrap {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 195px;
+    }
+
+    .sim-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sim-btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .sim-choice-btn {
+      padding: 4px 9px;
+      border-radius: 7px;
+      border: 1.5px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .sim-choice-btn.active {
+      background: var(--indigo);
+      border-color: var(--indigo);
+      color: #ffffff;
+    }
+
+    .sim-slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .sim-slider-row input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+
+    .sim-readout {
+      padding: 9px 11px;
+      border-radius: 8px;
+      background: var(--indigo-soft);
+      border: 1px solid var(--indigo-border);
+      color: #1e1b4b;
+      font-size: 0.82rem;
+      font-weight: 800;
+      line-height: 1.55;
+    }
+
+    /* ===== 問題カード ===== */
+    .quiz-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .q-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .q-badges { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+    .badge {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      background: var(--accent-soft);
+      color: var(--accent-hover);
+      border: 1px solid var(--accent-border);
+    }
+
+    .badge.hs { background: var(--indigo-soft); color: #3730a3; border-color: var(--indigo-border); }
+    .badge.rule { background: #f1f5f9; color: #334155; border-color: #cbd5e1; }
+    .q-num { font-size: 0.84rem; font-weight: 800; color: var(--text-muted); }
+
+    .progress-track {
+      height: 7px;
+      background: var(--surface-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #ea580c, #6366f1);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    .q-text {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.68;
+      margin: 0;
+    }
+
+    .q-diagram {
+      background: #fffdfb;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow-x: auto;
+    }
+
+    .choices-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .choice-btn {
+      appearance: none;
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 700;
+      line-height: 1.5;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: transform 0.1s, border-color 0.14s, background-color 0.14s;
+    }
+
+    .choice-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      transform: translateY(-1px);
+    }
+
+    .choice-key {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-strong);
+      display: grid;
+      place-items: center;
+      font-size: 0.8rem;
+      font-weight: 900;
+      color: var(--accent-hover);
+      flex-shrink: 0;
+    }
+
+    .choice-btn.correct {
+      border-color: var(--correct);
+      background: var(--correct-soft);
+      color: #14532d;
+    }
+    .choice-btn.correct .choice-key { background: var(--correct); border-color: var(--correct); color: #ffffff; }
+
+    .choice-btn.wrong {
+      border-color: var(--wrong);
+      background: var(--wrong-soft);
+      color: #7f1d1d;
+    }
+    .choice-btn.wrong .choice-key { background: var(--wrong); border-color: var(--wrong); color: #ffffff; }
+
+    .choice-btn:disabled { cursor: default; }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .btn-secondary {
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-secondary:hover { background: var(--surface-subtle); border-color: var(--accent); }
+
+    .btn-primary {
+      padding: 10px 20px;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: var(--accent);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background-color 0.14s;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+
+    .hint-box {
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      color: #78350f;
+      font-size: 0.86rem;
+      font-weight: 700;
+      display: none;
+    }
+
+    .exp-box {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border);
+      font-size: 0.89rem;
+      line-height: 1.65;
+      display: none;
+    }
+    .exp-box.is-correct { background: var(--correct-soft); border-color: #86efac; color: #14532d; }
+    .exp-box.is-wrong { background: var(--wrong-soft); border-color: #fca5a5; color: #7f1d1d; }
+    .exp-head { font-weight: 900; font-size: 0.96rem; margin-bottom: 4px; }
+
+    /* ===== リザルト ===== */
+    .result-box {
+      text-align: center;
+      padding: 20px 10px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .result-score { font-size: 2.1rem; font-weight: 900; color: var(--accent); }
+    .result-msg { font-size: 0.96rem; font-weight: 700; color: var(--text-muted); max-width: 560px; }
+    .result-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 6px; }
+
+    .empty-box {
+      text-align: center;
+      padding: 28px 14px;
+      color: var(--text-muted);
+      font-weight: 700;
+      display: none;
+    }
+
+    .kbd-hint {
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ヘッダー -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-badge">⚗️</div>
+        <div>
+          <h1 class="brand-title">化学ステップアップ演習（中学基礎〜高校・化学基礎初期）</h1>
+          <p class="brand-sub">物質の性質・化学反応式・イオンと中和から電子配置・mol計算・酸塩基まで（全180問）</p>
+        </div>
+      </div>
+      <nav class="header-links" aria-label="ナビゲーション">
+        <a href="./chemistry-index.html" class="nav-pill">← 化学ポータルへ</a>
+        <a href="./index.html" class="nav-pill">← 理科メニューへ</a>
+        <a href="../index.html" class="nav-pill">🏠 トップポータルへ</a>
+      </nav>
+    </header>
+
+    <!-- コントロールバー -->
+    <section class="control-bar" aria-label="レベルと出題設定">
+      <div class="level-tabs" id="levelTabs">
+        <button type="button" class="level-tab active" data-level="1">
+          <strong>Lv.1 物質・気体・水溶液</strong>
+          <span>中学基礎①（30問）</span>
+        </button>
+        <button type="button" class="level-tab" data-level="2">
+          <strong>Lv.2 化学反応式・質量保存</strong>
+          <span>中学基礎②（30問）</span>
+        </button>
+        <button type="button" class="level-tab" data-level="3">
+          <strong>Lv.3 イオン・酸とアルカリ</strong>
+          <span>高校への橋渡し（30問）</span>
+        </button>
+        <button type="button" class="level-tab hs-tab" data-level="4">
+          <strong>Lv.4 原子構造・周期表・結合</strong>
+          <span>高校・化学基礎①（30問）</span>
+        </button>
+        <button type="button" class="level-tab hs-tab" data-level="5">
+          <strong>Lv.5 物質量(mol)・反応量</strong>
+          <span>高校・化学基礎②（30問）</span>
+        </button>
+        <button type="button" class="level-tab hs-tab" data-level="6">
+          <strong>Lv.6 pH・中和滴定・酸化還元</strong>
+          <span>高校・化学基礎③（30問）</span>
+        </button>
+        <button type="button" class="level-tab review-tab" data-level="wrong">
+          <strong>復習リスト</strong>
+          <span id="wrongTabCount">ミス 0問</span>
+        </button>
+      </div>
+
+      <div class="control-subrow">
+        <div class="limit-wrap">
+          <label for="countSelect">出題数:</label>
+          <select id="countSelect" class="limit-select">
+            <option value="10">10問（サクッと）</option>
+            <option value="20">20問（標準）</option>
+            <option value="all" selected>全問（このレベルすべて）</option>
+            <option value="custom">自分で指定</option>
+          </select>
+          <input type="number" id="customCount" class="limit-input" min="1" max="180" value="15" style="display:none;" aria-label="カスタム問題数" />
+          <button type="button" id="btnRestart" class="btn-secondary">最初から / シャッフル</button>
+        </div>
+
+        <div class="score-chips">
+          <span class="chip">正解: <b id="statCorrect">0</b> / <b id="statAnswered">0</b></span>
+          <span class="chip">連続正解: <b id="statStreak">0</b></span>
+          <span class="chip">クリア済: <b id="statSolvedTotal">0</b> / 180</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ストーリー解説＋シミュレーター -->
+    <details class="story-drawer" id="storyDrawer" open>
+      <summary class="story-summary">
+        <span id="storyTitle">📖 Level 1 のポイント解説＆インタラクティブ実験室</span>
+        <span>クリックで開閉 ▾</span>
+      </summary>
+      <div class="story-body">
+        <div class="story-catch" id="storyCatch"></div>
+        <p class="story-text" id="storyText"></p>
+        <div class="flow-row" id="storyFlow"></div>
+        <div class="kw-grid" id="storyKeywords"></div>
+
+        <div class="sim-box">
+          <div class="sim-head">
+            <span class="sim-title" id="simTitle">🧪 インタラクティブ化学シミュレーター</span>
+            <div class="sim-mode-pills">
+              <button type="button" class="sim-mode-btn" data-sim="atom">⚛️ 原子・電子殻</button>
+              <button type="button" class="sim-mode-btn" data-sim="mol">⚖️ mol(物質量)換算</button>
+              <button type="button" class="sim-mode-btn" data-sim="ph">🧪 pHと指示薬</button>
+            </div>
+          </div>
+          <div class="sim-content">
+            <div class="sim-svg-wrap" id="simSvgWrap"></div>
+            <div class="sim-controls" id="simControls"></div>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <!-- クイズ本体 -->
+    <main class="quiz-card" id="quizCard">
+      <div id="quizBody">
+        <div class="q-meta">
+          <div class="q-badges">
+            <span class="badge" id="qLevelBadge">Level 1</span>
+            <span class="badge rule" id="qTopicBadge">トピック</span>
+            <span class="badge rule" id="qRuleBadge">ルール</span>
+          </div>
+          <span class="q-num" id="qProgressText">1 / 30</span>
+        </div>
+
+        <div class="progress-track" style="margin-top:8px;">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <p class="q-text" id="qText" style="margin-top:14px;"></p>
+
+        <div class="q-diagram" id="qDiagram" style="display:none; margin-top:10px;"></div>
+
+        <div class="choices-list" id="choicesList" style="margin-top:14px;"></div>
+
+        <div class="action-row" style="margin-top:12px;">
+          <button type="button" class="btn-secondary" id="btnHint">💡 ヒントを見る (H)</button>
+          <button type="button" class="btn-primary" id="btnNext" style="display:none;">次の問題へ → (Enter)</button>
+        </div>
+
+        <div class="hint-box" id="hintBox" style="margin-top:10px;"></div>
+        <div class="exp-box" id="expBox" style="margin-top:10px;">
+          <div class="exp-head" id="expHead"></div>
+          <div id="expText"></div>
+        </div>
+      </div>
+
+      <div class="empty-box" id="emptyBox">
+        復習リストにたまっている問題はありません！完璧です🎉<br />
+        上のタブから他のレベルを選んでチャレンジしてみましょう。
+      </div>
+
+      <div class="result-box" id="resultBox">
+        <div class="result-score" id="resultScore">0 / 0</div>
+        <div class="result-msg" id="resultMsg"></div>
+        <div class="result-actions">
+          <button type="button" class="btn-primary" id="btnRetrySet">もう1回同じ条件で挑戦</button>
+          <button type="button" class="btn-secondary" id="btnNextLevel">次のレベルへ進む →</button>
+        </div>
+      </div>
+    </main>
+
+    <div class="kbd-hint">ショートカット：数字キー [1][2][3] で解答 ／ [H] でヒント ／ [Enter] で次の問題</div>
+  </div>
+
+  <script src="./chemistry-questions.js"></script>
+  <script>
+    (() => {
+      const STORAGE_KEY = "science_chemistry_state_v1";
+      const GUIDES = window.CHEM_GUIDES || {};
+      const ALL_QUESTIONS = window.CHEM_QUESTIONS || [];
+
+      const ATOMS = [
+        { symbol: "H",  name: "水素",       num: 1,  ion: "H^{+}（1価の陽イオン）",       bond: "電子を1個出し合って共有結合しやすい" },
+        { symbol: "He", name: "ヘリウム",   num: 2,  ion: "イオンにならない（安定・18族）", bond: "K殻が2個で閉殻。価電子は0個！" },
+        { symbol: "C",  name: "炭素",       num: 6,  ion: "イオンになりにくい（14族）",     bond: "価電子4個。4本の共有結合（CH_{4}など）を作る" },
+        { symbol: "N",  name: "窒素",       num: 7,  ion: "共有結合中心（NH_{3}など）",     bond: "価電子5個。あと3個共有して安定（非共有電子対1組）" },
+        { symbol: "O",  name: "酸素",       num: 8,  ion: "O^{2-}（2価の陰イオン）",        bond: "価電子6個。2個もらうか共有結合2本で安定" },
+        { symbol: "Na", name: "ナトリウム", num: 11, ion: "Na^{+}（1価の陽イオン）",       bond: "M殻の1個を放出しやすいアルカリ金属（イオン結合）" },
+        { symbol: "Mg", name: "マグネシウム", num: 12, ion: "Mg^{2+}（2価の陽イオン）",    bond: "M殻の2個を放出して2価の陽イオンになる" },
+        { symbol: "Cl", name: "塩素",       num: 17, ion: "Cl^{-}（1価の陰イオン）",       bond: "M殻に7個。あと1個受け取って安定（ハロゲン）" },
+        { symbol: "Ar", name: "アルゴン",   num: 18, ion: "イオンにならない（安定・18族）", bond: "M殻に8個入り安定。最外殻8個だが価電子は0個！" }
+      ];
+
+      const MOL_SUBSTANCES = [
+        { key: "H2O", label: "H_{2}O（水）",        molarMass: 18 },
+        { key: "CO2", label: "CO_{2}（二酸化炭素）", molarMass: 44 },
+        { key: "O2",  label: "O_{2}（酸素）",       molarMass: 32 },
+        { key: "NH3", label: "NH_{3}（アンモニア）", molarMass: 17 }
+      ];
+
+      // 状態管理
+      let saved = loadSavedState();
+      let currentLevel = "1";
+      let simMode = "ph";
+      let simAtomSymbol = "Na";
+      let simMolSubKey = "CO2";
+      let simMolVal = 1.0;
+      let simPhVal = 3;
+
+      let quizQueue = [];
+      let quizIdx = 0;
+      let answeredCount = 0;
+      let correctCount = 0;
+      let streak = 0;
+      let hasAnswered = false;
+      let currentChoices = [];
+
+      // DOM参照
+      const levelTabs = document.getElementById("levelTabs");
+      const wrongTabCount = document.getElementById("wrongTabCount");
+      const countSelect = document.getElementById("countSelect");
+      const customCount = document.getElementById("customCount");
+      const btnRestart = document.getElementById("btnRestart");
+      const statCorrect = document.getElementById("statCorrect");
+      const statAnswered = document.getElementById("statAnswered");
+      const statStreak = document.getElementById("statStreak");
+      const statSolvedTotal = document.getElementById("statSolvedTotal");
+
+      const storyTitle = document.getElementById("storyTitle");
+      const storyCatch = document.getElementById("storyCatch");
+      const storyText = document.getElementById("storyText");
+      const storyFlow = document.getElementById("storyFlow");
+      const storyKeywords = document.getElementById("storyKeywords");
+
+      const simTitle = document.getElementById("simTitle");
+      const simSvgWrap = document.getElementById("simSvgWrap");
+      const simControls = document.getElementById("simControls");
+      const simModeBtns = document.querySelectorAll(".sim-mode-btn");
+
+      const quizBody = document.getElementById("quizBody");
+      const emptyBox = document.getElementById("emptyBox");
+      const resultBox = document.getElementById("resultBox");
+      const qLevelBadge = document.getElementById("qLevelBadge");
+      const qTopicBadge = document.getElementById("qTopicBadge");
+      const qRuleBadge = document.getElementById("qRuleBadge");
+      const qProgressText = document.getElementById("qProgressText");
+      const progressFill = document.getElementById("progressFill");
+      const qText = document.getElementById("qText");
+      const qDiagram = document.getElementById("qDiagram");
+      const choicesList = document.getElementById("choicesList");
+      const btnHint = document.getElementById("btnHint");
+      const btnNext = document.getElementById("btnNext");
+      const hintBox = document.getElementById("hintBox");
+      const expBox = document.getElementById("expBox");
+      const expHead = document.getElementById("expHead");
+      const expText = document.getElementById("expText");
+      const resultScore = document.getElementById("resultScore");
+      const resultMsg = document.getElementById("resultMsg");
+      const btnRetrySet = document.getElementById("btnRetrySet");
+      const btnNextLevel = document.getElementById("btnNextLevel");
+
+      function loadSavedState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            return {
+              solvedIds: Array.isArray(parsed.solvedIds) ? parsed.solvedIds : [],
+              wrongIds: Array.isArray(parsed.wrongIds) ? parsed.wrongIds : []
+            };
+          }
+        } catch (e) { /* localStorage不可時はメモリのみ */ }
+        return { solvedIds: [], wrongIds: [] };
+      }
+
+      function persistState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+        } catch (e) { /* ignore */ }
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      // 分数 [[分子|分母]]・下付き _{...}・上付き ^{...} / ^2 / ^3 のHTML変換
+      function formatChemHtml(rawText) {
+        let s = escapeHtml(rawText || "");
+        s = s.replace(/_{([^}]+)}/g, "<sub>$1</sub>");
+        s = s.replace(/\^\{([^}]+)\}/g, "<sup>$1</sup>");
+        s = s.replace(/\^([23])/g, "<sup>$1</sup>");
+        s = s.replace(/\[\[([^|\]]+)\|([^\]]+)\]\]/g, (_, top, bot) => {
+          return `<span class="frac"><span class="frac-top">${top}</span><span class="frac-bot">${bot}</span></span>`;
+        });
+        s = s.replace(/【([^】]+)】/g, '<strong class="emph">【$1】</strong>');
+        return s;
+      }
+
+      function shuffleArray(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      // ===== SVG図解ビルダー =====
+      function buildConcentrationSvg(solute, solvent) {
+        const total = solute + solvent;
+        const pct = Math.round((solute / total) * 1000) / 10;
+        const soluteH = Math.max(18, Math.round((solute / total) * 110));
+        const solventH = 110 - soluteH;
+        return `
+          <svg viewBox="0 0 380 155" width="360" height="148" role="img" aria-label="水溶液の濃度の図">
+            <rect x="24" y="20" width="90" height="114" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="2.5"/>
+            <rect x="26" y="${22 + 110 - solventH - soluteH}" width="86" height="${solventH}" fill="#bae6fd"/>
+            <rect x="26" y="${22 + 110 - soluteH}" width="86" height="${soluteH}" rx="4" fill="#fb923c"/>
+            <text x="69" y="80" text-anchor="middle" font-size="11" font-weight="800" fill="#0c4a6e">水 ${solvent}g</text>
+            <text x="69" y="${22 + 110 - soluteH / 2 + 4}" text-anchor="middle" font-size="11" font-weight="900" fill="#7c2d12">溶質 ${solute}g</text>
+            <text x="145" y="46" font-size="13" font-weight="900" fill="#9a3412">水溶液全体 ＝ ${solute} ＋ ${solvent} ＝ ${total} g</text>
+            <text x="145" y="76" font-size="12" font-weight="800" fill="#334155">濃度(%) ＝ (溶質 ÷ 水溶液全体) × 100</text>
+            <rect x="145" y="92" width="215" height="36" rx="8" fill="#ffedd5" stroke="#fb923c" stroke-width="1.5"/>
+            <text x="252" y="115" text-anchor="middle" font-size="13" font-weight="900" fill="#c2410c">= (${solute} ÷ ${total}) × 100 = ${pct}%</text>
+          </svg>
+        `;
+      }
+
+      function buildMassRatioSvg(metal, mRatio, oRatio) {
+        const total = mRatio + oRatio;
+        const mW = Math.round((mRatio / total) * 260);
+        const oW = 260 - mW;
+        const metalLabel = metal === "Cu" ? "銅 (Cu)" : "マグネシウム (Mg)";
+        const oxideLabel = metal === "Cu" ? "酸化銅 (CuO)" : "酸化マグネシウム (MgO)";
+        return `
+          <svg viewBox="0 0 380 140" width="360" height="132" role="img" aria-label="定比例の法則の質量比図">
+            <text x="190" y="24" text-anchor="middle" font-size="13" font-weight="900" fill="#7c2d12">化合するときの質量比：${metalLabel} ： 酸素(O) ＝ ${mRatio} ： ${oRatio}</text>
+            <rect x="40" y="42" width="${mW}" height="34" rx="5" fill="#ea580c"/>
+            <rect x="${42 + mW}" y="42" width="${oW}" height="34" rx="5" fill="#38bdf8"/>
+            <text x="${40 + mW / 2}" y="64" text-anchor="middle" font-size="12" font-weight="900" fill="#ffffff">${metal}: ${mRatio}</text>
+            <text x="${42 + mW + oW / 2}" y="64" text-anchor="middle" font-size="12" font-weight="900" fill="#0c4a6e">O: ${oRatio}</text>
+            <line x1="40" y1="88" x2="302" y2="88" stroke="#64748b" stroke-width="2"/>
+            <rect x="75" y="96" width="230" height="30" rx="8" fill="#eef2ff" stroke="#a5b4fc" stroke-width="1.5"/>
+            <text x="190" y="116" text-anchor="middle" font-size="12" font-weight="900" fill="#3730a3">${oxideLabel} の合計比 ＝ ${total}</text>
+          </svg>
+        `;
+      }
+
+      function getShellCounts(num) {
+        const k = Math.min(2, num);
+        const l = Math.min(8, Math.max(0, num - 2));
+        const m = Math.max(0, num - 10);
+        return { k, l, m };
+      }
+
+      function buildAtomShellSvg(symbol, num) {
+        const { k, l, m } = getShellCounts(num);
+        const cx = 115, cy = 96;
+        const shells = [];
+        if (k > 0) shells.push({ name: "K", count: k, r: 34, isOuter: l === 0 && m === 0 });
+        if (l > 0) shells.push({ name: "L", count: l, r: 58, isOuter: m === 0 });
+        if (m > 0) shells.push({ name: "M", count: m, r: 82, isOuter: true });
+
+        let circlesSvg = "";
+        let dotsSvg = "";
+        shells.forEach((sh) => {
+          circlesSvg += `<circle cx="${cx}" cy="${cy}" r="${sh.r}" fill="none" stroke="${sh.isOuter ? "#ea580c" : "#94a3b8"}" stroke-width="${sh.isOuter ? 2 : 1.5}" stroke-dasharray="${sh.isOuter ? "none" : "4,3"}"/>`;
+          for (let i = 0; i < sh.count; i++) {
+            const ang = (Math.PI * 2 * i) / sh.count - Math.PI / 2;
+            const x = cx + sh.r * Math.cos(ang);
+            const y = cy + sh.r * Math.sin(ang);
+            dotsSvg += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5" fill="${sh.isOuter ? "#ea580c" : "#2563eb"}" stroke="#ffffff" stroke-width="1.2"/>`;
+          }
+        });
+
+        const outerCount = m > 0 ? m : (l > 0 ? l : k);
+        const isNoble = num === 2 || num === 10 || num === 18;
+        const valence = isNoble ? 0 : outerCount;
+
+        return `
+          <svg viewBox="0 0 380 192" width="360" height="182" role="img" aria-label="${symbol}の電子配置図">
+            ${circlesSvg}
+            <circle cx="${cx}" cy="${cy}" r="17" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+            <text x="${cx}" y="${cy + 4}" text-anchor="middle" font-size="11" font-weight="900" fill="#991b1b">+${num}</text>
+            ${dotsSvg}
+            <text x="232" y="42" font-size="16" font-weight="900" fill="#0f172a">${symbol}（原子番号 ${num}）</text>
+            <text x="232" y="68" font-size="12" font-weight="800" fill="#334155">陽子：${num}個 ／ 電子：${num}個</text>
+            <text x="232" y="92" font-size="12" font-weight="800" fill="#1d4ed8">電子配置：K(${k}) ${l > 0 ? "L(" + l + ") " : ""}${m > 0 ? "M(" + m + ")" : ""}</text>
+            <rect x="232" y="108" width="136" height="58" rx="8" fill="#ffedd5" stroke="#fb923c" stroke-width="1.5"/>
+            <text x="300" y="130" text-anchor="middle" font-size="12" font-weight="900" fill="#9a3412">最外殻電子：${outerCount}個</text>
+            <text x="300" y="152" text-anchor="middle" font-size="12" font-weight="900" fill="#c2410c">価電子：${valence}個${isNoble ? " (閉殻)" : ""}</text>
+          </svg>
+        `;
+      }
+
+      function buildPhScaleSvg(ph) {
+        const clamped = Math.max(0, Math.min(14, Number(ph)));
+        const xPos = 30 + (clamped / 14) * 320;
+        const kind = clamped < 7 ? "酸性（H⁺が多い）" : clamped === 7 ? "中性（H⁺＝OH⁻）" : "塩基性・アルカリ性（OH⁻が多い）";
+        const btb = clamped < 6.0 ? "黄色" : clamped <= 7.6 ? "緑色" : "青色";
+        return `
+          <svg viewBox="0 0 380 148" width="360" height="140" role="img" aria-label="pHスケール図">
+            <defs>
+              <linearGradient id="phGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#ef4444"/>
+                <stop offset="35%" stop-color="#f59e0b"/>
+                <stop offset="50%" stop-color="#22c55e"/>
+                <stop offset="70%" stop-color="#0ea5e9"/>
+                <stop offset="100%" stop-color="#4f46e5"/>
+              </linearGradient>
+            </defs>
+            <text x="190" y="22" text-anchor="middle" font-size="13" font-weight="900" fill="#0f172a">現在の位置：pH ${clamped}（${kind}）</text>
+            <polygon points="${xPos - 7},34 ${xPos + 7},34 ${xPos},46" fill="#0f172a"/>
+            <rect x="30" y="48" width="320" height="22" rx="6" fill="url(#phGrad)" stroke="#475569" stroke-width="1.2"/>
+            <text x="30" y="88" text-anchor="middle" font-size="11" font-weight="900" fill="#b91c1c">0 (強酸)</text>
+            <text x="190" y="88" text-anchor="middle" font-size="11" font-weight="900" fill="#15803d">7 (中性)</text>
+            <text x="350" y="88" text-anchor="middle" font-size="11" font-weight="900" fill="#3730a3">14 (強塩基)</text>
+            <rect x="45" y="102" width="290" height="32" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+            <text x="190" y="123" text-anchor="middle" font-size="12" font-weight="800" fill="#334155">BTB溶液の色：${btb} ／ フェノールフタレイン：${clamped >= 8.2 ? "赤色" : "無色"}</text>
+          </svg>
+        `;
+      }
+
+      function buildNeutralizeGraphSvg() {
+        return `
+          <svg viewBox="0 0 380 170" width="360" height="162" role="img" aria-label="中和反応におけるイオン数の変化グラフ">
+            <line x1="50" y1="20" x2="50" y2="132" stroke="#334155" stroke-width="2"/>
+            <line x1="50" y1="132" x2="345" y2="132" stroke="#334155" stroke-width="2"/>
+            <line x1="190" y1="24" x2="190" y2="132" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4,3"/>
+            <text x="190" y="150" text-anchor="middle" font-size="11" font-weight="900" fill="#475569">中和点 (ちょうど中性)</text>
+            <text x="300" y="150" text-anchor="middle" font-size="11" font-weight="800" fill="#475569">NaOH滴下量 →</text>
+            <!-- Cl- 一定 -->
+            <line x1="50" y1="78" x2="335" y2="78" stroke="#16a34a" stroke-width="2.5"/>
+            <text x="340" y="82" font-size="11" font-weight="900" fill="#15803d">Cl⁻</text>
+            <!-- H+ 減少→0 -->
+            <polyline points="50,78 190,132 335,132" fill="none" stroke="#dc2626" stroke-width="2.5"/>
+            <text x="72" y="98" font-size="11" font-weight="900" fill="#b91c1c">H⁺</text>
+            <!-- Na+ 比例増加 -->
+            <line x1="50" y1="132" x2="335" y2="28" stroke="#2563eb" stroke-width="2.5"/>
+            <text x="315" y="44" font-size="11" font-weight="900" fill="#1d4ed8">Na⁺</text>
+            <!-- OH- 0→増加 -->
+            <polyline points="50,132 190,132 335,78" fill="none" stroke="#d97706" stroke-width="2.5" stroke-dasharray="6,2"/>
+            <text x="275" y="106" font-size="11" font-weight="900" fill="#b45309">OH⁻</text>
+            <text x="190" y="16" text-anchor="middle" font-size="12" font-weight="900" fill="#0f172a">塩酸(HCl)に水酸化ナトリウム(NaOH)を加えたときのイオン数</text>
+          </svg>
+        `;
+      }
+
+      function buildMolMapSvg(mol, molarMass) {
+        const mass = Math.round(mol * molarMass * 100) / 100;
+        const vol = Math.round(mol * 22.4 * 100) / 100;
+        const count6 = Math.round(mol * 6.0 * 100) / 100;
+        return `
+          <svg viewBox="0 0 380 165" width="360" height="156" role="img" aria-label="物質量mol換算マップ">
+            <rect x="132" y="54" width="116" height="44" rx="12" fill="#ea580c" stroke="#9a3412" stroke-width="2"/>
+            <text x="190" y="75" text-anchor="middle" font-size="13" font-weight="900" fill="#ffffff">${mol} mol</text>
+            <text x="190" y="91" text-anchor="middle" font-size="10" font-weight="800" fill="#ffedd5">すべての計算の中心！</text>
+            <!-- 左：質量 -->
+            <line x1="132" y1="76" x2="96" y2="45" stroke="#64748b" stroke-width="2"/>
+            <rect x="10" y="14" width="112" height="44" rx="8" fill="#eef2ff" stroke="#818cf8" stroke-width="1.5"/>
+            <text x="66" y="33" text-anchor="middle" font-size="11" font-weight="900" fill="#3730a3">質量 (× ${molarMass})</text>
+            <text x="66" y="50" text-anchor="middle" font-size="12" font-weight="900" fill="#1e1b4b">${mass} g</text>
+            <!-- 右：粒子数 -->
+            <line x1="248" y1="76" x2="284" y2="45" stroke="#64748b" stroke-width="2"/>
+            <rect x="258" y="14" width="112" height="44" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="314" y="33" text-anchor="middle" font-size="11" font-weight="900" fill="#92400e">個数 (× 6.0×10²³)</text>
+            <text x="314" y="50" text-anchor="middle" font-size="11" font-weight="900" fill="#78350f">${count6} × 10²³ 個</text>
+            <!-- 下：気体体積 -->
+            <line x1="190" y1="98" x2="190" y2="116" stroke="#64748b" stroke-width="2"/>
+            <rect x="78" y="116" width="224" height="38" rx="8" fill="#dcfce7" stroke="#4ade80" stroke-width="1.5"/>
+            <text x="190" y="139" text-anchor="middle" font-size="12" font-weight="900" fill="#14532d">標準状態(0℃,1atm)の気体：× 22.4 ＝ ${vol} L</text>
+          </svg>
+        `;
+      }
+
+      function buildTitrationSvg(vA, vB) {
+        return `
+          <svg viewBox="0 0 380 155" width="360" height="148" role="img" aria-label="中和滴定の実験装置図">
+            <rect x="66" y="14" width="22" height="72" rx="3" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+            <polygon points="72,86 82,86 77,98" fill="#2563eb"/>
+            <circle cx="77" cy="106" r="3" fill="#38bdf8"/>
+            <polygon points="50,142 104,142 90,112 64,112" fill="#ffedd5" stroke="#c2410c" stroke-width="2"/>
+            <text x="135" y="42" font-size="12" font-weight="900" fill="#1d4ed8">ビュレット（塩基）：V' = ${vB} mL 滴下</text>
+            <text x="135" y="72" font-size="12" font-weight="900" fill="#9a3412">コニカルビーカー（酸）：V = ${vA} mL</text>
+            <rect x="135" y="92" width="228" height="44" rx="8" fill="#eef2ff" stroke="#a5b4fc" stroke-width="1.5"/>
+            <text x="249" y="112" text-anchor="middle" font-size="12" font-weight="900" fill="#3730a3">中和公式：H⁺のmol ＝ OH⁻のmol</text>
+            <text x="249" y="129" text-anchor="middle" font-size="12" font-weight="900" fill="#4f46e5">a × c × (${vA}/1000) ＝ b × c' × (${vB}/1000)</text>
+          </svg>
+        `;
+      }
+
+      function renderDiagramSvg(d) {
+        if (!d || !d.type) return "";
+        switch (d.type) {
+          case "concentration": return buildConcentrationSvg(d.solute, d.solvent);
+          case "massRatio":     return buildMassRatioSvg(d.metal, d.mRatio, d.oRatio);
+          case "atomShell":     return buildAtomShellSvg(d.symbol, d.num);
+          case "phScale":       return buildPhScaleSvg(d.ph);
+          case "neutralizeGraph": return buildNeutralizeGraphSvg();
+          case "molMap":        return buildMolMapSvg(d.mol, d.molarMass);
+          case "titration":     return buildTitrationSvg(d.vA, d.vB);
+          default: return "";
+        }
+      }
+
+      // ===== シミュレーター描画 =====
+      function renderSimulator() {
+        simModeBtns.forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.sim === simMode);
+        });
+
+        if (simMode === "atom") {
+          simTitle.textContent = "⚛️ 原子・電子殻シミュレーター（元素を選んで最外殻と価電子を確認）";
+          const atom = ATOMS.find(a => a.symbol === simAtomSymbol) || ATOMS[5];
+          const { k, l, m } = getShellCounts(atom.num);
+          const outer = m > 0 ? m : (l > 0 ? l : k);
+          const isNoble = atom.num === 2 || atom.num === 10 || atom.num === 18;
+          const valence = isNoble ? 0 : outer;
+
+          simSvgWrap.innerHTML = buildAtomShellSvg(atom.symbol, atom.num);
+          simControls.innerHTML = `
+            <div class="sim-btn-row" id="simAtomBtns">
+              ${ATOMS.map(a => `<button type="button" class="sim-choice-btn ${a.symbol === atom.symbol ? "active" : ""}" data-sym="${a.symbol}">${a.symbol} (${a.num})</button>`).join("")}
+            </div>
+            <div class="sim-readout">
+              <strong>${atom.name}（${atom.symbol}・原子番号 ${atom.num}）</strong><br/>
+              電子配置：K(${k}) ${l > 0 ? "L(" + l + ") " : ""}${m > 0 ? "M(" + m + ")" : ""} ／ 最外殻：${outer}個 ／ <strong>価電子：${valence}個</strong><br/>
+              なりやすい形：${formatChemHtml(atom.ion)}<br/>
+              特徴：${formatChemHtml(atom.bond)}
+            </div>
+          `;
+          simControls.querySelectorAll("[data-sym]").forEach(b => {
+            b.addEventListener("click", () => {
+              simAtomSymbol = b.dataset.sym;
+              renderSimulator();
+            });
+          });
+        } else if (simMode === "mol") {
+          simTitle.textContent = "⚖️ 物質量(mol) 3方向換算シミュレーター（分数式 → 小数を確認）";
+          const sub = MOL_SUBSTANCES.find(x => x.key === simMolSubKey) || MOL_SUBSTANCES[1];
+          const fracMap = {
+            0.25: "[[1|4]]", 0.5: "[[1|2]]", 0.75: "[[3|4]]", 1: "1",
+            1.25: "[[5|4]]", 1.5: "[[3|2]]", 1.75: "[[7|4]]", 2: "2",
+            2.25: "[[9|4]]", 2.5: "[[5|2]]", 2.75: "[[11|4]]", 3: "3"
+          };
+          const fracStr = fracMap[simMolVal] || String(simMolVal);
+          const mass = Math.round(simMolVal * sub.molarMass * 100) / 100;
+          const particles = Math.round(simMolVal * 6.0 * 100) / 100;
+          const vol = Math.round(simMolVal * 22.4 * 100) / 100;
+
+          simSvgWrap.innerHTML = buildMolMapSvg(simMolVal, sub.molarMass);
+          simControls.innerHTML = `
+            <div class="sim-btn-row">
+              ${MOL_SUBSTANCES.map(s => `<button type="button" class="sim-choice-btn ${s.key === sub.key ? "active" : ""}" data-sub="${s.key}">${formatChemHtml(s.label)} M=${s.molarMass}</button>`).join("")}
+            </div>
+            <div class="sim-slider-row">
+              <label for="simMolSlider">物質量 n = ${formatChemHtml(fracStr)} mol（${simMolVal} mol）</label>
+              <input type="range" id="simMolSlider" min="0.25" max="3" step="0.25" value="${simMolVal}" />
+            </div>
+            <div class="sim-readout">
+              質量：${formatChemHtml(fracStr)} × ${sub.molarMass} ＝ <strong>${mass} g</strong><br/>
+              個数：${formatChemHtml(fracStr)} × 6.0×10<sup>23</sup> ＝ <strong>${particles} × 10<sup>23</sup> 個</strong><br/>
+              気体(0℃,1atm)：${formatChemHtml(fracStr)} × 22.4 ＝ <strong>${vol} L</strong>
+            </div>
+          `;
+          simControls.querySelectorAll("[data-sub]").forEach(b => {
+            b.addEventListener("click", () => {
+              simMolSubKey = b.dataset.sub;
+              renderSimulator();
+            });
+          });
+          document.getElementById("simMolSlider").addEventListener("input", (e) => {
+            simMolVal = parseFloat(e.target.value);
+            renderSimulator();
+          });
+        } else {
+          simTitle.textContent = "🧪 pH・水素イオン濃度シミュレーター（[H⁺]＝1.0×10⁻ⁿ と指示薬の色）";
+          const ph = simPhVal;
+          const ohExp = 14 - ph;
+          const nature = ph < 7 ? "酸性" : ph === 7 ? "中性" : "塩基性（アルカリ性）";
+          const btb = ph < 6 ? "黄色" : ph <= 7 ? "緑色" : "青色";
+          const pp = ph >= 9 ? "赤色" : ph === 8 ? "うすい赤〜無色" : "無色";
+
+          simSvgWrap.innerHTML = buildPhScaleSvg(ph);
+          simControls.innerHTML = `
+            <div class="sim-slider-row">
+              <label for="simPhSlider">pH = ${ph}（[H<sup>+</sup>] ＝ 1.0 × 10<sup>−${ph}</sup> mol/L）</label>
+              <input type="range" id="simPhSlider" min="1" max="13" step="1" value="${ph}" />
+            </div>
+            <div class="sim-readout">
+              液性：<strong>${nature}</strong>（pHが1小さいと [H<sup>+</sup>] は10倍濃い！）<br/>
+              [OH<sup>−</sup>] ＝ 1.0 × 10<sup>−${ohExp}</sup> mol/L（水のイオン積 1.0×10<sup>−14</sup>）<br/>
+              BTB溶液：<strong>${btb}</strong> ／ フェノールフタレイン：<strong>${pp}</strong>
+            </div>
+          `;
+          document.getElementById("simPhSlider").addEventListener("input", (e) => {
+            simPhVal = parseInt(e.target.value, 10);
+            renderSimulator();
+          });
+        }
+      }
+
+      simModeBtns.forEach(btn => {
+        btn.addEventListener("click", () => {
+          simMode = btn.dataset.sim;
+          renderSimulator();
+        });
+      });
+
+      // ===== ガイド更新 =====
+      function renderStoryGuide() {
+        const g = GUIDES[currentLevel] || GUIDES[1];
+        storyTitle.textContent = `📖 ${g.badge} のポイント解説＆シミュレーター`;
+        storyCatch.innerHTML = formatChemHtml(g.catchcopy);
+        storyText.innerHTML = formatChemHtml(g.story);
+        storyFlow.innerHTML = g.flow
+          .map((item, idx) => `${idx > 0 ? '<span class="flow-arrow">→</span>' : ""}<span class="flow-step">${formatChemHtml(item)}</span>`)
+          .join("");
+        storyKeywords.innerHTML = g.keywords
+          .map(k => `<div class="kw-pill">🔑 ${formatChemHtml(k)}</div>`)
+          .join("");
+
+        if (currentLevel !== "wrong" && g.simMode) {
+          simMode = g.simMode;
+        }
+        renderSimulator();
+      }
+
+      // ===== クイズ制御 =====
+      function updateStatsUi() {
+        statCorrect.textContent = String(correctCount);
+        statAnswered.textContent = String(answeredCount);
+        statStreak.textContent = String(streak);
+        statSolvedTotal.textContent = String(saved.solvedIds.length);
+        wrongTabCount.textContent = `ミス ${saved.wrongIds.length}問`;
+      }
+
+      function getTargetCount(totalAvailable) {
+        const sel = countSelect.value;
+        if (sel === "all") return totalAvailable;
+        if (sel === "custom") {
+          const val = parseInt(customCount.value, 10);
+          return Number.isFinite(val) && val > 0 ? Math.min(val, totalAvailable) : totalAvailable;
+        }
+        const n = parseInt(sel, 10);
+        return Math.min(n, totalAvailable);
+      }
+
+      function buildQuizSession() {
+        let pool = [];
+        if (currentLevel === "wrong") {
+          pool = ALL_QUESTIONS.filter(q => saved.wrongIds.includes(q.id));
+        } else {
+          const lv = parseInt(currentLevel, 10);
+          pool = ALL_QUESTIONS.filter(q => q.level === lv);
+        }
+
+        const shuffled = shuffleArray(pool);
+        const limit = getTargetCount(shuffled.length);
+        quizQueue = shuffled.slice(0, limit);
+        quizIdx = 0;
+        answeredCount = 0;
+        correctCount = 0;
+        streak = 0;
+        hasAnswered = false;
+
+        updateStatsUi();
+        renderStoryGuide();
+
+        if (quizQueue.length === 0) {
+          quizBody.style.display = "none";
+          resultBox.style.display = "none";
+          emptyBox.style.display = "block";
+        } else {
+          emptyBox.style.display = "none";
+          resultBox.style.display = "none";
+          quizBody.style.display = "block";
+          renderQuestion();
+        }
+      }
+
+      function renderQuestion() {
+        const q = quizQueue[quizIdx];
+        hasAnswered = false;
+
+        qLevelBadge.textContent = `Level ${q.level}`;
+        qLevelBadge.className = q.level >= 4 ? "badge hs" : "badge";
+        qTopicBadge.textContent = q.topic;
+        qRuleBadge.textContent = q.ruleTag;
+        qProgressText.textContent = `${quizIdx + 1} / ${quizQueue.length}`;
+        progressFill.style.width = `${Math.round((quizIdx / quizQueue.length) * 100)}%`;
+
+        qText.innerHTML = formatChemHtml(q.question);
+
+        const svgHtml = renderDiagramSvg(q.diagram);
+        if (svgHtml) {
+          qDiagram.innerHTML = svgHtml;
+          qDiagram.style.display = "flex";
+        } else {
+          qDiagram.innerHTML = "";
+          qDiagram.style.display = "none";
+        }
+
+        currentChoices = shuffleArray(q.choices);
+        choicesList.innerHTML = "";
+        currentChoices.forEach((choiceText, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "choice-btn";
+          btn.innerHTML = `<span class="choice-key">${idx + 1}</span><span>${formatChemHtml(choiceText)}</span>`;
+          btn.addEventListener("click", () => handleAnswer(choiceText, btn));
+          choicesList.appendChild(btn);
+        });
+
+        hintBox.style.display = "none";
+        hintBox.innerHTML = `💡 ヒント：${formatChemHtml(q.hint)}`;
+        expBox.style.display = "none";
+        expBox.className = "exp-box";
+        btnNext.style.display = "none";
+        btnHint.disabled = false;
+      }
+
+      function handleAnswer(selectedText, clickedBtn) {
+        if (hasAnswered) return;
+        hasAnswered = true;
+
+        const q = quizQueue[quizIdx];
+        const isCorrect = selectedText === q.answer;
+        answeredCount += 1;
+
+        if (isCorrect) {
+          correctCount += 1;
+          streak += 1;
+          if (!saved.solvedIds.includes(q.id)) saved.solvedIds.push(q.id);
+          saved.wrongIds = saved.wrongIds.filter(id => id !== q.id);
+        } else {
+          streak = 0;
+          if (!saved.wrongIds.includes(q.id)) saved.wrongIds.push(q.id);
+        }
+        persistState();
+        updateStatsUi();
+
+        const buttons = choicesList.querySelectorAll(".choice-btn");
+        buttons.forEach((b, i) => {
+          b.disabled = true;
+          const textVal = currentChoices[i];
+          if (textVal === q.answer) b.classList.add("correct");
+          else if (b === clickedBtn && !isCorrect) b.classList.add("wrong");
+        });
+
+        expBox.className = `exp-box ${isCorrect ? "is-correct" : "is-wrong"}`;
+        expHead.textContent = isCorrect ? "⭕ 正解！" : "❌ 惜しい！正解を確認しよう";
+        expText.innerHTML = formatChemHtml(q.exp);
+        expBox.style.display = "block";
+        btnNext.textContent = quizIdx + 1 < quizQueue.length ? "次の問題へ → (Enter)" : "結果を見る → (Enter)";
+        btnNext.style.display = "inline-flex";
+      }
+
+      function showResult() {
+        quizBody.style.display = "none";
+        resultBox.style.display = "flex";
+        progressFill.style.width = "100%";
+
+        const total = quizQueue.length;
+        const pct = total > 0 ? Math.round((correctCount / total) * 100) : 0;
+        resultScore.textContent = `${correctCount} / ${total} 問正解（${pct}%）`;
+
+        if (pct === 100) {
+          resultMsg.textContent = "全問正解！このレベルの化学の考え方はバッチリ身につきました！";
+        } else if (pct >= 70) {
+          resultMsg.textContent = "よくできました！間違えた問題は「復習リスト」に保存されたのであとで定着させましょう。";
+        } else {
+          resultMsg.textContent = "上の「ポイント解説＆シミュレーター」で図やイメージを確認してからもう一度チャレンジするとぐっと伸びます！";
+        }
+
+        const lvNum = parseInt(currentLevel, 10);
+        btnNextLevel.style.display = (lvNum >= 1 && lvNum < 6) ? "inline-flex" : "none";
+      }
+
+      // ===== イベント設定 =====
+      levelTabs.addEventListener("click", (e) => {
+        const tab = e.target.closest(".level-tab");
+        if (!tab) return;
+        levelTabs.querySelectorAll(".level-tab").forEach(t => t.classList.remove("active"));
+        tab.classList.add("active");
+        currentLevel = tab.dataset.level;
+        buildQuizSession();
+      });
+
+      countSelect.addEventListener("change", () => {
+        customCount.style.display = countSelect.value === "custom" ? "inline-block" : "none";
+        buildQuizSession();
+      });
+
+      customCount.addEventListener("change", buildQuizSession);
+      btnRestart.addEventListener("click", buildQuizSession);
+      btnRetrySet.addEventListener("click", buildQuizSession);
+
+      btnNextLevel.addEventListener("click", () => {
+        const nextLv = Math.min(6, (parseInt(currentLevel, 10) || 1) + 1);
+        const targetTab = levelTabs.querySelector(`[data-level="${nextLv}"]`);
+        if (targetTab) targetTab.click();
+      });
+
+      btnHint.addEventListener("click", () => {
+        hintBox.style.display = "block";
+      });
+
+      btnNext.addEventListener("click", () => {
+        if (quizIdx + 1 < quizQueue.length) {
+          quizIdx += 1;
+          renderQuestion();
+        } else {
+          showResult();
+        }
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
+        if (quizBody.style.display === "none") return;
+
+        if (!hasAnswered && (e.key === "1" || e.key === "2" || e.key === "3")) {
+          const idx = parseInt(e.key, 10) - 1;
+          const btn = choicesList.querySelectorAll(".choice-btn")[idx];
+          if (btn) btn.click();
+        } else if (e.key === "h" || e.key === "H") {
+          hintBox.style.display = "block";
+        } else if (hasAnswered && (e.key === "Enter" || e.key === " " || e.key === "n" || e.key === "N")) {
+          e.preventDefault();
+          btnNext.click();
+        }
+      });
+
+      // 初期起動
+      buildQuizSession();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>化学トレーニング ポータル｜中学基礎〜高校・化学基礎</title>
+  <style>
+    :root {
+      --bg: #fffaf3;
+      --surface: #ffffff;
+      --surface-subtle: #fff7ed;
+      --border: #fed7aa;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --accent: #c2410c;
+      --accent-hover: #9a3412;
+      --accent-soft: #ffedd5;
+      --indigo: #4f46e5;
+      --indigo-soft: #eef2ff;
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif;
+      background-color: var(--bg);
+      background-image: radial-gradient(rgba(194, 65, 12, 0.08) 1px, transparent 0);
+      background-size: 24px 24px;
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 28px 18px 60px;
+    }
+
+    .top-nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .nav-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid #fdba74;
+      background: #ffffff;
+      color: var(--accent);
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .back-link:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 26px 24px;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 24px;
+    }
+
+    .subject-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-hover);
+      font-size: 0.82rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.45rem, 2.8vw, 1.9rem);
+      font-weight: 800;
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 18px;
+    }
+
+    .item-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .item-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+    }
+
+    .item-card.appendix {
+      border-color: #c7d2fe;
+      background: linear-gradient(180deg, #ffffff 0%, #f8faff 100%);
+    }
+
+    .item-card.appendix:hover {
+      border-color: var(--indigo);
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .card-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      display: grid;
+      place-items: center;
+      font-size: 1.5rem;
+      flex-shrink: 0;
+    }
+
+    .item-card.appendix .card-icon {
+      background: var(--indigo-soft);
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.12rem;
+      font-weight: 800;
+    }
+
+    .card-tag {
+      display: inline-block;
+      margin-top: 3px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--accent-hover);
+      background: var(--accent-soft);
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .card-tag.appendix-tag {
+      color: #3730a3;
+      background: var(--indigo-soft);
+      border: 1px solid #a5b4fc;
+    }
+
+    .card-desc {
+      margin: 0;
+      font-size: 0.91rem;
+      color: var(--text-muted);
+    }
+
+    .feature-list {
+      margin: 10px 0 0;
+      padding-left: 18px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .open-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 0.95rem;
+      font-weight: 800;
+      text-decoration: none;
+      transition: background-color 0.15s ease;
+    }
+
+    .open-btn:hover { background: var(--accent-hover); }
+
+    .open-btn.appendix-btn {
+      background: var(--indigo);
+    }
+
+    .open-btn.appendix-btn:hover {
+      background: #4338ca;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav class="top-nav" aria-label="ナビゲーション">
+      <div class="nav-group">
+        <a href="./index.html" class="back-link">← 理科メニューへ戻る</a>
+        <a href="../index.html" class="back-link">← トップポータルに戻る</a>
+      </div>
+    </nav>
+
+    <section class="hero">
+      <span class="subject-badge">⚗️ 理科・化学ポータル</span>
+      <h1>化学トレーニング・学習メニュー</h1>
+      <p>
+        まずは「化学ステップアップ演習（全180問）」で原子・反応式・イオン・mol・pHを順を追って理解しましょう。<br />
+        【付録問題】では、化学反応式や熱化学方程式が表す現象をすばやく見抜く特訓ができます。
+      </p>
+    </section>
+
+    <section class="card-grid" aria-label="化学の学習コンテンツ一覧">
+      <article class="item-card">
+        <div>
+          <div class="card-head">
+            <span class="card-icon">🧪</span>
+            <div>
+              <h2 class="card-title">化学ステップアップ演習</h2>
+              <span class="card-tag">中学基礎〜高校・化学基礎初期 全180問</span>
+            </div>
+          </div>
+          <p class="card-desc">
+            ストーリー解説とインタラクティブ図解（電子殻・mol換算・pHスケール）を見ながら、6つのレベルで無理なく実力をつけられます。
+          </p>
+          <ul class="feature-list">
+            <li>Lv.1〜2：物質・気体・濃度・化学反応式・質量保存</li>
+            <li>Lv.3：イオン・酸とアルカリ・中和（高校への橋渡し）</li>
+            <li>Lv.4〜6：電子配置・化学結合・mol計算・pH・中和滴定・酸化還元</li>
+          </ul>
+        </div>
+        <a href="./chemistry.html" class="open-btn">化学ステップアップ演習を開く →</a>
+      </article>
+
+      <article class="item-card appendix">
+        <div>
+          <div class="card-head">
+            <span class="card-icon">🔥</span>
+            <div>
+              <h2 class="card-title">化学反応式・熱化学方程式（3択）</h2>
+              <span class="card-tag appendix-tag">【付録問題】反応の意味チェック 全60問</span>
+            </div>
+          </div>
+          <p class="card-desc">
+            化学式・化学反応式・熱化学方程式を見て、それがどんな現象を表しているのかを3択で見分ける付録ドリルです。
+          </p>
+          <ul class="feature-list">
+            <li>中学レベルの反応式から高校の発熱・吸熱（熱化学方程式）まで収録</li>
+            <li>分野表示のON/OFF、出題数指定、ミス問題の復習に対応</li>
+          </ul>
+        </div>
+        <a href="./chemistry-equations.html" class="open-btn appendix-btn">【付録問題】反応式クイズを開く →</a>
+      </article>
+    </section>
+  </div>
+</body>
+</html>
