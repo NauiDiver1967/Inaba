@@ -1,0 +1,1310 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>世界地理ステップアップ演習（地形・気候・産業・暮らし）｜社会トレーニング</title>
+  <style>
+    :root {
+      --bg: #edf5fc;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --border: #cbd5e1;
+      --border-strong: #94a3b8;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #eff6ff;
+      --primary-border: #bfdbfe;
+      --teal: #0f766e;
+      --teal-soft: #f0fdfa;
+      --indigo: #4338ca;
+      --indigo-soft: #eef2ff;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --correct: #15803d;
+      --correct-soft: #dcfce7;
+      --wrong: #b91c1c;
+      --wrong-soft: #fee2e2;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 9px;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    .app-shell {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 18px 14px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* ===== ヘッダー ===== */
+    .app-header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--indigo);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 1.35rem;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.18rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 0.79rem;
+      color: var(--text-muted);
+    }
+
+    .header-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--primary);
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: background-color 0.14s, border-color 0.14s;
+    }
+
+    .nav-pill:hover {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+    }
+
+    /* ===== 早見表ガイド（開閉式） ===== */
+    .guide-drawer {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .guide-summary {
+      list-style: none;
+      padding: 10px 16px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--indigo);
+      background: var(--indigo-soft);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+    }
+
+    .guide-summary::-webkit-details-marker { display: none; }
+
+    .guide-body {
+      padding: 12px 16px 14px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
+      gap: 10px;
+      border-top: 1px solid #c7d2fe;
+      font-size: 0.8rem;
+    }
+
+    .guide-box {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+    }
+
+    .guide-box h4 {
+      margin: 0 0 5px;
+      font-size: 0.82rem;
+      color: var(--indigo);
+    }
+
+    .guide-box p {
+      margin: 0;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .kw {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: #e0e7ff;
+      color: #3730a3;
+      font-weight: 800;
+      font-size: 0.75rem;
+    }
+
+    /* ===== コントロールバー ===== */
+    .control-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .level-tabs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(136px, 1fr));
+      gap: 7px;
+    }
+
+    .level-tab {
+      appearance: none;
+      border: 1.5px solid var(--border);
+      background: var(--surface-subtle);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      font-family: inherit;
+    }
+
+    .level-tab strong {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--text);
+    }
+
+    .level-tab span {
+      display: block;
+      font-size: 0.71rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .level-tab:hover {
+      border-color: var(--indigo);
+      background: var(--indigo-soft);
+    }
+
+    .level-tab.active {
+      border-color: var(--indigo);
+      background: var(--indigo);
+      color: #ffffff;
+    }
+
+    .level-tab.active strong,
+    .level-tab.active span { color: #ffffff; }
+
+    .level-tab.review-tab.active {
+      border-color: var(--amber);
+      background: var(--amber);
+    }
+
+    .control-subrow {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 4px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .limit-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .limit-select, .limit-input {
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border-strong);
+      font-family: inherit;
+      font-size: 0.83rem;
+      font-weight: 700;
+      color: var(--text);
+      background: var(--surface);
+    }
+
+    .limit-input { width: 72px; text-align: center; }
+
+    .score-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .chip {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-size: 0.79rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .chip b { color: var(--indigo); }
+
+    /* ===== 雨温図カード ===== */
+    .climograph-card {
+      background: #ffffff;
+      border: 1.5px solid var(--primary-border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .climo-title {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .climo-legend {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .climo-svg-wrap {
+      width: 100%;
+      max-width: 580px;
+    }
+
+    .climo-svg-wrap svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* ===== メイン問題カード ===== */
+    .quiz-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      padding: 20px 22px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .progress-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 8px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--indigo), var(--primary));
+      transition: width 0.25s ease;
+    }
+
+    .progress-label {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      min-width: 66px;
+      text-align: right;
+    }
+
+    .q-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .badge-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .topic-badge {
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--indigo-soft);
+      border: 1px solid #c7d2fe;
+      color: var(--indigo);
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+
+    .rule-badge {
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      color: var(--primary);
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+
+    .q-prompt {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.65;
+      white-space: pre-line;
+      padding: 12px 14px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    .hl-word {
+      color: #b45309;
+      background: #fef3c7;
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-weight: 900;
+    }
+
+    .hint-area {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .hint-toggle {
+      align-self: flex-start;
+      appearance: none;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid #fcd34d;
+      background: var(--amber-soft);
+      color: var(--amber);
+      font-family: inherit;
+      font-size: 0.79rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .hint-box {
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #78350f;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    /* ===== 選択肢 ===== */
+    .choices-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .choice-btn {
+      appearance: none;
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.97rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: transform 0.08s ease, border-color 0.14s, background-color 0.14s;
+    }
+
+    .choice-btn:hover:not(:disabled) {
+      border-color: var(--indigo);
+      background: var(--indigo-soft);
+      transform: translateY(-1px);
+    }
+
+    .choice-btn:disabled { cursor: default; }
+
+    .choice-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-strong);
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .choice-btn.is-correct {
+      border-color: var(--correct);
+      background: var(--correct-soft);
+      color: #14532d;
+    }
+
+    .choice-btn.is-correct .choice-num {
+      background: var(--correct);
+      border-color: var(--correct);
+      color: #ffffff;
+    }
+
+    .choice-btn.is-wrong {
+      border-color: var(--wrong);
+      background: var(--wrong-soft);
+      color: #7f1d1d;
+    }
+
+    .choice-btn.is-wrong .choice-num {
+      background: var(--wrong);
+      border-color: var(--wrong);
+      color: #ffffff;
+    }
+
+    /* ===== 解説 & 次へ ===== */
+    .feedback-panel {
+      border-radius: var(--radius-md);
+      padding: 13px 15px;
+      border: 1.5px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .feedback-panel.ok {
+      background: #f0fdf4;
+      border-color: #86efac;
+    }
+
+    .feedback-panel.ng {
+      background: #fef2f2;
+      border-color: #fca5a5;
+    }
+
+    .feedback-head {
+      font-size: 0.96rem;
+      font-weight: 800;
+    }
+
+    .feedback-panel.ok .feedback-head { color: var(--correct); }
+    .feedback-panel.ng .feedback-head { color: var(--wrong); }
+
+    .feedback-exp {
+      font-size: 0.88rem;
+      color: #1e293b;
+      white-space: pre-line;
+      line-height: 1.65;
+    }
+
+    .action-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 2px;
+    }
+
+    .kbd-hint {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .btn-primary {
+      appearance: none;
+      padding: 10px 20px;
+      border-radius: var(--radius-md);
+      border: none;
+      background: var(--indigo);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover { background: #3730a3; }
+
+    .btn-secondary {
+      appearance: none;
+      padding: 9px 16px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--indigo);
+      color: var(--indigo);
+    }
+
+    /* ===== 完了画面 ===== */
+    .summary-card {
+      text-align: center;
+      padding: 26px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .summary-score {
+      font-size: 2.2rem;
+      font-weight: 900;
+      color: var(--indigo);
+    }
+
+    .summary-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 600px) {
+      .quiz-card { padding: 15px 14px 18px; }
+      .q-prompt { font-size: 1rem; }
+      .choice-btn { font-size: 0.91rem; padding: 10px 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ヘッダー -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-badge">🌍</div>
+        <div>
+          <h1 class="brand-title">世界地理ステップアップ演習（地形・気候・産業・暮らし）</h1>
+          <p class="brand-sub">地球の姿・雨温図・資源と貿易・各地域・地球課題まで基礎から学べる演習（全150問）</p>
+        </div>
+      </div>
+      <div class="header-links">
+        <a class="nav-pill" href="./index.html">← 地理メニューへ</a>
+        <a class="nav-pill" href="../social/index.html">社会メニューへ</a>
+        <a class="nav-pill" href="../index.html">🏠 トップポータルへ</a>
+      </div>
+    </header>
+
+    <!-- 開閉式：世界地理ミニ図解 -->
+    <details class="guide-drawer">
+      <summary class="guide-summary">
+        <span>📌 いつでも確認！世界地理「時差・雨温図・農業・宗教と暮らし」ミニ図解（クリックで開閉）</span>
+        <span>▼</span>
+      </summary>
+      <div class="guide-body">
+        <div class="guide-box">
+          <h4>1. 時差と大地形・図法</h4>
+          <p>
+            <span class="kw">15度＝1時間</span>／日本は東経135度（UTC+9）<br />
+            <span class="kw">新期造山帯</span>＝地震・火山多（環太平洋・アルプスヒマラヤ）<br />
+            <span class="kw">正距方位</span>＝最短距離・方位／<span class="kw">モルワイデ</span>＝面積正
+          </p>
+        </div>
+        <div class="guide-box">
+          <h4>2. 雨温図の見分け方</h4>
+          <p>
+            <span class="kw">熱帯雨林</span>＝年中約27℃＋年中雨多<br />
+            <span class="kw">サバナ</span>＝雨季と乾季／<span class="kw">砂漠</span>＝雨棒ほぼ0<br />
+            <span class="kw">地中海性</span>＝夏に雨少・冬に雨／<span class="kw">南半球</span>＝7月が谷
+          </p>
+        </div>
+        <div class="guide-box">
+          <h4>3. 気候と農業・エネルギー</h4>
+          <p>
+            <span class="kw">アジア稲作</span>＝モンスーン・二期作<br />
+            <span class="kw">地中海式</span>＝オリーブ・ブドウ／<span class="kw">混合</span>＝穀物＋家畜<br />
+            <span class="kw">モノカルチャー</span>＝1〜2品目依存のリスク
+          </p>
+        </div>
+        <div class="guide-box">
+          <h4>4. 宗教・住まい・地球課題</h4>
+          <p>
+            <span class="kw">イスラム教</span>＝豚肉・酒NG／<span class="kw">ヒンドゥー</span>＝牛神聖<br />
+            <span class="kw">高床住居</span>＝熱帯の湿気・虫対策／<span class="kw">ゲル</span>＝草原遊牧<br />
+            <span class="kw">人口ピラミッド</span>＝富士山型（途上）→つぼ型（先進）
+          </p>
+        </div>
+      </div>
+    </details>
+
+    <!-- コントロールバー -->
+    <section class="control-bar" aria-label="学習レベルと出題数">
+      <div class="level-tabs" id="levelTabs">
+        <button type="button" class="level-tab active" data-level="1">
+          <strong>Level 1：地球と大地形</strong>
+          <span>大陸・時差・造山帯・大河・図法・30問</span>
+        </button>
+        <button type="button" class="level-tab" data-level="2">
+          <strong>Level 2：気候と雨温図</strong>
+          <span>5気候帯・高山・雨温図判定8問含む・30問</span>
+        </button>
+        <button type="button" class="level-tab" data-level="3">
+          <strong>Level 3：産業・資源・貿易</strong>
+          <span>三大穀物・農法・鉱産エネルギー・30問</span>
+        </button>
+        <button type="button" class="level-tab" data-level="4">
+          <strong>Level 4：世界各地域の特色</strong>
+          <span>アジア・欧米・アフリカ・オセアニア・30問</span>
+        </button>
+        <button type="button" class="level-tab" data-level="5">
+          <strong>Level 5：宗教・暮らし・課題</strong>
+          <span>三大宗教・住居・人口・SDGs・30問</span>
+        </button>
+        <button type="button" class="level-tab review-tab" data-level="wrong" id="wrongTab">
+          <strong>復習：まちがえ問題</strong>
+          <span id="wrongTabSub">0問ストック中</span>
+        </button>
+      </div>
+
+      <div class="control-subrow">
+        <div class="limit-wrap">
+          <label for="limitSelect">挑戦する問題数：</label>
+          <select id="limitSelect" class="limit-select">
+            <option value="all">全問（30問）</option>
+            <option value="5">5問</option>
+            <option value="10">10問</option>
+            <option value="15">15問</option>
+            <option value="20">20問</option>
+            <option value="custom">自分で入力</option>
+          </select>
+          <input id="customLimitInput" class="limit-input hidden" type="number" min="1" max="150" value="10" aria-label="問題数を入力" />
+          <button type="button" class="btn-secondary" id="restartBtn">↻ 最初から引き直す</button>
+        </div>
+
+        <div class="score-chips">
+          <span class="chip">正解数：<b id="scoreVal">0</b></span>
+          <span class="chip">連続正解：<b id="streakVal">0</b></span>
+          <span class="chip" id="bestVal">最高記録：--</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 問題表示カード -->
+    <main class="quiz-card" id="quizCard">
+      <div id="questionArea">
+        <div class="progress-row">
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+          <div class="progress-label" id="progressLabel">1 / 30</div>
+        </div>
+
+        <div class="q-meta" style="margin-top: 12px;">
+          <div class="badge-group">
+            <span class="topic-badge" id="topicBadge">六大陸と三大洋</span>
+            <span class="rule-badge" id="ruleBadge">最大の大陸</span>
+          </div>
+        </div>
+
+        <!-- 雨温図カード（climograph がある問題のみ表示） -->
+        <div class="climograph-card hidden" id="climographCard" style="margin-top: 10px;">
+          <div class="climo-title" id="climoTitle">都市Aの雨温図</div>
+          <div class="climo-svg-wrap" id="climoSvgWrap"></div>
+          <div class="climo-legend">🟦 青棒＝月ごとの降水量（mm・右軸） ／ 🔴 赤線＝月平均気温（℃・左軸）</div>
+        </div>
+
+        <div class="q-prompt" id="qPrompt" style="margin-top: 10px;"></div>
+
+        <div class="hint-area" style="margin-top: 10px;">
+          <button type="button" class="hint-toggle" id="hintToggleBtn">💡 ヒントを見る</button>
+          <div class="hint-box hidden" id="hintBox"></div>
+        </div>
+
+        <div class="choices-list" id="choicesList" style="margin-top: 12px;"></div>
+
+        <div class="feedback-panel hidden" id="feedbackPanel" style="margin-top: 12px;">
+          <div class="feedback-head" id="feedbackHead"></div>
+          <div class="feedback-exp" id="feedbackExp"></div>
+        </div>
+
+        <div class="action-row" style="margin-top: 12px;">
+          <span class="kbd-hint">ショートカット：数字キー 1〜3 で回答 ／ Enter で次へ</span>
+          <button type="button" class="btn-primary hidden" id="nextBtn">次の問題へ →</button>
+        </div>
+      </div>
+
+      <!-- セッション完了画面 -->
+      <div class="summary-card hidden" id="summaryArea">
+        <div style="font-size: 2.3rem;">🌐</div>
+        <h2 style="margin: 0; font-size: 1.35rem;" id="summaryTitle">セット完了！</h2>
+        <div class="summary-score" id="summaryScore">0 / 0</div>
+        <p style="margin: 0; color: var(--text-muted); font-size: 0.94rem;" id="summaryMsg"></p>
+        <div class="summary-actions">
+          <button type="button" class="btn-secondary" id="retryWrongBtn">まちがえた問題だけ復習</button>
+          <button type="button" class="btn-secondary" id="retrySameBtn">同じレベルをもう一度</button>
+          <button type="button" class="btn-primary" id="goNextLevelBtn">次のレベルへ進む →</button>
+        </div>
+      </div>
+
+      <!-- 復習問題ゼロ時メッセージ -->
+      <div class="summary-card hidden" id="emptyWrongArea">
+        <div style="font-size: 2.3rem;">✨</div>
+        <h2 style="margin: 0; font-size: 1.25rem;">まちがえストックは 0 問です！</h2>
+        <p style="margin: 0; color: var(--text-muted); font-size: 0.92rem;">
+          各レベルでまちがえた問題が自動的にここへ保存されます。素晴らしい進み具合です！
+        </p>
+        <button type="button" class="btn-primary" id="backToL1Btn">Level 1 に戻る</button>
+      </div>
+    </main>
+  </div>
+
+  <script src="./world-geo-questions.js?v=20261210a"></script>
+  <script>
+    (() => {
+      "use strict";
+
+      const STORAGE_KEY = "world_geo_state_v1";
+      const QUESTIONS = Array.isArray(window.WORLD_GEO_QUESTIONS) ? window.WORLD_GEO_QUESTIONS : [];
+
+      const state = {
+        level: 1,
+        limitMode: "all",
+        customLimit: 10,
+        deck: [],
+        index: 0,
+        score: 0,
+        streak: 0,
+        answered: false,
+        wrongIds: [],
+        bestByLevel: {}
+      };
+
+      const el = {
+        levelTabs: document.getElementById("levelTabs"),
+        wrongTabSub: document.getElementById("wrongTabSub"),
+        limitSelect: document.getElementById("limitSelect"),
+        customLimitInput: document.getElementById("customLimitInput"),
+        restartBtn: document.getElementById("restartBtn"),
+        scoreVal: document.getElementById("scoreVal"),
+        streakVal: document.getElementById("streakVal"),
+        bestVal: document.getElementById("bestVal"),
+        questionArea: document.getElementById("questionArea"),
+        summaryArea: document.getElementById("summaryArea"),
+        emptyWrongArea: document.getElementById("emptyWrongArea"),
+        progressFill: document.getElementById("progressFill"),
+        progressLabel: document.getElementById("progressLabel"),
+        topicBadge: document.getElementById("topicBadge"),
+        ruleBadge: document.getElementById("ruleBadge"),
+        climographCard: document.getElementById("climographCard"),
+        climoTitle: document.getElementById("climoTitle"),
+        climoSvgWrap: document.getElementById("climoSvgWrap"),
+        qPrompt: document.getElementById("qPrompt"),
+        hintToggleBtn: document.getElementById("hintToggleBtn"),
+        hintBox: document.getElementById("hintBox"),
+        choicesList: document.getElementById("choicesList"),
+        feedbackPanel: document.getElementById("feedbackPanel"),
+        feedbackHead: document.getElementById("feedbackHead"),
+        feedbackExp: document.getElementById("feedbackExp"),
+        nextBtn: document.getElementById("nextBtn"),
+        summaryTitle: document.getElementById("summaryTitle"),
+        summaryScore: document.getElementById("summaryScore"),
+        summaryMsg: document.getElementById("summaryMsg"),
+        retryWrongBtn: document.getElementById("retryWrongBtn"),
+        retrySameBtn: document.getElementById("retrySameBtn"),
+        goNextLevelBtn: document.getElementById("goNextLevelBtn"),
+        backToL1Btn: document.getElementById("backToL1Btn")
+      };
+
+      function loadSavedState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") {
+            if (parsed.level === "wrong" || (Number(parsed.level) >= 1 && Number(parsed.level) <= 5)) {
+              state.level = parsed.level === "wrong" ? "wrong" : Number(parsed.level);
+            }
+            if (["all", "5", "10", "15", "20", "custom"].includes(parsed.limitMode)) {
+              state.limitMode = parsed.limitMode;
+            }
+            if (Number(parsed.customLimit) >= 1) {
+              state.customLimit = Math.min(150, Number(parsed.customLimit));
+            }
+            if (Array.isArray(parsed.wrongIds)) {
+              state.wrongIds = parsed.wrongIds.filter((id) => typeof id === "string");
+            }
+            if (parsed.bestByLevel && typeof parsed.bestByLevel === "object") {
+              state.bestByLevel = parsed.bestByLevel;
+            }
+          }
+        } catch (_) {}
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            level: state.level,
+            limitMode: state.limitMode,
+            customLimit: state.customLimit,
+            wrongIds: state.wrongIds,
+            bestByLevel: state.bestByLevel
+          }));
+        } catch (_) {}
+      }
+
+      function applyQueryParams() {
+        const params = new URLSearchParams(window.location.search);
+        const lvParam = params.get("level");
+        const countParam = params.get("count");
+        if (lvParam === "wrong") {
+          state.level = "wrong";
+        } else if (lvParam && Number(lvParam) >= 1 && Number(lvParam) <= 5) {
+          state.level = Number(lvParam);
+        }
+        if (countParam) {
+          if (countParam === "all" || countParam === "30") {
+            state.limitMode = "all";
+          } else if (["5", "10", "15", "20"].includes(countParam)) {
+            state.limitMode = countParam;
+          } else if (Number(countParam) >= 1) {
+            state.limitMode = "custom";
+            state.customLimit = Math.min(150, Number(countParam));
+          }
+        }
+      }
+
+      function shuffle(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function formatHighlightHtml(rawText) {
+        return escapeHtml(rawText).replace(/\[H\](.*?)\[\/H\]/g, '<span class="hl-word">$1</span>');
+      }
+
+      // 雨温図 SVG グラフの描画（世界の幅広い気候に対応して自動スケール）
+      function renderClimograph(climo) {
+        if (!climo || !Array.isArray(climo.temp) || !Array.isArray(climo.rain)) {
+          el.climographCard.classList.add("hidden");
+          el.climoSvgWrap.innerHTML = "";
+          return;
+        }
+        el.climographCard.classList.remove("hidden");
+        el.climoTitle.textContent = climo.label || "雨温図";
+
+        const W = 560;
+        const H = 225;
+        const padL = 44;
+        const padR = 46;
+        const padT = 18;
+        const padB = 30;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+
+        const minDataT = Math.min(...climo.temp);
+        const maxDataR = Math.max(...climo.rain);
+        const minT = minDataT < -10 ? -20 : -10;
+        const maxT = 35;
+        const maxR = maxDataR > 300 ? 400 : 300;
+
+        const yTemp = (t) => padT + ((maxT - Math.max(minT, Math.min(maxT, t))) / (maxT - minT)) * plotH;
+        const yRain = (r) => padT + ((maxR - Math.max(0, Math.min(maxR, r))) / maxR) * plotH;
+        const xMonth = (i) => padL + ((i + 0.5) / 12) * plotW;
+
+        let svg = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="雨温図">`;
+        svg += `<rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1" />`;
+
+        // 温度グリッド
+        const tempTicks = minT === -20 ? [-20, -10, 0, 10, 20, 30] : [-10, 0, 10, 20, 30];
+        tempTicks.forEach((t) => {
+          const y = yTemp(t).toFixed(1);
+          const isZero = t === 0;
+          svg += `<line x1="${padL}" y1="${y}" x2="${padL + plotW}" y2="${y}" stroke="${isZero ? "#64748b" : "#e2e8f0"}" stroke-width="${isZero ? "1.3" : "1"}" ${isZero ? 'stroke-dasharray="4 3"' : ""} />`;
+          svg += `<text x="${padL - 6}" y="${Number(y) + 4}" text-anchor="end" font-size="10.5" font-weight="700" fill="${isZero ? "#0f172a" : "#dc2626"}">${t}℃</text>`;
+        });
+
+        // 降水量右軸目盛り
+        const rainTicks = maxR === 400 ? [0, 100, 200, 300, 400] : [0, 100, 200, 300];
+        rainTicks.forEach((r) => {
+          const y = yRain(r).toFixed(1);
+          svg += `<text x="${padL + plotW + 6}" y="${Number(y) + 4}" text-anchor="start" font-size="10.5" font-weight="700" fill="#2563eb">${r}mm</text>`;
+        });
+
+        // 降水量棒グラフ & 月ラベル
+        const barW = (plotW / 12) * 0.58;
+        climo.rain.forEach((r, i) => {
+          const cx = xMonth(i);
+          const bx = (cx - barW / 2).toFixed(1);
+          const by = yRain(r).toFixed(1);
+          const bh = Math.max(1, padT + plotH - yRain(r)).toFixed(1);
+          svg += `<rect x="${bx}" y="${by}" width="${barW.toFixed(1)}" height="${bh}" rx="2" fill="#60a5fa" opacity="0.82" />`;
+          svg += `<text x="${cx.toFixed(1)}" y="${H - 10}" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">${i + 1}月</text>`;
+        });
+
+        // 気温折れ線グラフ
+        const pts = climo.temp.map((t, i) => `${xMonth(i).toFixed(1)},${yTemp(t).toFixed(1)}`).join(" ");
+        svg += `<polyline fill="none" stroke="#dc2626" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" points="${pts}" />`;
+        climo.temp.forEach((t, i) => {
+          const cx = xMonth(i).toFixed(1);
+          const cy = yTemp(t).toFixed(1);
+          svg += `<circle cx="${cx}" cy="${cy}" r="3.4" fill="#ffffff" stroke="#dc2626" stroke-width="2" />`;
+        });
+
+        svg += `</svg>`;
+        el.climoSvgWrap.innerHTML = svg;
+      }
+
+      function getLimitNumber(totalAvailable) {
+        if (state.limitMode === "all") return totalAvailable;
+        if (state.limitMode === "custom") return Math.max(1, Math.min(totalAvailable, state.customLimit));
+        return Math.max(1, Math.min(totalAvailable, Number(state.limitMode) || totalAvailable));
+      }
+
+      function syncControls() {
+        el.levelTabs.querySelectorAll(".level-tab").forEach((btn) => {
+          const lv = btn.dataset.level;
+          btn.classList.toggle("active", String(state.level) === String(lv));
+        });
+        el.wrongTabSub.textContent = `${state.wrongIds.length}問ストック中`;
+        el.limitSelect.value = state.limitMode;
+        el.customLimitInput.value = String(state.customLimit);
+        el.customLimitInput.classList.toggle("hidden", state.limitMode !== "custom");
+
+        const bestKey = `L${state.level}`;
+        const best = state.bestByLevel[bestKey];
+        el.bestVal.textContent = best ? `最高記録：${best.score}/${best.total}` : "最高記録：--";
+      }
+
+      function buildDeck() {
+        let pool;
+        if (state.level === "wrong") {
+          const wrongSet = new Set(state.wrongIds);
+          pool = QUESTIONS.filter((q) => wrongSet.has(q.id));
+        } else {
+          pool = QUESTIONS.filter((q) => q.level === Number(state.level));
+        }
+        const shuffledPool = shuffle(pool);
+        const count = getLimitNumber(shuffledPool.length);
+        state.deck = shuffledPool.slice(0, count);
+        state.index = 0;
+        state.score = 0;
+        state.streak = 0;
+        state.answered = false;
+      }
+
+      function renderQuestion() {
+        syncControls();
+        el.scoreVal.textContent = String(state.score);
+        el.streakVal.textContent = String(state.streak);
+
+        if (state.level === "wrong" && state.deck.length === 0) {
+          el.questionArea.classList.add("hidden");
+          el.summaryArea.classList.add("hidden");
+          el.emptyWrongArea.classList.remove("hidden");
+          return;
+        }
+
+        if (state.index >= state.deck.length) {
+          showSummary();
+          return;
+        }
+
+        el.emptyWrongArea.classList.add("hidden");
+        el.summaryArea.classList.add("hidden");
+        el.questionArea.classList.remove("hidden");
+
+        const q = state.deck[state.index];
+        state.answered = false;
+
+        const total = state.deck.length;
+        const pct = Math.round((state.index / Math.max(1, total)) * 100);
+        el.progressFill.style.width = `${pct}%`;
+        el.progressLabel.textContent = `${state.index + 1} / ${total}`;
+
+        el.topicBadge.textContent = q.topic;
+        el.ruleBadge.textContent = q.ruleTag;
+
+        renderClimograph(q.climograph);
+        el.qPrompt.innerHTML = formatHighlightHtml(q.question);
+
+        el.hintBox.textContent = q.hint;
+        el.hintBox.classList.add("hidden");
+        el.hintToggleBtn.textContent = "💡 ヒントを見る";
+
+        el.feedbackPanel.classList.add("hidden");
+        el.feedbackPanel.classList.remove("ok", "ng");
+        el.nextBtn.classList.add("hidden");
+
+        const displayChoices = q.fixedOrder ? q.choices.slice() : shuffle(q.choices);
+        el.choicesList.innerHTML = "";
+
+        displayChoices.forEach((choiceText, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "choice-btn";
+          btn.dataset.choice = choiceText;
+          btn.innerHTML = `<span class="choice-num">${idx + 1}</span><span>${formatHighlightHtml(choiceText)}</span>`;
+          btn.addEventListener("click", () => handleAnswer(choiceText, btn));
+          el.choicesList.appendChild(btn);
+        });
+      }
+
+      function handleAnswer(selectedText, clickedBtn) {
+        if (state.answered) return;
+        state.answered = true;
+
+        const q = state.deck[state.index];
+        const isCorrect = selectedText === q.answer;
+
+        if (isCorrect) {
+          state.score += 1;
+          state.streak += 1;
+          state.wrongIds = state.wrongIds.filter((id) => id !== q.id);
+        } else {
+          state.streak = 0;
+          if (!state.wrongIds.includes(q.id)) {
+            state.wrongIds.push(q.id);
+          }
+        }
+        saveState();
+
+        el.scoreVal.textContent = String(state.score);
+        el.streakVal.textContent = String(state.streak);
+        el.wrongTabSub.textContent = `${state.wrongIds.length}問ストック中`;
+
+        el.choicesList.querySelectorAll(".choice-btn").forEach((btn) => {
+          btn.disabled = true;
+          const val = btn.dataset.choice;
+          if (val === q.answer) {
+            btn.classList.add("is-correct");
+          } else if (btn === clickedBtn && !isCorrect) {
+            btn.classList.add("is-wrong");
+          }
+        });
+
+        el.feedbackPanel.classList.remove("hidden", "ok", "ng");
+        el.feedbackPanel.classList.add(isCorrect ? "ok" : "ng");
+        const cleanAnswer = q.answer.replace(/\[H\](.*?)\[\/H\]/g, "$1");
+        el.feedbackHead.textContent = isCorrect
+          ? `⭕ 正解！（${cleanAnswer}）`
+          : `❌ 正解は「${cleanAnswer}」です`;
+        el.feedbackExp.textContent = q.exp;
+
+        el.nextBtn.textContent = state.index + 1 >= state.deck.length ? "結果を見る →" : "次の問題へ →";
+        el.nextBtn.classList.remove("hidden");
+      }
+
+      function showSummary() {
+        el.questionArea.classList.add("hidden");
+        el.emptyWrongArea.classList.add("hidden");
+        el.summaryArea.classList.remove("hidden");
+
+        const total = state.deck.length;
+        const pct = total ? Math.round((state.score / total) * 100) : 0;
+
+        if (state.level !== "wrong" && total > 0) {
+          const key = `L${state.level}`;
+          const prev = state.bestByLevel[key];
+          if (!prev || state.score / total >= prev.score / prev.total) {
+            state.bestByLevel[key] = { score: state.score, total };
+            saveState();
+          }
+        }
+        syncControls();
+
+        el.summaryTitle.textContent =
+          state.level === "wrong"
+            ? "まちがえ復習セット 完了！"
+            : `Level ${state.level} トレーニング完了！`;
+        el.summaryScore.textContent = `${state.score} / ${total}（${pct}%）`;
+
+        if (pct === 100) {
+          el.summaryMsg.textContent = "パーフェクト！世界の自然・気候から産業・暮らし・課題までのつながりがしっかり身についています。";
+        } else if (pct >= 80) {
+          el.summaryMsg.textContent = "素晴らしい正答率です！まちがえた問題だけ確認したら次のレベルへ進めます。";
+        } else {
+          el.summaryMsg.textContent = "ナイスチャレンジ！上の「ミニ図解」や「まちがえ復習」でもう一度つながりを確認しよう。";
+        }
+
+        el.retryWrongBtn.classList.toggle("hidden", state.wrongIds.length === 0);
+        const hasNext = state.level !== "wrong" && Number(state.level) < 5;
+        el.goNextLevelBtn.classList.toggle("hidden", !hasNext);
+      }
+
+      el.levelTabs.querySelectorAll(".level-tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const lv = btn.dataset.level;
+          state.level = lv === "wrong" ? "wrong" : Number(lv);
+          saveState();
+          buildDeck();
+          renderQuestion();
+        });
+      });
+
+      el.limitSelect.addEventListener("change", () => {
+        state.limitMode = el.limitSelect.value;
+        saveState();
+        buildDeck();
+        renderQuestion();
+      });
+
+      el.customLimitInput.addEventListener("change", () => {
+        const val = Math.max(1, Math.min(150, Number(el.customLimitInput.value) || 10));
+        state.customLimit = val;
+        el.customLimitInput.value = String(val);
+        saveState();
+        buildDeck();
+        renderQuestion();
+      });
+
+      el.restartBtn.addEventListener("click", () => {
+        buildDeck();
+        renderQuestion();
+      });
+
+      el.hintToggleBtn.addEventListener("click", () => {
+        const hidden = el.hintBox.classList.toggle("hidden");
+        el.hintToggleBtn.textContent = hidden ? "💡 ヒントを見る" : "💡 ヒントを隠す";
+      });
+
+      el.nextBtn.addEventListener("click", () => {
+        state.index += 1;
+        renderQuestion();
+      });
+
+      el.retryWrongBtn.addEventListener("click", () => {
+        state.level = "wrong";
+        saveState();
+        buildDeck();
+        renderQuestion();
+      });
+
+      el.retrySameBtn.addEventListener("click", () => {
+        buildDeck();
+        renderQuestion();
+      });
+
+      el.goNextLevelBtn.addEventListener("click", () => {
+        if (state.level !== "wrong" && Number(state.level) < 5) {
+          state.level = Number(state.level) + 1;
+          saveState();
+          buildDeck();
+          renderQuestion();
+        }
+      });
+
+      el.backToL1Btn.addEventListener("click", () => {
+        state.level = 1;
+        saveState();
+        buildDeck();
+        renderQuestion();
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "SELECT")) return;
+        if (!state.answered && ["1", "2", "3", "4"].includes(e.key)) {
+          const idx = Number(e.key) - 1;
+          const btns = el.choicesList.querySelectorAll(".choice-btn");
+          if (btns[idx]) btns[idx].click();
+        } else if (state.answered && e.key === "Enter") {
+          if (!el.nextBtn.classList.contains("hidden")) {
+            el.nextBtn.click();
+          }
+        }
+      });
+
+      loadSavedState();
+      applyQueryParams();
+      buildDeck();
+      renderQuestion();
+    })();
+  </script>
+</body>
+</html>
