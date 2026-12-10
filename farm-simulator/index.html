@@ -1,0 +1,1634 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>週間ファーム！野菜・果物育成シミュレーター｜ゲームコーナー</title>
+  <style>
+    :root {
+      --bg: #f3f8f1;
+      --surface: #ffffff;
+      --surface-subtle: #f7fbf5;
+      --border: #cfe4c8;
+      --border-strong: #9cc68e;
+      --text: #142212;
+      --text-muted: #4b6147;
+      --green: #15803d;
+      --green-hover: #166534;
+      --green-soft: #dcfce7;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --blue: #0369a1;
+      --blue-soft: #e0f2fe;
+      --purple: #6d28d9;
+      --purple-soft: #f3e8ff;
+      --danger: #b91c1c;
+      --danger-soft: #fee2e2;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 9px;
+      --shadow-sm: 0 2px 8px rgba(20, 34, 18, 0.06);
+      --shadow-md: 0 10px 26px rgba(20, 34, 18, 0.09);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif;
+      background-color: var(--bg);
+      background-image: radial-gradient(rgba(21, 128, 61, 0.08) 1px, transparent 0);
+      background-size: 24px 24px;
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    .app-shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 18px 14px 56px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* ===== ヘッダー ===== */
+    .app-header {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+
+    .brand-badge {
+      width: 48px;
+      height: 48px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #16a34a, #65a30d);
+      color: #ffffff;
+      font-size: 1.55rem;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title { margin: 0; font-size: 1.2rem; font-weight: 900; }
+    .brand-sub { margin: 2px 0 0; font-size: 0.8rem; color: var(--text-muted); }
+
+    .header-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    .btn-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--green-hover);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background-color 0.14s, border-color 0.14s;
+    }
+    .btn-pill:hover { background: var(--green-soft); border-color: var(--green); }
+    .btn-pill.purple { color: var(--purple); border-color: #c4b5fd; }
+    .btn-pill.purple:hover { background: var(--purple-soft); border-color: var(--purple); }
+
+    /* ===== パネル共通 ===== */
+    .panel {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      padding: 20px;
+    }
+
+    .section-title {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: var(--green-hover);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ===== セットアップ画面 ===== */
+    .setup-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .select-card {
+      appearance: none;
+      width: 100%;
+      text-align: left;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border);
+      background: var(--surface-subtle);
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.14s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .select-card:hover { border-color: var(--green); background: #f0fdf4; }
+    .select-card.selected {
+      border-color: var(--green);
+      background: var(--green-soft);
+      box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.14);
+    }
+
+    .select-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .select-card-name {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1rem;
+      font-weight: 900;
+      color: var(--text);
+    }
+    .select-card-tag {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1px solid var(--border-strong);
+      color: var(--text-muted);
+    }
+    .select-card-desc { font-size: 0.8rem; color: var(--text-muted); line-height: 1.45; }
+
+    .soil-spec {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 2px;
+    }
+    .spec-chip {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .setup-preview-bar {
+      background: #fffbeb;
+      border: 1.5px solid #fcd34d;
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .btn-start {
+      padding: 13px 26px;
+      border-radius: var(--radius-md);
+      border: none;
+      background: var(--green);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(21, 128, 61, 0.28);
+      transition: transform 0.1s, background-color 0.14s;
+    }
+    .btn-start:hover { background: var(--green-hover); transform: translateY(-1px); }
+
+    /* ===== メイン育成レイアウト ===== */
+    .sim-banner {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .week-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--green);
+      color: #ffffff;
+      font-size: 0.96rem;
+      font-weight: 900;
+    }
+
+    .weather-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px;
+      border-radius: var(--radius-md);
+      background: var(--blue-soft);
+      border: 1px solid #7dd3fc;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #0c4a6e;
+    }
+
+    .forecast-tag {
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1px solid #38bdf8;
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: #0369a1;
+    }
+
+    .play-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1.15fr;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 860px) {
+      .play-grid { grid-template-columns: 1fr; }
+    }
+
+    /* ===== 農場ビジュアル＆ゲージ ===== */
+    .farm-svg-card {
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .farm-svg-card svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .meters-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .meter-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .meter-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.81rem;
+      font-weight: 800;
+    }
+    .meter-hint { font-size: 0.73rem; font-weight: 700; color: var(--text-muted); }
+
+    .bar-track {
+      position: relative;
+      height: 12px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-ideal-zone {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      background: rgba(34, 197, 94, 0.28);
+      border-left: 2px dashed #15803d;
+      border-right: 2px dashed #15803d;
+      z-index: 1;
+    }
+
+    .bar-fill {
+      position: relative;
+      z-index: 2;
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.3s ease, background-color 0.3s ease;
+    }
+
+    .npk-mini-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .npk-card {
+      padding: 8px;
+      border-radius: 8px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      text-align: center;
+      font-size: 0.77rem;
+      font-weight: 800;
+    }
+
+    .forecast-stats {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+    .forecast-stats span { display: block; font-size: 0.98rem; font-weight: 900; color: var(--green-hover); margin-top: 2px; }
+
+    /* ===== 右カラム：週次アクション ===== */
+    .control-group {
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px dashed var(--border);
+    }
+    .control-group:last-of-type { border-bottom: none; margin-bottom: 10px; }
+
+    .cg-title {
+      font-size: 0.88rem;
+      font-weight: 900;
+      color: var(--text);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .pill-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 7px;
+    }
+
+    .opt-btn {
+      appearance: none;
+      text-align: left;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      font-family: inherit;
+      font-size: 0.79rem;
+      font-weight: 800;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+    .opt-btn small { display: block; font-size: 0.69rem; font-weight: 600; color: var(--text-muted); margin-top: 2px; }
+    .opt-btn:hover { border-color: var(--green); background: #f0fdf4; }
+    .opt-btn.active { border-color: var(--green); background: var(--green-soft); color: #14532d; }
+
+    .custom-npk-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--amber-soft);
+      border: 1px solid #fcd34d;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .custom-npk-row {
+      display: grid;
+      grid-template-columns: 95px 1fr 44px;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+    .custom-npk-row input[type="range"] { width: 100%; accent-color: var(--amber); cursor: pointer; }
+
+    .note-box {
+      margin-top: 6px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      font-size: 0.77rem;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .btn-next-week {
+      width: 100%;
+      padding: 14px 20px;
+      border-radius: var(--radius-md);
+      border: none;
+      background: linear-gradient(135deg, #16a34a, #15803d);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 1.02rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 5px 14px rgba(21, 128, 61, 0.28);
+      transition: transform 0.1s, filter 0.14s;
+    }
+    .btn-next-week:hover { filter: brightness(1.05); transform: translateY(-1px); }
+
+    /* ===== 育成日誌 ===== */
+    .log-list {
+      max-height: 220px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-right: 4px;
+    }
+
+    .log-item {
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-subtle);
+      border-left: 4px solid var(--green);
+      font-size: 0.82rem;
+    }
+    .log-item.warn { background: #fffbeb; border-left-color: #d97706; }
+    .log-item.bad { background: var(--danger-soft); border-left-color: var(--danger); }
+    .log-week { font-weight: 900; margin-right: 6px; }
+
+    /* ===== リザルト & 図鑑 ===== */
+    .result-hero {
+      text-align: center;
+      padding: 18px 12px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(180deg, #f0fdf4 0%, #ffffff 100%);
+      border: 2px solid var(--border-strong);
+      margin-bottom: 16px;
+    }
+    .result-hero.is-bad {
+      background: linear-gradient(180deg, #fef2f2 0%, #ffffff 100%);
+      border-color: #fca5a5;
+    }
+    .result-emoji { font-size: 3.2rem; line-height: 1.1; }
+    .result-ending-title { margin: 8px 0 4px; font-size: 1.45rem; font-weight: 900; }
+    .result-rank-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--amber-soft);
+      border: 1px solid #f59e0b;
+      color: #92400e;
+      font-size: 0.82rem;
+      font-weight: 900;
+      margin-bottom: 8px;
+    }
+
+    .harvest-metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin: 14px 0;
+    }
+    .hm-card {
+      padding: 12px;
+      border-radius: var(--radius-md);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+    .hm-card strong { display: block; font-size: 1.25rem; color: var(--green-hover); }
+    .hm-card span { font-size: 0.78rem; color: var(--text-muted); font-weight: 700; }
+
+    .zukan-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+    }
+    .zukan-card {
+      padding: 12px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border);
+      background: var(--surface-subtle);
+    }
+    .zukan-card.locked { opacity: 0.52; background: #f1f5f9; border-color: #cbd5e1; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-badge">🌱</div>
+        <div>
+          <h1 class="brand-title">週間ファーム！野菜・果物育成シミュレーター</h1>
+          <p class="brand-sub">1週間ごとに土の性質・水分・肥料(N-P-K)を調整して、大豊作・巨大化・高糖度を目指そう！</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="btnOpenZukan" class="btn-pill purple">📖 結末図鑑 (<span id="zukanCountText">0 / 9</span>)</button>
+        <button type="button" id="btnBackToSetup" class="btn-pill" style="display:none;">↺ 最初からやり直す</button>
+        <a href="../index.html" class="btn-pill">← トップポータルに戻る</a>
+      </div>
+    </header>
+
+    <!-- 1. セットアップ画面 -->
+    <section id="setupScreen" class="panel">
+      <h2 class="section-title">① 育てる野菜・果物を選ぼう</h2>
+      <div class="setup-grid" id="cropSelectGrid"></div>
+
+      <h2 class="section-title">② ベースとなる土を選ぼう</h2>
+      <div class="setup-grid" id="soilSelectGrid"></div>
+
+      <h2 class="section-title">③ 植え付け前の「元肥・土づくり」改良材（任意）</h2>
+      <div class="pill-options" id="startAmendGrid" style="margin-bottom: 16px;"></div>
+
+      <div class="setup-preview-bar">
+        <div id="setupSummaryText" style="font-size:0.86rem; font-weight:700; max-width:680px;"></div>
+        <button type="button" id="btnStartGame" class="btn-start">🌱 この土で栽培をスタート！</button>
+      </div>
+    </section>
+
+    <!-- 2. プレイ画面 -->
+    <section id="playScreen" style="display:none;">
+      <div class="sim-banner" style="margin-bottom:14px;">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
+          <span class="week-badge" id="weekBadge">Week 1 / 8</span>
+          <strong id="cropBannerTitle" style="font-size:1.05rem;">🍅 ミニトマト</strong>
+        </div>
+        <div class="weather-box" id="weatherBox"></div>
+      </div>
+
+      <div class="play-grid">
+        <!-- 左：ライブ農場とステータス -->
+        <div class="panel">
+          <div class="farm-svg-card" id="farmSvgCard"></div>
+
+          <div class="meters-grid">
+            <div class="meter-row">
+              <div class="meter-label">
+                <span>❤️ 株の健康度 (HP)</span>
+                <span id="valHealth">90 / 100</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill" id="barHealth" style="width:90%; background:#16a34a;"></div>
+              </div>
+            </div>
+
+            <div class="meter-row">
+              <div class="meter-label">
+                <span>💧 土壌の水分量 <span class="meter-hint" id="idealMoistureHint"></span></span>
+                <span id="valMoisture">52%</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-ideal-zone" id="zoneMoisture"></div>
+                <div class="bar-fill" id="barMoisture" style="width:52%; background:#0284c7;"></div>
+              </div>
+            </div>
+
+            <div class="meter-row">
+              <div class="meter-label">
+                <span>🧪 土壌 pH（酸性 ← 7.0中性 → アルカリ） <span class="meter-hint" id="idealPhHint"></span></span>
+                <span id="valPh">pH 6.2</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-ideal-zone" id="zonePh"></div>
+                <div class="bar-fill" id="barPh" style="width:55%; background:#d97706;"></div>
+              </div>
+            </div>
+
+            <div class="meter-row">
+              <div class="meter-label">
+                <span>🪨 水はけ（排水性） <span class="meter-hint" id="minDrainHint"></span></span>
+                <span id="valDrain">64 / 100</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill" id="barDrain" style="width:64%; background:#0d9488;"></div>
+              </div>
+            </div>
+
+            <div class="meter-row">
+              <div class="meter-label">
+                <span>⚡ 肥料濃度 (EC) <span class="meter-hint" id="maxEcHint"></span></span>
+                <span id="valEc">16 / 100</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill" id="barEc" style="width:16%; background:#eab308;"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="npk-mini-grid">
+            <div class="npk-card" id="statN">🍃 窒素(N)<br/><b>12</b> / 目標 48</div>
+            <div class="npk-card" id="statP">🌸 リン酸(P)<br/><b>10</b> / 目標 65</div>
+            <div class="npk-card" id="statK">🍎 カリウム(K)<br/><b>10</b> / 目標 68</div>
+          </div>
+
+          <div class="forecast-stats">
+            <div>予想収穫数<span id="predCount">標準</span></div>
+            <div>サイズ見込み<span id="predSize">標準</span></div>
+            <div>甘み・品質<span id="predSweet">標準</span></div>
+          </div>
+        </div>
+
+        <!-- 右：週間アクション操作 -->
+        <div class="panel">
+          <h2 class="section-title" id="phaseCoachTitle">🧑‍🌾 今週のお世話プランを決める</h2>
+          <div class="note-box" id="cropGuideTip" style="margin-bottom:12px; background:#f0fdf4; border-color:#86efac; color:#14532d;"></div>
+
+          <div class="control-group">
+            <div class="cg-title">1. 今週の水やり量</div>
+            <div class="pill-options" id="waterOptions"></div>
+          </div>
+
+          <div class="control-group">
+            <div class="cg-title">2. 追加する肥料の成分（N-P-K）</div>
+            <div class="pill-options" id="fertiOptions"></div>
+            <div class="custom-npk-box" id="customNpkBox">
+              <div class="custom-npk-row">
+                <span>🍃 窒素 (N)</span>
+                <input type="range" id="sliderN" min="0" max="3" step="1" value="1" />
+                <strong id="valCustomN">1</strong>
+              </div>
+              <div class="custom-npk-row">
+                <span>🌸 リン酸 (P)</span>
+                <input type="range" id="sliderP" min="0" max="3" step="1" value="1" />
+                <strong id="valCustomP">1</strong>
+              </div>
+              <div class="custom-npk-row">
+                <span>🍎 カリウム (K)</span>
+                <input type="range" id="sliderK" min="0" max="3" step="1" value="1" />
+                <strong id="valCustomK">1</strong>
+              </div>
+            </div>
+            <div class="note-box" id="fertiDescBox"></div>
+          </div>
+
+          <div class="control-group">
+            <div class="cg-title">3. 土壌の性質調整（改良材）</div>
+            <div class="pill-options" id="amendOptions"></div>
+          </div>
+
+          <div class="control-group">
+            <div class="cg-title">4. 今週のお手入れ・対策</div>
+            <div class="pill-options" id="actionOptions"></div>
+          </div>
+
+          <button type="button" id="btnAdvanceWeek" class="btn-next-week">⏭️ この設定で1週間すすめる！</button>
+        </div>
+      </div>
+
+      <!-- 育成日誌 -->
+      <div class="panel" style="margin-top:16px;">
+        <h2 class="section-title">📓 栽培日誌（週ごとの変化とアドバイス）</h2>
+        <div class="log-list" id="logList"></div>
+      </div>
+    </section>
+
+    <!-- 3. 結末・収穫リザルト画面 -->
+    <section id="resultScreen" class="panel" style="display:none;">
+      <div class="result-hero" id="resultHero">
+        <div class="result-emoji" id="resultEmoji">👑</div>
+        <div class="result-rank-badge" id="resultRankBadge">ランク S</div>
+        <h2 class="result-ending-title" id="resultTitle">伝説の特大プレミアム収穫！</h2>
+        <p id="resultDesc" style="margin:6px auto 0; max-width:640px; font-size:0.93rem; color:var(--text-muted);"></p>
+      </div>
+
+      <div class="harvest-metrics" id="harvestMetrics"></div>
+
+      <div class="note-box" id="resultAdviceBox" style="padding:12px 14px; font-size:0.86rem; background:#fffbeb; border-color:#fcd34d; color:#78350f; margin-bottom:16px;"></div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center;">
+        <button type="button" id="btnPlayAgainSame" class="btn-start">🔁 同じ作物でもう一度育てる</button>
+        <button type="button" id="btnPickAnother" class="btn-pill" style="padding:12px 20px;">🌱 別の作物・土を選ぶ</button>
+      </div>
+    </section>
+
+    <!-- 4. 結末＆収穫図鑑パネル -->
+    <section id="zukanScreen" class="panel" style="display:none;">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px;">
+        <h2 class="section-title" style="margin:0;">📖 収穫＆結末コンプリート図鑑（全9パターン）</h2>
+        <button type="button" id="btnCloseZukan" class="btn-pill">✕ 閉じる</button>
+      </div>
+      <div class="zukan-grid" id="zukanGrid"></div>
+      <h3 class="section-title" style="margin-top:18px;">🏆 作物別ベスト収穫レコード</h3>
+      <div class="zukan-grid" id="cropRecordGrid"></div>
+    </section>
+  </div>
+
+  <script src="./farm-data.js"></script>
+  <script>
+    (() => {
+      const STORAGE_KEY = "farm_sim_zukan_v1";
+      const SOILS = window.FARM_SOILS || [];
+      const AMENDMENTS = window.FARM_AMENDMENTS || [];
+      const FERTILIZERS = window.FARM_FERTILIZERS || [];
+      const ACTIONS = window.FARM_ACTIONS || [];
+      const WEATHERS = window.FARM_WEATHERS || [];
+      const CROPS = window.FARM_CROPS || [];
+
+      const ENDINGS_CATALOG = [
+        { id: "legend_giant",     emoji: "👑", rank: "ランク SS", name: "伝説の特大プレミアム収穫", desc: "理想のpH・排水性・完璧な肥料バランスと摘果で、品評会金賞レベルの巨大＆極上収穫！" },
+        { id: "abundant_feast",   emoji: "🎉", rank: "ランク S",  name: "鈴なり！大豊作ハッピーエンド", desc: "数え切れないほど多くの実・株が実り、カゴいっぱいの大収穫を達成！" },
+        { id: "sweet_gourmet",    emoji: "🍯", rank: "ランク S",  name: "濃厚・極甘グルメ仕立て", desc: "カリウムや水分コントロールが冴えわたり、糖度MAXのとろける甘さに仕上がりました！" },
+        { id: "standard_harvest", emoji: "🧺", rank: "ランク A",  name: "ほっこり家庭菜園の収穫", desc: "大きな失敗なく無事に育てきり、おいしくいただける収穫を迎えました。" },
+        { id: "tsuruboke",        emoji: "🌿", rank: "ランク B",  name: "葉ばかり茂る『つるぼけ』エンド", desc: "窒素(N)を効かせすぎて葉や茎はジャングルのように立派なのに、肝心の実が少なめ…。" },
+        { id: "disease_spot",     emoji: "🩹", rank: "ランク C",  name: "病気・キズあり不揃い収穫", desc: "pHの偏りや多湿による病害（そうか病・尻腐れ等）が出てしまい、少し不揃いな収穫に。" },
+        { id: "root_rot",         emoji: "💧", rank: "枯死エンド", name: "根腐れ・立ち枯れバッドエンド", desc: "水はけ不足と水やり過多（または長雨）で根が呼吸できず、途中で枯れてしまいました。" },
+        { id: "ferti_burn",       emoji: "🔥", rank: "枯死エンド", name: "肥料焼け・塩害バッドエンド", desc: "肥料を与えすぎて土の濃度(EC)が限界を超え、根が水分を吸えなくなって枯死しました。" },
+        { id: "ph_dry_death",     emoji: "🥀", rank: "枯死エンド", name: "pH不適合・乾燥・害虫枯死エンド", desc: "作物が嫌う土壌pH・水切れ・害虫被害が重なり、収穫まで体力が持ちませんでした。" }
+      ];
+
+      const WATER_LEVELS = [
+        { id: 0, label: "0: 水やりなし", sub: "雨の日・節水時 (+0)", add: 0 },
+        { id: 1, label: "1: 控えめ",     sub: "少し湿らす (+14)",    add: 14 },
+        { id: 2, label: "2: ふつう",     sub: "標準の水分 (+26)",    add: 26 },
+        { id: 3, label: "3: たっぷり",   sub: "晴天・乾燥時 (+40)",  add: 40 },
+        { id: 4, label: "4: 水浸し",     sub: "大量給水 (+56)",      add: 56 }
+      ];
+
+      // 保存データ
+      let zukan = loadZukan();
+
+      // セットアップ状態
+      let selCropId = "tomato";
+      let selSoilId = "balanced";
+      let selStartAmendId = "none";
+
+      // プレイ状態
+      let game = null;
+      let weekWater = 2;
+      let weekFertiId = "balance";
+      let weekAmendId = "none";
+      let weekActionId = "observe";
+
+      // DOM要素
+      const setupScreen = document.getElementById("setupScreen");
+      const playScreen = document.getElementById("playScreen");
+      const resultScreen = document.getElementById("resultScreen");
+      const zukanScreen = document.getElementById("zukanScreen");
+
+      const cropSelectGrid = document.getElementById("cropSelectGrid");
+      const soilSelectGrid = document.getElementById("soilSelectGrid");
+      const startAmendGrid = document.getElementById("startAmendGrid");
+      const setupSummaryText = document.getElementById("setupSummaryText");
+      const btnStartGame = document.getElementById("btnStartGame");
+      const btnBackToSetup = document.getElementById("btnBackToSetup");
+      const btnOpenZukan = document.getElementById("btnOpenZukan");
+      const btnCloseZukan = document.getElementById("btnCloseZukan");
+      const zukanCountText = document.getElementById("zukanCountText");
+
+      const weekBadge = document.getElementById("weekBadge");
+      const cropBannerTitle = document.getElementById("cropBannerTitle");
+      const weatherBox = document.getElementById("weatherBox");
+      const farmSvgCard = document.getElementById("farmSvgCard");
+
+      const valHealth = document.getElementById("valHealth");
+      const barHealth = document.getElementById("barHealth");
+      const valMoisture = document.getElementById("valMoisture");
+      const barMoisture = document.getElementById("barMoisture");
+      const zoneMoisture = document.getElementById("zoneMoisture");
+      const idealMoistureHint = document.getElementById("idealMoistureHint");
+      const valPh = document.getElementById("valPh");
+      const barPh = document.getElementById("barPh");
+      const zonePh = document.getElementById("zonePh");
+      const idealPhHint = document.getElementById("idealPhHint");
+      const valDrain = document.getElementById("valDrain");
+      const barDrain = document.getElementById("barDrain");
+      const minDrainHint = document.getElementById("minDrainHint");
+      const valEc = document.getElementById("valEc");
+      const barEc = document.getElementById("barEc");
+      const maxEcHint = document.getElementById("maxEcHint");
+
+      const statN = document.getElementById("statN");
+      const statP = document.getElementById("statP");
+      const statK = document.getElementById("statK");
+      const predCount = document.getElementById("predCount");
+      const predSize = document.getElementById("predSize");
+      const predSweet = document.getElementById("predSweet");
+
+      const phaseCoachTitle = document.getElementById("phaseCoachTitle");
+      const cropGuideTip = document.getElementById("cropGuideTip");
+      const waterOptions = document.getElementById("waterOptions");
+      const fertiOptions = document.getElementById("fertiOptions");
+      const customNpkBox = document.getElementById("customNpkBox");
+      const sliderN = document.getElementById("sliderN");
+      const sliderP = document.getElementById("sliderP");
+      const sliderK = document.getElementById("sliderK");
+      const valCustomN = document.getElementById("valCustomN");
+      const valCustomP = document.getElementById("valCustomP");
+      const valCustomK = document.getElementById("valCustomK");
+      const fertiDescBox = document.getElementById("fertiDescBox");
+      const amendOptions = document.getElementById("amendOptions");
+      const actionOptions = document.getElementById("actionOptions");
+      const btnAdvanceWeek = document.getElementById("btnAdvanceWeek");
+      const logList = document.getElementById("logList");
+
+      const resultHero = document.getElementById("resultHero");
+      const resultEmoji = document.getElementById("resultEmoji");
+      const resultRankBadge = document.getElementById("resultRankBadge");
+      const resultTitle = document.getElementById("resultTitle");
+      const resultDesc = document.getElementById("resultDesc");
+      const harvestMetrics = document.getElementById("harvestMetrics");
+      const resultAdviceBox = document.getElementById("resultAdviceBox");
+      const btnPlayAgainSame = document.getElementById("btnPlayAgainSame");
+      const btnPickAnother = document.getElementById("btnPickAnother");
+      const zukanGrid = document.getElementById("zukanGrid");
+      const cropRecordGrid = document.getElementById("cropRecordGrid");
+
+      function clamp(val, min, max) {
+        return Math.max(min, Math.min(max, val));
+      }
+
+      function loadZukan() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const p = JSON.parse(raw);
+            return {
+              unlockedEndings: Array.isArray(p.unlockedEndings) ? p.unlockedEndings : [],
+              cropRecords: p.cropRecords && typeof p.cropRecords === "object" ? p.cropRecords : {}
+            };
+          }
+        } catch (e) { /* ignore */ }
+        return { unlockedEndings: [], cropRecords: {} };
+      }
+
+      function saveZukan() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(zukan));
+        } catch (e) { /* ignore */ }
+        zukanCountText.textContent = `${zukan.unlockedEndings.length} / ${ENDINGS_CATALOG.length}`;
+      }
+
+      function pickWeather(week, totalWeeks) {
+        const roll = Math.random();
+        if (week === 1) return WEATHERS.find(w => w.id === "mild") || WEATHERS[0];
+        if (roll < 0.24) return WEATHERS.find(w => w.id === "sunny");
+        if (roll < 0.44) return WEATHERS.find(w => w.id === "mild");
+        if (roll < 0.62) return WEATHERS.find(w => w.id === "rainy");
+        if (roll < 0.78) return WEATHERS.find(w => w.id === "heatwave");
+        if (roll < 0.90) return WEATHERS.find(w => w.id === "pest");
+        return WEATHERS.find(w => w.id === "storm");
+      }
+
+      // ===== セットアップ描画 =====
+      function renderSetup() {
+        cropSelectGrid.innerHTML = CROPS.map(c => `
+          <button type="button" class="select-card ${c.id === selCropId ? "selected" : ""}" data-crop="${c.id}">
+            <div class="select-card-head">
+              <span class="select-card-name">${c.icon} ${c.name}</span>
+              <span class="select-card-tag">${c.difficulty}</span>
+            </div>
+            <div class="select-card-desc">${c.category} ／ 全${c.totalWeeks}週間</div>
+            <div class="soil-spec">
+              <span class="spec-chip">適正pH ${c.idealPh[0]}〜${c.idealPh[1]}</span>
+              <span class="spec-chip">排水必要 ${c.minDrainage}+</span>
+            </div>
+          </button>
+        `).join("");
+
+        soilSelectGrid.innerHTML = SOILS.map(s => `
+          <button type="button" class="select-card ${s.id === selSoilId ? "selected" : ""}" data-soil="${s.id}">
+            <div class="select-card-head">
+              <span class="select-card-name">${s.icon} ${s.name}</span>
+            </div>
+            <div class="soil-spec">
+              <span class="spec-chip">pH ${s.ph}</span>
+              <span class="spec-chip">水はけ ${s.drainage}</span>
+              <span class="spec-chip">保水 ${s.retention}</span>
+            </div>
+            <div class="select-card-desc">${s.desc}</div>
+          </button>
+        `).join("");
+
+        startAmendGrid.innerHTML = AMENDMENTS.map(a => `
+          <button type="button" class="opt-btn ${a.id === selStartAmendId ? "active" : ""}" data-samend="${a.id}">
+            ${a.name}
+            <small>${a.note}</small>
+          </button>
+        `).join("");
+
+        const crop = CROPS.find(c => c.id === selCropId);
+        const soil = SOILS.find(s => s.id === selSoilId);
+        const amend = AMENDMENTS.find(a => a.id === selStartAmendId);
+        const startPh = (soil.ph + amend.deltaPh).toFixed(2);
+        const startDrain = clamp(soil.drainage + amend.deltaDrain, 15, 100);
+        const phOk = parseFloat(startPh) >= crop.idealPh[0] && parseFloat(startPh) <= crop.idealPh[1];
+
+        setupSummaryText.innerHTML = `
+          <strong>${crop.icon} ${crop.name}</strong>（適正pH ${crop.idealPh[0]}〜${crop.idealPh[1]}・水はけ${crop.minDrainage}以上推奨）<br/>
+          スタート時の土の状態：pH <strong>${startPh}</strong>（${phOk ? "✅ 適正範囲内！" : "⚠️ 範囲外：栽培中の改良材で調整しましょう"}） ／ 水はけ <strong>${startDrain}</strong><br/>
+          <span style="color:#475569;">💡 コツ：${crop.tips.join(" ／ ")}</span>
+        `;
+
+        cropSelectGrid.querySelectorAll("[data-crop]").forEach(b => {
+          b.addEventListener("click", () => { selCropId = b.dataset.crop; renderSetup(); });
+        });
+        soilSelectGrid.querySelectorAll("[data-soil]").forEach(b => {
+          b.addEventListener("click", () => { selSoilId = b.dataset.soil; renderSetup(); });
+        });
+        startAmendGrid.querySelectorAll("[data-samend]").forEach(b => {
+          b.addEventListener("click", () => { selStartAmendId = b.dataset.samend; renderSetup(); });
+        });
+      }
+
+      // ===== ゲーム開始 =====
+      function startGame() {
+        const crop = CROPS.find(c => c.id === selCropId);
+        const soil = SOILS.find(s => s.id === selSoilId);
+        const startAmend = AMENDMENTS.find(a => a.id === selStartAmendId);
+
+        game = {
+          crop,
+          week: 1,
+          ph: Number((soil.ph + startAmend.deltaPh).toFixed(2)),
+          drainage: clamp(soil.drainage + startAmend.deltaDrain, 15, 100),
+          retention: clamp(soil.retention + startAmend.deltaRet, 15, 100),
+          moisture: 52,
+          ec: Math.max(8, Math.round(soil.fertility * 0.45) - startAmend.ecCut),
+          n: Math.round(soil.fertility * 0.32),
+          p: Math.round(soil.fertility * 0.28),
+          k: Math.round(soil.fertility * 0.28),
+          health: 92,
+          fruitCountMod: 1.0,
+          sizeMod: 1.0,
+          sweetMod: 1.0,
+          qualityMod: 1.0,
+          tsurubokeScore: 0,
+          diseasePoints: 0,
+          hasScab: false,
+          hasBlossomRot: false,
+          mgGood: startAmend.id === "lime",
+          deathCause: "",
+          weather: pickWeather(1, crop.totalWeeks),
+          nextWeather: pickWeather(2, crop.totalWeeks),
+          logs: [{
+            type: "normal",
+            week: 0,
+            text: `${crop.icon} ${crop.name}を「${soil.name}」＋「${startAmend.name}」に植え付けました！（初期 pH ${Number((soil.ph + startAmend.deltaPh).toFixed(2))} / 水はけ ${clamp(soil.drainage + startAmend.deltaDrain, 15, 100)}）`
+          }]
+        };
+
+        weekWater = 2;
+        weekFertiId = crop.isLeafCrop ? "leaf" : "balance";
+        weekAmendId = "none";
+        weekActionId = "observe";
+
+        setupScreen.style.display = "none";
+        resultScreen.style.display = "none";
+        zukanScreen.style.display = "none";
+        playScreen.style.display = "block";
+        btnBackToSetup.style.display = "inline-flex";
+
+        renderPlayScreen();
+      }
+
+      // ===== 動的SVG農園ビジュアライザー =====
+      function buildFarmSvg(g) {
+        const c = g.crop;
+        const progress = (g.week - 1) / c.totalWeeks;
+        const skyBg = (g.weather.id === "rainy" || g.weather.id === "storm")
+          ? "#cbd5e1"
+          : (g.weather.id === "heatwave" ? "#fef3c7" : "#e0f2fe");
+
+        const soilColor = g.moisture < 30 ? "#c2a383" : (g.moisture > 75 ? "#3f2e21" : "#6d4c3d");
+        const leafColor = g.health < 45 ? "#a3a352" : (g.n > c.targetN + 20 ? "#14532d" : "#22c55e");
+        const stemH = Math.round(35 + progress * 110 + (g.n > c.targetN ? 15 : 0));
+        const leafScale = (0.55 + progress * 0.65) * (g.health < 40 ? 0.8 : 1.0);
+
+        let weatherDecor = "";
+        if (g.weather.id === "sunny" || g.weather.id === "heatwave") {
+          weatherDecor = `<circle cx="390" cy="40" r="${g.weather.id === "heatwave" ? 24 : 18}" fill="${g.weather.id === "heatwave" ? "#f97316" : "#facc15"}"/>`;
+        } else if (g.weather.id === "rainy" || g.weather.id === "storm") {
+          weatherDecor = `
+            <ellipse cx="360" cy="36" rx="40" ry="16" fill="#64748b"/>
+            <line x1="340" y1="56" x2="332" y2="80" stroke="#0284c7" stroke-width="2.5"/>
+            <line x1="362" y1="56" x2="354" y2="80" stroke="#0284c7" stroke-width="2.5"/>
+            <line x1="384" y1="56" x2="376" y2="80" stroke="#0284c7" stroke-width="2.5"/>
+          `;
+        } else if (g.weather.id === "pest") {
+          weatherDecor = `<text x="365" y="46" font-size="22">🐛</text>`;
+        } else {
+          weatherDecor = `<circle cx="385" cy="40" r="16" fill="#fde047"/><ellipse cx="360" cy="45" rx="28" ry="12" fill="#ffffff"/>`;
+        }
+
+        // 実・花・葉の描写
+        let plantFruits = "";
+        const baseY = 205;
+        const topY = baseY - stemH;
+
+        if (c.isLeafCrop) {
+          // ほうれんそうロゼット葉
+          const leafCount = 6 + Math.round(progress * 6);
+          for (let i = 0; i < leafCount; i++) {
+            const ang = -155 + (i / (leafCount - 1)) * 130;
+            const rad = (ang * Math.PI) / 180;
+            const len = (36 + progress * 52) * g.sizeMod;
+            const lx = 220 + Math.cos(rad) * len;
+            const ly = baseY + Math.sin(rad) * len * 0.75;
+            plantFruits += `<ellipse cx="${((220 + lx) / 2).toFixed(1)}" cy="${((baseY + ly) / 2).toFixed(1)}" rx="${(len * 0.42).toFixed(1)}" ry="12" transform="rotate(${ang} ${((220 + lx) / 2).toFixed(1)} ${((baseY + ly) / 2).toFixed(1)})" fill="${leafColor}" stroke="#14532d" stroke-width="1.5"/>`;
+          }
+        } else if (c.id === "potato") {
+          // 地上茎葉＋地下のイモ！
+          plantFruits += `<line x1="220" y1="${baseY}" x2="220" y2="${topY}" stroke="#15803d" stroke-width="6" stroke-linecap="round"/>`;
+          for (let i = 0; i < 4; i++) {
+            const ly = baseY - 22 - i * (stemH / 4.5);
+            plantFruits += `<ellipse cx="195" cy="${ly}" rx="${18 * leafScale}" ry="9" fill="${leafColor}"/>`;
+            plantFruits += `<ellipse cx="245" cy="${ly - 5}" rx="${18 * leafScale}" ry="9" fill="${leafColor}"/>`;
+          }
+          if (progress >= 0.3) {
+            const tuberCount = Math.min(8, Math.max(2, Math.round(4 * g.fruitCountMod * progress)));
+            const tuberR = clamp(9 * g.sizeMod * (0.6 + progress * 0.6), 6, 20);
+            for (let t = 0; t < tuberCount; t++) {
+              const tx = 145 + t * 22;
+              const ty = 232 + (t % 2) * 14;
+              plantFruits += `<ellipse cx="${tx}" cy="${ty}" rx="${tuberR}" ry="${tuberR * 0.72}" fill="${g.hasScab ? "#a16207" : "#eab308"}" stroke="#713f12" stroke-width="1.5"/>`;
+            }
+          }
+        } else {
+          // トマト・イチゴ・スイカ・ブルーベリー
+          plantFruits += `<path d="M220 ${baseY} Q215 ${(baseY + topY) / 2} 220 ${topY}" stroke="#15803d" stroke-width="6" fill="none" stroke-linecap="round"/>`;
+          const pairs = 3 + Math.round(progress * 3);
+          for (let i = 0; i < pairs; i++) {
+            const ly = baseY - 18 - i * (stemH / (pairs + 0.5));
+            const dir = i % 2 === 0 ? -1 : 1;
+            plantFruits += `<ellipse cx="${220 + dir * 26 * leafScale}" cy="${ly}" rx="${20 * leafScale}" ry="9" fill="${leafColor}"/>`;
+          }
+          if (progress >= 0.25 && progress < 0.45) {
+            // 開花期
+            const flowerColor = c.id === "strawberry" || c.id === "blueberry" ? "#ffffff" : "#facc15";
+            for (let f = 0; f < 4; f++) {
+              const fx = 190 + f * 20;
+              const fy = topY + 18 + (f % 2) * 18;
+              plantFruits += `<circle cx="${fx}" cy="${fy}" r="6" fill="${flowerColor}" stroke="#ca8a04" stroke-width="1"/>`;
+            }
+          } else if (progress >= 0.45) {
+            const fColor = c.id === "blueberry" ? "#4338ca" : (c.id === "watermelon" ? "#15803d" : "#ef4444");
+            const fNum = c.id === "watermelon"
+              ? Math.min(3, Math.max(1, Math.round(1.5 * g.fruitCountMod)))
+              : Math.min(9, Math.max(1, Math.round(4 * g.fruitCountMod)));
+            const fR = c.id === "watermelon"
+              ? clamp(16 * g.sizeMod, 10, 26)
+              : clamp(7.5 * g.sizeMod, 4.5, 15);
+            for (let f = 0; f < fNum; f++) {
+              const fx = c.id === "watermelon" ? 190 + f * 38 : 178 + (f % 4) * 26;
+              const fy = c.id === "watermelon" ? 194 : topY + 24 + Math.floor(f / 4) * 26;
+              plantFruits += `<circle cx="${fx}" cy="${fy}" r="${fR}" fill="${fColor}" stroke="#7f1d1d" stroke-width="1.2"/>`;
+              if (c.id === "watermelon") {
+                plantFruits += `<path d="M${fx - 4} ${fy - fR + 2} Q${fx} ${fy} ${fx - 4} ${fy + fR - 2}" stroke="#14532d" stroke-width="2" fill="none"/>`;
+              }
+            }
+          }
+        }
+
+        // 水たまり or 肥料焼けの白い塩類析出
+        const ecBurnDecor = g.ec > c.fertiTolerance
+          ? `<text x="16" y="254" font-size="11" font-weight="900" fill="#fef08a">⚠️ 肥料濃度高すぎ！(塩類析出リスク)</text>`
+          : "";
+        const wetDecor = g.moisture > 78
+          ? `<ellipse cx="220" cy="208" rx="135" ry="7" fill="rgba(56,189,248,0.55)"/>`
+          : "";
+
+        return `
+          <svg viewBox="0 0 440 265" role="img" aria-label="農園の生育状況">
+            <rect x="0" y="0" width="440" height="205" fill="${skyBg}"/>
+            ${weatherDecor}
+            <rect x="0" y="205" width="440" height="60" fill="${soilColor}"/>
+            ${wetDecor}
+            ${plantFruits}
+            <rect x="12" y="12" width="168" height="46" rx="8" fill="rgba(255,255,255,0.88)" stroke="#cbd5e1"/>
+            <text x="22" y="31" font-size="12" font-weight="900" fill="#0f172a">健康度: ${g.health}% ／ pH ${g.ph}</text>
+            <text x="22" y="49" font-size="11" font-weight="800" fill="#475569">${g.tsurubokeScore >= 2 ? "⚠️ つるぼけ気味" : (g.hasScab ? "⚠️ そうか病兆候" : "生育ステージ: " + (progress < 0.3 ? "苗・葉成長期" : progress < 0.65 ? "開花・着果期" : "成熟・収穫間近"))}</text>
+            ${ecBurnDecor}
+          </svg>
+        `;
+      }
+
+      // ===== プレイ画面描画 =====
+      function renderPlayScreen() {
+        const g = game;
+        const c = g.crop;
+
+        weekBadge.textContent = `Week ${g.week} / ${c.totalWeeks}`;
+        cropBannerTitle.textContent = `${c.icon} ${c.name}（${c.category}）`;
+        weatherBox.innerHTML = `
+          <span>今週の天気：<strong>${g.weather.icon} ${g.weather.name}</strong>（${g.weather.desc}）</span>
+          <span class="forecast-tag">来週の予報：${g.nextWeather.icon} ${g.nextWeather.name}</span>
+        `;
+
+        farmSvgCard.innerHTML = buildFarmSvg(g);
+
+        // ゲージ更新
+        valHealth.textContent = `${g.health} / 100`;
+        barHealth.style.width = `${g.health}%`;
+        barHealth.style.backgroundColor = g.health >= 65 ? "#16a34a" : (g.health >= 35 ? "#eab308" : "#dc2626");
+
+        valMoisture.textContent = `${Math.round(g.moisture)}%`;
+        barMoisture.style.width = `${Math.round(g.moisture)}%`;
+        idealMoistureHint.textContent = `(適正 ${c.idealMoisture[0]}〜${c.idealMoisture[1]}%)`;
+        zoneMoisture.style.left = `${c.idealMoisture[0]}%`;
+        zoneMoisture.style.width = `${c.idealMoisture[1] - c.idealMoisture[0]}%`;
+
+        valPh.textContent = `pH ${g.ph.toFixed(2)}`;
+        const phPct = clamp(((g.ph - 3.5) / 4.5) * 100, 0, 100);
+        barPh.style.width = `${phPct}%`;
+        const phLowPct = clamp(((c.idealPh[0] - 3.5) / 4.5) * 100, 0, 100);
+        const phHighPct = clamp(((c.idealPh[1] - 3.5) / 4.5) * 100, 0, 100);
+        zonePh.style.left = `${phLowPct}%`;
+        zonePh.style.width = `${phHighPct - phLowPct}%`;
+        idealPhHint.textContent = `(適正 ${c.idealPh[0]}〜${c.idealPh[1]})`;
+        barPh.style.backgroundColor = (g.ph >= c.idealPh[0] && g.ph <= c.idealPh[1]) ? "#16a34a" : "#dc2626";
+
+        valDrain.textContent = `${g.drainage} / 100`;
+        barDrain.style.width = `${g.drainage}%`;
+        minDrainHint.textContent = `(推奨 ${c.minDrainage}以上)`;
+        barDrain.style.backgroundColor = g.drainage >= c.minDrainage ? "#0d9488" : "#d97706";
+
+        valEc.textContent = `${Math.round(g.ec)} / 100`;
+        barEc.style.width = `${clamp(Math.round(g.ec), 0, 100)}%`;
+        maxEcHint.textContent = `(耐性上限 ${c.fertiTolerance})`;
+        barEc.style.backgroundColor = g.ec > c.fertiTolerance ? "#dc2626" : "#eab308";
+
+        statN.innerHTML = `🍃 窒素(N)<br/><b>${Math.round(g.n)}</b> / 目標 ${c.targetN}`;
+        statP.innerHTML = `🌸 リン酸(P)<br/><b>${Math.round(g.p)}</b> / 目標 ${c.targetP}`;
+        statK.innerHTML = `🍎 カリウム(K)<br/><b>${Math.round(g.k)}</b> / 目標 ${c.targetK}`;
+
+        predCount.textContent = g.fruitCountMod >= 1.25 ? "🌟 大豊作ペース" : (g.fruitCountMod >= 0.95 ? "標準" : "やや少なめ");
+        predSize.textContent = g.sizeMod >= 1.22 ? "👑 大玉傾向" : (g.sizeMod >= 0.95 ? "標準" : "小ぶり");
+        predSweet.textContent = g.sweetMod >= 1.22 ? "🍯 極甘ペース" : (g.sweetMod >= 0.95 ? "標準" : "やや薄め");
+
+        phaseCoachTitle.textContent = `🧑‍🌾 Week ${g.week} のお世話プランを決める`;
+        cropGuideTip.textContent = `📋 ${c.name}の育て方：${c.phaseGuide}`;
+
+        // 水やりボタン
+        waterOptions.innerHTML = WATER_LEVELS.map(w => `
+          <button type="button" class="opt-btn ${weekWater === w.id ? "active" : ""}" data-water="${w.id}">
+            ${w.label}<small>${w.sub}</small>
+          </button>
+        `).join("");
+        waterOptions.querySelectorAll("[data-water]").forEach(b => {
+          b.addEventListener("click", () => { weekWater = parseInt(b.dataset.water, 10); renderPlayScreen(); });
+        });
+
+        // 肥料ボタン
+        fertiOptions.innerHTML = FERTILIZERS.map(f => `
+          <button type="button" class="opt-btn ${weekFertiId === f.id ? "active" : ""}" data-ferti="${f.id}">
+            ${f.name}
+          </button>
+        `).join("");
+        fertiOptions.querySelectorAll("[data-ferti]").forEach(b => {
+          b.addEventListener("click", () => { weekFertiId = b.dataset.ferti; renderPlayScreen(); });
+        });
+
+        const curFerti = FERTILIZERS.find(f => f.id === weekFertiId);
+        customNpkBox.style.display = weekFertiId === "custom" ? "flex" : "none";
+        fertiDescBox.textContent = curFerti.desc;
+
+        // 改良材ボタン
+        amendOptions.innerHTML = AMENDMENTS.map(a => `
+          <button type="button" class="opt-btn ${weekAmendId === a.id ? "active" : ""}" data-amend="${a.id}">
+            ${a.name}<small>${a.note}</small>
+          </button>
+        `).join("");
+        amendOptions.querySelectorAll("[data-amend]").forEach(b => {
+          b.addEventListener("click", () => { weekAmendId = b.dataset.amend; renderPlayScreen(); });
+        });
+
+        // お手入れアクション
+        actionOptions.innerHTML = ACTIONS.map(a => `
+          <button type="button" class="opt-btn ${weekActionId === a.id ? "active" : ""}" data-act="${a.id}">
+            ${a.icon} ${a.name}<small>${a.desc}</small>
+          </button>
+        `).join("");
+        actionOptions.querySelectorAll("[data-act]").forEach(b => {
+          b.addEventListener("click", () => { weekActionId = b.dataset.act; renderPlayScreen(); });
+        });
+
+        btnAdvanceWeek.textContent = g.week < c.totalWeeks
+          ? `⏭️ この設定で Week ${g.week + 1} へすすめる！`
+          : "🌾 いよいよ最終週！収穫の結果を見る！";
+
+        // 日誌描画（新しい順）
+        logList.innerHTML = g.logs.slice().reverse().map(item => `
+          <div class="log-item ${item.type}">
+            <span class="log-week">[Week ${item.week}]</span>${item.text}
+          </div>
+        `).join("");
+      }
+
+      // カスタムN-P-Kスライダーイベント
+      [sliderN, sliderP, sliderK].forEach(sl => {
+        sl.addEventListener("input", () => {
+          valCustomN.textContent = sliderN.value;
+          valCustomP.textContent = sliderP.value;
+          valCustomK.textContent = sliderK.value;
+        });
+      });
+
+      // ===== 1週間シミュレーション計算 =====
+      function advanceWeek() {
+        const g = game;
+        const c = g.crop;
+        const w = g.weather;
+        const amend = AMENDMENTS.find(a => a.id === weekAmendId);
+        const ferti = FERTILIZERS.find(f => f.id === weekFertiId);
+        const action = ACTIONS.find(a => a.id === weekActionId);
+        const waterObj = WATER_LEVELS.find(x => x.id === weekWater);
+
+        const weekNotes = [];
+        let logLevel = "normal";
+
+        // 1. 土壌改良適用
+        if (amend.id !== "none") {
+          g.ph = Number(clamp(g.ph + amend.deltaPh, 3.8, 8.2).toFixed(2));
+          g.drainage = clamp(g.drainage + amend.deltaDrain, 15, 100);
+          g.retention = clamp(g.retention + amend.deltaRet, 15, 100);
+          g.ec = Math.max(0, g.ec - amend.ecCut);
+          if (amend.id === "lime") g.mgGood = true;
+          weekNotes.push(`改良材「${amend.name}」で土壌調整（pH ${g.ph} / 水はけ ${g.drainage}）`);
+        }
+
+        // 2. 水分変化計算
+        let evapFactor = action.id === "mulch" ? 0.55 : 1.0;
+        const weatherWater = w.waterDelta < 0 ? w.waterDelta * evapFactor : w.waterDelta;
+        const retentionBonus = (g.retention - 60) * 0.08;
+        const drainLoss = Math.max(0, (g.drainage - 55) * 0.14);
+        g.moisture = clamp(g.moisture + waterObj.add + weatherWater + retentionBonus - drainLoss, 0, 100);
+
+        // 3. 肥料の吸収＆追加
+        const nAdd = ferti.id === "custom" ? parseInt(sliderN.value, 10) : ferti.n;
+        const pAdd = ferti.id === "custom" ? parseInt(sliderP.value, 10) : ferti.p;
+        const kAdd = ferti.id === "custom" ? parseInt(sliderK.value, 10) : ferti.k;
+
+        const totalAdded = nAdd + pAdd + kAdd;
+        const ecGain = totalAdded * 4.4;
+        const ecLoss = 6.5 + g.drainage * 0.04;
+        g.ec = clamp(g.ec + ecGain - ecLoss, 0, 100);
+
+        g.n = clamp(g.n + nAdd * 5.2 - 3.8, 0, 120);
+        g.p = clamp(g.p + pAdd * 5.2 - 3.2, 0, 120);
+        g.k = clamp(g.k + kAdd * 5.2 - 3.4, 0, 120);
+
+        // 4. 肥料焼け判定
+        if (g.ec > c.fertiTolerance + 14) {
+          g.health -= 24;
+          g.deathCause = "burn";
+          logLevel = "bad";
+          weekNotes.push("⚠️ 肥料濃度(EC)が限界突破し深刻な『肥料焼け』が発生！");
+        } else if (g.ec > c.fertiTolerance) {
+          g.health -= 10;
+          g.deathCause = "burn";
+          logLevel = "warn";
+          weekNotes.push("⚠️ 肥料がやや濃すぎて根に負担がかかっています（追肥控えめ推奨）");
+        }
+
+        // 5. 土壌pH判定
+        if (g.ph < c.idealPh[0] - 0.65 || g.ph > c.idealPh[1] + 0.65) {
+          g.health -= 18;
+          if (!g.deathCause) g.deathCause = "ph";
+          logLevel = "bad";
+          weekNotes.push(`⚠️ 土壌pH (${g.ph}) が${c.name}の適正範囲から大きく外れ生育障害が出ています！`);
+        } else if (g.ph < c.idealPh[0] || g.ph > c.idealPh[1]) {
+          g.health -= 5;
+          g.qualityMod -= 0.04;
+          if (logLevel === "normal") logLevel = "warn";
+          weekNotes.push(`土壌pH (${g.ph}) が適正(${c.idealPh[0]}〜${c.idealPh[1]})から少しズレています`);
+        }
+
+        // じゃがいも そうか病チェック
+        if (c.scabThresholdPh && g.ph >= c.scabThresholdPh) {
+          g.hasScab = true;
+          g.diseasePoints += 2;
+          if (logLevel === "normal") logLevel = "warn";
+          weekNotes.push("⚠️ pHが高めのためじゃがいもに『そうか病』のリスクが発生！");
+        }
+
+        // 6. 水分＆根腐れ判定
+        if (g.moisture < c.idealMoisture[0] - 18) {
+          g.health -= 20;
+          g.sizeMod -= 0.08;
+          g.deathCause = "dry";
+          logLevel = "bad";
+          weekNotes.push("⚠️ 極度の水切れで株がぐったりしおれています！");
+        } else if (g.moisture < c.idealMoisture[0]) {
+          if (c.lateDrySweet && g.week > c.totalWeeks * 0.6 && g.moisture >= c.idealMoisture[0] - 10) {
+            g.sweetMod += 0.14;
+            weekNotes.push("🍯 終盤の適度な節水で糖度がぐっと凝縮されました！");
+          } else {
+            g.health -= 6;
+            g.sizeMod -= 0.04;
+            if (logLevel === "normal") logLevel = "warn";
+            weekNotes.push("水分が少し不足気味です");
+          }
+        } else if (g.moisture > c.idealMoisture[1] + 16) {
+          const rotPenalty = g.drainage < c.minDrainage ? 24 : 13;
+          g.health -= rotPenalty;
+          g.sweetMod -= 0.09;
+          g.deathCause = "rot";
+          logLevel = "bad";
+          weekNotes.push("⚠️ 過湿で根が酸欠を起こし『根腐れ』が進行しています！");
+        } else if (g.moisture > c.idealMoisture[1]) {
+          if (c.lateDrySweet && g.week > c.totalWeeks * 0.65) {
+            g.sweetMod -= 0.10;
+            weekNotes.push("収穫前の水分が多めで味が少し水っぽくなりました");
+          }
+          if (g.drainage < c.minDrainage) {
+            g.health -= 8;
+            g.deathCause = "rot";
+            if (logLevel === "normal") logLevel = "warn";
+          }
+        } else {
+          // 理想水分帯
+          if (c.lateDrySweet && g.week > c.totalWeeks * 0.65 && g.moisture <= (c.idealMoisture[0] + c.idealMoisture[1]) / 2) {
+            g.sweetMod += 0.09;
+          }
+        }
+
+        // 7. 天気＆お手入れアクション効果
+        let diseaseGain = w.diseaseRisk;
+        let pestGain = w.pestRisk + (g.n > c.targetN + 18 ? 8 : 0);
+
+        if (action.id === "observe") {
+          g.health = clamp(g.health + 2, 0, 100);
+        } else if (action.id === "prune") {
+          diseaseGain = Math.max(0, diseaseGain - 7);
+          g.n = Math.max(0, g.n - 5);
+          g.qualityMod += 0.07;
+          weekNotes.push("✂️ わき芽かきで風通しが良くなり品質UP");
+        } else if (action.id === "pollinate") {
+          if (!c.isLeafCrop && g.week >= 2 && g.week <= c.totalWeeks - 1) {
+            g.fruitCountMod += 0.16;
+            weekNotes.push("🐝 受粉サポートにより着果数（収穫数）アップ！");
+          } else {
+            weekNotes.push("受粉サポートを行いました");
+          }
+        } else if (action.id === "thin") {
+          if (!c.isLeafCrop && g.week >= 3) {
+            g.fruitCountMod = Math.max(0.55, g.fruitCountMod * 0.84);
+            g.sizeMod += 0.20;
+            g.sweetMod += 0.11;
+            weekNotes.push("💎 摘果で栄養を集中！実のサイズと甘みが大幅UP！");
+          } else {
+            weekNotes.push("株の状態を整えました");
+          }
+        } else if (action.id === "mulch") {
+          diseaseGain = Math.round(diseaseGain * 0.3);
+          g.qualityMod += 0.04;
+          weekNotes.push("🌾 敷きわらで泥はね病害と急激な乾燥を防止！");
+        } else if (action.id === "pestCare") {
+          pestGain = Math.round(pestGain * 0.2);
+          diseaseGain = Math.round(diseaseGain * 0.5);
+          weekNotes.push("🛡️ 防虫ケアで害虫・病気リスクをしっかりブロック！");
+        }
+
+        if (w.id === "storm" && action.id !== "prune" && action.id !== "mulch") {
+          g.health -= 8;
+          weekNotes.push("🌀 強風で茎葉が少し傷みました");
+        }
+
+        if (diseaseGain >= 10) {
+          g.diseasePoints += 1;
+          g.health -= 6;
+          if (logLevel === "normal") logLevel = "warn";
+          weekNotes.push("長雨・多湿により病気リスクが上昇しました");
+        }
+        if (pestGain >= 12) {
+          g.health -= 7;
+          g.qualityMod -= 0.05;
+          if (logLevel === "normal") logLevel = "warn";
+          weekNotes.push("🐛 アブラムシ等の害虫に少し吸汁されました");
+        }
+
+        // 8. N-P-K 栄養バランス効果
+        if (c.isLeafCrop) {
+          if (g.n >= c.targetN * 0.65) g.sizeMod += 0.07;
+          if (g.n >= c.targetN * 0.9) g.fruitCountMod += 0.05;
+        } else {
+          // 果菜・果物・根菜
+          if (g.week > c.totalWeeks * 0.35 && g.n > c.targetN + 22 && g.p < c.targetP - 8) {
+            g.tsurubokeScore += 1;
+            g.fruitCountMod = Math.max(0.45, g.fruitCountMod - 0.10);
+            if (logLevel === "normal") logLevel = "warn";
+            weekNotes.push("🌿 窒素(N)過多＋リン酸不足で『つるぼけ』気味になっています！");
+          }
+          if (g.p >= c.targetP * 0.55) g.fruitCountMod += 0.05;
+          if (g.k >= c.targetK * 0.60) {
+            g.sizeMod += 0.05;
+            g.sweetMod += 0.05;
+          }
+        }
+
+        // 順調ボーナス回復
+        if (logLevel === "normal" && g.ph >= c.idealPh[0] && g.ph <= c.idealPh[1] && g.moisture >= c.idealMoisture[0] && g.moisture <= c.idealMoisture[1]) {
+          g.health = clamp(g.health + 4 + Math.round(w.sunBonus * 0.3), 0, 100);
+          if (weekNotes.length === 0) weekNotes.push("✨ 環境がぴったり合い、元気いっぱいに成長しました！");
+        }
+
+        g.health = clamp(Math.round(g.health), 0, 100);
+
+        g.logs.push({
+          type: logLevel,
+          week: g.week,
+          text: weekNotes.join(" ／ ")
+        });
+
+        // 枯死 or 最終週終了判定
+        if (g.health <= 0) {
+          finishGame(true);
+        } else if (g.week >= c.totalWeeks) {
+          finishGame(false);
+        } else {
+          g.week += 1;
+          g.weather = g.nextWeather;
+          g.nextWeather = pickWeather(g.week + 1, c.totalWeeks);
+          weekAmendId = "none";
+          renderPlayScreen();
+        }
+      }
+
+      // ===== 結末判定＆結果表示 =====
+      function finishGame(isDead) {
+        const g = game;
+        const c = g.crop;
+
+        let endingId = "standard_harvest";
+        let advice = "";
+
+        if (isDead) {
+          if (g.deathCause === "rot") {
+            endingId = "root_rot";
+            advice = "水はけの良い土（赤玉土や軽石）を選び、雨の週は水やりを「0〜控えめ」にすると根腐れを防げます！";
+          } else if (g.deathCause === "burn") {
+            endingId = "ferti_burn";
+            advice = "毎週たっぷり追肥しすぎるとEC値が上がり枯れます。「追肥なし」の週をはさみ、完熟たい肥で緩和しましょう！";
+          } else {
+            endingId = "ph_dry_death";
+            advice = `適正pH（${c.idealPh[0]}〜${c.idealPh[1]}）に合うように苦土石灰やピートモスで調整し、猛暑の週は水をたっぷり＋敷きわらを使いましょう！`;
+          }
+        } else {
+          // 生存収穫ルート分岐
+          const phOk = g.ph >= c.idealPh[0] - 0.15 && g.ph <= c.idealPh[1] + 0.15;
+          const kGood = g.k >= c.targetK * 0.72;
+          const pGood = g.p >= c.targetP * 0.70;
+          const nGood = g.n >= c.targetN * 0.70;
+
+          if (!c.isLeafCrop && g.tsurubokeScore >= 2) {
+            endingId = "tsuruboke";
+            advice = "葉ばかり育って実が少なくなる『つるぼけ』になりました！中盤からは窒素(N)を控え、リン酸(P)とカリウム(K)を中心に切り替えましょう。";
+          } else if (g.hasScab || g.diseasePoints >= 3) {
+            endingId = "disease_spot";
+            advice = (g.hasScab || c.id === "potato")
+              ? "pHが高すぎてじゃがいもが『そうか病』になりました！石灰を入れすぎず弱酸性(pH 5.0〜5.8)を保ちましょう。"
+              : "長雨による病害が出ました。わき芽かきや敷きわら・防虫ケアを活用すると見た目のきれいな収穫になります！";
+          } else if (phOk && g.health >= 78 && g.sizeMod >= 1.28 && g.sweetMod >= 1.15 && (kGood || c.isLeafCrop)) {
+            endingId = "legend_giant";
+            advice = "完璧な土づくり・摘果・栄養バランスにより最高峰の特大プレミアム品質を達成しました！";
+          } else if (phOk && g.health >= 70 && g.fruitCountMod >= 1.24 && (pGood || (c.isLeafCrop && nGood))) {
+            endingId = "abundant_feast";
+            advice = "受粉サポートやリン酸(P)・窒素(N)のタイミングが絶妙で、収穫数が大幅に増えました！";
+          } else if (phOk && g.sweetMod >= 1.22 && kGood) {
+            endingId = "sweet_gourmet";
+            advice = "カリウム(K)と終盤の水加減が抜群に噛み合い、驚くほど甘いグルメ品質になりました！";
+          } else {
+            endingId = "standard_harvest";
+            advice = "無事に収穫できました！次は「摘果＋K多めで巨大狙い」や「受粉＋P多めで大豊作狙い」など極上の結末にも挑戦してみましょう。";
+          }
+        }
+
+        const ending = ENDINGS_CATALOG.find(e => e.id === endingId);
+        const countResult = isDead ? 0 : Math.max(1, Math.round(c.baseCount * g.fruitCountMod));
+        const unitWeight = isDead ? 0 : Math.round(c.baseWeightG * g.sizeMod * 10) / 10;
+        const totalWeightG = Math.round(countResult * unitWeight);
+        const brix = isDead ? 0 : Number(clamp((c.isLeafCrop ? 4.5 : 8.5) * g.sweetMod, 3.0, 18.5).toFixed(1));
+
+        // 図鑑へ保存
+        if (!zukan.unlockedEndings.includes(endingId)) {
+          zukan.unlockedEndings.push(endingId);
+        }
+        if (!isDead) {
+          const prev = zukan.cropRecords[c.id] || { bestCount: 0, bestUnitG: 0, bestTotalG: 0 };
+          zukan.cropRecords[c.id] = {
+            bestCount: Math.max(prev.bestCount, countResult),
+            bestUnitG: Math.max(prev.bestUnitG, unitWeight),
+            bestTotalG: Math.max(prev.bestTotalG, totalWeightG)
+          };
+        }
+        saveZukan();
+
+        // リザルト描画
+        playScreen.style.display = "none";
+        resultScreen.style.display = "block";
+
+        resultHero.className = `result-hero ${isDead ? "is-bad" : ""}`;
+        resultEmoji.textContent = ending.emoji;
+        resultRankBadge.textContent = ending.rank;
+        resultTitle.textContent = `${c.name}：${ending.name}`;
+        resultDesc.textContent = ending.desc;
+
+        harvestMetrics.innerHTML = isDead
+          ? `
+            <div class="hm-card"><strong>Week ${g.week}</strong><span>枯死してしまった週</span></div>
+            <div class="hm-card"><strong>pH ${g.ph}</strong><span>最終土壌 pH</span></div>
+            <div class="hm-card"><strong>EC ${Math.round(g.ec)}</strong><span>最終肥料濃度</span></div>
+          `
+          : `
+            <div class="hm-card"><strong>${countResult} ${c.unit}</strong><span>収穫数（基準 ${c.baseCount}${c.unit}）</span></div>
+            <div class="hm-card"><strong>${unitWeight} g</strong><span>1${c.unit}あたりの大きさ</span></div>
+            <div class="hm-card"><strong>${totalWeightG >= 1000 ? (totalWeightG / 1000).toFixed(2) + " kg" : totalWeightG + " g"}</strong><span>合計収穫量</span></div>
+            <div class="hm-card"><strong>${brix} 度</strong><span>推定糖度・うまみ</span></div>
+          `;
+
+        resultAdviceBox.innerHTML = `💡 <strong>農園先生からのフィードバック：</strong> ${advice}`;
+      }
+
+      // ===== 図鑑表示 =====
+      function renderZukan() {
+        zukanGrid.innerHTML = ENDINGS_CATALOG.map(e => {
+          const unlocked = zukan.unlockedEndings.includes(e.id);
+          return `
+            <div class="zukan-card ${unlocked ? "" : "locked"}">
+              <div style="font-size:1.5rem;">${unlocked ? e.emoji : "🔒"}</div>
+              <div style="font-size:0.75rem; font-weight:800; color:#6d28d9;">${e.rank}</div>
+              <div style="font-size:0.93rem; font-weight:900; margin:2px 0;">${unlocked ? e.name : "？？？"}</div>
+              <div style="font-size:0.78rem; color:#475569;">${unlocked ? e.desc : "栽培条件を満たすと解放されます"}</div>
+            </div>
+          `;
+        }).join("");
+
+        cropRecordGrid.innerHTML = CROPS.map(c => {
+          const rec = zukan.cropRecords[c.id];
+          return `
+            <div class="zukan-card ${rec ? "" : "locked"}">
+              <div style="font-weight:900; font-size:0.95rem;">${c.icon} ${c.name}</div>
+              ${rec
+                ? `<div style="font-size:0.8rem; margin-top:4px;">最大収穫数：<b>${rec.bestCount} ${c.unit}</b><br/>最大1${c.unit}サイズ：<b>${rec.bestUnitG} g</b><br/>最高総収穫量：<b>${rec.bestTotalG} g</b></div>`
+                : `<div style="font-size:0.78rem; color:#64748b; margin-top:4px;">まだ収穫記録がありません</div>`
+              }
+            </div>
+          `;
+        }).join("");
+      }
+
+      // ===== イベント =====
+      btnStartGame.addEventListener("click", startGame);
+      btnAdvanceWeek.addEventListener("click", advanceWeek);
+
+      btnBackToSetup.addEventListener("click", () => {
+        playScreen.style.display = "none";
+        resultScreen.style.display = "none";
+        zukanScreen.style.display = "none";
+        setupScreen.style.display = "block";
+        btnBackToSetup.style.display = "none";
+        renderSetup();
+      });
+
+      btnPlayAgainSame.addEventListener("click", startGame);
+      btnPickAnother.addEventListener("click", () => btnBackToSetup.click());
+
+      btnOpenZukan.addEventListener("click", () => {
+        renderZukan();
+        zukanScreen.style.display = "block";
+        zukanScreen.scrollIntoView({ behavior: "smooth" });
+      });
+      btnCloseZukan.addEventListener("click", () => {
+        zukanScreen.style.display = "none";
+      });
+
+      // 初期描画
+      saveZukan();
+      renderSetup();
+    })();
+  </script>
+</body>
+</html>
