@@ -674,6 +674,56 @@
       color: #ffffff;
     }
 
+    .cand-chip.is-learned {
+      position: relative;
+      border-color: #0d9488;
+    }
+
+    .cand-chip.is-learned::after {
+      content: "★";
+      position: absolute;
+      top: -6px;
+      right: -5px;
+      font-size: 0.62rem;
+      line-height: 1;
+      color: #0f766e;
+      background: #ccfbf1;
+      border-radius: 999px;
+      padding: 1px 3px;
+      border: 1px solid #5eead4;
+    }
+
+    .learned-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      color: #0f766e;
+      font-size: 0.75rem;
+      font-weight: 800;
+    }
+
+    .mini-reset-btn {
+      appearance: none;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .mini-reset-btn:hover {
+      border-color: var(--wrong);
+      color: var(--wrong);
+    }
+
     .pad-unit.is-ok {
       border-color: var(--correct);
       background: #f0fdf4;
@@ -891,8 +941,8 @@
           <p>思い出せない字や間違えた字は「お手本表示（なぞり）」をONにして、薄文字の上から書いて形を覚えられます。</p>
         </div>
         <div class="guide-box">
-          <h4>4. クセ字の安心フォロー</h4>
-          <p>正しく書いたのに認識がズレた場合は、答え合わせ後に「手書きを見比べて正解にする」ボタンも使えます。</p>
+          <h4>4. 使うほどクセを覚える学習機能</h4>
+          <p>正解した字や「正解にする」で確定したあなたの筆跡をブラウザに自動保存します。使い続けるほど自分のクセ字が認識されやすくなります。</p>
         </div>
       </div>
     </details>
@@ -998,6 +1048,8 @@
             <button type="button" class="pen-btn" data-size="11">太</button>
           </div>
           <span id="engineStatus" style="font-size: 0.74rem;">認識辞書 準備完了</span>
+          <span class="learned-badge" id="learnedBadge" title="正解した文字の筆跡クセを覚えます">🧠 マイ筆跡：<b id="learnedCountVal">0</b>字記憶中</span>
+          <button type="button" class="mini-reset-btn" id="resetPersonalBtn">学習リセット</button>
         </div>
 
         <!-- 手書きパッド行 -->
@@ -1060,14 +1112,15 @@
       const QUESTIONS = Array.isArray(window.KANJI_WRITE_QUESTIONS) ? window.KANJI_WRITE_QUESTIONS : [];
 
       // =========================================================================
-      // オフライン完結・2段階カスケード 手書き漢字認識エンジン
+      // オフライン完結・2段階カスケード＋個人筆跡学習 手書き漢字認識エンジン
       // =========================================================================
       const KanjiRecognizer = (() => {
+        const PERSONAL_STORAGE_KEY = "kanji_write_personal_v1";
+        const MAX_PERSONAL_SAMPLES = 3; // 1文字あたり最新3パターンの筆跡を記憶
         const NORM_SIZE = 48;
         const NORM_INNER = 40;
-        const NORM_PAD = 4;
-        const GRID_DIR = 12; // 12x12x4 = 576次元方向特徴
-        const GRID_DEN = 6;  // 6x6 = 36次元密度特徴
+        const GRID_DIR = 8;  // 8x8x4 = 256次元（位置ズレへの許容度を高める）
+        const GRID_DEN = 8;  // 8x8 = 64次元密度特徴
 
         const TPL_RENDER_SIZE = 80;
         const tplCanvas = document.createElement("canvas");
@@ -1080,10 +1133,12 @@
         normCanvas.height = NORM_SIZE;
         const normCtx = normCanvas.getContext("2d", { willReadFrequently: true });
 
-        const templates = new Map(); // char -> template object
+        const templates = new Map(); // char -> フォント基準テンプレート
         const strokeHintMap = new Map(); // char -> Set of known stroke counts
+        const personalRawMap = new Map(); // char -> Array of compressed strokes
+        const personalEncodedMap = new Map(); // char -> Array of encoded objects
 
-        // 2パス マンハッタン＋チェビシェフ混合距離場（値 0.0..1.0）
+        // 2パス マンハッタン＋チェビシェフ混合距離場（許容幅を広げ手書きのズレを吸収）
         function buildDistanceField(bin) {
           const N = NORM_SIZE;
           const dist = new Float32Array(N * N);
@@ -1091,7 +1146,6 @@
           for (let i = 0; i < N * N; i++) {
             dist[i] = bin[i] > 0.25 ? 0 : INF;
           }
-          // 正方向パス
           for (let y = 0; y < N; y++) {
             const row = y * N;
             for (let x = 0; x < N; x++) {
@@ -1105,7 +1159,6 @@
               dist[idx] = d;
             }
           }
-          // 逆方向パス
           for (let y = N - 1; y >= 0; y--) {
             const row = y * N;
             for (let x = N - 1; x >= 0; x--) {
@@ -1118,18 +1171,18 @@
               dist[idx] = d;
             }
           }
-          // ガウス風減衰スコアへ変換 (0px->1, 1px->0.76, 2px->0.48, 3px->0.22, 4px->0.07)
+          // 緩やかな距離減衰（偏・つくりのズレや傾きに対して寛容に一致度を計算）
           const field = new Float32Array(N * N);
           for (let i = 0; i < N * N; i++) {
             const d = dist[i];
             if (d <= 0.1) field[i] = 1.0;
-            else if (d <= 4.5) field[i] = Math.exp(-(d * d) / 6.2);
+            else if (d <= 7.0) field[i] = Math.exp(-(d * d) / 11.5);
             else field[i] = 0;
           }
           return field;
         }
 
-        // ビットマップから4方向エッジ(12x12x4)と密度(6x6)を抽出
+        // ビットマップから4方向エッジ(8x8x4)と密度(8x8)を抽出
         function extractRasterFeatures(bin) {
           const N = NORM_SIZE;
           const dir = new Float32Array(GRID_DIR * GRID_DIR * 4);
@@ -1147,7 +1200,6 @@
                 const dxCell = Math.min(GRID_DEN - 1, Math.floor(x / denCellSize));
                 den[dyCell * GRID_DEN + dxCell] += val;
               }
-              // 3x3 Sobel風の勾配から線の接線方向を算出
               const gxGrad =
                 (bin[idx - N + 1] + 2 * bin[idx + 1] + bin[idx + N + 1]) -
                 (bin[idx - N - 1] + 2 * bin[idx - 1] + bin[idx + N - 1]);
@@ -1156,12 +1208,10 @@
                 (bin[idx - N - 1] + 2 * bin[idx - N] + bin[idx - N + 1]);
               const mag = Math.hypot(gxGrad, gyGrad);
               if (mag > 0.35) {
-                // 接線方向は勾配と直交: (-gyGrad, gxGrad)
                 let angle = Math.atan2(gxGrad, -gyGrad);
-                if (angle < 0) angle += Math.PI; // 0 .. PI
+                if (angle < 0) angle += Math.PI;
                 const gx = Math.min(GRID_DIR - 1, Math.floor(x / dirCellSize));
                 const base = (gy * GRID_DIR + gx) * 4;
-                // 4ビン (0:横, 1:右上がり斜め, 2:縦, 3:右下がり斜め) に線形按分
                 const fBin = (angle / Math.PI) * 4;
                 const b0 = Math.floor(fBin) % 4;
                 const b1 = (b0 + 1) % 4;
@@ -1219,7 +1269,6 @@
           const bw = Math.max(1, maxX - minX + 1);
           const bh = Math.max(1, maxY - minY + 1);
 
-          // 極端に横長/縦長の字(「一」「川」等)が潰れないようスケール上限を制限
           const maxDim = Math.max(bw, bh);
           let scaleX = NORM_INNER / bw;
           let scaleY = NORM_INNER / bh;
@@ -1263,10 +1312,100 @@
           return obj;
         }
 
+        // ストローク列を0..100の軽量配列へ圧縮（localStorage保存用）
+        function compressStrokes(strokes, canvasWidth) {
+          const normScale = 100 / Math.max(1, canvasWidth);
+          const out = [];
+          for (const st of strokes) {
+            if (!st || st.length === 0) continue;
+            const maxPts = 10;
+            const pts = [];
+            if (st.length <= maxPts) {
+              for (const pt of st) {
+                pts.push([Math.round(pt.x * normScale), Math.round(pt.y * normScale)]);
+              }
+            } else {
+              for (let k = 0; k < maxPts; k++) {
+                const idx = Math.min(st.length - 1, Math.round((k / (maxPts - 1)) * (st.length - 1)));
+                pts.push([Math.round(st[idx].x * normScale), Math.round(st[idx].y * normScale)]);
+              }
+            }
+            out.push(pts);
+          }
+          return out;
+        }
+
+        function decompressStrokes(packed) {
+          return packed.map((st) => st.map(([x, y]) => ({ x: x * 4.2, y: y * 4.2 })));
+        }
+
+        function rebuildPersonalEncoded(ch) {
+          const list = personalRawMap.get(ch) || [];
+          const encodedList = [];
+          for (const packed of list) {
+            const enc = encodeUserStrokes(decompressStrokes(packed), 420);
+            if (enc) encodedList.push(enc);
+          }
+          if (encodedList.length > 0) personalEncodedMap.set(ch, encodedList);
+          else personalEncodedMap.delete(ch);
+        }
+
+        function savePersonalStorage() {
+          try {
+            const obj = {};
+            personalRawMap.forEach((list, ch) => {
+              if (list.length > 0) obj[ch] = list;
+            });
+            localStorage.setItem(PERSONAL_STORAGE_KEY, JSON.stringify(obj));
+          } catch (_) {}
+        }
+
+        function loadPersonalStorage() {
+          personalRawMap.clear();
+          personalEncodedMap.clear();
+          try {
+            const raw = localStorage.getItem(PERSONAL_STORAGE_KEY);
+            if (!raw) return;
+            const parsed = JSON.parse(raw);
+            if (!parsed || typeof parsed !== "object") return;
+            Object.entries(parsed).forEach(([ch, list]) => {
+              if (Array.isArray(list) && list.length > 0) {
+                personalRawMap.set(ch, list.slice(-MAX_PERSONAL_SAMPLES));
+                rebuildPersonalEncoded(ch);
+              }
+            });
+          } catch (_) {}
+        }
+
+        // 書く人の筆跡クセを学習して保存
+        function learnSample(ch, strokes, canvasWidth) {
+          if (!ch || !Array.isArray(strokes) || strokes.length === 0) return;
+          buildTemplateForChar(ch);
+          const packed = compressStrokes(strokes, canvasWidth);
+          if (packed.length === 0) return;
+          const list = personalRawMap.get(ch) || [];
+          list.push(packed);
+          while (list.length > MAX_PERSONAL_SAMPLES) list.shift();
+          personalRawMap.set(ch, list);
+          rebuildPersonalEncoded(ch);
+          savePersonalStorage();
+        }
+
+        function clearPersonalStorage() {
+          personalRawMap.clear();
+          personalEncodedMap.clear();
+          try {
+            localStorage.removeItem(PERSONAL_STORAGE_KEY);
+          } catch (_) {}
+        }
+
+        function getLearnedCharCount() {
+          return personalEncodedMap.size;
+        }
+
         // 問題データ全体から辞書プールを初期化
         function initDictionary(questions) {
           const chars = new Set();
-          // 基本混同されやすい基礎漢字も追加
           const baseExtras = "一二三上下左右大小中日月火水木金土人子女子山川田口目耳手足力男森林花草竹虫犬貝車門雨";
           for (const c of baseExtras) chars.add(c);
 
@@ -1287,6 +1426,7 @@
           }
 
           chars.forEach((c) => buildTemplateForChar(c));
+          loadPersonalStorage();
           return templates.size;
         }
 
@@ -1307,7 +1447,6 @@
           }
           if (pointCount < 2) return null;
 
-          const padMargin = Math.max(4, canvasWidth * 0.015);
           const rawW = Math.max(8, maxX - minX);
           const rawH = Math.max(8, maxY - minY);
           const maxDim = Math.max(rawW, rawH);
@@ -1327,13 +1466,15 @@
           const offsetX = (NORM_SIZE - drawW) / 2;
           const offsetY = (NORM_SIZE - drawH) / 2;
 
+          // 画数が多い字は細めにして黒潰れを防止
+          const normLineW = strokes.length >= 13 ? 2.15 : (strokes.length >= 6 ? 2.65 : 3.3);
+
           normCtx.clearRect(0, 0, NORM_SIZE, NORM_SIZE);
           normCtx.strokeStyle = "#000000";
-          normCtx.lineWidth = 3.2;
+          normCtx.lineWidth = normLineW;
           normCtx.lineCap = "round";
           normCtx.lineJoin = "round";
 
-          // 直接ストローク方向ベクトルも加算
           const strokeDir = new Float32Array(GRID_DIR * GRID_DIR * 4);
           const cellSize = NORM_SIZE / GRID_DIR;
 
@@ -1389,7 +1530,6 @@
           const field = buildDistanceField(bin);
           const raster = extractRasterFeatures(bin);
 
-          // ストローク直接方向とラスタ方向をブレンド（非常に安定）
           normalizeVec(strokeDir);
           const dir = new Float32Array(raster.dir.length);
           for (let i = 0; i < dir.length; i++) {
@@ -1408,7 +1548,43 @@
           };
         }
 
-        // 2段階認識：優先比較対象 + 辞書全体から上位K文字を返す
+        // 双方向Chamfer + 方向 + 密度 + 形状比の共通スコア算出
+        function computePairScore(user, ref, ch) {
+          let u2t = 0;
+          for (let i = 0; i < user.activeIdx.length; i++) {
+            u2t += ref.field[user.activeIdx[i]];
+          }
+          u2t /= Math.max(1, user.activeIdx.length);
+
+          let t2u = 0;
+          for (let i = 0; i < ref.activeIdx.length; i++) {
+            t2u += user.field[ref.activeIdx[i]];
+          }
+          t2u /= Math.max(1, ref.activeIdx.length);
+
+          const chamfer = (u2t + t2u) > 0 ? (2 * u2t * t2u) / (u2t + t2u) : 0;
+          const dirScore = dotVec(user.dir, ref.dir);
+          const denScore = dotVec(user.den, ref.den);
+
+          const aspectDiff = Math.abs(Math.log(Math.max(0.2, user.aspect) / Math.max(0.2, ref.aspect)));
+          const aspectPenalty = Math.max(0, (aspectDiff - 0.65) * 0.12);
+
+          let strokePenalty = 0;
+          const knownSet = strokeHintMap.get(ch);
+          if (knownSet && knownSet.size > 0) {
+            let minDiff = 99;
+            knownSet.forEach((k) => {
+              minDiff = Math.min(minDiff, Math.abs(k - user.strokeCount));
+            });
+            if (minDiff > 2) {
+              strokePenalty = Math.min(0.22, (minDiff - 2) * 0.03);
+            }
+          }
+
+          return 0.54 * chamfer + 0.34 * dirScore + 0.12 * denScore - aspectPenalty - strokePenalty;
+        }
+
+        // 2段階認識：フォントお手本 ＋ 個人筆跡学習データの双方から上位K文字を返す
         function recognize(strokes, canvasWidth, priorityChars = [], topK = 5) {
           const user = encodeUserStrokes(strokes, canvasWidth);
           if (!user || user.activeIdx.length < 5) return [];
@@ -1416,82 +1592,63 @@
           const prioritySet = new Set(priorityChars);
           priorityChars.forEach((c) => buildTemplateForChar(c));
 
-          // Stage 1: 全辞書で高速粗選別 (方向 + 密度)
+          // Stage 1: 全辞書で高速粗選別
           const coarseList = [];
           templates.forEach((tpl) => {
             const dirScore = dotVec(user.dir, tpl.dir);
             const denScore = dotVec(user.den, tpl.den);
-            const coarse = 0.72 * dirScore + 0.28 * denScore;
-            coarseList.push({ tpl, dirScore, denScore, coarse });
+            const coarse = 0.70 * dirScore + 0.30 * denScore;
+            coarseList.push({ tpl, coarse });
           });
 
           coarseList.sort((a, b) => b.coarse - a.coarse);
 
-          // 上位40件 + priorityChars を精密比較（Stage 2）に回す
-          const fineCandidates = [];
-          const seen = new Set();
-          for (let i = 0; i < Math.min(40, coarseList.length); i++) {
-            seen.add(coarseList[i].tpl.char);
-            fineCandidates.push(coarseList[i]);
+          // 上位65件 + priorityChars + 個人学習文字 を Stage 2 へ送る
+          const fineChars = new Set();
+          for (let i = 0; i < Math.min(65, coarseList.length); i++) {
+            fineChars.add(coarseList[i].tpl.char);
           }
-          for (const item of coarseList) {
-            if (prioritySet.has(item.tpl.char) && !seen.has(item.tpl.char)) {
-              seen.add(item.tpl.char);
-              fineCandidates.push(item);
-            }
-          }
+          prioritySet.forEach((c) => {
+            if (templates.has(c)) fineChars.add(c);
+          });
+          personalEncodedMap.forEach((_, c) => fineChars.add(c));
 
-          // Stage 2: 双方向Chamfer距離場 + アスペクト比 + 画数差異
+          // Stage 2: 精密比較（フォント基準 vs マイ筆跡学習）
           const results = [];
-          for (const item of fineCandidates) {
-            const tpl = item.tpl;
+          fineChars.forEach((ch) => {
+            const tpl = templates.get(ch);
+            let bestScore = tpl ? computePairScore(user, tpl, ch) : -1;
+            let learnedHit = false;
 
-            let u2t = 0;
-            for (let i = 0; i < user.activeIdx.length; i++) {
-              u2t += tpl.field[user.activeIdx[i]];
-            }
-            u2t /= Math.max(1, user.activeIdx.length);
-
-            let t2u = 0;
-            for (let i = 0; i < tpl.activeIdx.length; i++) {
-              t2u += user.field[tpl.activeIdx[i]];
-            }
-            t2u /= Math.max(1, tpl.activeIdx.length);
-
-            const chamfer = (u2t + t2u) > 0 ? (2 * u2t * t2u) / (u2t + t2u) : 0;
-
-            // アスペクト比の極端なズレを緩やかに減点（「一」と「川」など）
-            const aspectDiff = Math.abs(Math.log(Math.max(0.2, user.aspect) / Math.max(0.2, tpl.aspect)));
-            const aspectPenalty = Math.max(0, (aspectDiff - 0.55) * 0.14);
-
-            // 画数ヒントがあれば±2画までは許容、それ以上離れたら穏やかに減点
-            let strokePenalty = 0;
-            const knownSet = strokeHintMap.get(tpl.char);
-            if (knownSet && knownSet.size > 0) {
-              let minDiff = 99;
-              knownSet.forEach((k) => {
-                minDiff = Math.min(minDiff, Math.abs(k - user.strokeCount));
-              });
-              if (minDiff > 2) {
-                strokePenalty = Math.min(0.18, (minDiff - 2) * 0.025);
+            const personalList = personalEncodedMap.get(ch);
+            if (personalList && personalList.length > 0) {
+              let bestPersonal = -1;
+              for (const pEnc of personalList) {
+                const pScore = computePairScore(user, pEnc, ch);
+                if (pScore > bestPersonal) bestPersonal = pScore;
+              }
+              // 自身の過去の正しい筆跡に近い場合はわずかに優先ボーナスを付与
+              if (bestPersonal + 0.055 > bestScore) {
+                bestScore = bestPersonal + 0.055;
+                learnedHit = true;
               }
             }
 
-            const finalScore =
-              0.56 * chamfer +
-              0.34 * item.dirScore +
-              0.10 * item.denScore -
-              aspectPenalty -
-              strokePenalty;
-
-            results.push({ char: tpl.char, score: finalScore });
-          }
+            results.push({ char: ch, score: bestScore, learned: learnedHit });
+          });
 
           results.sort((a, b) => b.score - a.score);
           return results.slice(0, topK);
         }
 
-        return { initDictionary, recognize, buildTemplateForChar };
+        return {
+          initDictionary,
+          recognize,
+          buildTemplateForChar,
+          learnSample,
+          clearPersonalStorage,
+          getLearnedCharCount
+        };
       })();
 
       // =========================================================================
@@ -1537,6 +1694,8 @@
         hintBox: document.getElementById("hintBox"),
         penSizeGroup: document.getElementById("penSizeGroup"),
         engineStatus: document.getElementById("engineStatus"),
+        learnedCountVal: document.getElementById("learnedCountVal"),
+        resetPersonalBtn: document.getElementById("resetPersonalBtn"),
         padsRow: document.getElementById("padsRow"),
         submitBar: document.getElementById("submitBar"),
         clearAllBtn: document.getElementById("clearAllBtn"),
@@ -1709,6 +1868,7 @@
       function runRecognitionOnPad(pad, q) {
         if (pad.strokes.length === 0) {
           pad.candidates = [];
+          pad.learnedFlags = [];
           pad.selectedChar = "";
           renderPadCandidates(pad);
           return;
@@ -1716,6 +1876,7 @@
         const priority = Array.from(q.answer || "").concat(q.confusable || []);
         const results = KanjiRecognizer.recognize(pad.strokes, CANVAS_INTERNAL, priority, 5);
         pad.candidates = results.map((r) => r.char);
+        pad.learnedFlags = results.map((r) => Boolean(r.learned));
         pad.selectedChar = pad.candidates[0] || "";
         renderPadCandidates(pad);
       }
@@ -1726,11 +1887,15 @@
           pad.candRow.innerHTML = '<span style="font-size:0.75rem;color:#94a3b8;align-self:center;">枠内に書いてください</span>';
           return;
         }
-        pad.candidates.forEach((ch) => {
+        pad.candidates.forEach((ch, idx) => {
           const btn = document.createElement("button");
           btn.type = "button";
-          btn.className = "cand-chip" + (pad.selectedChar === ch ? " selected" : "");
+          const isLearned = Array.isArray(pad.learnedFlags) && pad.learnedFlags[idx];
+          btn.className = "cand-chip" + (pad.selectedChar === ch ? " selected" : "") + (isLearned ? " is-learned" : "");
           btn.textContent = ch;
+          if (isLearned) {
+            btn.title = "学習済みのあなたの筆跡クセに一致";
+          }
           btn.addEventListener("click", () => {
             if (state.answered) return;
             pad.selectedChar = ch;
@@ -1738,6 +1903,29 @@
           });
           pad.candRow.appendChild(btn);
         });
+      }
+
+      function updateLearnedBadge() {
+        el.learnedCountVal.textContent = String(KanjiRecognizer.getLearnedCharCount());
+      }
+
+      function learnCorrectPads(q) {
+        // なぞり表示ONでの練習書きや、極端に画数が少ない入力は学習対象から除外
+        if (state.showTrace) return false;
+        let learnedAny = false;
+        state.pads.forEach((pad, idx) => {
+          if (!pad.traceEl.classList.contains("hidden")) return;
+          const expectedStrokes = Array.isArray(q.strokes) ? Number(q.strokes[idx]) : 0;
+          if (expectedStrokes >= 4 && pad.strokes.length < Math.floor(expectedStrokes * 0.4)) {
+            return;
+          }
+          if (pad.strokes.length > 0 && pad.expectedChar) {
+            KanjiRecognizer.learnSample(pad.expectedChar, pad.strokes, CANVAS_INTERNAL);
+            learnedAny = true;
+          }
+        });
+        if (learnedAny) updateLearnedBadge();
+        return learnedAny;
       }
 
       function updateTraceVisibility() {
@@ -1977,6 +2165,10 @@
           state.score += 1;
           state.streak += 1;
           state.wrongIds = state.wrongIds.filter((id) => id !== q.id);
+          const didLearn = learnCorrectPads(q);
+          if (didLearn) {
+            el.engineStatus.textContent = `✨ 「${q.answer}」の筆跡クセを学習しました`;
+          }
         } else {
           state.streak = 0;
           if (!state.wrongIds.includes(q.id)) {
@@ -2109,7 +2301,7 @@
 
       el.checkBtn.addEventListener("click", checkAnswer);
 
-      // クセ字救済：自分で確認して正解にする
+      // クセ字救済：自分で確認して正解にする＋その筆跡クセを即学習する
       el.selfAcceptBtn.addEventListener("click", () => {
         if (!state.answered) return;
         const q = state.deck[state.index];
@@ -2118,6 +2310,7 @@
         state.wrongIds = state.wrongIds.filter((id) => id !== q.id);
         saveState();
 
+        const didLearn = learnCorrectPads(q);
         el.scoreVal.textContent = String(state.score);
         el.streakVal.textContent = String(state.streak);
         el.wrongTabSub.textContent = `${state.wrongIds.length}問ストック中`;
@@ -2128,8 +2321,38 @@
         });
         el.feedbackPanel.classList.remove("ng");
         el.feedbackPanel.classList.add("ok");
-        el.feedbackHeadText.textContent = `⭕ 正解として記録しました！（正解：「${q.answer}」）`;
+        el.feedbackHeadText.textContent = didLearn
+          ? `⭕ 正解として記録し、「${q.answer}」の筆跡クセを覚えました！`
+          : `⭕ 正解として記録しました！（正解：「${q.answer}」）`;
+        if (didLearn) {
+          el.engineStatus.textContent = `✨ 「${q.answer}」の筆跡クセを学習しました`;
+        }
         el.selfAcceptBtn.classList.add("hidden");
+      });
+
+      // 学習リセット（2段階クリック確認）
+      let resetConfirmTimer = null;
+      el.resetPersonalBtn.addEventListener("click", () => {
+        if (el.resetPersonalBtn.dataset.confirm === "1") {
+          clearTimeout(resetConfirmTimer);
+          el.resetPersonalBtn.dataset.confirm = "0";
+          el.resetPersonalBtn.textContent = "学習リセット";
+          KanjiRecognizer.clearPersonalStorage();
+          updateLearnedBadge();
+          el.engineStatus.textContent = "マイ筆跡データをリセットしました";
+          const q = state.deck[state.index];
+          if (q && !state.answered) {
+            state.pads.forEach((pad) => runRecognitionOnPad(pad, q));
+          }
+        } else {
+          el.resetPersonalBtn.dataset.confirm = "1";
+          el.resetPersonalBtn.textContent = "本当に消去する？";
+          clearTimeout(resetConfirmTimer);
+          resetConfirmTimer = setTimeout(() => {
+            el.resetPersonalBtn.dataset.confirm = "0";
+            el.resetPersonalBtn.textContent = "学習リセット";
+          }, 3000);
+        }
       });
 
       // その場でお手本を表示して書き直し練習（一時的にお手本レイヤーを表示）
@@ -2184,6 +2407,7 @@
       // ===== 初期化 =====
       const countDict = KanjiRecognizer.initDictionary(QUESTIONS);
       el.engineStatus.textContent = `認識辞書 準備完了（${countDict}字対応）`;
+      updateLearnedBadge();
 
       // 外部から手書きエンジン検証用フック（自動テストにも利用可）
       window.__KANJI_RECOGNIZER__ = KanjiRecognizer;
