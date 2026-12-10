@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MineSweeper 2D & 3D｜ゲームコーナー</title>
+  <style>
+    :root {
+      --bg-top: #1a1e29;
+      --bg-bottom: #0c0e14;
+      --surface: rgba(22, 27, 34, 0.88);
+      --border: rgba(255, 255, 255, 0.14);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --blue: #2563eb;
+      --purple: #7c3aed;
+      --emerald: #10b981;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 28px 18px 56px;
+    }
+
+    .top-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.86rem;
+      font-weight: 700;
+      transition: all 0.16s ease;
+    }
+
+    .back-btn:hover {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--cyan);
+      color: #ffffff;
+    }
+
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 26px 24px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35);
+      margin-bottom: 24px;
+      text-align: center;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--cyan);
+      font-size: 0.8rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.5rem, 3vw, 2rem);
+      font-weight: 900;
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+    }
+
+    .mode-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.32);
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+
+    .mode-card.is-2d:hover {
+      transform: translateY(-3px);
+      border-color: var(--emerald);
+    }
+
+    .mode-card.is-3d:hover {
+      transform: translateY(-3px);
+      border-color: var(--cyan);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .card-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      font-size: 1.9rem;
+      flex-shrink: 0;
+    }
+
+    .is-2d .card-icon {
+      background: rgba(16, 185, 129, 0.18);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+    }
+
+    .is-3d .card-icon {
+      background: rgba(56, 189, 248, 0.18);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 900;
+    }
+
+    .card-tag {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+
+    .is-2d .card-tag {
+      background: rgba(16, 185, 129, 0.18);
+      color: #6ee7b7;
+    }
+
+    .is-3d .card-tag {
+      background: rgba(124, 58, 237, 0.25);
+      color: #c4b5fd;
+    }
+
+    .card-desc {
+      margin: 0;
+      color: #cbd5e1;
+      font-size: 0.92rem;
+    }
+
+    .feature-list {
+      margin: 10px 0 0;
+      padding-left: 18px;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .feature-list li + li {
+      margin-top: 4px;
+    }
+
+    .play-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: 12px;
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 900;
+      text-decoration: none;
+      transition: filter 0.15s ease, transform 0.1s ease;
+    }
+
+    .play-btn:hover {
+      filter: brightness(1.1);
+      transform: translateY(-1px);
+    }
+
+    .is-2d .play-btn {
+      background: linear-gradient(135deg, #059669, #10b981);
+    }
+
+    .is-3d .play-btn {
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav class="top-nav">
+      <a href="../index.html" class="back-btn">← トップポータルに戻る</a>
+    </nav>
+
+    <section class="hero">
+      <span class="hero-badge">💣 MINESWEEPER 2D &amp; 3D</span>
+      <h1>MineSweeper 2D &amp; 3D</h1>
+      <p>
+        初めての方や気軽に遊びたい方は「2D版」からスタートするのがおすすめです！<br />
+        ルールに慣れてきたら立体キューブの「3D版」にも挑戦してみましょう。
+      </p>
+    </section>
+
+    <section class="mode-grid" aria-label="2Dと3Dの選択">
+      <article class="mode-card is-2d">
+        <div>
+          <div class="card-top">
+            <div class="card-icon">📐</div>
+            <div>
+              <h2 class="card-title">2D マインスイーパー</h2>
+              <span class="card-tag">おすすめ！入門〜上級・平面盤</span>
+            </div>
+          </div>
+          <p class="card-desc" style="margin-top:14px;">
+            定番の平面マス目で遊ぶわかりやすいマインスイーパーです。周囲8マスのヒント数字から地雷を推理します。
+          </p>
+          <ul class="feature-list">
+            <li>入門 (6×6 / 地雷4) 〜 初級・中級・上級・カスタムまで対応</li>
+            <li>最初の1手は必ず安全＆周辺の安全地帯が一気に開きます</li>
+            <li>💡 論理ヒント機能・同じ地雷でやり直し・一括開き(コード)対応</li>
+          </ul>
+        </div>
+        <a href="./2d.html" class="play-btn">📐 2D版を遊ぶ →</a>
+      </article>
+
+      <article class="mode-card is-3d">
+        <div>
+          <div class="card-top">
+            <div class="card-icon">🧊</div>
+            <div>
+              <h2 class="card-title">3D Cube Minesweeper</h2>
+              <span class="card-tag">チャレンジ！立体360°キューブ</span>
+            </div>
+          </div>
+          <p class="card-desc" style="margin-top:14px;">
+            キューブを自由に回転させ、周囲26マス（上下・前後・左右・斜め）から地雷を探し出す立体マインスイーパーです。
+          </p>
+          <ul class="feature-list">
+            <li>初級1 (3×3×3) 〜 上級 (5×5×5)・カスタム (最大10×10×10)</li>
+            <li>レイヤースライサー＆X線透過で内部のブロックも確認可能</li>
+            <li>右長押しヒント・同じ地雷リトライ機能付き</li>
+          </ul>
+        </div>
+        <a href="./index.html" class="play-btn">🧊 3D版を遊ぶ →</a>
+      </article>
+    </section>
+  </div>
+</body>
+</html>

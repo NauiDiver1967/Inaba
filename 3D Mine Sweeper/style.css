@@ -173,34 +173,41 @@ body, html {
 }
 
 /* トップポータル戻る & 設定パネル トグルボタン */
-#portal-back-btn,
-#toggle-panel-btn {
+#top-left-nav {
   position: absolute;
   top: 20px;
+  left: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+#top-left-nav .icon-button,
+#toggle-panel-btn {
   background: rgba(22, 27, 34, 0.75);
   backdrop-filter: blur(12px);
   border: 1px solid rgba(255, 255, 255, 0.15);
   color: #e2e8f0;
-  padding: 10px 18px;
+  padding: 10px 15px;
   border-radius: 24px;
   font-weight: 600;
-  font-size: 0.9rem;
+  font-size: 0.86rem;
   cursor: pointer;
   pointer-events: auto;
   text-decoration: none;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
   transition: all 0.2s;
-}
-
-#portal-back-btn {
-  left: 20px;
+  white-space: nowrap;
 }
 
 #toggle-panel-btn {
+  position: absolute;
+  top: 20px;
   right: 20px;
 }
 
-#portal-back-btn:hover,
+#top-left-nav .icon-button:hover,
 #toggle-panel-btn:hover {
   background: rgba(255, 255, 255, 0.15);
   color: #38bdf8;
@@ -208,11 +215,18 @@ body, html {
 }
 
 @media (max-width: 960px) {
-  #portal-back-btn,
+  #top-left-nav {
+    top: 84px;
+    left: 12px;
+  }
+  #top-left-nav .icon-button,
+  #toggle-panel-btn {
+    padding: 8px 12px;
+    font-size: 0.8rem;
+  }
   #toggle-panel-btn {
     top: 84px;
-    padding: 8px 14px;
-    font-size: 0.82rem;
+    right: 12px;
   }
 }
 

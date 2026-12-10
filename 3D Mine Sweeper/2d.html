@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2D Minesweeper - 平面マインスイーパー</title>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+  <style>
+    * { box-sizing: border-box; user-select: none; }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Segoe UI", sans-serif;
+      background: radial-gradient(circle at center, #1a1e29 0%, #0c0e14 100%);
+      color: #f1f5f9;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px 12px 44px;
+      gap: 12px;
+    }
+
+    /* ===== 上部ナビ ===== */
+    .top-nav {
+      width: 100%;
+      max-width: 1040px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(22, 27, 34, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #e2e8f0;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .nav-pill:hover {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
+    .nav-pill.switch-3d {
+      border-color: rgba(167, 139, 250, 0.45);
+      color: #ddd6fe;
+    }
+    .nav-pill.switch-3d:hover {
+      background: rgba(124, 58, 237, 0.3);
+      border-color: #a78bfa;
+    }
+
+    /* ===== ヘッダーバー ===== */
+    .header-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      background: rgba(22, 27, 34, 0.84);
+      backdrop-filter: blur(12px);
+      padding: 10px 18px;
+      border-radius: 36px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
+      max-width: 100%;
+    }
+
+    .stat-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 1.2rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: #38bdf8;
+      min-width: 72px;
+      justify-content: center;
+    }
+
+    .header-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; justify-content: center; }
+
+    .header-action-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #e2e8f0;
+      padding: 7px 13px;
+      border-radius: 20px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+    .header-action-btn:hover:not(:disabled) {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
+    .header-action-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .face-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.1);
+      font-size: 1.35rem;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: transform 0.12s;
+    }
+    .face-btn:hover { transform: scale(1.08); border-color: #38bdf8; }
+
+    /* ===== 難易度＆操作モード ===== */
+    .controls-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      max-width: 1040px;
+    }
+
+    .diff-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+    }
+
+    .diff-btn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.06);
+      color: #cbd5e1;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+    .diff-btn:hover { border-color: #38bdf8; color: #ffffff; }
+    .diff-btn.active {
+      background: #059669;
+      border-color: #34d399;
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.45);
+    }
+
+    .custom-bar {
+      display: none;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 8px 14px;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+    .custom-bar.show { display: flex; }
+    .custom-bar input {
+      width: 58px;
+      padding: 4px 6px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: #1e293b;
+      color: #ffffff;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .mode-selector {
+      display: inline-flex;
+      gap: 6px;
+      background: rgba(22, 27, 34, 0.8);
+      padding: 5px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .mode-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 6px 14px;
+      background: transparent;
+      color: #94a3b8;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+    .mode-btn.active { background: #2563eb; color: #ffffff; box-shadow: 0 0 10px rgba(37, 99, 235, 0.55); }
+    .mode-btn.hint-mode.active { background: #d97706; box-shadow: 0 0 10px rgba(217, 119, 6, 0.55); }
+
+    /* ===== ヒントバナー ===== */
+    .hint-banner {
+      max-width: 720px;
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: rgba(217, 119, 6, 0.18);
+      border: 1px solid rgba(251, 191, 36, 0.5);
+      color: #fef3c7;
+      font-size: 0.85rem;
+      font-weight: 700;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .hint-banner.show { display: flex; }
+
+    /* ===== ゲーム盤面 ===== */
+    .board-scroll {
+      max-width: 100%;
+      overflow-x: auto;
+      padding: 12px;
+      border-radius: 18px;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    .board-grid {
+      display: grid;
+      gap: 4px;
+      margin: 0 auto;
+    }
+
+    .cell {
+      width: var(--cell-size, 38px);
+      height: var(--cell-size, 38px);
+      border-radius: 7px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: linear-gradient(145deg, #334155, #1e293b);
+      color: #f8fafc;
+      font-family: inherit;
+      font-size: calc(var(--cell-size, 38px) * 0.48);
+      font-weight: 900;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: transform 0.08s, background-color 0.12s, box-shadow 0.12s;
+      padding: 0;
+    }
+
+    .cell:hover:not(.revealed) {
+      background: linear-gradient(145deg, #475569, #334155);
+      border-color: #38bdf8;
+      transform: translateY(-1px);
+    }
+
+    .cell.revealed {
+      background: #0f172a;
+      border-color: rgba(148, 163, 184, 0.18);
+      cursor: default;
+    }
+    .cell.revealed.can-chord { cursor: pointer; }
+    .cell.revealed.can-chord:hover { background: #1e293b; border-color: rgba(56, 189, 248, 0.5); }
+
+    .cell.flagged {
+      background: linear-gradient(145deg, #1e3a8a, #1d4ed8);
+      border-color: #60a5fa;
+    }
+
+    .cell.mine-hit {
+      background: #dc2626 !important;
+      border-color: #fca5a5 !important;
+      animation: shake 0.32s ease;
+    }
+
+    .cell.mine-show {
+      background: #450a0a;
+      border-color: #ef4444;
+    }
+
+    .cell.hint-safe {
+      box-shadow: 0 0 0 2.5px #34d399, 0 0 12px rgba(52, 211, 153, 0.8);
+    }
+
+    .cell.hint-mine {
+      box-shadow: 0 0 0 2.5px #f59e0b, 0 0 12px rgba(245, 158, 11, 0.8);
+    }
+
+    .num-1 { color: #38bdf8; }
+    .num-2 { color: #4ade80; }
+    .num-3 { color: #f87171; }
+    .num-4 { color: #818cf8; }
+    .num-5 { color: #fb923c; }
+    .num-6 { color: #2dd4bf; }
+    .num-7 { color: #e879f9; }
+    .num-8 { color: #cbd5e1; }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-4px); }
+      75% { transform: translateX(4px); }
+    }
+
+    .help-footer {
+      max-width: 780px;
+      text-align: center;
+      font-size: 0.79rem;
+      color: #94a3b8;
+      line-height: 1.6;
+    }
+
+    /* ===== クリア/ゲームオーバー モーダル ===== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(6px);
+      display: none;
+      place-items: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.show { display: grid; }
+    .modal-card {
+      background: #0f172a;
+      border: 1.5px solid rgba(255, 255, 255, 0.18);
+      border-radius: 20px;
+      padding: 24px 22px;
+      max-width: 400px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+    }
+    .modal-card h2 { margin: 0 0 8px; font-size: 1.45rem; }
+    .modal-card p { margin: 0 0 16px; color: #cbd5e1; font-size: 0.94rem; }
+    .modal-stats {
+      display: flex;
+      justify-content: center;
+      gap: 18px;
+      margin-bottom: 18px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: #38bdf8;
+    }
+    .modal-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+    .btn-primary {
+      padding: 10px 18px;
+      border-radius: 10px;
+      border: none;
+      background: #2563eb;
+      color: #ffffff;
+      font-family: inherit;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-secondary {
+      padding: 10px 18px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+      font-family: inherit;
+      font-weight: 800;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <nav class="top-nav" aria-label="ナビゲーション">
+    <div class="nav-group">
+      <a href="../index.html" class="nav-pill">← トップポータルに戻る</a>
+      <a href="./menu.html" class="nav-pill">🎮 2D / 3D 選択へ</a>
+      <a href="./index.html" class="nav-pill switch-3d">🧊 3D版へ切り替える</a>
+    </div>
+    <button type="button" id="soundToggleBtn" class="nav-pill">🔊 効果音: ON</button>
+  </nav>
+
+  <header class="header-bar">
+    <div class="stat-box" title="残り地雷数">
+      <span>🚩</span>
+      <span id="mineCount">010</span>
+    </div>
+
+    <div class="header-controls">
+      <button type="button" id="retrySameBtn" class="header-action-btn" disabled>🔁 同じ地雷で開始</button>
+      <button type="button" id="resetFaceBtn" class="face-btn" title="新しいゲームを開始"><span id="faceIcon">😊</span></button>
+      <button type="button" id="resetMinesBtn" class="header-action-btn">🎲 新しい配置</button>
+    </div>
+
+    <div class="stat-box" title="経過時間">
+      <span>⏱️</span>
+      <span id="timerText">00:00</span>
+    </div>
+  </header>
+
+  <div class="controls-wrap">
+    <div class="diff-bar" id="diffBar">
+      <button type="button" class="diff-btn" data-w="6" data-h="6" data-m="4">入門 (6×6 / 地雷4)</button>
+      <button type="button" class="diff-btn active" data-w="9" data-h="9" data-m="10">初級 (9×9 / 地雷10)</button>
+      <button type="button" class="diff-btn" data-w="16" data-h="16" data-m="40">中級 (16×16 / 地雷40)</button>
+      <button type="button" class="diff-btn" data-w="30" data-h="16" data-m="99">上級 (30×16 / 地雷99)</button>
+      <button type="button" class="diff-btn" id="customDiffBtn" data-custom="true">🛠️ カスタム</button>
+    </div>
+
+    <div class="mode-selector">
+      <button type="button" id="modeDigBtn" class="mode-btn active">⛏️ 掘る (左クリック)</button>
+      <button type="button" id="modeFlagBtn" class="mode-btn">🚩 旗 (右クリック)</button>
+      <button type="button" id="modeHintBtn" class="mode-btn hint-mode">💡 論理ヒント</button>
+    </div>
+  </div>
+
+  <div class="custom-bar" id="customBar">
+    <label>横(幅): <input type="number" id="customW" min="4" max="30" value="12" /></label>
+    <label>縦(高): <input type="number" id="customH" min="4" max="24" value="12" /></label>
+    <label>地雷数: <input type="number" id="customM" min="1" max="200" value="20" /></label>
+    <button type="button" id="applyCustomBtn" class="header-action-btn">▶ この設定で開始</button>
+  </div>
+
+  <div class="hint-banner" id="hintBanner">
+    <span id="hintMessage"></span>
+    <button type="button" id="closeHintBtn" class="header-action-btn" style="padding:3px 9px;">×</button>
+  </div>
+
+  <main class="board-scroll">
+    <div class="board-grid" id="boardGrid" role="grid" aria-label="2Dマインスイーパー盤面"></div>
+  </main>
+
+  <div class="help-footer">
+    <strong>操作方法：</strong>左クリック＝マスを掘る ／ 右クリック＝旗(🚩)を立てる・外す ／
+    <strong>数字の周りに旗を全部立ててからその数字をクリック</strong>すると、残りの安全マスをまとめて開けます！
+  </div>
+
+  <div class="modal-backdrop" id="gameModal">
+    <div class="modal-card">
+      <h2 id="modalTitle">クリア！🎉</h2>
+      <p id="modalMessage">すべての地雷を見つけ出しました！</p>
+      <div class="modal-stats">
+        <div>時間: <span id="modalTime">00:00</span></div>
+        <div>サイズ: <span id="modalSize">9×9</span></div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" id="modalRetrySameBtn" class="btn-secondary">🔁 同じ地雷でやり直す</button>
+        <button type="button" id="modalRestartBtn" class="btn-primary">🎲 新しい配置で開始</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      let cols = 9, rows = 9, minesTotal = 10;
+      let board = [];
+      let minePositionsSnapshot = null;
+      let firstMove = true;
+      let gameOver = false;
+      let soundOn = true;
+      let inputMode = "dig"; // dig | flag
+      let timerId = null;
+      let elapsedSec = 0;
+
+      // Audio
+      let audioCtx = null;
+      function playTone(freq, dur, type = "sine", vol = 0.08) {
+        if (!soundOn) return;
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + dur);
+        } catch (e) { /* ignore */ }
+      }
+
+      // DOM
+      const boardGrid = document.getElementById("boardGrid");
+      const mineCountEl = document.getElementById("mineCount");
+      const timerText = document.getElementById("timerText");
+      const faceIcon = document.getElementById("faceIcon");
+      const retrySameBtn = document.getElementById("retrySameBtn");
+      const resetFaceBtn = document.getElementById("resetFaceBtn");
+      const resetMinesBtn = document.getElementById("resetMinesBtn");
+      const soundToggleBtn = document.getElementById("soundToggleBtn");
+
+      const diffBar = document.getElementById("diffBar");
+      const customDiffBtn = document.getElementById("customDiffBtn");
+      const customBar = document.getElementById("customBar");
+      const customW = document.getElementById("customW");
+      const customH = document.getElementById("customH");
+      const customM = document.getElementById("customM");
+      const applyCustomBtn = document.getElementById("applyCustomBtn");
+
+      const modeDigBtn = document.getElementById("modeDigBtn");
+      const modeFlagBtn = document.getElementById("modeFlagBtn");
+      const modeHintBtn = document.getElementById("modeHintBtn");
+      const hintBanner = document.getElementById("hintBanner");
+      const hintMessage = document.getElementById("hintMessage");
+      const closeHintBtn = document.getElementById("closeHintBtn");
+
+      const gameModal = document.getElementById("gameModal");
+      const modalTitle = document.getElementById("modalTitle");
+      const modalMessage = document.getElementById("modalMessage");
+      const modalTime = document.getElementById("modalTime");
+      const modalSize = document.getElementById("modalSize");
+      const modalRetrySameBtn = document.getElementById("modalRetrySameBtn");
+      const modalRestartBtn = document.getElementById("modalRestartBtn");
+
+      function formatTime(sec) {
+        const m = String(Math.floor(sec / 60)).padStart(2, "0");
+        const s = String(sec % 60).padStart(2, "0");
+        return `${m}:${s}`;
+      }
+
+      function stopTimer() {
+        if (timerId) { clearInterval(timerId); timerId = null; }
+      }
+
+      function startTimer() {
+        stopTimer();
+        timerId = setInterval(() => {
+          elapsedSec += 1;
+          timerText.textContent = formatTime(elapsedSec);
+        }, 1000);
+      }
+
+      function getNeighbors(r, c) {
+        const list = [];
+        for (let dr = -1; dr <= 1; dr++) {
+          for (let dc = -1; dc <= 1; dc++) {
+            if (dr === 0 && dc === 0) continue;
+            const nr = r + dr, nc = c + dc;
+            if (nr >= 0 && nr < rows && nc >= 0 && nc < cols) list.push([nr, nc]);
+          }
+        }
+        return list;
+      }
+
+      function computeNumbers() {
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            if (board[r][c].isMine) continue;
+            let cnt = 0;
+            for (const [nr, nc] of getNeighbors(r, c)) {
+              if (board[nr][nc].isMine) cnt++;
+            }
+            board[r][c].adj = cnt;
+          }
+        }
+      }
+
+      function initGame(reuseMines = false) {
+        stopTimer();
+        elapsedSec = 0;
+        timerText.textContent = "00:00";
+        gameOver = false;
+        faceIcon.textContent = "😊";
+        gameModal.classList.remove("show");
+        hintBanner.classList.remove("show");
+
+        board = Array.from({ length: rows }, (_, r) =>
+          Array.from({ length: cols }, (_, c) => ({
+            r, c, isMine: false, revealed: false, flagged: false, adj: 0, hit: false, hintType: ""
+          }))
+        );
+
+        if (reuseMines && minePositionsSnapshot) {
+          firstMove = false;
+          for (const [mr, mc] of minePositionsSnapshot) {
+            if (mr < rows && mc < cols) board[mr][mc].isMine = true;
+          }
+          computeNumbers();
+          retrySameBtn.disabled = false;
+        } else {
+          firstMove = true;
+          minePositionsSnapshot = null;
+          retrySameBtn.disabled = true;
+        }
+
+        updateMineCounter();
+        renderBoard();
+      }
+
+      function placeMinesAvoiding(safeR, safeC) {
+        const candidates = [];
+        const safeZone = new Set([`${safeR},${safeC}`]);
+        // できる限り周囲8マスも初手安全ゾーンにする（盤面が十分大きい場合）
+        if (rows * cols - minesTotal >= 9) {
+          for (const [nr, nc] of getNeighbors(safeR, safeC)) safeZone.add(`${nr},${nc}`);
+        }
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            if (!safeZone.has(`${r},${c}`)) candidates.push([r, c]);
+          }
+        }
+        // 万一候補不足なら safeR,safeC だけ避ける
+        if (candidates.length < minesTotal) {
+          candidates.length = 0;
+          for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+              if (r !== safeR || c !== safeC) candidates.push([r, c]);
+            }
+          }
+        }
+
+        for (let i = candidates.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
+        }
+
+        minePositionsSnapshot = candidates.slice(0, minesTotal);
+        for (const [mr, mc] of minePositionsSnapshot) board[mr][mc].isMine = true;
+        computeNumbers();
+        retrySameBtn.disabled = false;
+      }
+
+      function updateMineCounter() {
+        let flags = 0;
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) if (board[r][c].flagged) flags++;
+        }
+        const rem = Math.max(-99, minesTotal - flags);
+        mineCountEl.textContent = String(rem).padStart(3, "0");
+      }
+
+      function clearHints() {
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) board[r][c].hintType = "";
+        }
+      }
+
+      function revealCell(r, c) {
+        if (gameOver) return;
+        const cell = board[r][c];
+        if (cell.flagged) return;
+
+        clearHints();
+        hintBanner.classList.remove("show");
+
+        if (firstMove) {
+          firstMove = false;
+          placeMinesAvoiding(r, c);
+          startTimer();
+        } else if (!timerId && !gameOver) {
+          startTimer();
+        }
+
+        // すでに開いている数字マスをクリック → 周囲の旗数が一致していれば一括開き（Chord）
+        if (cell.revealed && cell.adj > 0) {
+          const neigh = getNeighbors(r, c);
+          const flagCount = neigh.filter(([nr, nc]) => board[nr][nc].flagged).length;
+          if (flagCount === cell.adj) {
+            let openedAny = false;
+            for (const [nr, nc] of neigh) {
+              if (!board[nr][nc].revealed && !board[nr][nc].flagged) {
+                openedAny = true;
+                openSingle(nr, nc);
+                if (gameOver) break;
+              }
+            }
+            if (openedAny && !gameOver) playTone(520, 0.06);
+          }
+          renderBoard();
+          checkWin();
+          return;
+        }
+
+        if (cell.revealed) return;
+        openSingle(r, c);
+        renderBoard();
+        checkWin();
+      }
+
+      function openSingle(startR, startC) {
+        const start = board[startR][startC];
+        if (start.revealed || start.flagged) return;
+
+        if (start.isMine) {
+          start.hit = true;
+          start.revealed = true;
+          triggerLoss();
+          return;
+        }
+
+        const queue = [[startR, startC]];
+        start.revealed = true;
+        playTone(460 + start.adj * 40, 0.05);
+
+        while (queue.length > 0) {
+          const [cr, cc] = queue.shift();
+          const cur = board[cr][cc];
+          if (cur.adj === 0) {
+            for (const [nr, nc] of getNeighbors(cr, cc)) {
+              const nb = board[nr][nc];
+              if (!nb.revealed && !nb.flagged && !nb.isMine) {
+                nb.revealed = true;
+                if (nb.adj === 0) queue.push([nr, nc]);
+              }
+            }
+          }
+        }
+      }
+
+      function toggleFlag(r, c) {
+        if (gameOver) return;
+        const cell = board[r][c];
+        if (cell.revealed) return;
+        cell.flagged = !cell.flagged;
+        playTone(cell.flagged ? 640 : 340, 0.05, "triangle");
+        updateMineCounter();
+        renderBoard();
+      }
+
+      function triggerLoss() {
+        gameOver = true;
+        stopTimer();
+        faceIcon.textContent = "😵";
+        playTone(130, 0.35, "sawtooth", 0.12);
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            if (board[r][c].isMine) board[r][c].revealed = true;
+          }
+        }
+        renderBoard();
+
+        modalTitle.textContent = "ゲームオーバー 💥";
+        modalMessage.textContent = "地雷を踏んでしまいました！同じ地雷で再挑戦もできます。";
+        modalTime.textContent = formatTime(elapsedSec);
+        modalSize.textContent = `${cols}×${rows} (地雷 ${minesTotal})`;
+        setTimeout(() => gameModal.classList.add("show"), 350);
+      }
+
+      function checkWin() {
+        if (gameOver) return;
+        let unrevealedSafe = 0;
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            if (!board[r][c].isMine && !board[r][c].revealed) unrevealedSafe++;
+          }
+        }
+        if (unrevealedSafe === 0) {
+          gameOver = true;
+          stopTimer();
+          faceIcon.textContent = "😎";
+          for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+              if (board[r][c].isMine) board[r][c].flagged = true;
+            }
+          }
+          updateMineCounter();
+          renderBoard();
+
+          playTone(523, 0.1);
+          setTimeout(() => playTone(659, 0.1), 100);
+          setTimeout(() => playTone(784, 0.2), 200);
+          if (typeof confetti === "function") {
+            confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
+          }
+
+          modalTitle.textContent = "ステージクリア！🎉";
+          modalMessage.textContent = "すべての安全マスを開ききりました！お見事！";
+          modalTime.textContent = formatTime(elapsedSec);
+          modalSize.textContent = `${cols}×${rows} (地雷 ${minesTotal})`;
+          setTimeout(() => gameModal.classList.add("show"), 300);
+        }
+      }
+
+      // 論理ヒント機能（確定安全マス・確定地雷を探す）
+      function showLogicHint() {
+        if (gameOver) return;
+        clearHints();
+
+        if (firstMove) {
+          hintMessage.textContent = "💡 最初の1手はどこを開けても必ず安全です！真ん中あたりをクリックしてみましょう。";
+          hintBanner.classList.add("show");
+          return;
+        }
+
+        // ルール1 & 2 で確定マスを探す
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const cell = board[r][c];
+            if (!cell.revealed || cell.adj === 0) continue;
+            const neigh = getNeighbors(r, c);
+            const flagged = neigh.filter(([nr, nc]) => board[nr][nc].flagged);
+            const hidden = neigh.filter(([nr, nc]) => !board[nr][nc].revealed && !board[nr][nc].flagged);
+            if (hidden.length === 0) continue;
+
+            // 周囲の旗がすでに数字と同じ → 残りの未開封は100%安全！
+            if (flagged.length === cell.adj) {
+              const [sr, sc] = hidden[0];
+              board[sr][sc].hintType = "safe";
+              hintMessage.textContent = `💡 (${r + 1}行, ${c + 1}列)の数字「${cell.adj}」に対して周囲の旗がそろっているため、緑枠のマスは【100%安全】です！`;
+              hintBanner.classList.add("show");
+              renderBoard();
+              return;
+            }
+            // 残りの未開封＋旗 ＝ 数字 → 残りの未開封は100%地雷！
+            if (flagged.length + hidden.length === cell.adj) {
+              const [mr, mc] = hidden[0];
+              board[mr][mc].hintType = "mine";
+              hintMessage.textContent = `💡 (${r + 1}行, ${c + 1}列)の数字「${cell.adj}」と残りマス数が一致するため、黄枠のマスは【100%地雷】です！旗(🚩)を立てましょう。`;
+              hintBanner.classList.add("show");
+              renderBoard();
+              return;
+            }
+          }
+        }
+
+        // 論理確定がない場合は安全な未開封マスを1つそっと案内
+        const safeCells = [];
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            if (!board[r][c].revealed && !board[r][c].flagged && !board[r][c].isMine) safeCells.push([r, c]);
+          }
+        }
+        if (safeCells.length > 0) {
+          const [sr, sc] = safeCells[Math.floor(Math.random() * safeCells.length)];
+          board[sr][sc].hintType = "safe";
+          hintMessage.textContent = "💡 確定手が見つからない局面です！サービスで安全なマス（緑枠）を1つ教えました。";
+          hintBanner.classList.add("show");
+          renderBoard();
+        }
+      }
+
+      function renderBoard() {
+        const cellPx = cols >= 24 ? 28 : (cols >= 16 ? 33 : 42);
+        boardGrid.style.setProperty("--cell-size", `${cellPx}px`);
+        boardGrid.style.gridTemplateColumns = `repeat(${cols}, ${cellPx}px)`;
+        boardGrid.innerHTML = "";
+
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const cell = board[r][c];
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "cell";
+
+            if (cell.revealed) {
+              btn.classList.add("revealed");
+              if (cell.isMine) {
+                btn.classList.add(cell.hit ? "mine-hit" : "mine-show");
+                btn.textContent = "💣";
+              } else if (cell.adj > 0) {
+                btn.classList.add(`num-${cell.adj}`, "can-chord");
+                btn.textContent = String(cell.adj);
+              }
+            } else if (cell.flagged) {
+              btn.classList.add("flagged");
+              btn.textContent = "🚩";
+            }
+
+            if (cell.hintType === "safe") btn.classList.add("hint-safe");
+            if (cell.hintType === "mine") btn.classList.add("hint-mine");
+
+            btn.addEventListener("click", () => {
+              if (inputMode === "flag" && !cell.revealed) toggleFlag(r, c);
+              else revealCell(r, c);
+            });
+            btn.addEventListener("contextmenu", (e) => {
+              e.preventDefault();
+              toggleFlag(r, c);
+            });
+
+            boardGrid.appendChild(btn);
+          }
+        }
+      }
+
+      // ===== イベント設定 =====
+      diffBar.addEventListener("click", (e) => {
+        const btn = e.target.closest(".diff-btn");
+        if (!btn) return;
+        diffBar.querySelectorAll(".diff-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+
+        if (btn.dataset.custom === "true") {
+          customBar.classList.add("show");
+          return;
+        }
+        customBar.classList.remove("show");
+        cols = parseInt(btn.dataset.w, 10);
+        rows = parseInt(btn.dataset.h, 10);
+        minesTotal = parseInt(btn.dataset.m, 10);
+        initGame(false);
+      });
+
+      applyCustomBtn.addEventListener("click", () => {
+        const w = Math.max(4, Math.min(30, parseInt(customW.value, 10) || 12));
+        const h = Math.max(4, Math.min(24, parseInt(customH.value, 10) || 12));
+        const maxMines = w * h - 1;
+        const m = Math.max(1, Math.min(maxMines, parseInt(customM.value, 10) || 15));
+        customW.value = w;
+        customH.value = h;
+        customM.value = m;
+        cols = w;
+        rows = h;
+        minesTotal = m;
+        initGame(false);
+      });
+
+      modeDigBtn.addEventListener("click", () => {
+        inputMode = "dig";
+        modeDigBtn.classList.add("active");
+        modeFlagBtn.classList.remove("active");
+      });
+      modeFlagBtn.addEventListener("click", () => {
+        inputMode = "flag";
+        modeFlagBtn.classList.add("active");
+        modeDigBtn.classList.remove("active");
+      });
+      modeHintBtn.addEventListener("click", showLogicHint);
+      closeHintBtn.addEventListener("click", () => hintBanner.classList.remove("show"));
+
+      resetFaceBtn.addEventListener("click", () => initGame(false));
+      resetMinesBtn.addEventListener("click", () => initGame(false));
+      retrySameBtn.addEventListener("click", () => initGame(true));
+      modalRetrySameBtn.addEventListener("click", () => initGame(true));
+      modalRestartBtn.addEventListener("click", () => initGame(false));
+
+      soundToggleBtn.addEventListener("click", () => {
+        soundOn = !soundOn;
+        soundToggleBtn.textContent = soundOn ? "🔊 効果音: ON" : "🔇 効果音: OFF";
+      });
+
+      initGame(false);
+    })();
+  </script>
+</body>
+</html>
