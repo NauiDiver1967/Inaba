@@ -706,7 +706,7 @@
         <div class="brand-badge">古</div>
         <div>
           <h1 class="brand-title">古文ステップアップ・長文読解演習（基礎〜高1初期）</h1>
-          <p class="brand-sub">歴史的仮名遣い・係り結び徹底攻略・接続助詞と助動詞・基本敬語・名作長文20作（全220問）</p>
+          <p class="brand-sub">仮名遣い・係り結び・主語と敬語・助動詞完全理解（80問）・名作長文20作（全300問）</p>
         </div>
       </div>
       <div class="header-links">
@@ -759,6 +759,50 @@
       </div>
     </details>
 
+    <!-- 開閉式：助動詞 完全攻略チートシート -->
+    <details class="guide-drawer">
+      <summary>
+        <span>📘 助動詞 完全攻略チートシート（接続グループ・意味の公式・8大識別）（クリックで開閉）</span>
+        <span>▼</span>
+      </summary>
+      <div class="guide-body">
+        <div class="guide-box">
+          <h4>1. 接続グループ（上の活用形）</h4>
+          <p>
+            <span class="kw">未然形(ア段)</span>：ず・じ・む・むず・まし・まほし・る・らる・す・さす・しむ<br />
+            <span class="kw">連用形(イ段)</span>：き・けり・つ・ぬ・たり・けむ・たし<br />
+            <span class="kw">終止形(ラ変連体)</span>：らむ・らし・めり・なり(伝聞)・べし・まじ<br />
+            <span class="kw">サ未/四已</span>：<span class="kw">り</span>（せり・咲けり）／ <span class="kw">体言/連体</span>：なり(断定)・たり(断定)・ごとし
+          </p>
+        </div>
+        <div class="guide-box">
+          <h4>2. 超重要！意味の公式</h4>
+          <p>
+            ・<span class="kw">つ・ぬ＋む/べし</span> ＝ 上のつ・ぬは<b>強意</b>（きっと〜）<br />
+            ・<span class="kw">る・らる＋打消</span> ＝ <b>可能</b>（〜できない）<br />
+            ・<span class="kw">す・さす＋たまふ</span> ＝ <b>最高敬語</b>（帝など）or 使役＋尊敬<br />
+            ・<span class="kw">せば…まし</span> ＝ <b>反実仮想</b>（もし〜なら…だろうに）
+          </p>
+        </div>
+        <div class="guide-box">
+          <h4>3. 「ぬ」「ね」「る」の識別</h4>
+          <p>
+            ・<span class="kw">ア段＋ぬ</span>＝打消「ず」連体 ／ <span class="kw">イ・エ段＋ぬ</span>＝完了終止<br />
+            ・<span class="kw">ア段＋ね</span>＝打消「ず」已然 ／ <span class="kw">イ・エ段＋ね</span>＝完了命令<br />
+            ・<span class="kw">ア段＋る/れ</span>＝受身など ／ <span class="kw">エ段(サ未)＋る/れ</span>＝完了「り」
+          </p>
+        </div>
+        <div class="guide-box">
+          <h4>4. 「なむ」「なり」「に」の識別</h4>
+          <p>
+            ・<span class="kw">なむ</span>：未然＝他へ願望 ／ 連用＝強意＋推量 ／ 文中＝係助詞<br />
+            ・<span class="kw">なり</span>：体言・連体＝断定・存在 ／ 終止(ラ連)＋音噂＝伝聞推定<br />
+            ・<span class="kw">に</span>：連用＋に(けり等)＝完了 ／ 名詞＋に(あり・て)＝断定
+          </p>
+        </div>
+      </div>
+    </details>
+
     <!-- コントロールバー -->
     <section class="control-bar" aria-label="学習レベルと出題数">
       <div class="level-tabs" id="levelTabs">
@@ -771,12 +815,16 @@
           <span>ぞなむやか・こそ・省略・流れ・30問</span>
         </button>
         <button type="button" class="level-tab" data-level="3">
-          <strong>Level 3：主語と助動詞</strong>
-          <span>を/に/ば/と・ず/けり/む/べし・30問</span>
+          <strong>Level 3：主語と助動詞基礎</strong>
+          <span>を/に/ば/と・基本助動詞・30問</span>
         </button>
         <button type="button" class="level-tab" data-level="4">
           <strong>Level 4：敬語と古典常識</strong>
           <span>たまふ/たてまつる/はべり・和歌・30問</span>
+        </button>
+        <button type="button" class="level-tab" data-level="6">
+          <strong>助動詞 完全理解（詳細）</strong>
+          <span>接続・活用・意味・8大識別・80問</span>
         </button>
         <button type="button" class="level-tab" data-level="5">
           <strong>Level 5：長文読解20作</strong>
@@ -790,6 +838,17 @@
 
       <div class="control-subrow">
         <div class="limit-wrap">
+          <div id="jodoshiPickerWrap" class="hidden" style="display:flex; align-items:center; gap:6px;">
+            <label for="jodoshiSelect">助動詞パート：</label>
+            <select id="jodoshiSelect" class="limit-select">
+              <option value="all">全パート（80問）</option>
+              <option value="connect">① 接続の法則と活用型（20問）</option>
+              <option value="tense">② 過去・完了・推量系（20問）</option>
+              <option value="voice">③ 打消・受身・使役・願望・伝聞（20問）</option>
+              <option value="identify">④ 助動詞の識別 完全攻略（20問）</option>
+            </select>
+          </div>
+
           <div id="passagePickerWrap" class="hidden" style="display:flex; align-items:center; gap:6px;">
             <label for="passageSelect">作品：</label>
             <select id="passageSelect" class="limit-select">
@@ -807,7 +866,7 @@
             <option value="20">20問</option>
             <option value="custom">自分で入力</option>
           </select>
-          <input id="customLimitInput" class="limit-input hidden" type="number" min="1" max="220" value="10" aria-label="問題数を入力" />
+          <input id="customLimitInput" class="limit-input hidden" type="number" min="1" max="300" value="10" aria-label="問題数を入力" />
           <button type="button" class="btn-secondary" id="restartBtn">↻ 最初から引き直す</button>
         </div>
 
@@ -896,7 +955,7 @@
     </main>
   </div>
 
-  <script src="./kobun-questions.js?v=20261210d"></script>
+  <script src="./kobun-questions.js?v=20261210e"></script>
   <script>
     (() => {
       "use strict";
@@ -904,9 +963,11 @@
       const STORAGE_KEY = "kobun_state_v1";
       const PASSAGES = window.KOBUN_PASSAGES && typeof window.KOBUN_PASSAGES === "object" ? window.KOBUN_PASSAGES : {};
       const QUESTIONS = Array.isArray(window.KOBUN_QUESTIONS) ? window.KOBUN_QUESTIONS : [];
+      const STEP_ORDER = [1, 2, 3, 4, 6, 5];
 
       const state = {
-        level: 1,              // 1..5 または "wrong"
+        level: 1,              // 1..6 または "wrong"
+        jodoshiPart: "all",    // "all" | "connect" | "tense" | "voice" | "identify"
         passageMode: "all_seq",// "all_seq" | "all_rand" | "p01".."p20"
         limitMode: "all",      // "all" | "5" | "10" | "15" | "20" | "custom"
         customLimit: 10,
@@ -922,6 +983,8 @@
       const el = {
         levelTabs: document.getElementById("levelTabs"),
         wrongTabSub: document.getElementById("wrongTabSub"),
+        jodoshiPickerWrap: document.getElementById("jodoshiPickerWrap"),
+        jodoshiSelect: document.getElementById("jodoshiSelect"),
         passagePickerWrap: document.getElementById("passagePickerWrap"),
         passageSelect: document.getElementById("passageSelect"),
         limitSelect: document.getElementById("limitSelect"),
@@ -979,8 +1042,11 @@
           if (!raw) return;
           const parsed = JSON.parse(raw);
           if (parsed && typeof parsed === "object") {
-            if (parsed.level === "wrong" || (Number(parsed.level) >= 1 && Number(parsed.level) <= 5)) {
+            if (parsed.level === "wrong" || (Number(parsed.level) >= 1 && Number(parsed.level) <= 6)) {
               state.level = parsed.level === "wrong" ? "wrong" : Number(parsed.level);
+            }
+            if (["all", "connect", "tense", "voice", "identify"].includes(parsed.jodoshiPart)) {
+              state.jodoshiPart = parsed.jodoshiPart;
             }
             if (typeof parsed.passageMode === "string" && (parsed.passageMode === "all_seq" || parsed.passageMode === "all_rand" || PASSAGES[parsed.passageMode])) {
               state.passageMode = parsed.passageMode;
@@ -989,7 +1055,7 @@
               state.limitMode = parsed.limitMode;
             }
             if (Number(parsed.customLimit) >= 1) {
-              state.customLimit = Math.min(220, Number(parsed.customLimit));
+              state.customLimit = Math.min(300, Number(parsed.customLimit));
             }
             if (Array.isArray(parsed.wrongIds)) {
               state.wrongIds = parsed.wrongIds.filter((id) => typeof id === "string");
@@ -1005,6 +1071,7 @@
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify({
             level: state.level,
+            jodoshiPart: state.jodoshiPart,
             passageMode: state.passageMode,
             limitMode: state.limitMode,
             customLimit: state.customLimit,
@@ -1019,10 +1086,17 @@
         const lvParam = params.get("level");
         const countParam = params.get("count");
         const pParam = params.get("passage");
+        const partParam = params.get("part");
         if (lvParam === "wrong") {
           state.level = "wrong";
-        } else if (lvParam && Number(lvParam) >= 1 && Number(lvParam) <= 5) {
+        } else if (lvParam === "jodoshi") {
+          state.level = 6;
+        } else if (lvParam && Number(lvParam) >= 1 && Number(lvParam) <= 6) {
           state.level = Number(lvParam);
+        }
+        if (partParam && ["all", "connect", "tense", "voice", "identify"].includes(partParam)) {
+          state.level = 6;
+          state.jodoshiPart = partParam;
         }
         if (pParam && PASSAGES[pParam]) {
           state.level = 5;
@@ -1035,7 +1109,7 @@
             state.limitMode = countParam;
           } else if (Number(countParam) >= 1) {
             state.limitMode = "custom";
-            state.customLimit = Math.min(220, Number(countParam));
+            state.customLimit = Math.min(300, Number(countParam));
           }
         }
       }
@@ -1075,12 +1149,19 @@
         el.wrongTabSub.textContent = `${state.wrongIds.length}問ストック中`;
 
         const isL5 = state.level === 5;
+        const isL6 = state.level === 6;
         el.passagePickerWrap.classList.toggle("hidden", !isL5);
         el.passagePickerWrap.style.display = isL5 ? "flex" : "none";
         el.passageSelect.value = state.passageMode;
 
+        el.jodoshiPickerWrap.classList.toggle("hidden", !isL6);
+        el.jodoshiPickerWrap.style.display = isL6 ? "flex" : "none";
+        el.jodoshiSelect.value = state.jodoshiPart;
+
         const allLabel = isL5
           ? (PASSAGES[state.passageMode] ? "この作品すべて（5問）" : "全20作（100問）")
+          : isL6
+          ? (state.jodoshiPart === "all" ? "全パート（80問）" : "このパートすべて（20問）")
           : state.level === "wrong"
           ? "すべて復習"
           : "全問（30問）";
@@ -1091,7 +1172,7 @@
         el.customLimitInput.value = String(state.customLimit);
         el.customLimitInput.classList.toggle("hidden", state.limitMode !== "custom");
 
-        const bestKey = isL5 ? `L5_${state.passageMode}` : `L${state.level}`;
+        const bestKey = isL5 ? `L5_${state.passageMode}` : isL6 ? `L6_${state.jodoshiPart}` : `L${state.level}`;
         const best = state.bestByLevel[bestKey];
         el.bestVal.textContent = best ? `最高記録：${best.score}/${best.total}` : "最高記録：--";
       }
@@ -1120,6 +1201,11 @@
             });
             state.deck = ordered.slice(0, getLimitNumber(ordered.length));
           }
+        } else if (state.level === 6) {
+          const l6 = QUESTIONS.filter((q) => q.level === 6);
+          pool = state.jodoshiPart === "all" ? l6 : l6.filter((q) => q.subTopic === state.jodoshiPart);
+          const ordered = state.jodoshiPart === "all" ? shuffle(pool) : pool.slice();
+          state.deck = ordered.slice(0, getLimitNumber(ordered.length));
         } else {
           pool = QUESTIONS.filter((q) => q.level === Number(state.level));
           const shuffled = shuffle(pool);
@@ -1274,7 +1360,7 @@
         const pct = total ? Math.round((state.score / total) * 100) : 0;
 
         if (state.level !== "wrong" && total > 0) {
-          const key = state.level === 5 ? `L5_${state.passageMode}` : `L${state.level}`;
+          const key = state.level === 5 ? `L5_${state.passageMode}` : state.level === 6 ? `L6_${state.jodoshiPart}` : `L${state.level}`;
           const prev = state.bestByLevel[key];
           if (!prev || state.score / total >= prev.score / prev.total) {
             state.bestByLevel[key] = { score: state.score, total };
@@ -1288,20 +1374,27 @@
             ? "まちがえ復習セット 完了！"
             : state.level === 5
             ? "古文 長文読解チャレンジ 完了！"
+            : state.level === 6
+            ? "助動詞 完全理解 完了！"
             : `Level ${state.level} トレーニング完了！`;
         el.summaryScore.textContent = `${state.score} / ${total}（${pct}%）`;
 
         if (pct === 100) {
-          el.summaryMsg.textContent = "パーフェクト！歴史的仮名遣いも係り結びも長文読解もばっちりです。";
+          el.summaryMsg.textContent = "パーフェクト！歴史的仮名遣いも係り結びも助動詞・長文読解もばっちりです。";
         } else if (pct >= 80) {
           el.summaryMsg.textContent = "素晴らしい正答率です！まちがえた問題だけ見直したら次のステップへ進めます。";
         } else {
-          el.summaryMsg.textContent = "ナイスチャレンジ！上の「ミニ早見表」や「まちがえ復習」でもう一度確認しよう。";
+          el.summaryMsg.textContent = "ナイスチャレンジ！上の「早見表／助動詞チートシート」や「まちがえ復習」でもう一度確認しよう。";
         }
 
         el.retryWrongBtn.classList.toggle("hidden", state.wrongIds.length === 0);
-        const hasNext = state.level !== "wrong" && Number(state.level) < 5;
+        const curStepIdx = STEP_ORDER.indexOf(Number(state.level));
+        const hasNext = state.level !== "wrong" && curStepIdx >= 0 && curStepIdx < STEP_ORDER.length - 1;
         el.goNextLevelBtn.classList.toggle("hidden", !hasNext);
+        if (hasNext) {
+          const nextLv = STEP_ORDER[curStepIdx + 1];
+          el.goNextLevelBtn.textContent = nextLv === 6 ? "助動詞 完全理解へ進む →" : nextLv === 5 ? "長文読解20作へ進む →" : `Level ${nextLv} へ進む →`;
+        }
       }
 
       el.levelTabs.querySelectorAll(".level-tab").forEach((btn) => {
@@ -1312,6 +1405,13 @@
           buildDeck();
           renderQuestion();
         });
+      });
+
+      el.jodoshiSelect.addEventListener("change", () => {
+        state.jodoshiPart = el.jodoshiSelect.value;
+        saveState();
+        buildDeck();
+        renderQuestion();
       });
 
       el.passageSelect.addEventListener("change", () => {
@@ -1329,7 +1429,7 @@
       });
 
       el.customLimitInput.addEventListener("change", () => {
-        const val = Math.max(1, Math.min(220, Number(el.customLimitInput.value) || 10));
+        const val = Math.max(1, Math.min(300, Number(el.customLimitInput.value) || 10));
         state.customLimit = val;
         el.customLimitInput.value = String(val);
         saveState();
@@ -1375,8 +1475,9 @@
       });
 
       el.goNextLevelBtn.addEventListener("click", () => {
-        if (state.level !== "wrong" && Number(state.level) < 5) {
-          state.level = Number(state.level) + 1;
+        const curStepIdx = STEP_ORDER.indexOf(Number(state.level));
+        if (state.level !== "wrong" && curStepIdx >= 0 && curStepIdx < STEP_ORDER.length - 1) {
+          state.level = STEP_ORDER[curStepIdx + 1];
           saveState();
           buildDeck();
           renderQuestion();
