@@ -33,6 +33,9 @@
         <button class="tab-btn tab-unified" type="button" data-theorem="unified">
           <span class="tab-num">★</span>3定理をまとめて解説
         </button>
+        <button class="tab-btn tab-quiz" type="button" data-theorem="quiz">
+          <span class="tab-num">📝</span>練習問題に挑戦
+        </button>
       </nav>
     </header>
 
@@ -102,10 +105,104 @@
           <span class="preset-label">おすすめの角度パターン（クリックで変形）</span>
           <div id="presetButtons" class="preset-buttons"></div>
         </div>
+
+        <!-- 練習問題への誘導ボタン -->
+        <div class="quiz-cta-box">
+          <button id="startPracticeFromTheoremBtn" class="ctrl-btn ctrl-quiz" type="button">
+            📝 この定理の練習問題に挑戦する →
+          </button>
+        </div>
       </aside>
     </main>
+
+    <!-- 練習問題モードセクション -->
+    <section id="quizSection" class="quiz-section hidden" aria-label="円の定理 練習問題">
+      <div class="quiz-control-bar">
+        <div class="quiz-top-row">
+          <button type="button" class="ctrl-btn js-back-to-anim">← アニメーション解説に戻る</button>
+          <div class="quiz-cat-tabs" id="quizCatTabs">
+            <button type="button" class="quiz-cat-btn active" data-cat="inscribed">1. 円周角の定理 (15問)</button>
+            <button type="button" class="quiz-cat-btn" data-cat="cyclic">2. 内接四角形・外角 (15問)</button>
+            <button type="button" class="quiz-cat-btn" data-cat="tangent">3. 接弦定理 (15問)</button>
+            <button type="button" class="quiz-cat-btn" data-cat="mixed">★ 3定理ミックス (15問)</button>
+            <button type="button" class="quiz-cat-btn review" data-cat="wrong">復習 (<span id="quizWrongCount">ミス 0問</span>)</button>
+          </div>
+        </div>
+
+        <div class="quiz-sub-row">
+          <div class="quiz-limit-wrap">
+            <label for="quizCountSelect">出題数:</label>
+            <select id="quizCountSelect" class="quiz-select">
+              <option value="5">5問（サクッと）</option>
+              <option value="10" selected>10問（標準）</option>
+              <option value="all">全問（15問）</option>
+              <option value="custom">自分で指定</option>
+            </select>
+            <input type="number" id="quizCustomCount" class="quiz-input" min="1" max="15" value="8" style="display:none;" aria-label="カスタム問題数" />
+            <button type="button" id="quizRestartBtn" class="ctrl-btn">最初から / シャッフル</button>
+          </div>
+
+          <div class="quiz-chips">
+            <span class="quiz-chip">正解: <b id="quizStatCorrect">0</b> / <b id="quizStatAnswered">0</b></span>
+            <span class="quiz-chip">連続正解: <b id="quizStatStreak">0</b></span>
+            <span class="quiz-chip">クリア済: <b id="quizStatSolved">0</b> / 60</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="quiz-card">
+        <div id="quizBodyWrap">
+          <div class="quiz-meta">
+            <div class="quiz-badges">
+              <span class="badge" id="quizCatBadge">1. 円周角の定理</span>
+              <span class="step-badge" id="quizTitleBadge">基本問題</span>
+            </div>
+            <span class="quiz-progress-text" id="quizProgressText">1 / 10</span>
+          </div>
+
+          <div class="quiz-progress-track">
+            <div class="quiz-progress-fill" id="quizProgressFill"></div>
+          </div>
+
+          <div class="quiz-layout">
+            <div class="quiz-diagram-wrap" id="quizDiagramWrap"></div>
+
+            <div class="quiz-qa-col">
+              <p class="quiz-question" id="quizQuestionText"></p>
+              <div class="quiz-choices" id="quizChoicesWrap"></div>
+
+              <div class="quiz-actions">
+                <button type="button" class="ctrl-btn" id="quizHintBtn">💡 ヒントを見る</button>
+                <button type="button" class="ctrl-btn ctrl-primary" id="quizNextBtn" style="display:none;">次の問題へ →</button>
+              </div>
+
+              <div class="quiz-hint-box" id="quizHintBox"></div>
+              <div class="quiz-exp-box" id="quizExpBox">
+                <div class="quiz-exp-head" id="quizExpHead"></div>
+                <div id="quizExpText"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="quiz-empty" id="quizEmptyWrap" style="display:none;">
+          復習リストにたまっている問題はありません！完璧です🎉<br />
+          上のタブから他のカテゴリを選んで練習してみましょう。
+        </div>
+
+        <div class="quiz-result" id="quizResultWrap" style="display:none;">
+          <div class="quiz-result-score" id="quizResultScore">0 / 0</div>
+          <p class="quiz-result-msg" id="quizResultMsg"></p>
+          <div class="quiz-result-actions">
+            <button type="button" class="ctrl-btn ctrl-primary" id="quizRetryBtn">もう1回同じ条件で挑戦</button>
+            <button type="button" class="ctrl-btn js-back-to-anim">🎬 アニメーション解説に戻る</button>
+          </div>
+        </div>
+      </div>
+    </section>
   </div>
 
+  <script defer src="quiz.js"></script>
   <script defer src="app.js"></script>
 </body>
 </html>

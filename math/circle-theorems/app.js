@@ -25,8 +25,14 @@
     stepTitle: document.getElementById("stepTitle"),
     stepDescription: document.getElementById("stepDescription"),
     stepMathBox: document.getElementById("stepMathBox"),
-    presetButtons: document.getElementById("presetButtons")
+    presetButtons: document.getElementById("presetButtons"),
+    mainLayout: document.querySelector(".main-layout"),
+    quizSection: document.getElementById("quizSection"),
+    startPracticeBtn: document.getElementById("startPracticeFromTheoremBtn"),
+    backToAnimBtns: document.querySelectorAll(".js-back-to-anim")
   };
+
+  let lastTheorem = "inscribed";
 
   // カラーパレット
   const COLORS = {
@@ -1495,14 +1501,50 @@
   }
 
   // --- イベントバインド ---
+  function switchToQuiz(targetTheorem) {
+    stopPlayback();
+    stopDemo();
+    el.tabBtns.forEach((b) => b.classList.toggle("is-active", b.dataset.theorem === "quiz"));
+    if (el.mainLayout) el.mainLayout.classList.add("hidden");
+    if (el.quizSection) el.quizSection.classList.remove("hidden");
+    if (window.CircleQuiz) {
+      window.CircleQuiz.open(targetTheorem || lastTheorem);
+    }
+  }
+
+  function switchToTheorem(theoremName) {
+    stopPlayback();
+    stopDemo();
+    const target = theoremName && theoremName !== "quiz" ? theoremName : lastTheorem;
+    lastTheorem = target;
+    state.theorem = target;
+    state.maxStep = state.theorem === "unified" ? 5 : 4;
+    if (el.quizSection) el.quizSection.classList.add("hidden");
+    if (el.mainLayout) el.mainLayout.classList.remove("hidden");
+    el.tabBtns.forEach((b) => b.classList.toggle("is-active", b.dataset.theorem === target));
+    resizeCanvas();
+    goToStep(0);
+  }
+
   el.tabBtns.forEach((btn) => {
     btn.addEventListener("click", () => {
-      stopPlayback();
-      stopDemo();
-      state.theorem = btn.dataset.theorem;
-      state.maxStep = state.theorem === "unified" ? 5 : 4;
-      el.tabBtns.forEach((b) => b.classList.toggle("is-active", b === btn));
-      goToStep(0);
+      if (btn.dataset.theorem === "quiz") {
+        switchToQuiz(lastTheorem);
+      } else {
+        switchToTheorem(btn.dataset.theorem);
+      }
+    });
+  });
+
+  if (el.startPracticeBtn) {
+    el.startPracticeBtn.addEventListener("click", () => {
+      switchToQuiz(state.theorem);
+    });
+  }
+
+  el.backToAnimBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      switchToTheorem(lastTheorem);
     });
   });
 
