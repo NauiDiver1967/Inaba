@@ -1,0 +1,1467 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>生物ステップアップ演習（中学基礎〜高校生物基礎・全180問）｜理科トレーニング</title>
+  <style>
+    :root {
+      --bg: #f1f8f4;
+      --surface: #ffffff;
+      --surface-subtle: #f4fbf6;
+      --border: #c8e3d2;
+      --border-strong: #93c4a6;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --green: #15803d;
+      --green-hover: #166534;
+      --green-soft: #dcfce7;
+      --green-border: #86efac;
+      --teal: #0f766e;
+      --teal-soft: #ccfbf1;
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --amber-border: #fcd34d;
+      --blue: #1d4ed8;
+      --blue-soft: #eff6ff;
+      --blue-border: #93c5fd;
+      --correct: #15803d;
+      --correct-soft: #dcfce7;
+      --wrong: #b91c1c;
+      --wrong-soft: #fee2e2;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 9px;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif;
+      background-color: var(--bg);
+      background-image: radial-gradient(rgba(21, 128, 61, 0.07) 1px, transparent 0);
+      background-size: 24px 24px;
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    .app-shell {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 18px 14px 52px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 3px;
+      line-height: 1.1;
+      font-size: 0.9em;
+    }
+    .frac-top { padding: 0 4px 2px; border-bottom: 1.5px solid currentColor; font-weight: 800; }
+    .frac-bot { padding: 2px 4px 0; font-weight: 800; }
+    sup { font-size: 0.72em; line-height: 0; vertical-align: super; }
+
+    /* ===== ヘッダー ===== */
+    .app-header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+
+    .brand-badge {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--green), var(--teal));
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 1.35rem;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title { margin: 0; font-size: 1.15rem; font-weight: 800; }
+    .brand-sub { margin: 2px 0 0; font-size: 0.79rem; color: var(--text-muted); }
+
+    .header-links { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--green);
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: background-color 0.14s, border-color 0.14s;
+    }
+
+    .nav-pill:hover { background: var(--green-soft); border-color: var(--green); }
+
+    /* ===== コントロールバー ===== */
+    .control-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .level-tabs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 7px;
+    }
+
+    .level-tab {
+      appearance: none;
+      border: 1.5px solid var(--border);
+      background: var(--surface-subtle);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      font-family: inherit;
+    }
+
+    .level-tab strong { display: block; font-size: 0.8rem; color: var(--text); }
+    .level-tab span { display: block; font-size: 0.7rem; color: var(--text-muted); margin-top: 2px; }
+
+    .level-tab:hover { border-color: var(--green); background: var(--green-soft); }
+    .level-tab.active { border-color: var(--green); background: var(--green); color: #ffffff; }
+    .level-tab.active strong, .level-tab.active span { color: #ffffff; }
+    .level-tab.hs-tab.active { border-color: var(--teal); background: var(--teal); }
+    .level-tab.review-tab.active { border-color: #475569; background: #475569; }
+
+    .control-subrow {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .limit-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .limit-select, .limit-input {
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border-strong);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text);
+      background: #ffffff;
+    }
+
+    .limit-input { width: 72px; text-align: center; }
+
+    .score-chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    .chip {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-size: 0.79rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .chip b { color: var(--green); }
+
+    /* ===== 解説＋シミュレーターパネル ===== */
+    .story-drawer {
+      background: var(--surface);
+      border: 1.5px solid var(--green-border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .story-summary {
+      list-style: none;
+      padding: 11px 16px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--green-hover);
+      background: var(--green-soft);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      user-select: none;
+    }
+
+    .story-summary::-webkit-details-marker { display: none; }
+
+    .story-body {
+      padding: 14px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .story-catch { font-size: 0.98rem; font-weight: 900; color: var(--green-hover); }
+    .story-text { margin: 0; font-size: 0.87rem; color: var(--text); line-height: 1.7; }
+
+    .flow-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 12px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    .flow-step {
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: #ffffff;
+      border: 1.5px solid var(--green-border);
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .flow-arrow { font-weight: 900; color: var(--green); font-size: 0.9rem; }
+
+    .kw-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 7px;
+    }
+
+    .kw-pill {
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      color: #78350f;
+      font-size: 0.79rem;
+      font-weight: 700;
+      line-height: 1.45;
+    }
+
+    /* ===== ビジュアルシミュレーター ===== */
+    .sim-box {
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      background: #f8fcf9;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sim-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .sim-title { font-size: 0.86rem; font-weight: 800; color: var(--text); }
+    .sim-mode-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .sim-btn {
+      appearance: none;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .sim-btn.active {
+      background: var(--green);
+      border-color: var(--green);
+      color: #ffffff;
+    }
+
+    .sim-grid {
+      display: grid;
+      grid-template-columns: 318px 1fr;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .sim-svg-wrap {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 6px;
+      display: grid;
+      place-items: center;
+    }
+
+    .sim-controls { display: flex; flex-direction: column; gap: 9px; }
+
+    .sim-slider-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.81rem;
+      font-weight: 800;
+    }
+
+    .sim-slider-row label { min-width: 130px; }
+    .sim-slider-row input[type="range"] { flex: 1; min-width: 110px; accent-color: var(--green); }
+
+    .sim-readout {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 7px;
+    }
+
+    .ro-card {
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      font-size: 0.81rem;
+      font-weight: 700;
+      line-height: 1.55;
+    }
+    .ro-card strong { display: block; font-size: 0.73rem; margin-bottom: 2px; color: var(--green); }
+    .ro-card.ro-blue strong { color: var(--blue); }
+    .ro-card.ro-amber strong { color: var(--amber); }
+
+    /* ===== メイン問題カード ===== */
+    .quiz-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      padding: 20px 22px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .progress-row { display: flex; align-items: center; gap: 10px; }
+    .progress-track { flex: 1; height: 8px; border-radius: 999px; background: #d5eae0; overflow: hidden; }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--green), var(--teal));
+      transition: width 0.25s ease;
+    }
+    .progress-label { font-size: 0.8rem; font-weight: 800; color: var(--text-muted); min-width: 68px; text-align: right; }
+
+    .q-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .badge-group { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .topic-badge {
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--green-soft);
+      border: 1px solid var(--green-border);
+      color: var(--green-hover);
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+
+    .rule-badge {
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      border: 1px solid var(--blue-border);
+      color: var(--blue);
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+
+    .q-layout { display: grid; grid-template-columns: 1fr; gap: 14px; align-items: start; }
+    .q-layout.has-diagram { grid-template-columns: 1fr 312px; }
+
+    .q-prompt {
+      font-size: 1.07rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.7;
+      white-space: pre-line;
+      padding: 13px 15px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    .diagram-box {
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .diagram-cap { font-size: 0.72rem; font-weight: 700; color: var(--text-muted); margin-top: 2px; }
+
+    .hint-area { display: flex; flex-direction: column; gap: 6px; }
+    .hint-toggle {
+      align-self: flex-start;
+      appearance: none;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--amber-border);
+      background: var(--amber-soft);
+      color: var(--amber);
+      font-family: inherit;
+      font-size: 0.79rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .hint-box {
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #78350f;
+      font-size: 0.85rem;
+      font-weight: 600;
+      line-height: 1.6;
+    }
+
+    .choices-list { display: flex; flex-direction: column; gap: 9px; }
+
+    .choice-btn {
+      appearance: none;
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.97rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: transform 0.08s ease, border-color 0.14s, background-color 0.14s;
+    }
+
+    .choice-btn:hover:not(:disabled) {
+      border-color: var(--green);
+      background: var(--green-soft);
+      transform: translateY(-1px);
+    }
+
+    .choice-btn:disabled { cursor: default; }
+
+    .choice-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-strong);
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .choice-btn.is-correct { border-color: var(--correct); background: var(--correct-soft); color: #14532d; }
+    .choice-btn.is-correct .choice-num { background: var(--correct); border-color: var(--correct); color: #ffffff; }
+    .choice-btn.is-wrong { border-color: var(--wrong); background: var(--wrong-soft); color: #7f1d1d; }
+    .choice-btn.is-wrong .choice-num { background: var(--wrong); border-color: var(--wrong); color: #ffffff; }
+
+    .feedback-panel {
+      border-radius: var(--radius-md);
+      padding: 13px 15px;
+      border: 1.5px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .feedback-panel.ok { background: #f0fdf4; border-color: #86efac; }
+    .feedback-panel.ng { background: #fef2f2; border-color: #fca5a5; }
+    .feedback-head { font-size: 0.96rem; font-weight: 800; }
+    .feedback-panel.ok .feedback-head { color: var(--correct); }
+    .feedback-panel.ng .feedback-head { color: var(--wrong); }
+    .feedback-exp { font-size: 0.89rem; color: #1e293b; white-space: pre-line; line-height: 1.7; }
+
+    .action-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 2px; }
+    .kbd-hint { font-size: 0.75rem; color: var(--text-muted); }
+
+    .btn-primary {
+      appearance: none;
+      padding: 10px 20px;
+      border-radius: var(--radius-md);
+      border: none;
+      background: var(--green);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-primary:hover { background: var(--green-hover); }
+
+    .btn-secondary {
+      appearance: none;
+      padding: 8px 14px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-secondary:hover { border-color: var(--green); color: var(--green-hover); }
+
+    .summary-card { text-align: center; padding: 26px 20px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    .summary-score { font-size: 2.2rem; font-weight: 900; color: var(--green); }
+    .summary-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 6px; }
+    .hidden { display: none !important; }
+
+    @media (max-width: 740px) {
+      .sim-grid, .q-layout.has-diagram { grid-template-columns: 1fr; }
+      .quiz-card { padding: 15px 14px 18px; }
+      .q-prompt { font-size: 1rem; }
+      .choice-btn { font-size: 0.91rem; padding: 10px 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ヘッダー -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-badge">🧬</div>
+        <div>
+          <h1 class="brand-title">生物ステップアップ演習（中学基礎 〜 高校・生物基礎初期）</h1>
+          <p class="brand-sub">細胞・光合成・動物のからだ・遺伝から、ATP・酵素・DNA・恒常性と免疫まで図解で学ぶ（全180問）</p>
+        </div>
+      </div>
+      <div class="header-links">
+        <a class="nav-pill" href="./index.html">← 理科メニューへ</a>
+        <a class="nav-pill" href="../index.html">🏠 トップポータルへ</a>
+      </div>
+    </header>
+
+    <!-- コントロールバー -->
+    <section class="control-bar" aria-label="学習レベルと問題数">
+      <div class="level-tabs" id="levelTabs">
+        <button type="button" class="level-tab active" data-level="1">
+          <strong>Level 1：細胞と植物</strong>
+          <span>顕微鏡・光合成・蒸散・30問</span>
+        </button>
+        <button type="button" class="level-tab" data-level="2">
+          <strong>Level 2：動物のからだ</strong>
+          <span>消化・循環・神経・分類・30問</span>
+        </button>
+        <button type="button" class="level-tab" data-level="3">
+          <strong>Level 3：分裂・遺伝</strong>
+          <span>体細胞・減数・メンデル・30問</span>
+        </button>
+        <button type="button" class="level-tab hs-tab" data-level="4">
+          <strong>Level 4：小器官・ATP・酵素</strong>
+          <span>高校生物基礎①（真核/原核）・30問</span>
+        </button>
+        <button type="button" class="level-tab hs-tab" data-level="5">
+          <strong>Level 5：DNA・転写翻訳・周期</strong>
+          <span>高校生物基礎②（塩基計算）・30問</span>
+        </button>
+        <button type="button" class="level-tab hs-tab" data-level="6">
+          <strong>Level 6：恒常性・免疫・植生</strong>
+          <span>高校生物基礎③（腎臓・血糖）・30問</span>
+        </button>
+        <button type="button" class="level-tab review-tab" data-level="wrong" id="wrongTab">
+          <strong>復習：まちがえ問題</strong>
+          <span id="wrongTabSub">0問ストック中</span>
+        </button>
+      </div>
+
+      <div class="control-subrow">
+        <div class="limit-wrap">
+          <label for="limitSelect">問題数：</label>
+          <select id="limitSelect" class="limit-select">
+            <option value="all">全問</option>
+            <option value="5">5問</option>
+            <option value="10">10問</option>
+            <option value="15">15問</option>
+            <option value="20">20問</option>
+            <option value="custom">自分で入力</option>
+          </select>
+          <input id="customLimitInput" class="limit-input hidden" type="number" min="1" max="180" value="10" aria-label="問題数を入力" />
+          <button type="button" class="btn-secondary" id="restartBtn">↻ 引き直す</button>
+        </div>
+
+        <div class="score-chips">
+          <span class="chip">正解数：<b id="scoreVal">0</b></span>
+          <span class="chip">連続正解：<b id="streakVal">0</b></span>
+          <span class="chip" id="bestVal">最高記録：--</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1分でわかる！解説＋3種シミュレーター -->
+    <details class="story-drawer" id="storyDrawer" open>
+      <summary class="story-summary">
+        <span id="storySummaryTitle">📖 1分でわかる！基礎解説＆生物シミュレーター（クリックで開閉）</span>
+        <span>▼</span>
+      </summary>
+      <div class="story-body">
+        <div class="story-catch" id="storyCatch"></div>
+        <p class="story-text" id="storyText"></p>
+        <div class="flow-row" id="storyFlow"></div>
+        <div class="kw-grid" id="storyKeywords"></div>
+
+        <div class="sim-box">
+          <div class="sim-head">
+            <span class="sim-title">🔬 動かして確認しよう！生物ビジュアルシミュレーター</span>
+            <div class="sim-mode-btns">
+              <button type="button" class="sim-btn active" id="simModeCellBtn">① 細胞つくり比較（植物/動物/原核）</button>
+              <button type="button" class="sim-btn" id="simModeGenBtn">② メンデル遺伝（交配確率表）</button>
+              <button type="button" class="sim-btn" id="simModeDnaBtn">③ DNA塩基割合（A=T, G=C）</button>
+            </div>
+          </div>
+
+          <div class="sim-grid">
+            <div class="sim-svg-wrap" id="simSvgWrap"></div>
+            <div class="sim-controls">
+              <div id="simInputsArea"></div>
+              <div class="sim-readout" id="simReadout"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <!-- 問題表示カード -->
+    <main class="quiz-card" id="quizCard">
+      <div id="questionArea">
+        <div class="progress-row">
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+          <div class="progress-label" id="progressLabel">1 / 30</div>
+        </div>
+
+        <div class="q-meta" style="margin-top: 12px;">
+          <div class="badge-group">
+            <span class="topic-badge" id="topicBadge">顕微鏡の使い方</span>
+            <span class="rule-badge" id="ruleBadge">ピント合わせの手順</span>
+          </div>
+        </div>
+
+        <div class="q-layout" id="qLayout" style="margin-top: 12px;">
+          <div>
+            <div class="q-prompt" id="qPrompt"></div>
+            <div class="hint-area" style="margin-top: 10px;">
+              <button type="button" class="hint-toggle" id="hintToggleBtn">💡 ヒントを見る</button>
+              <div class="hint-box hidden" id="hintBox"></div>
+            </div>
+          </div>
+          <div class="diagram-box hidden" id="diagramBox"></div>
+        </div>
+
+        <div class="choices-list" id="choicesList" style="margin-top: 12px;"></div>
+
+        <div class="feedback-panel hidden" id="feedbackPanel" style="margin-top: 12px;">
+          <div class="feedback-head" id="feedbackHead"></div>
+          <div class="feedback-exp" id="feedbackExp"></div>
+        </div>
+
+        <div class="action-row" style="margin-top: 12px;">
+          <span class="kbd-hint">ショートカット：数字キー 1〜3 で回答 ／ Enter で次へ</span>
+          <button type="button" class="btn-primary hidden" id="nextBtn">次の問題へ →</button>
+        </div>
+      </div>
+
+      <!-- 完了画面 -->
+      <div class="summary-card hidden" id="summaryArea">
+        <div style="font-size: 2.3rem;">🧬</div>
+        <h2 style="margin: 0; font-size: 1.35rem;" id="summaryTitle">セット完了！</h2>
+        <div class="summary-score" id="summaryScore">0 / 0</div>
+        <p style="margin: 0; color: var(--text-muted); font-size: 0.94rem;" id="summaryMsg"></p>
+        <div class="summary-actions">
+          <button type="button" class="btn-secondary" id="retryWrongBtn">まちがえた問題だけ復習</button>
+          <button type="button" class="btn-secondary" id="retrySameBtn">同じレベルをもう一度</button>
+          <button type="button" class="btn-primary" id="goNextLevelBtn">次のレベルへ進む →</button>
+        </div>
+      </div>
+
+      <!-- 復習ゼロ画面 -->
+      <div class="summary-card hidden" id="emptyWrongArea">
+        <div style="font-size: 2.3rem;">✨</div>
+        <h2 style="margin: 0; font-size: 1.25rem;">まちがえストックは 0 問です！</h2>
+        <p style="margin: 0; color: var(--text-muted); font-size: 0.92rem;">
+          間違えた問題が自動的にここに保存されます。今は全問クリア状態です！
+        </p>
+        <button type="button" class="btn-primary" id="backToL1Btn">Level 1 に戻る</button>
+      </div>
+    </main>
+  </div>
+
+  <script src="./biology-questions.js?v=20261210a"></script>
+  <script>
+    (() => {
+      "use strict";
+
+      const STORAGE_KEY = "science_biology_state_v1";
+      const GUIDES = window.BIOLOGY_GUIDES || {};
+      const QUESTIONS = Array.isArray(window.BIOLOGY_QUESTIONS) ? window.BIOLOGY_QUESTIONS : [];
+
+      const state = {
+        level: 1,
+        limitMode: "all",
+        customLimit: 10,
+        deck: [],
+        index: 0,
+        score: 0,
+        streak: 0,
+        answered: false,
+        wrongIds: [],
+        bestByLevel: {},
+        simMode: "cell", // "cell" | "genetics" | "dna"
+        cellType: "plant",// "plant" | "animal" | "prokaryote"
+        genP1: "Aa",
+        genP2: "Aa",
+        dnaAPct: 20
+      };
+
+      const el = {
+        levelTabs: document.getElementById("levelTabs"),
+        wrongTabSub: document.getElementById("wrongTabSub"),
+        limitSelect: document.getElementById("limitSelect"),
+        customLimitInput: document.getElementById("customLimitInput"),
+        restartBtn: document.getElementById("restartBtn"),
+        scoreVal: document.getElementById("scoreVal"),
+        streakVal: document.getElementById("streakVal"),
+        bestVal: document.getElementById("bestVal"),
+        storyDrawer: document.getElementById("storyDrawer"),
+        storySummaryTitle: document.getElementById("storySummaryTitle"),
+        storyCatch: document.getElementById("storyCatch"),
+        storyText: document.getElementById("storyText"),
+        storyFlow: document.getElementById("storyFlow"),
+        storyKeywords: document.getElementById("storyKeywords"),
+        simModeCellBtn: document.getElementById("simModeCellBtn"),
+        simModeGenBtn: document.getElementById("simModeGenBtn"),
+        simModeDnaBtn: document.getElementById("simModeDnaBtn"),
+        simSvgWrap: document.getElementById("simSvgWrap"),
+        simInputsArea: document.getElementById("simInputsArea"),
+        simReadout: document.getElementById("simReadout"),
+        questionArea: document.getElementById("questionArea"),
+        summaryArea: document.getElementById("summaryArea"),
+        emptyWrongArea: document.getElementById("emptyWrongArea"),
+        progressFill: document.getElementById("progressFill"),
+        progressLabel: document.getElementById("progressLabel"),
+        topicBadge: document.getElementById("topicBadge"),
+        ruleBadge: document.getElementById("ruleBadge"),
+        qLayout: document.getElementById("qLayout"),
+        qPrompt: document.getElementById("qPrompt"),
+        diagramBox: document.getElementById("diagramBox"),
+        hintToggleBtn: document.getElementById("hintToggleBtn"),
+        hintBox: document.getElementById("hintBox"),
+        choicesList: document.getElementById("choicesList"),
+        feedbackPanel: document.getElementById("feedbackPanel"),
+        feedbackHead: document.getElementById("feedbackHead"),
+        feedbackExp: document.getElementById("feedbackExp"),
+        nextBtn: document.getElementById("nextBtn"),
+        summaryTitle: document.getElementById("summaryTitle"),
+        summaryScore: document.getElementById("summaryScore"),
+        summaryMsg: document.getElementById("summaryMsg"),
+        retryWrongBtn: document.getElementById("retryWrongBtn"),
+        retrySameBtn: document.getElementById("retrySameBtn"),
+        goNextLevelBtn: document.getElementById("goNextLevelBtn"),
+        backToL1Btn: document.getElementById("backToL1Btn")
+      };
+
+      function loadSavedState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") {
+            if (parsed.level === "wrong" || (Number(parsed.level) >= 1 && Number(parsed.level) <= 6)) {
+              state.level = parsed.level === "wrong" ? "wrong" : Number(parsed.level);
+            }
+            if (["all", "5", "10", "15", "20", "custom"].includes(parsed.limitMode)) state.limitMode = parsed.limitMode;
+            if (Number(parsed.customLimit) >= 1) state.customLimit = Math.min(180, Number(parsed.customLimit));
+            if (Array.isArray(parsed.wrongIds)) state.wrongIds = parsed.wrongIds.filter((id) => typeof id === "string");
+            if (parsed.bestByLevel && typeof parsed.bestByLevel === "object") state.bestByLevel = parsed.bestByLevel;
+          }
+        } catch (_) {}
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            level: state.level,
+            limitMode: state.limitMode,
+            customLimit: state.customLimit,
+            wrongIds: state.wrongIds,
+            bestByLevel: state.bestByLevel
+          }));
+        } catch (_) {}
+      }
+
+      function shuffle(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function formatMathHtml(rawText) {
+        let safe = escapeHtml(rawText);
+        safe = safe.replace(/\^2/g, "<sup>2</sup>");
+        safe = safe.replace(/\[\[([^\|\]]+)\|([^\]]+)\]\]/g, (_, top, bot) => {
+          return `<span class="frac"><span class="frac-top">${top}</span><span class="frac-bot">${bot}</span></span>`;
+        });
+        return safe;
+      }
+
+      function getLimitNumber(totalAvailable) {
+        if (state.limitMode === "all") return totalAvailable;
+        if (state.limitMode === "custom") return Math.max(1, Math.min(totalAvailable, state.customLimit));
+        return Math.max(1, Math.min(totalAvailable, Number(state.limitMode) || totalAvailable));
+      }
+
+      // ===== SVG 図形描画群 =====
+      function buildCellCompareSvg(focus) {
+        if (focus === "prokaryote") {
+          return `
+            <svg viewBox="0 0 308 176" style="width:100%;max-width:308px;height:auto;" aria-label="原核細胞の図">
+              <rect x="66" y="42" width="176" height="92" rx="46" fill="#fef3c7" stroke="#b45309" stroke-width="4" />
+              <rect x="74" y="50" width="160" height="76" rx="38" fill="#fffbeb" stroke="#d97706" stroke-width="2" />
+              <path d="M 118 86 Q 140 62 162 86 T 192 86 Q 170 112 140 94 T 118 86" fill="none" stroke="#dc2626" stroke-width="3" />
+              <circle cx="102" cy="74" r="3" fill="#475569" /><circle cx="204" cy="102" r="3" fill="#475569" /><circle cx="114" cy="108" r="3" fill="#475569" />
+              <text x="154" y="24" font-size="11.5" font-weight="800" fill="#b45309" text-anchor="middle">原核細胞（大腸菌・シアノバクテリア）</text>
+              <text x="154" y="156" font-size="11" font-weight="800" fill="#dc2626" text-anchor="middle">核膜なし（DNAむき出し）／ リボソームあり</text>
+            </svg>
+          `;
+        }
+        if (focus === "animal") {
+          return `
+            <svg viewBox="0 0 308 176" style="width:100%;max-width:308px;height:auto;" aria-label="動物細胞の図">
+              <path d="M 78 90 Q 76 38 154 36 Q 236 38 232 92 Q 230 144 154 142 Q 78 144 78 90" fill="#eff6ff" stroke="#1d4ed8" stroke-width="3" />
+              <circle cx="154" cy="88" r="24" fill="#fee2e2" stroke="#dc2626" stroke-width="2.4" />
+              <text x="154" y="92" font-size="11.5" font-weight="800" fill="#b91c1c" text-anchor="middle">核</text>
+              <ellipse cx="106" cy="70" rx="14" ry="7" fill="#fde68a" stroke="#b45309" stroke-width="1.8" />
+              <ellipse cx="202" cy="108" rx="14" ry="7" fill="#fde68a" stroke="#b45309" stroke-width="1.8" />
+              <text x="154" y="22" font-size="11.5" font-weight="800" fill="#1d4ed8" text-anchor="middle">動物細胞（細胞壁・葉緑体なし）</text>
+              <text x="154" y="164" font-size="10.5" font-weight="800" fill="#b45309" text-anchor="middle">ミトコンドリアあり・細胞膜のみ</text>
+            </svg>
+          `;
+        }
+        return `
+          <svg viewBox="0 0 308 176" style="width:100%;max-width:308px;height:auto;" aria-label="植物細胞の図">
+            <rect x="64" y="34" width="180" height="108" rx="14" fill="#dcfce7" stroke="#15803d" stroke-width="4.5" />
+            <rect x="72" y="42" width="164" height="92" rx="10" fill="#f0fdf4" stroke="#0f766e" stroke-width="1.8" />
+            <circle cx="110" cy="84" r="20" fill="#fee2e2" stroke="#dc2626" stroke-width="2.2" />
+            <text x="110" y="88" font-size="11" font-weight="800" fill="#b91c1c" text-anchor="middle">核</text>
+            <ellipse cx="182" cy="96" rx="34" ry="24" fill="#e0f2fe" stroke="#0284c7" stroke-width="2" />
+            <text x="182" y="100" font-size="10.5" font-weight="800" fill="#0369a1" text-anchor="middle">液胞</text>
+            <ellipse cx="164" cy="56" rx="14" ry="7" fill="#4ade80" stroke="#15803d" stroke-width="1.8" />
+            <ellipse cx="102" cy="120" rx="14" ry="7" fill="#4ade80" stroke="#15803d" stroke-width="1.8" />
+            <text x="154" y="22" font-size="11.5" font-weight="800" fill="#15803d" text-anchor="middle">植物細胞（細胞壁・葉緑体・大きな液胞）</text>
+            <text x="154" y="162" font-size="10.5" font-weight="800" fill="#0f766e" text-anchor="middle">緑：葉緑体 ／ 外枠：細胞壁</text>
+          </svg>
+        `;
+      }
+
+      function buildPunnettSvg(p1, p2) {
+        const g1 = [p1[0], p1[1]];
+        const g2 = [p2[0], p2[1]];
+        const comb = (a, b) => [a, b].sort().join("");
+        const cells = [
+          [comb(g1[0], g2[0]), comb(g1[1], g2[0])],
+          [comb(g1[0], g2[1]), comb(g1[1], g2[1])]
+        ];
+        const cellFill = (gt) => gt === "aa" ? "#fef3c7" : "#dcfce7";
+        return `
+          <svg viewBox="0 0 308 176" style="width:100%;max-width:308px;height:auto;" aria-label="交配表">
+            <text x="116" y="26" font-size="12" font-weight="800" fill="#1d4ed8" text-anchor="middle">親1 (${escapeHtml(p1)})</text>
+            <text x="152" y="44" font-size="13" font-weight="800" fill="#1d4ed8" text-anchor="middle">${escapeHtml(g1[0])}</text>
+            <text x="218" y="44" font-size="13" font-weight="800" fill="#1d4ed8" text-anchor="middle">${escapeHtml(g1[1])}</text>
+            <text x="48" y="106" font-size="11.5" font-weight="800" fill="#0f766e" text-anchor="middle">親2(${escapeHtml(p2)})</text>
+            <text x="96" y="80" font-size="13" font-weight="800" fill="#0f766e" text-anchor="middle">${escapeHtml(g2[0])}</text>
+            <text x="96" y="132" font-size="13" font-weight="800" fill="#0f766e" text-anchor="middle">${escapeHtml(g2[1])}</text>
+
+            <rect x="118" y="54" width="68" height="48" fill="${cellFill(cells[0][0])}" stroke="#64748b" stroke-width="2" />
+            <rect x="186" y="54" width="68" height="48" fill="${cellFill(cells[0][1])}" stroke="#64748b" stroke-width="2" />
+            <rect x="118" y="102" width="68" height="48" fill="${cellFill(cells[1][0])}" stroke="#64748b" stroke-width="2" />
+            <rect x="186" y="102" width="68" height="48" fill="${cellFill(cells[1][1])}" stroke="#64748b" stroke-width="2" />
+
+            <text x="152" y="83" font-size="15" font-weight="900" fill="#0f172a" text-anchor="middle">${cells[0][0]}</text>
+            <text x="220" y="83" font-size="15" font-weight="900" fill="#0f172a" text-anchor="middle">${cells[0][1]}</text>
+            <text x="152" y="131" font-size="15" font-weight="900" fill="#0f172a" text-anchor="middle">${cells[1][0]}</text>
+            <text x="220" y="131" font-size="15" font-weight="900" fill="#0f172a" text-anchor="middle">${cells[1][1]}</text>
+          </svg>
+        `;
+      }
+
+      function buildDnaPairSvg(aPct) {
+        const a = Number(aPct || 20);
+        const t = a;
+        const g = (100 - 2 * a) / 2;
+        const c = g;
+        return `
+          <svg viewBox="0 0 308 172" style="width:100%;max-width:308px;height:auto;" aria-label="DNA塩基割合図">
+            <text x="154" y="22" font-size="12" font-weight="800" fill="#0f172a" text-anchor="middle">二本鎖DNAの相補的塩基対（A＝T、G＝C）</text>
+            <!-- 塩基割合バー -->
+            <rect x="34" y="40" width="${a * 2.4}" height="30" fill="#22c55e" />
+            <rect x="${34 + a * 2.4}" y="40" width="${t * 2.4}" height="30" fill="#16a34a" />
+            <rect x="${34 + (a + t) * 2.4}" y="40" width="${g * 2.4}" height="30" fill="#3b82f6" />
+            <rect x="${34 + (a + t + g) * 2.4}" y="40" width="${c * 2.4}" height="30" fill="#1d4ed8" />
+            <rect x="34" y="40" width="240" height="30" fill="none" stroke="#334155" stroke-width="2" />
+            <text x="${34 + a * 1.2}" y="60" font-size="11" font-weight="800" fill="#ffffff" text-anchor="middle">A ${a}%</text>
+            <text x="${34 + a * 2.4 + t * 1.2}" y="60" font-size="11" font-weight="800" fill="#ffffff" text-anchor="middle">T ${t}%</text>
+            <text x="${34 + (a + t) * 2.4 + g * 1.2}" y="60" font-size="11" font-weight="800" fill="#ffffff" text-anchor="middle">G ${g}%</text>
+            <text x="${34 + (a + t + g) * 2.4 + c * 1.2}" y="60" font-size="11" font-weight="800" fill="#ffffff" text-anchor="middle">C ${c}%</text>
+            <!-- はしご模式図 -->
+            <line x1="64" y1="96" x2="244" y2="96" stroke="#334155" stroke-width="3" />
+            <line x1="64" y1="142" x2="244" y2="142" stroke="#334155" stroke-width="3" />
+            <line x1="100" y1="96" x2="100" y2="142" stroke="#16a34a" stroke-width="4" />
+            <line x1="154" y1="96" x2="154" y2="142" stroke="#1d4ed8" stroke-width="4" />
+            <line x1="208" y1="96" x2="208" y2="142" stroke="#16a34a" stroke-width="4" />
+            <text x="100" y="160" font-size="11" font-weight="800" fill="#15803d" text-anchor="middle">A-T</text>
+            <text x="154" y="160" font-size="11" font-weight="800" fill="#1d4ed8" text-anchor="middle">G-C</text>
+            <text x="208" y="160" font-size="11" font-weight="800" fill="#15803d" text-anchor="middle">T-A</text>
+          </svg>
+        `;
+      }
+
+      function renderQuestionDiagram(d) {
+        if (!d) {
+          el.diagramBox.classList.add("hidden");
+          el.qLayout.classList.remove("has-diagram");
+          el.diagramBox.innerHTML = "";
+          return;
+        }
+        el.diagramBox.classList.remove("hidden");
+        el.qLayout.classList.add("has-diagram");
+        let svg = "";
+        if (d.type === "cellCompare") {
+          svg = buildCellCompareSvg(d.focus);
+        } else if (d.type === "punnett") {
+          svg = buildPunnettSvg(d.p1, d.p2);
+        } else if (d.type === "dnaPair") {
+          svg = buildDnaPairSvg(d.aPct);
+        } else if (d.type === "stemBundle") {
+          svg = `
+            <svg viewBox="0 0 308 168" style="width:100%;max-width:308px;height:auto;" aria-label="双子葉類の茎断面">
+              <circle cx="154" cy="84" r="60" fill="#f0fdf4" stroke="#15803d" stroke-width="3" />
+              ${[0, 60, 120, 180, 240, 300].map((deg) => {
+                const r = (deg * Math.PI) / 180;
+                const x1 = 154 + 34 * Math.cos(r); const y1 = 84 + 34 * Math.sin(r);
+                const x2 = 154 + 46 * Math.cos(r); const y2 = 84 + 46 * Math.sin(r);
+                return `<circle cx="${x1.toFixed(1)}" cy="${y1.toFixed(1)}" r="7" fill="#ef4444" /><circle cx="${x2.toFixed(1)}" cy="${y2.toFixed(1)}" r="7" fill="#3b82f6" />`;
+              }).join("")}
+              <text x="154" y="160" font-size="11" font-weight="800" fill="#0f172a" text-anchor="middle">赤(内側)：道管(水) ／ 青(外側)：師管(養分)</text>
+            </svg>
+          `;
+        } else if (d.type === "heartFlow") {
+          svg = `
+            <svg viewBox="0 0 308 172" style="width:100%;max-width:308px;height:auto;" aria-label="心臓と血管の図">
+              <rect x="94" y="42" width="120" height="86" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5" />
+              <line x1="154" y1="42" x2="154" y2="128" stroke="#dc2626" stroke-width="2" />
+              <line x1="94" y1="84" x2="214" y2="84" stroke="#dc2626" stroke-width="2" />
+              <text x="124" y="68" font-size="10.5" font-weight="800" fill="#1d4ed8" text-anchor="middle">右心房</text>
+              <text x="124" y="110" font-size="10.5" font-weight="800" fill="#1d4ed8" text-anchor="middle">右心室</text>
+              <text x="184" y="68" font-size="10.5" font-weight="800" fill="#dc2626" text-anchor="middle">左心房</text>
+              <text x="184" y="110" font-size="10.5" font-weight="800" fill="#dc2626" text-anchor="middle">左心室</text>
+              <text x="154" y="24" font-size="11" font-weight="800" fill="#0f766e" text-anchor="middle">↑ 肺へ（肺動脈＝静脈血 / 肺静脈＝動脈血）</text>
+              <text x="154" y="152" font-size="11" font-weight="800" fill="#dc2626" text-anchor="middle">↓ 全身へ（大動脈は最も厚い左心室から）</text>
+            </svg>
+          `;
+        } else if (d.type === "micrometer") {
+          svg = `
+            <svg viewBox="0 0 308 154" style="width:100%;max-width:308px;height:auto;" aria-label="ミクロメーター図">
+              <line x1="44" y1="62" x2="264" y2="62" stroke="#1d4ed8" stroke-width="2.5" />
+              ${[0,1,2,3].map((i) => `<line x1="${64 + i * 60}" y1="44" x2="${64 + i * 60}" y2="62" stroke="#1d4ed8" stroke-width="2.4" />`).join("")}
+              <line x1="44" y1="96" x2="264" y2="96" stroke="#15803d" stroke-width="2.5" />
+              ${[0,1,2,3,4,5,6,7,8,9,10].map((i) => `<line x1="${64 + i * 18}" y1="96" x2="${64 + i * 18}" y2="114" stroke="#15803d" stroke-width="2" />`).join("")}
+              <text x="154" y="28" font-size="11.5" font-weight="800" fill="#1d4ed8" text-anchor="middle">対物ミクロメーター（1目盛り＝10μm）：${d.objTicks}目盛り</text>
+              <text x="154" y="138" font-size="11.5" font-weight="800" fill="#15803d" text-anchor="middle">接眼ミクロメーター：${d.ocTicks}目盛り と一致</text>
+            </svg>
+          `;
+        } else if (d.type === "atp") {
+          svg = `
+            <svg viewBox="0 0 308 156" style="width:100%;max-width:308px;height:auto;" aria-label="ATP構造図">
+              <rect x="28" y="54" width="66" height="44" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2" />
+              <text x="61" y="80" font-size="11" font-weight="800" fill="#1e3a8a" text-anchor="middle">アデニン</text>
+              <polygon points="104,76 122,56 144,56 154,76 133,96 114,96" fill="#dcfce7" stroke="#15803d" stroke-width="2" />
+              <text x="129" y="80" font-size="10.5" font-weight="800" fill="#15803d" text-anchor="middle">リボース</text>
+              <circle cx="178" cy="76" r="14" fill="#fef3c7" stroke="#d97706" stroke-width="2" />
+              <circle cx="218" cy="76" r="14" fill="#fef3c7" stroke="#d97706" stroke-width="2" />
+              <circle cx="258" cy="76" r="14" fill="#fee2e2" stroke="#dc2626" stroke-width="2.4" />
+              <text x="178" y="80" font-size="12" font-weight="800" fill="#b45309" text-anchor="middle">P</text>
+              <text x="218" y="80" font-size="12" font-weight="800" fill="#b45309" text-anchor="middle">P</text>
+              <text x="258" y="80" font-size="12" font-weight="800" fill="#dc2626" text-anchor="middle">P</text>
+              <text x="238" y="42" font-size="10.5" font-weight="800" fill="#dc2626" text-anchor="middle">高エネルギーリン酸結合</text>
+              <text x="154" y="132" font-size="11" font-weight="800" fill="#0f172a" text-anchor="middle">ATP ⇔ ADP ＋ リン酸(P) ＋ エネルギー</text>
+            </svg>
+          `;
+        } else if (d.type === "cellCycle") {
+          svg = `
+            <svg viewBox="0 0 308 168" style="width:100%;max-width:308px;height:auto;" aria-label="細胞周期DNA量グラフ">
+              <line x1="42" y1="22" x2="42" y2="132" stroke="#475569" stroke-width="2" />
+              <line x1="42" y1="132" x2="286" y2="132" stroke="#475569" stroke-width="2" />
+              <polyline points="42,96 106,96 172,42 232,42 232,96 278,96" fill="none" stroke="#15803d" stroke-width="3.2" />
+              <text x="34" y="100" font-size="11" font-weight="800" fill="#475569" text-anchor="end">2</text>
+              <text x="34" y="46" font-size="11" font-weight="800" fill="#dc2626" text-anchor="end">4</text>
+              <text x="74" y="148" font-size="11" font-weight="800" fill="#15803d" text-anchor="middle">G1</text>
+              <text x="139" y="148" font-size="11" font-weight="800" fill="#dc2626" text-anchor="middle">S期</text>
+              <text x="202" y="148" font-size="11" font-weight="800" fill="#1d4ed8" text-anchor="middle">G2</text>
+              <text x="234" y="148" font-size="11" font-weight="800" fill="#b45309" text-anchor="middle">M</text>
+            </svg>
+          `;
+        }
+        el.diagramBox.innerHTML = svg + '<span class="diagram-cap">※図はイメージです</span>';
+      }
+
+      // ===== 3モード生物シミュレーター =====
+      function renderSimulator() {
+        el.simModeCellBtn.classList.toggle("active", state.simMode === "cell");
+        el.simModeGenBtn.classList.toggle("active", state.simMode === "genetics");
+        el.simModeDnaBtn.classList.toggle("active", state.simMode === "dna");
+
+        if (state.simMode === "cell") {
+          el.simSvgWrap.innerHTML = buildCellCompareSvg(state.cellType);
+          el.simInputsArea.innerHTML = `
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+              <button type="button" class="sim-btn ${state.cellType === "plant" ? "active" : ""}" data-ct="plant">植物細胞（真核）</button>
+              <button type="button" class="sim-btn ${state.cellType === "animal" ? "active" : ""}" data-ct="animal">動物細胞（真核）</button>
+              <button type="button" class="sim-btn ${state.cellType === "prokaryote" ? "active" : ""}" data-ct="prokaryote">大腸菌（原核）</button>
+            </div>
+          `;
+          const infoMap = {
+            plant: { a: "核膜あり・真核細胞", b: "細胞壁・葉緑体・大きな液胞あり", c: "ミトコンドリアあり（昼も夜も呼吸）" },
+            animal: { a: "核膜あり・真核細胞", b: "細胞壁・葉緑体なし（不定形）", c: "ミトコンドリア・リボソームあり" },
+            prokaryote: { a: "核膜なし・DNAが環状でむき出し", b: "ミトコンドリア・葉緑体なし", c: "細胞膜・細胞壁・リボソームはあり" }
+          };
+          const inf = infoMap[state.cellType];
+          el.simReadout.innerHTML = `
+            <div class="ro-card"><strong>核のつくり</strong>${inf.a}</div>
+            <div class="ro-card ro-blue"><strong>外枠と特徴</strong>${inf.b}</div>
+            <div class="ro-card ro-amber"><strong>小器官のポイント</strong>${inf.c}</div>
+          `;
+          el.simInputsArea.querySelectorAll("[data-ct]").forEach((b) => {
+            b.addEventListener("click", () => { state.cellType = b.dataset.ct; renderSimulator(); });
+          });
+
+        } else if (state.simMode === "genetics") {
+          el.simSvgWrap.innerHTML = buildPunnettSvg(state.genP1, state.genP2);
+          el.simInputsArea.innerHTML = `
+            <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px;">
+              <span style="font-size:0.8rem;font-weight:800;">親1：</span>
+              ${["AA", "Aa", "aa"].map((g) => `<button type="button" class="sim-btn ${state.genP1 === g ? "active" : ""}" data-p1="${g}">${g}</button>`).join("")}
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+              <span style="font-size:0.8rem;font-weight:800;">親2：</span>
+              ${["AA", "Aa", "aa"].map((g) => `<button type="button" class="sim-btn ${state.genP2 === g ? "active" : ""}" data-p2="${g}">${g}</button>`).join("")}
+            </div>
+          `;
+          const comb = (a, b) => [a, b].sort().join("");
+          const all4 = [
+            comb(state.genP1[0], state.genP2[0]),
+            comb(state.genP1[1], state.genP2[0]),
+            comb(state.genP1[0], state.genP2[1]),
+            comb(state.genP1[1], state.genP2[1])
+          ];
+          const cntAA = all4.filter((x) => x === "AA").length;
+          const cntAa = all4.filter((x) => x === "Aa").length;
+          const cntaa = all4.filter((x) => x === "aa").length;
+          const domCnt = cntAA + cntAa;
+          el.simReadout.innerHTML = `
+            <div class="ro-card"><strong>遺伝子型の内訳（4マス）</strong>AA:${cntAA} ／ Aa:${cntAa} ／ aa:${cntaa}</div>
+            <div class="ro-card ro-blue"><strong>顕性（丸など）の割合</strong>${formatMathHtml(`[[${domCnt}|4]] ＝ ${domCnt * 25}%`)}</div>
+            <div class="ro-card ro-amber"><strong>潜性（しわなど）の割合</strong>${formatMathHtml(`[[${cntaa}|4]] ＝ ${cntaa * 25}%`)}</div>
+          `;
+          el.simInputsArea.querySelectorAll("[data-p1]").forEach((b) => {
+            b.addEventListener("click", () => { state.genP1 = b.dataset.p1; renderSimulator(); });
+          });
+          el.simInputsArea.querySelectorAll("[data-p2]").forEach((b) => {
+            b.addEventListener("click", () => { state.genP2 = b.dataset.p2; renderSimulator(); });
+          });
+
+        } else {
+          el.simSvgWrap.innerHTML = buildDnaPairSvg(state.dnaAPct);
+          const a = state.dnaAPct;
+          const t = a;
+          const g = (100 - 2 * a) / 2;
+          el.simInputsArea.innerHTML = `
+            <div class="sim-slider-row">
+              <label>A（アデニン）＝ ${a} %</label>
+              <input type="range" id="simDnaA" min="10" max="40" step="2" value="${a}" />
+            </div>
+          `;
+          el.simReadout.innerHTML = `
+            <div class="ro-card"><strong>T（チミン）＝ A</strong>${t} %（合計 ${a + t} %）</div>
+            <div class="ro-card ro-blue"><strong>G＝C＝[[100−(A＋T)|2]]</strong>${formatMathHtml(`[[100−${2 * a}|2]] ＝ ${g} %ずつ`)}</div>
+            <div class="ro-card ro-amber"><strong>mRNA 転写ルール</strong>A→U、T→A、G⇔C</div>
+          `;
+          document.getElementById("simDnaA").addEventListener("input", (e) => {
+            state.dnaAPct = Number(e.target.value);
+            renderSimulator();
+          });
+        }
+      }
+
+      function renderStoryGuide() {
+        const lv = Number(state.level);
+        const g = GUIDES[lv];
+        if (!g) {
+          el.storyDrawer.classList.add("hidden");
+          return;
+        }
+        el.storyDrawer.classList.remove("hidden");
+        el.storySummaryTitle.textContent = `📖 1分でわかる！【${g.badge}】基礎解説＆シミュレーター（クリックで開閉）`;
+        el.storyCatch.textContent = g.catchcopy;
+        el.storyText.innerHTML = formatMathHtml(g.story);
+
+        el.storyFlow.innerHTML = "";
+        (g.flow || []).forEach((step, idx) => {
+          if (idx > 0) {
+            const arr = document.createElement("span");
+            arr.className = "flow-arrow";
+            arr.textContent = "→";
+            el.storyFlow.appendChild(arr);
+          }
+          const span = document.createElement("span");
+          span.className = "flow-step";
+          span.innerHTML = formatMathHtml(step);
+          el.storyFlow.appendChild(span);
+        });
+
+        el.storyKeywords.innerHTML = "";
+        (g.keywords || []).forEach((kw) => {
+          const div = document.createElement("div");
+          div.className = "kw-pill";
+          div.innerHTML = formatMathHtml(kw);
+          el.storyKeywords.appendChild(div);
+        });
+
+        if (["cell", "genetics", "dna"].includes(g.simMode)) {
+          state.simMode = g.simMode;
+        }
+        renderSimulator();
+      }
+
+      function syncControls() {
+        el.levelTabs.querySelectorAll(".level-tab").forEach((btn) => {
+          btn.classList.toggle("active", String(state.level) === String(btn.dataset.level));
+        });
+        el.wrongTabSub.textContent = `${state.wrongIds.length}問ストック中`;
+
+        el.limitSelect.value = state.limitMode;
+        el.customLimitInput.value = String(state.customLimit);
+        el.customLimitInput.classList.toggle("hidden", state.limitMode !== "custom");
+
+        const bestKey = state.level === "wrong" ? "L_wrong" : `L${state.level}`;
+        const best = state.bestByLevel[bestKey];
+        el.bestVal.textContent = best ? `最高記録：${best.score}/${best.total}` : "最高記録：--";
+
+        renderStoryGuide();
+      }
+
+      function buildDeck() {
+        let pool;
+        if (state.level === "wrong") {
+          const wrongSet = new Set(state.wrongIds);
+          pool = QUESTIONS.filter((q) => wrongSet.has(q.id));
+        } else {
+          pool = QUESTIONS.filter((q) => q.level === Number(state.level));
+        }
+        const shuffled = shuffle(pool);
+        state.deck = shuffled.slice(0, getLimitNumber(shuffled.length));
+        state.index = 0;
+        state.score = 0;
+        state.streak = 0;
+        state.answered = false;
+      }
+
+      function renderQuestion() {
+        syncControls();
+        el.scoreVal.textContent = String(state.score);
+        el.streakVal.textContent = String(state.streak);
+
+        if (state.level === "wrong" && state.deck.length === 0) {
+          el.questionArea.classList.add("hidden");
+          el.summaryArea.classList.add("hidden");
+          el.emptyWrongArea.classList.remove("hidden");
+          return;
+        }
+
+        if (state.index >= state.deck.length) {
+          showSummary();
+          return;
+        }
+
+        el.emptyWrongArea.classList.add("hidden");
+        el.summaryArea.classList.add("hidden");
+        el.questionArea.classList.remove("hidden");
+
+        const q = state.deck[state.index];
+        state.answered = false;
+
+        const total = state.deck.length;
+        const pct = Math.round((state.index / Math.max(1, total)) * 100);
+        el.progressFill.style.width = `${pct}%`;
+        el.progressLabel.textContent = `${state.index + 1} / ${total}`;
+
+        el.topicBadge.textContent = q.topic;
+        el.ruleBadge.textContent = q.ruleTag;
+        el.qPrompt.innerHTML = formatMathHtml(q.question);
+        renderQuestionDiagram(q.diagram || null);
+
+        el.hintBox.innerHTML = formatMathHtml(q.hint);
+        el.hintBox.classList.add("hidden");
+        el.hintToggleBtn.textContent = "💡 ヒントを見る";
+
+        el.feedbackPanel.classList.add("hidden");
+        el.feedbackPanel.classList.remove("ok", "ng");
+        el.nextBtn.classList.add("hidden");
+
+        const displayChoices = shuffle(q.choices);
+        el.choicesList.innerHTML = "";
+        displayChoices.forEach((choiceText, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "choice-btn";
+          btn.dataset.choice = choiceText;
+          btn.innerHTML = `<span class="choice-num">${idx + 1}</span><span>${formatMathHtml(choiceText)}</span>`;
+          btn.addEventListener("click", () => handleAnswer(choiceText, btn));
+          el.choicesList.appendChild(btn);
+        });
+      }
+
+      function handleAnswer(selectedText, clickedBtn) {
+        if (state.answered) return;
+        state.answered = true;
+
+        const q = state.deck[state.index];
+        const isCorrect = selectedText === q.answer;
+
+        if (isCorrect) {
+          state.score += 1;
+          state.streak += 1;
+          state.wrongIds = state.wrongIds.filter((id) => id !== q.id);
+        } else {
+          state.streak = 0;
+          if (!state.wrongIds.includes(q.id)) state.wrongIds.push(q.id);
+        }
+        saveState();
+
+        el.scoreVal.textContent = String(state.score);
+        el.streakVal.textContent = String(state.streak);
+        el.wrongTabSub.textContent = `${state.wrongIds.length}問ストック中`;
+
+        el.choicesList.querySelectorAll(".choice-btn").forEach((btn) => {
+          btn.disabled = true;
+          const val = btn.dataset.choice;
+          if (val === q.answer) btn.classList.add("is-correct");
+          else if (btn === clickedBtn && !isCorrect) btn.classList.add("is-wrong");
+        });
+
+        el.feedbackPanel.classList.remove("hidden", "ok", "ng");
+        el.feedbackPanel.classList.add(isCorrect ? "ok" : "ng");
+        el.feedbackHead.innerHTML = isCorrect
+          ? `⭕ 正解！（${formatMathHtml(q.answer)}）`
+          : `❌ 正解は「${formatMathHtml(q.answer)}」です`;
+        el.feedbackExp.innerHTML = formatMathHtml(q.exp);
+
+        el.nextBtn.textContent = state.index + 1 >= state.deck.length ? "結果を見る →" : "次の問題へ →";
+        el.nextBtn.classList.remove("hidden");
+      }
+
+      function showSummary() {
+        el.questionArea.classList.add("hidden");
+        el.emptyWrongArea.classList.add("hidden");
+        el.summaryArea.classList.remove("hidden");
+
+        const total = state.deck.length;
+        const pct = total ? Math.round((state.score / total) * 100) : 0;
+
+        if (state.level !== "wrong" && total > 0) {
+          const bestKey = `L${state.level}`;
+          const prev = state.bestByLevel[bestKey];
+          if (!prev || state.score / total >= prev.score / prev.total) {
+            state.bestByLevel[bestKey] = { score: state.score, total };
+            saveState();
+          }
+        }
+        syncControls();
+
+        el.summaryTitle.textContent =
+          state.level === "wrong" ? "まちがえ復習セット 完了！" : `Level ${state.level} トレーニング完了！`;
+        el.summaryScore.textContent = `${state.score} / ${total}（${pct}%）`;
+
+        if (pct === 100) {
+          el.summaryMsg.textContent = "パーフェクト！生物のしくみと計算ルールがしっかり身についています！";
+        } else if (pct >= 80) {
+          el.summaryMsg.textContent = "素晴らしい正答率です！まちがえた問題を確認したら次のレベルへ進みましょう。";
+        } else {
+          el.summaryMsg.textContent = "ナイスチャレンジ！上のシミュレーターで比較表や割合を確かめて再挑戦しよう。";
+        }
+
+        el.retryWrongBtn.classList.toggle("hidden", state.wrongIds.length === 0);
+        const hasNext = state.level !== "wrong" && Number(state.level) < 6;
+        el.goNextLevelBtn.classList.toggle("hidden", !hasNext);
+      }
+
+      el.levelTabs.querySelectorAll(".level-tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const lv = btn.dataset.level;
+          state.level = lv === "wrong" ? "wrong" : Number(lv);
+          saveState();
+          buildDeck();
+          renderQuestion();
+        });
+      });
+
+      el.limitSelect.addEventListener("change", () => {
+        state.limitMode = el.limitSelect.value;
+        saveState();
+        buildDeck();
+        renderQuestion();
+      });
+
+      el.customLimitInput.addEventListener("change", () => {
+        const val = Math.max(1, Math.min(180, Number(el.customLimitInput.value) || 10));
+        state.customLimit = val;
+        el.customLimitInput.value = String(val);
+        saveState();
+        buildDeck();
+        renderQuestion();
+      });
+
+      el.restartBtn.addEventListener("click", () => {
+        buildDeck();
+        renderQuestion();
+      });
+
+      el.simModeCellBtn.addEventListener("click", () => { state.simMode = "cell"; renderSimulator(); });
+      el.simModeGenBtn.addEventListener("click", () => { state.simMode = "genetics"; renderSimulator(); });
+      el.simModeDnaBtn.addEventListener("click", () => { state.simMode = "dna"; renderSimulator(); });
+
+      el.hintToggleBtn.addEventListener("click", () => {
+        const hidden = el.hintBox.classList.toggle("hidden");
+        el.hintToggleBtn.textContent = hidden ? "💡 ヒントを見る" : "💡 ヒントを隠す";
+      });
+
+      el.nextBtn.addEventListener("click", () => {
+        state.index += 1;
+        renderQuestion();
+      });
+
+      el.retryWrongBtn.addEventListener("click", () => {
+        state.level = "wrong";
+        saveState();
+        buildDeck();
+        renderQuestion();
+      });
+
+      el.retrySameBtn.addEventListener("click", () => {
+        buildDeck();
+        renderQuestion();
+      });
+
+      el.goNextLevelBtn.addEventListener("click", () => {
+        if (state.level !== "wrong" && Number(state.level) < 6) {
+          state.level = Number(state.level) + 1;
+          saveState();
+          buildDeck();
+          renderQuestion();
+        }
+      });
+
+      el.backToL1Btn.addEventListener("click", () => {
+        state.level = 1;
+        saveState();
+        buildDeck();
+        renderQuestion();
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "SELECT")) return;
+        if (!state.answered && ["1", "2", "3"].includes(e.key)) {
+          const idx = Number(e.key) - 1;
+          const btns = el.choicesList.querySelectorAll(".choice-btn");
+          if (btns[idx]) btns[idx].click();
+        } else if (state.answered && e.key === "Enter") {
+          if (!el.nextBtn.classList.contains("hidden")) {
+            el.nextBtn.click();
+          }
+        }
+      });
+
+      loadSavedState();
+      buildDeck();
+      renderQuestion();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1562 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>物理ステップアップ演習（中学基礎〜高校物理基礎・全180問）｜理科トレーニング</title>
+  <style>
+    :root {
+      --bg: #f2f9f6;
+      --surface: #ffffff;
+      --surface-subtle: #f5fbf8;
+      --border: #cde4da;
+      --border-strong: #9cc4b4;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --teal: #0f766e;
+      --teal-hover: #115e59;
+      --teal-soft: #ccfbf1;
+      --teal-border: #5eead4;
+      --blue: #1d4ed8;
+      --blue-soft: #eff6ff;
+      --blue-border: #93c5fd;
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --amber-border: #fcd34d;
+      --correct: #15803d;
+      --correct-soft: #dcfce7;
+      --wrong: #b91c1c;
+      --wrong-soft: #fee2e2;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 9px;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif;
+      background-color: var(--bg);
+      background-image: radial-gradient(rgba(15, 118, 110, 0.07) 1px, transparent 0);
+      background-size: 24px 24px;
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    .app-shell {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 18px 14px 52px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* ===== 分数・上付き文字 ===== */
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 3px;
+      line-height: 1.1;
+      font-size: 0.9em;
+    }
+    .frac-top { padding: 0 4px 2px; border-bottom: 1.5px solid currentColor; font-weight: 800; }
+    .frac-bot { padding: 2px 4px 0; font-weight: 800; }
+    sup { font-size: 0.72em; line-height: 0; vertical-align: super; }
+
+    /* ===== ヘッダー ===== */
+    .app-header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+
+    .brand-badge {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--teal), #0284c7);
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 1.35rem;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title { margin: 0; font-size: 1.15rem; font-weight: 800; }
+    .brand-sub { margin: 2px 0 0; font-size: 0.79rem; color: var(--text-muted); }
+
+    .header-links { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--teal);
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: background-color 0.14s, border-color 0.14s;
+    }
+
+    .nav-pill:hover { background: var(--teal-soft); border-color: var(--teal); }
+
+    /* ===== コントロールバー ===== */
+    .control-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .level-tabs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 7px;
+    }
+
+    .level-tab {
+      appearance: none;
+      border: 1.5px solid var(--border);
+      background: var(--surface-subtle);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      font-family: inherit;
+    }
+
+    .level-tab strong { display: block; font-size: 0.8rem; color: var(--text); }
+    .level-tab span { display: block; font-size: 0.7rem; color: var(--text-muted); margin-top: 2px; }
+
+    .level-tab:hover { border-color: var(--teal); background: var(--teal-soft); }
+    .level-tab.active { border-color: var(--teal); background: var(--teal); color: #ffffff; }
+    .level-tab.active strong, .level-tab.active span { color: #ffffff; }
+    .level-tab.hs-tab.active { border-color: var(--blue); background: var(--blue); }
+    .level-tab.review-tab.active { border-color: #475569; background: #475569; }
+
+    .control-subrow {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .limit-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .limit-select, .limit-input {
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border-strong);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text);
+      background: #ffffff;
+    }
+
+    .limit-input { width: 72px; text-align: center; }
+
+    .score-chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    .chip {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-size: 0.79rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .chip b { color: var(--teal); }
+
+    /* ===== 解説＋シミュレーターパネル ===== */
+    .story-drawer {
+      background: var(--surface);
+      border: 1.5px solid var(--teal-border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .story-summary {
+      list-style: none;
+      padding: 11px 16px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--teal-hover);
+      background: var(--teal-soft);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      user-select: none;
+    }
+
+    .story-summary::-webkit-details-marker { display: none; }
+
+    .story-body {
+      padding: 14px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .story-catch { font-size: 0.98rem; font-weight: 900; color: var(--teal-hover); }
+    .story-text { margin: 0; font-size: 0.87rem; color: var(--text); line-height: 1.7; }
+
+    .flow-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 12px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    .flow-step {
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: #ffffff;
+      border: 1.5px solid var(--teal-border);
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .flow-arrow { font-weight: 900; color: var(--teal); font-size: 0.9rem; }
+
+    .kw-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 7px;
+    }
+
+    .kw-pill {
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      color: #78350f;
+      font-size: 0.79rem;
+      font-weight: 700;
+      line-height: 1.45;
+    }
+
+    /* ===== ビジュアルシミュレーター ===== */
+    .sim-box {
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      background: #f8fcfb;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sim-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .sim-title { font-size: 0.86rem; font-weight: 800; color: var(--text); }
+    .sim-mode-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .sim-btn {
+      appearance: none;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .sim-btn.active {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #ffffff;
+    }
+
+    .sim-grid {
+      display: grid;
+      grid-template-columns: 318px 1fr;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .sim-svg-wrap {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 6px;
+      display: grid;
+      place-items: center;
+    }
+
+    .sim-controls { display: flex; flex-direction: column; gap: 9px; }
+
+    .sim-slider-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.81rem;
+      font-weight: 800;
+    }
+
+    .sim-slider-row label { min-width: 126px; }
+    .sim-slider-row input[type="range"] { flex: 1; min-width: 110px; accent-color: var(--teal); }
+
+    .sim-readout {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 7px;
+    }
+
+    .ro-card {
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      font-size: 0.81rem;
+      font-weight: 700;
+      line-height: 1.55;
+    }
+    .ro-card strong { display: block; font-size: 0.73rem; margin-bottom: 2px; color: var(--teal); }
+    .ro-card.ro-blue strong { color: var(--blue); }
+    .ro-card.ro-amber strong { color: var(--amber); }
+
+    /* ===== メイン問題カード ===== */
+    .quiz-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      padding: 20px 22px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .progress-row { display: flex; align-items: center; gap: 10px; }
+    .progress-track { flex: 1; height: 8px; border-radius: 999px; background: #d5eae1; overflow: hidden; }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--teal), var(--blue));
+      transition: width 0.25s ease;
+    }
+    .progress-label { font-size: 0.8rem; font-weight: 800; color: var(--text-muted); min-width: 68px; text-align: right; }
+
+    .q-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .badge-group { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .topic-badge {
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--teal-soft);
+      border: 1px solid var(--teal-border);
+      color: var(--teal-hover);
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+
+    .rule-badge {
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      border: 1px solid var(--blue-border);
+      color: var(--blue);
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+
+    .q-layout { display: grid; grid-template-columns: 1fr; gap: 14px; align-items: start; }
+    .q-layout.has-diagram { grid-template-columns: 1fr 312px; }
+
+    .q-prompt {
+      font-size: 1.07rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.7;
+      white-space: pre-line;
+      padding: 13px 15px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    .diagram-box {
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .diagram-cap { font-size: 0.72rem; font-weight: 700; color: var(--text-muted); margin-top: 2px; }
+
+    .hint-area { display: flex; flex-direction: column; gap: 6px; }
+    .hint-toggle {
+      align-self: flex-start;
+      appearance: none;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--amber-border);
+      background: var(--amber-soft);
+      color: var(--amber);
+      font-family: inherit;
+      font-size: 0.79rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .hint-box {
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #78350f;
+      font-size: 0.85rem;
+      font-weight: 600;
+      line-height: 1.6;
+    }
+
+    /* ===== 3択選択肢 ===== */
+    .choices-list { display: flex; flex-direction: column; gap: 9px; }
+
+    .choice-btn {
+      appearance: none;
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.97rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: transform 0.08s ease, border-color 0.14s, background-color 0.14s;
+    }
+
+    .choice-btn:hover:not(:disabled) {
+      border-color: var(--teal);
+      background: var(--teal-soft);
+      transform: translateY(-1px);
+    }
+
+    .choice-btn:disabled { cursor: default; }
+
+    .choice-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-strong);
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .choice-btn.is-correct { border-color: var(--correct); background: var(--correct-soft); color: #14532d; }
+    .choice-btn.is-correct .choice-num { background: var(--correct); border-color: var(--correct); color: #ffffff; }
+    .choice-btn.is-wrong { border-color: var(--wrong); background: var(--wrong-soft); color: #7f1d1d; }
+    .choice-btn.is-wrong .choice-num { background: var(--wrong); border-color: var(--wrong); color: #ffffff; }
+
+    /* ===== 解説 & 次へ ===== */
+    .feedback-panel {
+      border-radius: var(--radius-md);
+      padding: 13px 15px;
+      border: 1.5px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .feedback-panel.ok { background: #f0fdf4; border-color: #86efac; }
+    .feedback-panel.ng { background: #fef2f2; border-color: #fca5a5; }
+    .feedback-head { font-size: 0.96rem; font-weight: 800; }
+    .feedback-panel.ok .feedback-head { color: var(--correct); }
+    .feedback-panel.ng .feedback-head { color: var(--wrong); }
+    .feedback-exp { font-size: 0.89rem; color: #1e293b; white-space: pre-line; line-height: 1.7; }
+
+    .action-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 2px; }
+    .kbd-hint { font-size: 0.75rem; color: var(--text-muted); }
+
+    .btn-primary {
+      appearance: none;
+      padding: 10px 20px;
+      border-radius: var(--radius-md);
+      border: none;
+      background: var(--teal);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-primary:hover { background: var(--teal-hover); }
+
+    .btn-secondary {
+      appearance: none;
+      padding: 8px 14px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-secondary:hover { border-color: var(--teal); color: var(--teal-hover); }
+
+    /* ===== 完了画面 ===== */
+    .summary-card { text-align: center; padding: 26px 20px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    .summary-score { font-size: 2.2rem; font-weight: 900; color: var(--teal); }
+    .summary-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 6px; }
+    .hidden { display: none !important; }
+
+    @media (max-width: 740px) {
+      .sim-grid, .q-layout.has-diagram { grid-template-columns: 1fr; }
+      .quiz-card { padding: 15px 14px 18px; }
+      .q-prompt { font-size: 1rem; }
+      .choice-btn { font-size: 0.91rem; padding: 10px 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ヘッダー -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-badge">⚡</div>
+        <div>
+          <h1 class="brand-title">物理ステップアップ演習（中学基礎 〜 高校・物理基礎初期）</h1>
+          <p class="brand-sub">光・音・力・電気から速度・v-tグラフ・運動方程式・熱と波まで図解で学ぶ（全180問）</p>
+        </div>
+      </div>
+      <div class="header-links">
+        <a class="nav-pill" href="./index.html">← 理科メニューへ</a>
+        <a class="nav-pill" href="../index.html">🏠 トップポータルへ</a>
+      </div>
+    </header>
+
+    <!-- コントロールバー -->
+    <section class="control-bar" aria-label="学習レベルと問題数">
+      <div class="level-tabs" id="levelTabs">
+        <button type="button" class="level-tab active" data-level="1">
+          <strong>Level 1：光・音・力・圧力</strong>
+          <span>中学基礎①（N・Pa・浮力）・30問</span>
+        </button>
+        <button type="button" class="level-tab" data-level="2">
+          <strong>Level 2：電気回路・磁界</strong>
+          <span>中学基礎②（オーム・電力）・30問</span>
+        </button>
+        <button type="button" class="level-tab" data-level="3">
+          <strong>Level 3：運動・仕事・エネルギー</strong>
+          <span>単位変換・動滑車・保存・30問</span>
+        </button>
+        <button type="button" class="level-tab hs-tab" data-level="4">
+          <strong>Level 4：速度・加速度・グラフ</strong>
+          <span>高校物理基礎①（v-t図）・30問</span>
+        </button>
+        <button type="button" class="level-tab hs-tab" data-level="5">
+          <strong>Level 5：力の分解・運動方程式</strong>
+          <span>高校物理基礎②（ma＝F）・30問</span>
+        </button>
+        <button type="button" class="level-tab hs-tab" data-level="6">
+          <strong>Level 6：仕事・熱・波の入門</strong>
+          <span>高校物理基礎③（Q=mcΔT）・30問</span>
+        </button>
+        <button type="button" class="level-tab review-tab" data-level="wrong" id="wrongTab">
+          <strong>復習：まちがえ問題</strong>
+          <span id="wrongTabSub">0問ストック中</span>
+        </button>
+      </div>
+
+      <div class="control-subrow">
+        <div class="limit-wrap">
+          <label for="limitSelect">問題数：</label>
+          <select id="limitSelect" class="limit-select">
+            <option value="all">全問</option>
+            <option value="5">5問</option>
+            <option value="10">10問</option>
+            <option value="15">15問</option>
+            <option value="20">20問</option>
+            <option value="custom">自分で入力</option>
+          </select>
+          <input id="customLimitInput" class="limit-input hidden" type="number" min="1" max="180" value="10" aria-label="問題数を入力" />
+          <button type="button" class="btn-secondary" id="restartBtn">↻ 引き直す</button>
+        </div>
+
+        <div class="score-chips">
+          <span class="chip">正解数：<b id="scoreVal">0</b></span>
+          <span class="chip">連続正解：<b id="streakVal">0</b></span>
+          <span class="chip" id="bestVal">最高記録：--</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1分でわかる！解説＆3種シミュレーター -->
+    <details class="story-drawer" id="storyDrawer" open>
+      <summary class="story-summary">
+        <span id="storySummaryTitle">📖 1分でわかる！基礎解説＆物理シミュレーター（クリックで開閉）</span>
+        <span>▼</span>
+      </summary>
+      <div class="story-body">
+        <div class="story-catch" id="storyCatch"></div>
+        <p class="story-text" id="storyText"></p>
+        <div class="flow-row" id="storyFlow"></div>
+        <div class="kw-grid" id="storyKeywords"></div>
+
+        <div class="sim-box">
+          <div class="sim-head">
+            <span class="sim-title">🔬 動かしてイメージしよう！物理ビジュアルシミュレーター</span>
+            <div class="sim-mode-btns">
+              <button type="button" class="sim-btn active" id="simModeOhmBtn">① オームの法則＆回路</button>
+              <button type="button" class="sim-btn" id="simModeVtBtn">② v-tグラフ（傾きと面積）</button>
+              <button type="button" class="sim-btn" id="simModeSlopeBtn">③ 斜面の力の分解</button>
+            </div>
+          </div>
+
+          <div class="sim-grid">
+            <div class="sim-svg-wrap" id="simSvgWrap"></div>
+            <div class="sim-controls">
+              <div id="simInputsArea"></div>
+              <div class="sim-readout" id="simReadout"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <!-- 問題表示カード -->
+    <main class="quiz-card" id="quizCard">
+      <div id="questionArea">
+        <div class="progress-row">
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+          <div class="progress-label" id="progressLabel">1 / 30</div>
+        </div>
+
+        <div class="q-meta" style="margin-top: 12px;">
+          <div class="badge-group">
+            <span class="topic-badge" id="topicBadge">光の反射</span>
+            <span class="rule-badge" id="ruleBadge">入射角＝反射角</span>
+          </div>
+        </div>
+
+        <div class="q-layout" id="qLayout" style="margin-top: 12px;">
+          <div>
+            <div class="q-prompt" id="qPrompt"></div>
+            <div class="hint-area" style="margin-top: 10px;">
+              <button type="button" class="hint-toggle" id="hintToggleBtn">💡 ヒントを見る</button>
+              <div class="hint-box hidden" id="hintBox"></div>
+            </div>
+          </div>
+          <div class="diagram-box hidden" id="diagramBox"></div>
+        </div>
+
+        <div class="choices-list" id="choicesList" style="margin-top: 12px;"></div>
+
+        <div class="feedback-panel hidden" id="feedbackPanel" style="margin-top: 12px;">
+          <div class="feedback-head" id="feedbackHead"></div>
+          <div class="feedback-exp" id="feedbackExp"></div>
+        </div>
+
+        <div class="action-row" style="margin-top: 12px;">
+          <span class="kbd-hint">ショートカット：数字キー 1〜3 で回答 ／ Enter で次へ</span>
+          <button type="button" class="btn-primary hidden" id="nextBtn">次の問題へ →</button>
+        </div>
+      </div>
+
+      <!-- 完了画面 -->
+      <div class="summary-card hidden" id="summaryArea">
+        <div style="font-size: 2.3rem;">⚡</div>
+        <h2 style="margin: 0; font-size: 1.35rem;" id="summaryTitle">セット完了！</h2>
+        <div class="summary-score" id="summaryScore">0 / 0</div>
+        <p style="margin: 0; color: var(--text-muted); font-size: 0.94rem;" id="summaryMsg"></p>
+        <div class="summary-actions">
+          <button type="button" class="btn-secondary" id="retryWrongBtn">まちがえた問題だけ復習</button>
+          <button type="button" class="btn-secondary" id="retrySameBtn">同じレベルをもう一度</button>
+          <button type="button" class="btn-primary" id="goNextLevelBtn">次のレベルへ進む →</button>
+        </div>
+      </div>
+
+      <!-- 復習ゼロ画面 -->
+      <div class="summary-card hidden" id="emptyWrongArea">
+        <div style="font-size: 2.3rem;">✨</div>
+        <h2 style="margin: 0; font-size: 1.25rem;">まちがえストックは 0 問です！</h2>
+        <p style="margin: 0; color: var(--text-muted); font-size: 0.92rem;">
+          間違えた問題が自動的にここに保存されます。今は全問クリア状態です！
+        </p>
+        <button type="button" class="btn-primary" id="backToL1Btn">Level 1 に戻る</button>
+      </div>
+    </main>
+  </div>
+
+  <script src="./physics-questions.js?v=20261210a"></script>
+  <script>
+    (() => {
+      "use strict";
+
+      const STORAGE_KEY = "science_physics_state_v1";
+      const GUIDES = window.PHYSICS_GUIDES || {};
+      const QUESTIONS = Array.isArray(window.PHYSICS_QUESTIONS) ? window.PHYSICS_QUESTIONS : [];
+
+      const state = {
+        level: 1,         // 1..6 | "wrong"
+        limitMode: "all", // "all" | "5" | "10" | "15" | "20" | "custom"
+        customLimit: 10,
+        deck: [],
+        index: 0,
+        score: 0,
+        streak: 0,
+        answered: false,
+        wrongIds: [],
+        bestByLevel: {},
+        // シミュレーター用状態
+        simMode: "ohm",   // "ohm" | "vt" | "slope"
+        ohmV: 6,
+        ohmR: 10,
+        ohmConn: "single",// "single" | "series" | "parallel"
+        vtV0: 2,
+        vtA: 2,
+        vtT: 4,
+        slopeDeg: 30,
+        slopeM: 2,
+        slopeG: 9.8
+      };
+
+      const el = {
+        levelTabs: document.getElementById("levelTabs"),
+        wrongTabSub: document.getElementById("wrongTabSub"),
+        limitSelect: document.getElementById("limitSelect"),
+        customLimitInput: document.getElementById("customLimitInput"),
+        restartBtn: document.getElementById("restartBtn"),
+        scoreVal: document.getElementById("scoreVal"),
+        streakVal: document.getElementById("streakVal"),
+        bestVal: document.getElementById("bestVal"),
+        storyDrawer: document.getElementById("storyDrawer"),
+        storySummaryTitle: document.getElementById("storySummaryTitle"),
+        storyCatch: document.getElementById("storyCatch"),
+        storyText: document.getElementById("storyText"),
+        storyFlow: document.getElementById("storyFlow"),
+        storyKeywords: document.getElementById("storyKeywords"),
+        simModeOhmBtn: document.getElementById("simModeOhmBtn"),
+        simModeVtBtn: document.getElementById("simModeVtBtn"),
+        simModeSlopeBtn: document.getElementById("simModeSlopeBtn"),
+        simSvgWrap: document.getElementById("simSvgWrap"),
+        simInputsArea: document.getElementById("simInputsArea"),
+        simReadout: document.getElementById("simReadout"),
+        questionArea: document.getElementById("questionArea"),
+        summaryArea: document.getElementById("summaryArea"),
+        emptyWrongArea: document.getElementById("emptyWrongArea"),
+        progressFill: document.getElementById("progressFill"),
+        progressLabel: document.getElementById("progressLabel"),
+        topicBadge: document.getElementById("topicBadge"),
+        ruleBadge: document.getElementById("ruleBadge"),
+        qLayout: document.getElementById("qLayout"),
+        qPrompt: document.getElementById("qPrompt"),
+        diagramBox: document.getElementById("diagramBox"),
+        hintToggleBtn: document.getElementById("hintToggleBtn"),
+        hintBox: document.getElementById("hintBox"),
+        choicesList: document.getElementById("choicesList"),
+        feedbackPanel: document.getElementById("feedbackPanel"),
+        feedbackHead: document.getElementById("feedbackHead"),
+        feedbackExp: document.getElementById("feedbackExp"),
+        nextBtn: document.getElementById("nextBtn"),
+        summaryTitle: document.getElementById("summaryTitle"),
+        summaryScore: document.getElementById("summaryScore"),
+        summaryMsg: document.getElementById("summaryMsg"),
+        retryWrongBtn: document.getElementById("retryWrongBtn"),
+        retrySameBtn: document.getElementById("retrySameBtn"),
+        goNextLevelBtn: document.getElementById("goNextLevelBtn"),
+        backToL1Btn: document.getElementById("backToL1Btn")
+      };
+
+      function loadSavedState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") {
+            if (parsed.level === "wrong" || (Number(parsed.level) >= 1 && Number(parsed.level) <= 6)) {
+              state.level = parsed.level === "wrong" ? "wrong" : Number(parsed.level);
+            }
+            if (["all", "5", "10", "15", "20", "custom"].includes(parsed.limitMode)) state.limitMode = parsed.limitMode;
+            if (Number(parsed.customLimit) >= 1) state.customLimit = Math.min(180, Number(parsed.customLimit));
+            if (Array.isArray(parsed.wrongIds)) state.wrongIds = parsed.wrongIds.filter((id) => typeof id === "string");
+            if (parsed.bestByLevel && typeof parsed.bestByLevel === "object") state.bestByLevel = parsed.bestByLevel;
+          }
+        } catch (_) {}
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            level: state.level,
+            limitMode: state.limitMode,
+            customLimit: state.customLimit,
+            wrongIds: state.wrongIds,
+            bestByLevel: state.bestByLevel
+          }));
+        } catch (_) {}
+      }
+
+      function shuffle(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function formatMathHtml(rawText) {
+        let safe = escapeHtml(rawText);
+        safe = safe.replace(/\^2/g, "<sup>2</sup>").replace(/\^3/g, "<sup>3</sup>").replace(/\^6/g, "<sup>6</sup>");
+        safe = safe.replace(/\[\[([^\|\]]+)\|([^\]]+)\]\]/g, (_, top, bot) => {
+          return `<span class="frac"><span class="frac-top">${top}</span><span class="frac-bot">${bot}</span></span>`;
+        });
+        return safe;
+      }
+
+      function getLimitNumber(totalAvailable) {
+        if (state.limitMode === "all") return totalAvailable;
+        if (state.limitMode === "custom") return Math.max(1, Math.min(totalAvailable, state.customLimit));
+        return Math.max(1, Math.min(totalAvailable, Number(state.limitMode) || totalAvailable));
+      }
+
+      // ===== SVG 図形描画群（シミュレーター＆問題カード共通） =====
+      function buildCircuitSvg(d) {
+        const mode = d.mode || "single";
+        const glow = Number(d.glow ?? 0);
+        const bulbFill = glow > 0 ? `rgba(250, 204, 21, ${Math.min(0.95, 0.2 + glow * 0.7)})` : "#f8fafc";
+        if (mode === "series") {
+          return `
+            <svg viewBox="0 0 308 184" style="width:100%;max-width:308px;height:auto;" aria-label="直列回路図">
+              <rect x="44" y="34" width="220" height="114" rx="8" fill="none" stroke="#334155" stroke-width="2.6" />
+              <!-- 左側電源 -->
+              <rect x="34" y="76" width="20" height="28" fill="#ffffff" />
+              <line x1="30" y1="84" x2="58" y2="84" stroke="#dc2626" stroke-width="3.5" />
+              <line x1="37" y1="96" x2="51" y2="96" stroke="#1d4ed8" stroke-width="3.5" />
+              <text x="16" y="94" font-size="11.5" font-weight="800" fill="#dc2626">${escapeHtml(d.v || "V")}</text>
+              <!-- 上辺の抵抗2つ -->
+              <rect x="86" y="22" width="54" height="24" rx="4" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2.2" />
+              <text x="113" y="38" font-size="11" font-weight="800" fill="#1e3a8a" text-anchor="middle">${escapeHtml(d.r1 || "R1")}</text>
+              <rect x="172" y="22" width="54" height="24" rx="4" fill="#ecfdf5" stroke="#0f766e" stroke-width="2.2" />
+              <text x="199" y="38" font-size="11" font-weight="800" fill="#0f766e" text-anchor="middle">${escapeHtml(d.r2 || "R2")}</text>
+              ${d.i ? `<text x="154" y="168" font-size="12" font-weight="800" fill="#b45309" text-anchor="middle">電流 I ＝ ${escapeHtml(d.i)}</text>` : ""}
+              ${glow > 0 ? `<circle cx="154" cy="148" r="11" fill="${bulbFill}" stroke="#d97706" stroke-width="2" />` : ""}
+            </svg>
+          `;
+        }
+        if (mode === "parallel") {
+          return `
+            <svg viewBox="0 0 308 184" style="width:100%;max-width:308px;height:auto;" aria-label="並列回路図">
+              <!-- 外枠と中線 -->
+              <rect x="46" y="28" width="216" height="122" rx="8" fill="none" stroke="#334155" stroke-width="2.5" />
+              <line x1="100" y1="82" x2="218" y2="82" stroke="#334155" stroke-width="2.5" />
+              <line x1="100" y1="28" x2="100" y2="82" stroke="#334155" stroke-width="2.5" />
+              <line x1="218" y1="28" x2="218" y2="82" stroke="#334155" stroke-width="2.5" />
+              <!-- 抵抗1(上) と 抵抗2(中) -->
+              <rect x="128" y="16" width="62" height="24" rx="4" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2.2" />
+              <text x="159" y="32" font-size="11" font-weight="800" fill="#1e3a8a" text-anchor="middle">${escapeHtml(d.r1 || "R1")}</text>
+              <rect x="128" y="70" width="62" height="24" rx="4" fill="#ecfdf5" stroke="#0f766e" stroke-width="2.2" />
+              <text x="159" y="86" font-size="11" font-weight="800" fill="#0f766e" text-anchor="middle">${escapeHtml(d.r2 || "R2")}</text>
+              <!-- 電源(下) -->
+              <rect x="144" y="138" width="26" height="24" fill="#ffffff" />
+              <line x1="150" y1="136" x2="150" y2="164" stroke="#dc2626" stroke-width="3.5" />
+              <line x1="162" y1="142" x2="162" y2="158" stroke="#1d4ed8" stroke-width="3.5" />
+              <text x="156" y="178" font-size="11.5" font-weight="800" fill="#dc2626" text-anchor="middle">${escapeHtml(d.v || "V")}</text>
+              ${d.i ? `<text x="58" y="128" font-size="11.5" font-weight="800" fill="#b45309">I＝${escapeHtml(d.i)}</text>` : ""}
+            </svg>
+          `;
+        }
+        // 単独回路
+        return `
+          <svg viewBox="0 0 308 184" style="width:100%;max-width:308px;height:auto;" aria-label="基本回路図">
+            <rect x="52" y="36" width="204" height="108" rx="8" fill="none" stroke="#334155" stroke-width="2.6" />
+            <!-- 抵抗(上) -->
+            <rect x="118" y="23" width="72" height="26" rx="5" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2.4" />
+            <text x="154" y="40" font-size="12" font-weight="800" fill="#1e3a8a" text-anchor="middle">${escapeHtml(d.r1 || "R")}</text>
+            <!-- 電源(下) -->
+            <rect x="142" y="132" width="24" height="24" fill="#ffffff" />
+            <line x1="148" y1="130" x2="148" y2="158" stroke="#dc2626" stroke-width="3.5" />
+            <line x1="160" y1="136" x2="160" y2="152" stroke="#1d4ed8" stroke-width="3.5" />
+            <text x="154" y="175" font-size="12" font-weight="800" fill="#dc2626" text-anchor="middle">${escapeHtml(d.v || "V")}</text>
+            ${d.i ? `<text x="72" y="128" font-size="12" font-weight="800" fill="#b45309">電流 I ＝ ${escapeHtml(d.i)}</text>` : ""}
+            ${glow > 0 ? `<circle cx="256" cy="90" r="13" fill="${bulbFill}" stroke="#d97706" stroke-width="2.2" />` : ""}
+          </svg>
+        `;
+      }
+
+      function buildVtGraphSvg(d) {
+        const v0 = Number(d.v0 ?? 2);
+        const v1 = Number(d.v1 ?? 10);
+        const tEnd = Number(d.tEnd ?? 4);
+        const maxV = Math.max(12, v0, v1, 1);
+        const ox = 46;
+        const oy = 150;
+        const gx = 230;
+        const gy = 118;
+        const pxEnd = ox + (tEnd / Math.max(tEnd, 5)) * gx;
+        const py0 = oy - (Math.max(0, v0) / maxV) * gy;
+        const py1 = oy - (Math.max(0, v1) / maxV) * gy;
+
+        return `
+          <svg viewBox="0 0 308 186" style="width:100%;max-width:308px;height:auto;" aria-label="v-tグラフ">
+            <!-- 面積の塗り -->
+            <polygon points="${ox},${oy} ${ox},${py0.toFixed(1)} ${pxEnd.toFixed(1)},${py1.toFixed(1)} ${pxEnd.toFixed(1)},${oy}" fill="rgba(15, 118, 110, 0.16)" />
+            <!-- 軸 -->
+            <line x1="${ox}" y1="20" x2="${ox}" y2="${oy + 8}" stroke="#475569" stroke-width="2" />
+            <line x1="${ox - 8}" y1="${oy}" x2="${ox + gx + 14}" y2="${oy}" stroke="#475569" stroke-width="2" />
+            <!-- 速度線 -->
+            <line x1="${ox}" y1="${py0.toFixed(1)}" x2="${pxEnd.toFixed(1)}" y2="${py1.toFixed(1)}" stroke="#dc2626" stroke-width="3.2" />
+            <line x1="${pxEnd.toFixed(1)}" y1="${py1.toFixed(1)}" x2="${pxEnd.toFixed(1)}" y2="${oy}" stroke="#0f766e" stroke-width="1.8" stroke-dasharray="4 3" />
+            <circle cx="${ox}" cy="${py0.toFixed(1)}" r="4" fill="#dc2626" />
+            <circle cx="${pxEnd.toFixed(1)}" cy="${py1.toFixed(1)}" r="4" fill="#dc2626" />
+            <text x="${ox - 6}" y="18" font-size="11" font-weight="800" fill="#475569" text-anchor="end">v[m/s]</text>
+            <text x="${ox + gx + 18}" y="${oy + 4}" font-size="11" font-weight="800" fill="#475569">t[s]</text>
+            <text x="${ox - 6}" y="${py0 + 4}" font-size="11" font-weight="800" fill="#1d4ed8" text-anchor="end">${v0}</text>
+            <text x="${pxEnd - 4}" y="${py1 - 8}" font-size="11" font-weight="800" fill="#dc2626" text-anchor="middle">${v1}</text>
+            <text x="${pxEnd}" y="${oy + 16}" font-size="11" font-weight="800" fill="#0f766e" text-anchor="middle">${tEnd}</text>
+            <text x="${(ox + pxEnd) / 2}" y="${(oy + Math.max(py0, py1)) / 2 + 12}" font-size="11" font-weight="800" fill="#0f766e" text-anchor="middle">面積＝距離</text>
+          </svg>
+        `;
+      }
+
+      function buildSlopeSvg(d) {
+        const deg = Number(parseFloat(d.angle) || 30);
+        const rad = (Math.max(15, Math.min(60, deg)) * Math.PI) / 180;
+        const baseLen = 190;
+        const hLen = Math.min(118, baseLen * Math.tan(rad));
+        const bLen = hLen / Math.tan(rad);
+        const A = [50, 152];
+        const B = [50 + bLen, 152];
+        const C = [50 + bLen, 152 - hLen];
+        // 箱の中心（斜辺中点から少し上）
+        const mx = (A[0] + C[0]) / 2;
+        const my = (A[1] + C[1]) / 2;
+        const nx = -Math.sin(rad);
+        const ny = -Math.cos(rad);
+        const bx = mx + nx * 13;
+        const by = my + ny * 13;
+
+        return `
+          <svg viewBox="0 0 308 188" style="width:100%;max-width:308px;height:auto;" aria-label="斜面の力の分解">
+            <polygon points="${A[0]},${A[1]} ${B[0].toFixed(1)},${B[1]} ${C[0].toFixed(1)},${C[1].toFixed(1)}" fill="#f1f5f9" stroke="#475569" stroke-width="2.2" />
+            <text x="${A[0] + 28}" y="${A[1] - 6}" font-size="11.5" font-weight="800" fill="#b45309">${escapeHtml(String(d.angle || "θ"))}</text>
+            <!-- 物体 -->
+            <g transform="translate(${bx.toFixed(1)},${by.toFixed(1)}) rotate(${(-deg).toFixed(1)})">
+              <rect x="-15" y="-11" width="30" height="22" rx="3" fill="#ffffff" stroke="#1e293b" stroke-width="2" />
+              <text x="0" y="4" font-size="10.5" font-weight="800" fill="#1e293b" text-anchor="middle">${escapeHtml(d.mass || "m")}</text>
+            </g>
+            <!-- 重力ベクトル(赤・真下) -->
+            <line x1="${bx.toFixed(1)}" y1="${by.toFixed(1)}" x2="${bx.toFixed(1)}" y2="${(by + 56).toFixed(1)}" stroke="#dc2626" stroke-width="2.8" />
+            <text x="${(bx + 8).toFixed(1)}" y="${(by + 56).toFixed(1)}" font-size="10.5" font-weight="800" fill="#dc2626">mg</text>
+            ${d.showSplit !== false ? `
+              <!-- 斜面平行成分(緑) -->
+              <line x1="${bx.toFixed(1)}" y1="${by.toFixed(1)}" x2="${(bx - Math.cos(rad) * 44).toFixed(1)}" y2="${(by + Math.sin(rad) * 44).toFixed(1)}" stroke="#059669" stroke-width="2.6" />
+              <text x="${(bx - Math.cos(rad) * 48 - 4).toFixed(1)}" y="${(by + Math.sin(rad) * 48).toFixed(1)}" font-size="10" font-weight="800" fill="#059669" text-anchor="end">mg sinθ</text>
+              <!-- 斜面垂直成分(青) と 垂直抗力(紫) -->
+              <line x1="${bx.toFixed(1)}" y1="${by.toFixed(1)}" x2="${(bx - nx * 42).toFixed(1)}" y2="${(by - ny * 42).toFixed(1)}" stroke="#1d4ed8" stroke-width="2.4" stroke-dasharray="3 2" />
+              <line x1="${bx.toFixed(1)}" y1="${by.toFixed(1)}" x2="${(bx + nx * 38).toFixed(1)}" y2="${(by + ny * 38).toFixed(1)}" stroke="#7c3aed" stroke-width="2.4" />
+              <text x="${(bx + nx * 44).toFixed(1)}" y="${(by + ny * 44 - 3).toFixed(1)}" font-size="10" font-weight="800" fill="#7c3aed" text-anchor="middle">垂直抗力 N</text>
+            ` : ""}
+          </svg>
+        `;
+      }
+
+      function renderQuestionDiagram(d) {
+        if (!d) {
+          el.diagramBox.classList.add("hidden");
+          el.qLayout.classList.remove("has-diagram");
+          el.diagramBox.innerHTML = "";
+          return;
+        }
+        el.diagramBox.classList.remove("hidden");
+        el.qLayout.classList.add("has-diagram");
+
+        let svg = "";
+        if (d.type === "circuit") {
+          svg = buildCircuitSvg(d);
+        } else if (d.type === "vtGraph") {
+          svg = buildVtGraphSvg(d);
+        } else if (d.type === "slope") {
+          svg = buildSlopeSvg(d);
+        } else if (d.type === "lens") {
+          svg = `
+            <svg viewBox="0 0 308 172" style="width:100%;max-width:308px;height:auto;" aria-label="凸レンズの図">
+              <line x1="16" y1="90" x2="292" y2="90" stroke="#64748b" stroke-width="1.6" />
+              <ellipse cx="154" cy="90" rx="10" ry="52" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.4" />
+              <circle cx="94" cy="90" r="3.5" fill="#dc2626" /><circle cx="214" cy="90" r="3.5" fill="#dc2626" />
+              <line x1="56" y1="90" x2="56" y2="54" stroke="#0f766e" stroke-width="3" />
+              <polygon points="56,48 51,58 61,58" fill="#0f766e" />
+              <line x1="56" y1="54" x2="154" y2="54" stroke="#f59e0b" stroke-width="2" />
+              <line x1="154" y1="54" x2="274" y2="128" stroke="#f59e0b" stroke-width="2" />
+              <line x1="56" y1="54" x2="274" y2="132" stroke="#f59e0b" stroke-width="1.8" stroke-dasharray="4 2" />
+              <text x="94" y="108" font-size="11" font-weight="800" fill="#dc2626" text-anchor="middle">${escapeHtml(d.fLabel || "F")}</text>
+              <text x="214" y="108" font-size="11" font-weight="800" fill="#dc2626" text-anchor="middle">F'</text>
+              <text x="56" y="114" font-size="11" font-weight="800" fill="#0f766e" text-anchor="middle">${escapeHtml(d.distLabel || "")}</text>
+            </svg>
+          `;
+        } else if (d.type === "wave") {
+          svg = `
+            <svg viewBox="0 0 308 172" style="width:100%;max-width:308px;height:auto;" aria-label="波の図">
+              <line x1="20" y1="86" x2="288" y2="86" stroke="#64748b" stroke-width="1.6" />
+              <path d="M 32 86 Q 62 28, 92 86 T 152 86 T 212 86 T 272 86" fill="none" stroke="#0f766e" stroke-width="3" />
+              <line x1="62" y1="57" x2="62" y2="86" stroke="#dc2626" stroke-width="2" stroke-dasharray="3 2" />
+              <line x1="62" y1="40" x2="182" y2="40" stroke="#1d4ed8" stroke-width="2" />
+              <text x="68" y="75" font-size="10.5" font-weight="800" fill="#dc2626">${escapeHtml(d.labelA || "振幅 A")}</text>
+              <text x="122" y="32" font-size="10.5" font-weight="800" fill="#1d4ed8" text-anchor="middle">${escapeHtml(d.labelL || "波長 λ")}</text>
+            </svg>
+          `;
+        } else if (d.type === "spring") {
+          svg = `
+            <svg viewBox="0 0 308 164" style="width:100%;max-width:308px;height:auto;" aria-label="ばねの図">
+              <line x1="40" y1="22" x2="268" y2="22" stroke="#334155" stroke-width="4" />
+              <path d="M 96 22 L 96 36 L 86 42 L 106 50 L 86 58 L 106 66 L 96 74 L 96 86" fill="none" stroke="#0f766e" stroke-width="2.4" />
+              <text x="96" y="106" font-size="11" font-weight="800" fill="#0f766e" text-anchor="middle">自然長 ${escapeHtml(d.nat || "")}</text>
+              <path d="M 212 22 L 212 36 L 200 46 L 224 58 L 200 70 L 224 82 L 212 94 L 212 110" fill="none" stroke="#1d4ed8" stroke-width="2.4" />
+              <rect x="194" y="110" width="36" height="26" rx="4" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2" />
+              <text x="212" y="152" font-size="11" font-weight="800" fill="#1d4ed8" text-anchor="middle">${escapeHtml(d.load || "")}</text>
+            </svg>
+          `;
+        } else if (d.type === "pressure") {
+          svg = `
+            <svg viewBox="0 0 308 164" style="width:100%;max-width:308px;height:auto;" aria-label="圧力の図">
+              <line x1="36" y1="128" x2="272" y2="128" stroke="#475569" stroke-width="3" />
+              <rect x="96" y="64" width="116" height="64" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="2.4" />
+              <line x1="154" y1="22" x2="154" y2="58" stroke="#dc2626" stroke-width="3.2" />
+              <polygon points="154,64 148,54 160,54" fill="#dc2626" />
+              <text x="154" y="18" font-size="12" font-weight="800" fill="#dc2626" text-anchor="middle">力 ${escapeHtml(d.force || "")}</text>
+              <text x="154" y="148" font-size="12" font-weight="800" fill="#0f766e" text-anchor="middle">底面積 ${escapeHtml(d.area || "")}</text>
+            </svg>
+          `;
+        } else if (d.type === "pulley") {
+          svg = `
+            <svg viewBox="0 0 308 176" style="width:100%;max-width:308px;height:auto;" aria-label="滑車の図">
+              <line x1="40" y1="20" x2="268" y2="20" stroke="#334155" stroke-width="4" />
+              ${d.mode === "atwood" ? `
+                <line x1="154" y1="20" x2="154" y2="54" stroke="#475569" stroke-width="2.6" />
+                <circle cx="154" cy="54" r="22" fill="#e2e8f0" stroke="#334155" stroke-width="2.4" />
+                <line x1="132" y1="54" x2="132" y2="112" stroke="#0f766e" stroke-width="2.4" />
+                <line x1="176" y1="54" x2="176" y2="126" stroke="#1d4ed8" stroke-width="2.4" />
+                <rect x="114" y="112" width="36" height="30" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="2" />
+                <text x="132" y="131" font-size="11" font-weight="800" fill="#0f766e" text-anchor="middle">${escapeHtml(d.m1 || "")}</text>
+                <rect x="158" y="126" width="36" height="28" rx="4" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2" />
+                <text x="176" y="144" font-size="11" font-weight="800" fill="#1d4ed8" text-anchor="middle">${escapeHtml(d.m2 || "")}</text>
+              ` : `
+                <line x1="118" y1="20" x2="118" y2="86" stroke="#0f766e" stroke-width="2.4" />
+                <line x1="166" y1="86" x2="166" y2="30" stroke="#dc2626" stroke-width="2.6" />
+                <polygon points="166,24 161,34 171,34" fill="#dc2626" />
+                <circle cx="142" cy="86" r="24" fill="#e2e8f0" stroke="#334155" stroke-width="2.4" />
+                <line x1="142" y1="86" x2="142" y2="122" stroke="#334155" stroke-width="2.4" />
+                <rect x="120" y="122" width="44" height="30" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="2" />
+                <text x="142" y="141" font-size="11.5" font-weight="800" fill="#0f766e" text-anchor="middle">${escapeHtml(d.weight || "おもり")}</text>
+                <text x="218" y="64" font-size="11" font-weight="800" fill="#dc2626">↑ 上に引く</text>
+              `}
+            </svg>
+          `;
+        } else if (d.type === "therm") {
+          svg = `
+            <svg viewBox="0 0 308 156" style="width:100%;max-width:308px;height:auto;" aria-label="熱の図">
+              <rect x="44" y="42" width="22" height="72" rx="11" fill="#f1f5f9" stroke="#334155" stroke-width="2" />
+              <circle cx="55" cy="118" r="14" fill="#ef4444" stroke="#334155" stroke-width="2" />
+              <rect x="50" y="66" width="10" height="44" fill="#ef4444" />
+              <rect x="108" y="46" width="150" height="74" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="2.2" />
+              <text x="183" y="76" font-size="13" font-weight="800" fill="#b45309" text-anchor="middle">${escapeHtml(d.cVal || "")}</text>
+              <text x="183" y="102" font-size="13" font-weight="800" fill="#1d4ed8" text-anchor="middle">${escapeHtml(d.kVal || "")}</text>
+            </svg>
+          `;
+        }
+        el.diagramBox.innerHTML = svg + '<span class="diagram-cap">※図はイメージです</span>';
+      }
+
+      // ===== 3モード物理シミュレーター =====
+      function renderSimulator() {
+        el.simModeOhmBtn.classList.toggle("active", state.simMode === "ohm");
+        el.simModeVtBtn.classList.toggle("active", state.simMode === "vt");
+        el.simModeSlopeBtn.classList.toggle("active", state.simMode === "slope");
+
+        if (state.simMode === "ohm") {
+          const rTotal = state.ohmConn === "series"
+            ? state.ohmR * 2
+            : state.ohmConn === "parallel"
+            ? state.ohmR / 2
+            : state.ohmR;
+          const iVal = state.ohmV / rTotal;
+          const pVal = state.ohmV * iVal;
+
+          el.simSvgWrap.innerHTML = buildCircuitSvg({
+            mode: state.ohmConn,
+            v: `${state.ohmV}V`,
+            r1: `${state.ohmR}Ω`,
+            r2: `${state.ohmR}Ω`,
+            i: `${iVal.toFixed(2)}A`,
+            glow: Math.min(1, pVal / 24)
+          });
+
+          el.simInputsArea.innerHTML = `
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
+              <button type="button" class="sim-btn ${state.ohmConn === "single" ? "active" : ""}" data-conn="single">基本（抵抗1つ）</button>
+              <button type="button" class="sim-btn ${state.ohmConn === "series" ? "active" : ""}" data-conn="series">直列（同じ抵抗2つ）</button>
+              <button type="button" class="sim-btn ${state.ohmConn === "parallel" ? "active" : ""}" data-conn="parallel">並列（同じ抵抗2つ）</button>
+            </div>
+            <div class="sim-slider-row">
+              <label>電圧 V＝${state.ohmV} V</label>
+              <input type="range" id="simOhmV" min="1" max="12" value="${state.ohmV}" />
+            </div>
+            <div class="sim-slider-row">
+              <label>抵抗 R＝${state.ohmR} Ω</label>
+              <input type="range" id="simOhmR" min="2" max="20" step="2" value="${state.ohmR}" />
+            </div>
+          `;
+
+          el.simReadout.innerHTML = `
+            <div class="ro-card"><strong>全体の抵抗 R計</strong>${rTotal} Ω</div>
+            <div class="ro-card ro-blue"><strong>全体の電流 I ＝ [[V|R計]]</strong>${formatMathHtml(`[[${state.ohmV}|${rTotal}]] ≒ ${iVal.toFixed(2)} A`)}</div>
+            <div class="ro-card ro-amber"><strong>全体の電力 P ＝ V×I</strong>${state.ohmV} × ${iVal.toFixed(2)} ≒ ${pVal.toFixed(1)} W</div>
+          `;
+
+          el.simInputsArea.querySelectorAll("[data-conn]").forEach((b) => {
+            b.addEventListener("click", () => { state.ohmConn = b.dataset.conn; renderSimulator(); });
+          });
+          document.getElementById("simOhmV").addEventListener("input", (e) => { state.ohmV = Number(e.target.value); renderSimulator(); });
+          document.getElementById("simOhmR").addEventListener("input", (e) => { state.ohmR = Number(e.target.value); renderSimulator(); });
+
+        } else if (state.simMode === "vt") {
+          const vEnd = Math.max(0, state.vtV0 + state.vtA * state.vtT);
+          const dist = ((state.vtV0 + vEnd) * state.vtT) / 2;
+
+          el.simSvgWrap.innerHTML = buildVtGraphSvg({ v0: state.vtV0, v1: vEnd, tEnd: state.vtT });
+          el.simInputsArea.innerHTML = `
+            <div class="sim-slider-row">
+              <label>初速度 v0＝${state.vtV0} m/s</label>
+              <input type="range" id="simVtV0" min="0" max="10" value="${state.vtV0}" />
+            </div>
+            <div class="sim-slider-row">
+              <label>加速度 a＝${state.vtA} m/s<sup>2</sup></label>
+              <input type="range" id="simVtA" min="0" max="4" step="0.5" value="${state.vtA}" />
+            </div>
+            <div class="sim-slider-row">
+              <label>時間 t＝${state.vtT} 秒</label>
+              <input type="range" id="simVtT" min="1" max="5" value="${state.vtT}" />
+            </div>
+          `;
+          el.simReadout.innerHTML = `
+            <div class="ro-card"><strong>傾き（加速度 a）</strong>${formatMathHtml(`[[${vEnd} − ${state.vtV0}|${state.vtT}]] ＝ ${state.vtA} m/s^2`)}</div>
+            <div class="ro-card ro-blue"><strong>t秒後の速度 v</strong>${state.vtV0} ＋ ${state.vtA}×${state.vtT} ＝ ${vEnd} m/s</div>
+            <div class="ro-card ro-amber"><strong>面積（進んだ距離 x）</strong>${formatMathHtml(`[[(${state.vtV0}＋${vEnd})×${state.vtT}|2]] ＝ ${dist.toFixed(1)} m`)}</div>
+          `;
+          document.getElementById("simVtV0").addEventListener("input", (e) => { state.vtV0 = Number(e.target.value); renderSimulator(); });
+          document.getElementById("simVtA").addEventListener("input", (e) => { state.vtA = Number(e.target.value); renderSimulator(); });
+          document.getElementById("simVtT").addEventListener("input", (e) => { state.vtT = Number(e.target.value); renderSimulator(); });
+
+        } else {
+          const rad = (state.slopeDeg * Math.PI) / 180;
+          const mg = state.slopeM * state.slopeG;
+          const fPar = mg * Math.sin(rad);
+          const fNorm = mg * Math.cos(rad);
+          const sinMap = { 30: "[[1|2]]", 45: "[[1|√2]]", 60: "[[√3|2]]" };
+          const cosMap = { 30: "[[√3|2]]", 45: "[[1|√2]]", 60: "[[1|2]]" };
+          const sinStr = sinMap[state.slopeDeg] || Math.sin(rad).toFixed(2);
+          const cosStr = cosMap[state.slopeDeg] || Math.cos(rad).toFixed(2);
+
+          el.simSvgWrap.innerHTML = buildSlopeSvg({ angle: `${state.slopeDeg}°`, mass: `${state.slopeM}kg`, showSplit: true });
+          el.simInputsArea.innerHTML = `
+            <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px;">
+              ${[30, 45, 60].map((d) => `<button type="button" class="sim-btn ${state.slopeDeg === d ? "active" : ""}" data-sdeg="${d}">${d}°</button>`).join("")}
+              <button type="button" class="sim-btn ${state.slopeG === 9.8 ? "active" : ""}" data-sg="9.8">g＝9.8</button>
+              <button type="button" class="sim-btn ${state.slopeG === 10 ? "active" : ""}" data-sg="10">g＝10(簡易)</button>
+            </div>
+            <div class="sim-slider-row">
+              <label>斜面の角 θ＝${state.slopeDeg}°</label>
+              <input type="range" id="simSlopeDeg" min="15" max="60" value="${state.slopeDeg}" />
+            </div>
+            <div class="sim-slider-row">
+              <label>質量 m＝${state.slopeM} kg</label>
+              <input type="range" id="simSlopeM" min="1" max="5" value="${state.slopeM}" />
+            </div>
+          `;
+          el.simReadout.innerHTML = `
+            <div class="ro-card"><strong>重力 mg</strong>${state.slopeM}×${state.slopeG} ＝ ${mg.toFixed(1)} N</div>
+            <div class="ro-card ro-blue"><strong>すべる力 mg sin${state.slopeDeg}°</strong>${formatMathHtml(`${mg.toFixed(1)} × ${sinStr} ≒ ${fPar.toFixed(1)} N`)}</div>
+            <div class="ro-card ro-amber"><strong>垂直抗力 mg cos${state.slopeDeg}°</strong>${formatMathHtml(`${mg.toFixed(1)} × ${cosStr} ≒ ${fNorm.toFixed(1)} N`)}</div>
+          `;
+          el.simInputsArea.querySelectorAll("[data-sdeg]").forEach((b) => {
+            b.addEventListener("click", () => { state.slopeDeg = Number(b.dataset.sdeg); renderSimulator(); });
+          });
+          el.simInputsArea.querySelectorAll("[data-sg]").forEach((b) => {
+            b.addEventListener("click", () => { state.slopeG = Number(b.dataset.sg); renderSimulator(); });
+          });
+          document.getElementById("simSlopeDeg").addEventListener("input", (e) => { state.slopeDeg = Number(e.target.value); renderSimulator(); });
+          document.getElementById("simSlopeM").addEventListener("input", (e) => { state.slopeM = Number(e.target.value); renderSimulator(); });
+        }
+      }
+
+      function renderStoryGuide() {
+        const lv = Number(state.level);
+        const g = GUIDES[lv];
+        if (!g) {
+          el.storyDrawer.classList.add("hidden");
+          return;
+        }
+        el.storyDrawer.classList.remove("hidden");
+        el.storySummaryTitle.textContent = `📖 1分でわかる！【${g.badge}】基礎解説＆シミュレーター（クリックで開閉）`;
+        el.storyCatch.textContent = g.catchcopy;
+        el.storyText.innerHTML = formatMathHtml(g.story);
+
+        el.storyFlow.innerHTML = "";
+        (g.flow || []).forEach((step, idx) => {
+          if (idx > 0) {
+            const arr = document.createElement("span");
+            arr.className = "flow-arrow";
+            arr.textContent = "→";
+            el.storyFlow.appendChild(arr);
+          }
+          const span = document.createElement("span");
+          span.className = "flow-step";
+          span.innerHTML = formatMathHtml(step);
+          el.storyFlow.appendChild(span);
+        });
+
+        el.storyKeywords.innerHTML = "";
+        (g.keywords || []).forEach((kw) => {
+          const div = document.createElement("div");
+          div.className = "kw-pill";
+          div.innerHTML = formatMathHtml(kw);
+          el.storyKeywords.appendChild(div);
+        });
+
+        if (["ohm", "vt", "slope"].includes(g.simMode)) {
+          state.simMode = g.simMode;
+        }
+        renderSimulator();
+      }
+
+      function syncControls() {
+        el.levelTabs.querySelectorAll(".level-tab").forEach((btn) => {
+          btn.classList.toggle("active", String(state.level) === String(btn.dataset.level));
+        });
+        el.wrongTabSub.textContent = `${state.wrongIds.length}問ストック中`;
+
+        el.limitSelect.value = state.limitMode;
+        el.customLimitInput.value = String(state.customLimit);
+        el.customLimitInput.classList.toggle("hidden", state.limitMode !== "custom");
+
+        const bestKey = state.level === "wrong" ? "L_wrong" : `L${state.level}`;
+        const best = state.bestByLevel[bestKey];
+        el.bestVal.textContent = best ? `最高記録：${best.score}/${best.total}` : "最高記録：--";
+
+        renderStoryGuide();
+      }
+
+      function buildDeck() {
+        let pool;
+        if (state.level === "wrong") {
+          const wrongSet = new Set(state.wrongIds);
+          pool = QUESTIONS.filter((q) => wrongSet.has(q.id));
+        } else {
+          pool = QUESTIONS.filter((q) => q.level === Number(state.level));
+        }
+        const shuffled = shuffle(pool);
+        state.deck = shuffled.slice(0, getLimitNumber(shuffled.length));
+        state.index = 0;
+        state.score = 0;
+        state.streak = 0;
+        state.answered = false;
+      }
+
+      function renderQuestion() {
+        syncControls();
+        el.scoreVal.textContent = String(state.score);
+        el.streakVal.textContent = String(state.streak);
+
+        if (state.level === "wrong" && state.deck.length === 0) {
+          el.questionArea.classList.add("hidden");
+          el.summaryArea.classList.add("hidden");
+          el.emptyWrongArea.classList.remove("hidden");
+          return;
+        }
+
+        if (state.index >= state.deck.length) {
+          showSummary();
+          return;
+        }
+
+        el.emptyWrongArea.classList.add("hidden");
+        el.summaryArea.classList.add("hidden");
+        el.questionArea.classList.remove("hidden");
+
+        const q = state.deck[state.index];
+        state.answered = false;
+
+        const total = state.deck.length;
+        const pct = Math.round((state.index / Math.max(1, total)) * 100);
+        el.progressFill.style.width = `${pct}%`;
+        el.progressLabel.textContent = `${state.index + 1} / ${total}`;
+
+        el.topicBadge.textContent = q.topic;
+        el.ruleBadge.textContent = q.ruleTag;
+        el.qPrompt.innerHTML = formatMathHtml(q.question);
+        renderQuestionDiagram(q.diagram || null);
+
+        el.hintBox.innerHTML = formatMathHtml(q.hint);
+        el.hintBox.classList.add("hidden");
+        el.hintToggleBtn.textContent = "💡 ヒントを見る";
+
+        el.feedbackPanel.classList.add("hidden");
+        el.feedbackPanel.classList.remove("ok", "ng");
+        el.nextBtn.classList.add("hidden");
+
+        const displayChoices = shuffle(q.choices);
+        el.choicesList.innerHTML = "";
+        displayChoices.forEach((choiceText, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "choice-btn";
+          btn.dataset.choice = choiceText;
+          btn.innerHTML = `<span class="choice-num">${idx + 1}</span><span>${formatMathHtml(choiceText)}</span>`;
+          btn.addEventListener("click", () => handleAnswer(choiceText, btn));
+          el.choicesList.appendChild(btn);
+        });
+      }
+
+      function handleAnswer(selectedText, clickedBtn) {
+        if (state.answered) return;
+        state.answered = true;
+
+        const q = state.deck[state.index];
+        const isCorrect = selectedText === q.answer;
+
+        if (isCorrect) {
+          state.score += 1;
+          state.streak += 1;
+          state.wrongIds = state.wrongIds.filter((id) => id !== q.id);
+        } else {
+          state.streak = 0;
+          if (!state.wrongIds.includes(q.id)) state.wrongIds.push(q.id);
+        }
+        saveState();
+
+        el.scoreVal.textContent = String(state.score);
+        el.streakVal.textContent = String(state.streak);
+        el.wrongTabSub.textContent = `${state.wrongIds.length}問ストック中`;
+
+        el.choicesList.querySelectorAll(".choice-btn").forEach((btn) => {
+          btn.disabled = true;
+          const val = btn.dataset.choice;
+          if (val === q.answer) btn.classList.add("is-correct");
+          else if (btn === clickedBtn && !isCorrect) btn.classList.add("is-wrong");
+        });
+
+        el.feedbackPanel.classList.remove("hidden", "ok", "ng");
+        el.feedbackPanel.classList.add(isCorrect ? "ok" : "ng");
+        el.feedbackHead.innerHTML = isCorrect
+          ? `⭕ 正解！（${formatMathHtml(q.answer)}）`
+          : `❌ 正解は「${formatMathHtml(q.answer)}」です`;
+        el.feedbackExp.innerHTML = formatMathHtml(q.exp);
+
+        el.nextBtn.textContent = state.index + 1 >= state.deck.length ? "結果を見る →" : "次の問題へ →";
+        el.nextBtn.classList.remove("hidden");
+      }
+
+      function showSummary() {
+        el.questionArea.classList.add("hidden");
+        el.emptyWrongArea.classList.add("hidden");
+        el.summaryArea.classList.remove("hidden");
+
+        const total = state.deck.length;
+        const pct = total ? Math.round((state.score / total) * 100) : 0;
+
+        if (state.level !== "wrong" && total > 0) {
+          const bestKey = `L${state.level}`;
+          const prev = state.bestByLevel[bestKey];
+          if (!prev || state.score / total >= prev.score / prev.total) {
+            state.bestByLevel[bestKey] = { score: state.score, total };
+            saveState();
+          }
+        }
+        syncControls();
+
+        el.summaryTitle.textContent =
+          state.level === "wrong" ? "まちがえ復習セット 完了！" : `Level ${state.level} トレーニング完了！`;
+        el.summaryScore.textContent = `${state.score} / ${total}（${pct}%）`;
+
+        if (pct === 100) {
+          el.summaryMsg.textContent = "パーフェクト！物理の仕組みと計算ルールがしっかり定着しています！";
+        } else if (pct >= 80) {
+          el.summaryMsg.textContent = "素晴らしい正答率です！まちがえた問題を確認したら次のレベルへ進みましょう。";
+        } else {
+          el.summaryMsg.textContent = "ナイスチャレンジ！上のシミュレーターを動かしてイメージをつかんで再挑戦しよう。";
+        }
+
+        el.retryWrongBtn.classList.toggle("hidden", state.wrongIds.length === 0);
+        const hasNext = state.level !== "wrong" && Number(state.level) < 6;
+        el.goNextLevelBtn.classList.toggle("hidden", !hasNext);
+      }
+
+      el.levelTabs.querySelectorAll(".level-tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const lv = btn.dataset.level;
+          state.level = lv === "wrong" ? "wrong" : Number(lv);
+          saveState();
+          buildDeck();
+          renderQuestion();
+        });
+      });
+
+      el.limitSelect.addEventListener("change", () => {
+        state.limitMode = el.limitSelect.value;
+        saveState();
+        buildDeck();
+        renderQuestion();
+      });
+
+      el.customLimitInput.addEventListener("change", () => {
+        const val = Math.max(1, Math.min(180, Number(el.customLimitInput.value) || 10));
+        state.customLimit = val;
+        el.customLimitInput.value = String(val);
+        saveState();
+        buildDeck();
+        renderQuestion();
+      });
+
+      el.restartBtn.addEventListener("click", () => {
+        buildDeck();
+        renderQuestion();
+      });
+
+      el.simModeOhmBtn.addEventListener("click", () => { state.simMode = "ohm"; renderSimulator(); });
+      el.simModeVtBtn.addEventListener("click", () => { state.simMode = "vt"; renderSimulator(); });
+      el.simModeSlopeBtn.addEventListener("click", () => { state.simMode = "slope"; renderSimulator(); });
+
+      el.hintToggleBtn.addEventListener("click", () => {
+        const hidden = el.hintBox.classList.toggle("hidden");
+        el.hintToggleBtn.textContent = hidden ? "💡 ヒントを見る" : "💡 ヒントを隠す";
+      });
+
+      el.nextBtn.addEventListener("click", () => {
+        state.index += 1;
+        renderQuestion();
+      });
+
+      el.retryWrongBtn.addEventListener("click", () => {
+        state.level = "wrong";
+        saveState();
+        buildDeck();
+        renderQuestion();
+      });
+
+      el.retrySameBtn.addEventListener("click", () => {
+        buildDeck();
+        renderQuestion();
+      });
+
+      el.goNextLevelBtn.addEventListener("click", () => {
+        if (state.level !== "wrong" && Number(state.level) < 6) {
+          state.level = Number(state.level) + 1;
+          saveState();
+          buildDeck();
+          renderQuestion();
+        }
+      });
+
+      el.backToL1Btn.addEventListener("click", () => {
+        state.level = 1;
+        saveState();
+        buildDeck();
+        renderQuestion();
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "SELECT")) return;
+        if (!state.answered && ["1", "2", "3"].includes(e.key)) {
+          const idx = Number(e.key) - 1;
+          const btns = el.choicesList.querySelectorAll(".choice-btn");
+          if (btns[idx]) btns[idx].click();
+        } else if (state.answered && e.key === "Enter") {
+          if (!el.nextBtn.classList.contains("hidden")) {
+            el.nextBtn.click();
+          }
+        }
+      });
+
+      loadSavedState();
+      buildDeck();
+      renderQuestion();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1475 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>地学ステップアップ演習（中学基礎〜高校地学基礎・全180問）｜理科トレーニング</title>
+  <style>
+    :root {
+      --bg: #f1f7fc;
+      --surface: #ffffff;
+      --surface-subtle: #f5faff;
+      --border: #cbdff2;
+      --border-strong: #98bfe4;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --sky: #0369a1;
+      --sky-hover: #075985;
+      --sky-soft: #e0f2fe;
+      --sky-border: #7dd3fc;
+      --indigo: #3730a3;
+      --indigo-soft: #eef2ff;
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --amber-border: #fcd34d;
+      --blue: #1d4ed8;
+      --blue-soft: #eff6ff;
+      --blue-border: #93c5fd;
+      --correct: #15803d;
+      --correct-soft: #dcfce7;
+      --wrong: #b91c1c;
+      --wrong-soft: #fee2e2;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 9px;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif;
+      background-color: var(--bg);
+      background-image: radial-gradient(rgba(3, 105, 161, 0.07) 1px, transparent 0);
+      background-size: 24px 24px;
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    .app-shell {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 18px 14px 52px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 3px;
+      line-height: 1.1;
+      font-size: 0.9em;
+    }
+    .frac-top { padding: 0 4px 2px; border-bottom: 1.5px solid currentColor; font-weight: 800; }
+    .frac-bot { padding: 2px 4px 0; font-weight: 800; }
+    sup { font-size: 0.72em; line-height: 0; vertical-align: super; }
+
+    /* ===== ヘッダー ===== */
+    .app-header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+
+    .brand-badge {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--sky), #1e40af);
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 1.35rem;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title { margin: 0; font-size: 1.15rem; font-weight: 800; }
+    .brand-sub { margin: 2px 0 0; font-size: 0.79rem; color: var(--text-muted); }
+
+    .header-links { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--sky);
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: background-color 0.14s, border-color 0.14s;
+    }
+
+    .nav-pill:hover { background: var(--sky-soft); border-color: var(--sky); }
+
+    /* ===== コントロールバー ===== */
+    .control-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .level-tabs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 7px;
+    }
+
+    .level-tab {
+      appearance: none;
+      border: 1.5px solid var(--border);
+      background: var(--surface-subtle);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      font-family: inherit;
+    }
+
+    .level-tab strong { display: block; font-size: 0.8rem; color: var(--text); }
+    .level-tab span { display: block; font-size: 0.7rem; color: var(--text-muted); margin-top: 2px; }
+
+    .level-tab:hover { border-color: var(--sky); background: var(--sky-soft); }
+    .level-tab.active { border-color: var(--sky); background: var(--sky); color: #ffffff; }
+    .level-tab.active strong, .level-tab.active span { color: #ffffff; }
+    .level-tab.hs-tab.active { border-color: var(--indigo); background: var(--indigo); }
+    .level-tab.review-tab.active { border-color: #475569; background: #475569; }
+
+    .control-subrow {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .limit-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .limit-select, .limit-input {
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border-strong);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text);
+      background: #ffffff;
+    }
+
+    .limit-input { width: 72px; text-align: center; }
+
+    .score-chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    .chip {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-size: 0.79rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .chip b { color: var(--sky); }
+
+    /* ===== 解説＋シミュレーターパネル ===== */
+    .story-drawer {
+      background: var(--surface);
+      border: 1.5px solid var(--sky-border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .story-summary {
+      list-style: none;
+      padding: 11px 16px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--sky-hover);
+      background: var(--sky-soft);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      user-select: none;
+    }
+
+    .story-summary::-webkit-details-marker { display: none; }
+
+    .story-body {
+      padding: 14px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .story-catch { font-size: 0.98rem; font-weight: 900; color: var(--sky-hover); }
+    .story-text { margin: 0; font-size: 0.87rem; color: var(--text); line-height: 1.7; }
+
+    .flow-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 12px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    .flow-step {
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: #ffffff;
+      border: 1.5px solid var(--sky-border);
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .flow-arrow { font-weight: 900; color: var(--sky); font-size: 0.9rem; }
+
+    .kw-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 7px;
+    }
+
+    .kw-pill {
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      color: #78350f;
+      font-size: 0.79rem;
+      font-weight: 700;
+      line-height: 1.45;
+    }
+
+    /* ===== ビジュアルシミュレーター ===== */
+    .sim-box {
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      background: #f8fbff;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sim-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .sim-title { font-size: 0.86rem; font-weight: 800; color: var(--text); }
+    .sim-mode-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .sim-btn {
+      appearance: none;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .sim-btn.active {
+      background: var(--sky);
+      border-color: var(--sky);
+      color: #ffffff;
+    }
+
+    .sim-grid {
+      display: grid;
+      grid-template-columns: 318px 1fr;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .sim-svg-wrap {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 6px;
+      display: grid;
+      place-items: center;
+    }
+
+    .sim-controls { display: flex; flex-direction: column; gap: 9px; }
+
+    .sim-slider-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.81rem;
+      font-weight: 800;
+    }
+
+    .sim-slider-row label { min-width: 144px; }
+    .sim-slider-row input[type="range"] { flex: 1; min-width: 110px; accent-color: var(--sky); }
+
+    .sim-readout {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 7px;
+    }
+
+    .ro-card {
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      font-size: 0.81rem;
+      font-weight: 700;
+      line-height: 1.55;
+    }
+    .ro-card strong { display: block; font-size: 0.73rem; margin-bottom: 2px; color: var(--sky); }
+    .ro-card.ro-blue strong { color: var(--blue); }
+    .ro-card.ro-amber strong { color: var(--amber); }
+
+    /* ===== メイン問題カード ===== */
+    .quiz-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      padding: 20px 22px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .progress-row { display: flex; align-items: center; gap: 10px; }
+    .progress-track { flex: 1; height: 8px; border-radius: 999px; background: #d6e7f5; overflow: hidden; }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--sky), var(--indigo));
+      transition: width 0.25s ease;
+    }
+    .progress-label { font-size: 0.8rem; font-weight: 800; color: var(--text-muted); min-width: 68px; text-align: right; }
+
+    .q-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .badge-group { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .topic-badge {
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--sky-soft);
+      border: 1px solid var(--sky-border);
+      color: var(--sky-hover);
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+
+    .rule-badge {
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--indigo-soft);
+      border: 1px solid #c7d2fe;
+      color: var(--indigo);
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+
+    .q-layout { display: grid; grid-template-columns: 1fr; gap: 14px; align-items: start; }
+    .q-layout.has-diagram { grid-template-columns: 1fr 312px; }
+
+    .q-prompt {
+      font-size: 1.07rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.7;
+      white-space: pre-line;
+      padding: 13px 15px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    .diagram-box {
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .diagram-cap { font-size: 0.72rem; font-weight: 700; color: var(--text-muted); margin-top: 2px; }
+
+    .hint-area { display: flex; flex-direction: column; gap: 6px; }
+    .hint-toggle {
+      align-self: flex-start;
+      appearance: none;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--amber-border);
+      background: var(--amber-soft);
+      color: var(--amber);
+      font-family: inherit;
+      font-size: 0.79rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .hint-box {
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #78350f;
+      font-size: 0.85rem;
+      font-weight: 600;
+      line-height: 1.6;
+    }
+
+    .choices-list { display: flex; flex-direction: column; gap: 9px; }
+
+    .choice-btn {
+      appearance: none;
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.97rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: transform 0.08s ease, border-color 0.14s, background-color 0.14s;
+    }
+
+    .choice-btn:hover:not(:disabled) {
+      border-color: var(--sky);
+      background: var(--sky-soft);
+      transform: translateY(-1px);
+    }
+
+    .choice-btn:disabled { cursor: default; }
+
+    .choice-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-strong);
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .choice-btn.is-correct { border-color: var(--correct); background: var(--correct-soft); color: #14532d; }
+    .choice-btn.is-correct .choice-num { background: var(--correct); border-color: var(--correct); color: #ffffff; }
+    .choice-btn.is-wrong { border-color: var(--wrong); background: var(--wrong-soft); color: #7f1d1d; }
+    .choice-btn.is-wrong .choice-num { background: var(--wrong); border-color: var(--wrong); color: #ffffff; }
+
+    .feedback-panel {
+      border-radius: var(--radius-md);
+      padding: 13px 15px;
+      border: 1.5px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .feedback-panel.ok { background: #f0fdf4; border-color: #86efac; }
+    .feedback-panel.ng { background: #fef2f2; border-color: #fca5a5; }
+    .feedback-head { font-size: 0.96rem; font-weight: 800; }
+    .feedback-panel.ok .feedback-head { color: var(--correct); }
+    .feedback-panel.ng .feedback-head { color: var(--wrong); }
+    .feedback-exp { font-size: 0.89rem; color: #1e293b; white-space: pre-line; line-height: 1.7; }
+
+    .action-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 2px; }
+    .kbd-hint { font-size: 0.75rem; color: var(--text-muted); }
+
+    .btn-primary {
+      appearance: none;
+      padding: 10px 20px;
+      border-radius: var(--radius-md);
+      border: none;
+      background: var(--sky);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-primary:hover { background: var(--sky-hover); }
+
+    .btn-secondary {
+      appearance: none;
+      padding: 8px 14px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-secondary:hover { border-color: var(--sky); color: var(--sky-hover); }
+
+    .summary-card { text-align: center; padding: 26px 20px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    .summary-score { font-size: 2.2rem; font-weight: 900; color: var(--sky); }
+    .summary-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 6px; }
+    .hidden { display: none !important; }
+
+    @media (max-width: 740px) {
+      .sim-grid, .q-layout.has-diagram { grid-template-columns: 1fr; }
+      .quiz-card { padding: 15px 14px 18px; }
+      .q-prompt { font-size: 1rem; }
+      .choice-btn { font-size: 0.91rem; padding: 10px 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ヘッダー -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-badge">🌏</div>
+        <div>
+          <h1 class="brand-title">地学ステップアップ演習（中学基礎 〜 高校・地学基礎初期）</h1>
+          <p class="brand-sub">火山・地震・気象・天体から、地球内部・プレート・大気海洋循環・宇宙の膨張まで図解で学ぶ（全180問）</p>
+        </div>
+      </div>
+      <div class="header-links">
+        <a class="nav-pill" href="./index.html">← 理科メニューへ</a>
+        <a class="nav-pill" href="../index.html">🏠 トップポータルへ</a>
+      </div>
+    </header>
+
+    <!-- コントロールバー -->
+    <section class="control-bar" aria-label="学習レベルと問題数">
+      <div class="level-tabs" id="levelTabs">
+        <button type="button" class="level-tab active" data-level="1">
+          <strong>Level 1：火山・地震・地層</strong>
+          <span>中学基礎①（火成岩・P波S波）・30問</span>
+        </button>
+        <button type="button" class="level-tab" data-level="2">
+          <strong>Level 2：気象・湿度・四季</strong>
+          <span>中学基礎②（飽和水蒸気・前線）・30問</span>
+        </button>
+        <button type="button" class="level-tab" data-level="3">
+          <strong>Level 3：天体・太陽・月</strong>
+          <span>日周・年周運動・満ち欠け・30問</span>
+        </button>
+        <button type="button" class="level-tab hs-tab" data-level="4">
+          <strong>Level 4：地球内部・プレート</strong>
+          <span>高校地学基礎①（海嶺/海溝）・30問</span>
+        </button>
+        <button type="button" class="level-tab hs-tab" data-level="5">
+          <strong>Level 5：岩石・年代・大気海洋</strong>
+          <span>高校地学基礎②（半減期・循環）・30問</span>
+        </button>
+        <button type="button" class="level-tab hs-tab" data-level="6">
+          <strong>Level 6：恒星・銀河・宇宙</strong>
+          <span>高校地学基礎③（HR図・宇宙膨張）・30問</span>
+        </button>
+        <button type="button" class="level-tab review-tab" data-level="wrong" id="wrongTab">
+          <strong>復習：まちがえ問題</strong>
+          <span id="wrongTabSub">0問ストック中</span>
+        </button>
+      </div>
+
+      <div class="control-subrow">
+        <div class="limit-wrap">
+          <label for="limitSelect">問題数：</label>
+          <select id="limitSelect" class="limit-select">
+            <option value="all">全問</option>
+            <option value="5">5問</option>
+            <option value="10">10問</option>
+            <option value="15">15問</option>
+            <option value="20">20問</option>
+            <option value="custom">自分で入力</option>
+          </select>
+          <input id="customLimitInput" class="limit-input hidden" type="number" min="1" max="180" value="10" aria-label="問題数を入力" />
+          <button type="button" class="btn-secondary" id="restartBtn">↻ 引き直す</button>
+        </div>
+
+        <div class="score-chips">
+          <span class="chip">正解数：<b id="scoreVal">0</b></span>
+          <span class="chip">連続正解：<b id="streakVal">0</b></span>
+          <span class="chip" id="bestVal">最高記録：--</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1分でわかる！解説＋3種シミュレーター -->
+    <details class="story-drawer" id="storyDrawer" open>
+      <summary class="story-summary">
+        <span id="storySummaryTitle">📖 1分でわかる！基礎解説＆地学シミュレーター（クリックで開閉）</span>
+        <span>▼</span>
+      </summary>
+      <div class="story-body">
+        <div class="story-catch" id="storyCatch"></div>
+        <p class="story-text" id="storyText"></p>
+        <div class="flow-row" id="storyFlow"></div>
+        <div class="kw-grid" id="storyKeywords"></div>
+
+        <div class="sim-box">
+          <div class="sim-head">
+            <span class="sim-title">🔭 動かして確かめよう！地学ビジュアルシミュレーター</span>
+            <div class="sim-mode-btns">
+              <button type="button" class="sim-btn active" id="simModeQuakeBtn">① 地震 P波・S波到達タイム</button>
+              <button type="button" class="sim-btn" id="simModeHumBtn">② 飽和水蒸気量と湿度・露点</button>
+              <button type="button" class="sim-btn" id="simModeAstroBtn">③ 月の満ち欠け・見える時刻</button>
+            </div>
+          </div>
+
+          <div class="sim-grid">
+            <div class="sim-svg-wrap" id="simSvgWrap"></div>
+            <div class="sim-controls">
+              <div id="simInputsArea"></div>
+              <div class="sim-readout" id="simReadout"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <!-- 問題表示カード -->
+    <main class="quiz-card" id="quizCard">
+      <div id="questionArea">
+        <div class="progress-row">
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+          <div class="progress-label" id="progressLabel">1 / 30</div>
+        </div>
+
+        <div class="q-meta" style="margin-top: 12px;">
+          <div class="badge-group">
+            <span class="topic-badge" id="topicBadge">マグマの粘り気と火山の形</span>
+            <span class="rule-badge" id="ruleBadge">3タイプの火山</span>
+          </div>
+        </div>
+
+        <div class="q-layout" id="qLayout" style="margin-top: 12px;">
+          <div>
+            <div class="q-prompt" id="qPrompt"></div>
+            <div class="hint-area" style="margin-top: 10px;">
+              <button type="button" class="hint-toggle" id="hintToggleBtn">💡 ヒントを見る</button>
+              <div class="hint-box hidden" id="hintBox"></div>
+            </div>
+          </div>
+          <div class="diagram-box hidden" id="diagramBox"></div>
+        </div>
+
+        <div class="choices-list" id="choicesList" style="margin-top: 12px;"></div>
+
+        <div class="feedback-panel hidden" id="feedbackPanel" style="margin-top: 12px;">
+          <div class="feedback-head" id="feedbackHead"></div>
+          <div class="feedback-exp" id="feedbackExp"></div>
+        </div>
+
+        <div class="action-row" style="margin-top: 12px;">
+          <span class="kbd-hint">ショートカット：数字キー 1〜3 で回答 ／ Enter で次へ</span>
+          <button type="button" class="btn-primary hidden" id="nextBtn">次の問題へ →</button>
+        </div>
+      </div>
+
+      <!-- 完了画面 -->
+      <div class="summary-card hidden" id="summaryArea">
+        <div style="font-size: 2.3rem;">🌏</div>
+        <h2 style="margin: 0; font-size: 1.35rem;" id="summaryTitle">セット完了！</h2>
+        <div class="summary-score" id="summaryScore">0 / 0</div>
+        <p style="margin: 0; color: var(--text-muted); font-size: 0.94rem;" id="summaryMsg"></p>
+        <div class="summary-actions">
+          <button type="button" class="btn-secondary" id="retryWrongBtn">まちがえた問題だけ復習</button>
+          <button type="button" class="btn-secondary" id="retrySameBtn">同じレベルをもう一度</button>
+          <button type="button" class="btn-primary" id="goNextLevelBtn">次のレベルへ進む →</button>
+        </div>
+      </div>
+
+      <!-- 復習ゼロ画面 -->
+      <div class="summary-card hidden" id="emptyWrongArea">
+        <div style="font-size: 2.3rem;">✨</div>
+        <h2 style="margin: 0; font-size: 1.25rem;">まちがえストックは 0 問です！</h2>
+        <p style="margin: 0; color: var(--text-muted); font-size: 0.92rem;">
+          間違えた問題が自動的にここに保存されます。今は全問クリア状態です！
+        </p>
+        <button type="button" class="btn-primary" id="backToL1Btn">Level 1 に戻る</button>
+      </div>
+    </main>
+  </div>
+
+  <script src="./earth-science-questions.js?v=20261210a"></script>
+  <script>
+    (() => {
+      "use strict";
+
+      const STORAGE_KEY = "science_earth_state_v1";
+      const GUIDES = window.EARTH_GUIDES || {};
+      const QUESTIONS = Array.isArray(window.EARTH_QUESTIONS) ? window.EARTH_QUESTIONS : [];
+
+      const state = {
+        level: 1,
+        limitMode: "all",
+        customLimit: 10,
+        deck: [],
+        index: 0,
+        score: 0,
+        streak: 0,
+        answered: false,
+        wrongIds: [],
+        bestByLevel: {},
+        simMode: "quake", // "quake" | "humidity" | "astro"
+        quakeDist: 70,
+        quakeVp: 7.0,
+        quakeVs: 3.5,
+        humTemp: 20,
+        humVapor: 9.4,
+        moonDeg: 90
+      };
+
+      const SAT_TABLE = { 5: 6.8, 10: 9.4, 15: 12.8, 20: 17.3, 25: 23.1, 30: 30.4 };
+
+      const el = {
+        levelTabs: document.getElementById("levelTabs"),
+        wrongTabSub: document.getElementById("wrongTabSub"),
+        limitSelect: document.getElementById("limitSelect"),
+        customLimitInput: document.getElementById("customLimitInput"),
+        restartBtn: document.getElementById("restartBtn"),
+        scoreVal: document.getElementById("scoreVal"),
+        streakVal: document.getElementById("streakVal"),
+        bestVal: document.getElementById("bestVal"),
+        storyDrawer: document.getElementById("storyDrawer"),
+        storySummaryTitle: document.getElementById("storySummaryTitle"),
+        storyCatch: document.getElementById("storyCatch"),
+        storyText: document.getElementById("storyText"),
+        storyFlow: document.getElementById("storyFlow"),
+        storyKeywords: document.getElementById("storyKeywords"),
+        simModeQuakeBtn: document.getElementById("simModeQuakeBtn"),
+        simModeHumBtn: document.getElementById("simModeHumBtn"),
+        simModeAstroBtn: document.getElementById("simModeAstroBtn"),
+        simSvgWrap: document.getElementById("simSvgWrap"),
+        simInputsArea: document.getElementById("simInputsArea"),
+        simReadout: document.getElementById("simReadout"),
+        questionArea: document.getElementById("questionArea"),
+        summaryArea: document.getElementById("summaryArea"),
+        emptyWrongArea: document.getElementById("emptyWrongArea"),
+        progressFill: document.getElementById("progressFill"),
+        progressLabel: document.getElementById("progressLabel"),
+        topicBadge: document.getElementById("topicBadge"),
+        ruleBadge: document.getElementById("ruleBadge"),
+        qLayout: document.getElementById("qLayout"),
+        qPrompt: document.getElementById("qPrompt"),
+        diagramBox: document.getElementById("diagramBox"),
+        hintToggleBtn: document.getElementById("hintToggleBtn"),
+        hintBox: document.getElementById("hintBox"),
+        choicesList: document.getElementById("choicesList"),
+        feedbackPanel: document.getElementById("feedbackPanel"),
+        feedbackHead: document.getElementById("feedbackHead"),
+        feedbackExp: document.getElementById("feedbackExp"),
+        nextBtn: document.getElementById("nextBtn"),
+        summaryTitle: document.getElementById("summaryTitle"),
+        summaryScore: document.getElementById("summaryScore"),
+        summaryMsg: document.getElementById("summaryMsg"),
+        retryWrongBtn: document.getElementById("retryWrongBtn"),
+        retrySameBtn: document.getElementById("retrySameBtn"),
+        goNextLevelBtn: document.getElementById("goNextLevelBtn"),
+        backToL1Btn: document.getElementById("backToL1Btn")
+      };
+
+      function loadSavedState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") {
+            if (parsed.level === "wrong" || (Number(parsed.level) >= 1 && Number(parsed.level) <= 6)) {
+              state.level = parsed.level === "wrong" ? "wrong" : Number(parsed.level);
+            }
+            if (["all", "5", "10", "15", "20", "custom"].includes(parsed.limitMode)) state.limitMode = parsed.limitMode;
+            if (Number(parsed.customLimit) >= 1) state.customLimit = Math.min(180, Number(parsed.customLimit));
+            if (Array.isArray(parsed.wrongIds)) state.wrongIds = parsed.wrongIds.filter((id) => typeof id === "string");
+            if (parsed.bestByLevel && typeof parsed.bestByLevel === "object") state.bestByLevel = parsed.bestByLevel;
+          }
+        } catch (_) {}
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            level: state.level,
+            limitMode: state.limitMode,
+            customLimit: state.customLimit,
+            wrongIds: state.wrongIds,
+            bestByLevel: state.bestByLevel
+          }));
+        } catch (_) {}
+      }
+
+      function shuffle(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function formatMathHtml(rawText) {
+        let safe = escapeHtml(rawText);
+        safe = safe.replace(/\^2/g, "<sup>2</sup>").replace(/\^3/g, "<sup>3</sup>");
+        safe = safe.replace(/\[\[([^\|\]]+)\|([^\]]+)\]\]/g, (_, top, bot) => {
+          return `<span class="frac"><span class="frac-top">${top}</span><span class="frac-bot">${bot}</span></span>`;
+        });
+        return safe;
+      }
+
+      function getLimitNumber(totalAvailable) {
+        if (state.limitMode === "all") return totalAvailable;
+        if (state.limitMode === "custom") return Math.max(1, Math.min(totalAvailable, state.customLimit));
+        return Math.max(1, Math.min(totalAvailable, Number(state.limitMode) || totalAvailable));
+      }
+
+      // ===== SVG 図形描画群 =====
+      function buildQuakeGraphSvg(dist, vp, vs) {
+        const tp = dist / vp;
+        const ts = dist / vs;
+        const ps = ts - tp;
+        const maxD = 220;
+        const maxT = 70;
+        const ox = 46; const oy = 148; const gx = 232; const gy = 118;
+        const xDist = ox + (dist / maxD) * gx;
+        const yP = oy - (Math.min(maxT, tp) / maxT) * gy;
+        const yS = oy - (Math.min(maxT, ts) / maxT) * gy;
+        const xMaxP = ox + gx;
+        const yMaxP = oy - ((maxD / vp) / maxT) * gy;
+        const xMaxS = ox + Math.min(1, (maxT * vs) / maxD) * gx;
+        const yMaxS = oy - Math.min(1, (maxD / vs) / maxT) * gy;
+
+        return `
+          <svg viewBox="0 0 308 184" style="width:100%;max-width:308px;height:auto;" aria-label="地震走時グラフ">
+            <line x1="${ox}" y1="20" x2="${ox}" y2="${oy + 6}" stroke="#475569" stroke-width="2" />
+            <line x1="${ox - 6}" y1="${oy}" x2="${ox + gx + 12}" y2="${oy}" stroke="#475569" stroke-width="2" />
+            <!-- P波線とS波線 -->
+            <line x1="${ox}" y1="${oy}" x2="${xMaxP.toFixed(1)}" y2="${yMaxP.toFixed(1)}" stroke="#0284c7" stroke-width="2.6" />
+            <line x1="${ox}" y1="${oy}" x2="${xMaxS.toFixed(1)}" y2="${yMaxS.toFixed(1)}" stroke="#dc2626" stroke-width="2.6" />
+            <!-- 初期微動継続時間バー -->
+            <line x1="${xDist.toFixed(1)}" y1="${yP.toFixed(1)}" x2="${xDist.toFixed(1)}" y2="${yS.toFixed(1)}" stroke="#b45309" stroke-width="4" />
+            <circle cx="${xDist.toFixed(1)}" cy="${yP.toFixed(1)}" r="4" fill="#0284c7" />
+            <circle cx="${xDist.toFixed(1)}" cy="${yS.toFixed(1)}" r="4" fill="#dc2626" />
+            <text x="${ox - 6}" y="22" font-size="10.5" font-weight="800" fill="#475569" text-anchor="end">時間[s]</text>
+            <text x="${ox + gx + 4}" y="${oy + 18}" font-size="10.5" font-weight="800" fill="#475569" text-anchor="end">震源距離[km]</text>
+            <text x="${xDist.toFixed(1)}" y="${oy + 16}" font-size="10.5" font-weight="800" fill="#0369a1" text-anchor="middle">${dist}km</text>
+            <text x="${(xDist + 6).toFixed(1)}" y="${((yP + yS) / 2 + 4).toFixed(1)}" font-size="10.5" font-weight="800" fill="#b45309">差 ${ps.toFixed(1)}s</text>
+            <text x="64" y="34" font-size="10.5" font-weight="800" fill="#dc2626">S波</text>
+            <text x="234" y="${Math.max(36, yMaxP - 6).toFixed(1)}" font-size="10.5" font-weight="800" fill="#0284c7">P波</text>
+          </svg>
+        `;
+      }
+
+      function buildHumiditySvg(temp, vapor, sat) {
+        const ox = 46; const oy = 148; const gx = 230; const gy = 114;
+        const pts = [5, 10, 15, 20, 25, 30].map((t) => {
+          const x = ox + (t / 32) * gx;
+          const y = oy - (SAT_TABLE[t] / 32) * gy;
+          return `${x.toFixed(1)},${y.toFixed(1)}`;
+        }).join(" ");
+        const px = ox + (temp / 32) * gx;
+        const py = oy - (Math.min(32, vapor) / 32) * gy;
+        const pSatY = oy - (sat / 32) * gy;
+        const over = vapor > sat;
+
+        return `
+          <svg viewBox="0 0 308 184" style="width:100%;max-width:308px;height:auto;" aria-label="飽和水蒸気量グラフ">
+            <line x1="${ox}" y1="20" x2="${ox}" y2="${oy + 6}" stroke="#475569" stroke-width="2" />
+            <line x1="${ox - 6}" y1="${oy}" x2="${ox + gx + 12}" y2="${oy}" stroke="#475569" stroke-width="2" />
+            <polyline points="${pts}" fill="none" stroke="#0284c7" stroke-width="3" />
+            <line x1="${px.toFixed(1)}" y1="${oy}" x2="${px.toFixed(1)}" y2="${Math.min(py, pSatY).toFixed(1)}" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="3 2" />
+            ${over ? `<line x1="${px.toFixed(1)}" y1="${pSatY.toFixed(1)}" x2="${px.toFixed(1)}" y2="${py.toFixed(1)}" stroke="#dc2626" stroke-width="4" />` : ""}
+            <circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="5" fill="${over ? "#dc2626" : "#15803d"}" />
+            <text x="${ox - 6}" y="22" font-size="10.5" font-weight="800" fill="#475569" text-anchor="end">g/m³</text>
+            <text x="${px.toFixed(1)}" y="${oy + 17}" font-size="10.5" font-weight="800" fill="#0369a1" text-anchor="middle">${temp}℃</text>
+            <text x="${(px + 8).toFixed(1)}" y="${(py - 4).toFixed(1)}" font-size="10.5" font-weight="800" fill="${over ? "#dc2626" : "#15803d"}">${vapor}g</text>
+            <text x="195" y="42" font-size="10" font-weight="800" fill="#0284c7">飽和水蒸気量曲線</text>
+          </svg>
+        `;
+      }
+
+      function buildMoonSvg(deg) {
+        const rad = (deg * Math.PI) / 180;
+        const cx = 138; const cy = 92; const R = 60;
+        const mx = cx + R * Math.cos(rad);
+        const my = cy - R * Math.sin(rad);
+        // 太陽は右側(+x方向)にあるとする：地球から見た右側の半円が光る角度＝90°(上弦)
+        const norm = ((deg % 360) + 360) % 360;
+        let phaseName = "満月";
+        if (norm < 25 || norm > 335) phaseName = "新月";
+        else if (norm < 75) phaseName = "三日月頃";
+        else if (norm <= 105) phaseName = "上弦の月";
+        else if (norm < 165) phaseName = "十三夜頃";
+        else if (norm <= 195) phaseName = "満月";
+        else if (norm < 255) phaseName = "更待月頃";
+        else if (norm <= 285) phaseName = "下弦の月";
+        else phaseName = "明けの三日月";
+
+        return `
+          <svg viewBox="0 0 308 184" style="width:100%;max-width:308px;height:auto;" aria-label="月の公転図">
+            <circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="4 3" />
+            <!-- 太陽光(右から) -->
+            <text x="274" y="76" font-size="11" font-weight="800" fill="#d97706" text-anchor="middle">☀ 太陽光</text>
+            <line x1="286" y1="88" x2="236" y2="88" stroke="#f59e0b" stroke-width="2.5" />
+            <polygon points="232,88 240,84 240,92" fill="#f59e0b" />
+            <!-- 地球（右半分昼・左半分夜） -->
+            <circle cx="${cx}" cy="${cy}" r="16" fill="#1e293b" />
+            <path d="M ${cx} ${cy - 16} A 16 16 0 0 1 ${cx} ${cy + 16} Z" fill="#38bdf8" />
+            <text x="${cx}" y="${cy + 30}" font-size="10" font-weight="800" fill="#334155" text-anchor="middle">地球(上から)</text>
+            <!-- 月（右半分が太陽で光る） -->
+            <circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="12" fill="#334155" stroke="#64748b" stroke-width="1.5" />
+            <path d="M ${mx.toFixed(1)} ${(my - 12).toFixed(1)} A 12 12 0 0 1 ${mx.toFixed(1)} ${(my + 12).toFixed(1)} Z" fill="#fde047" />
+            <text x="${cx}" y="20" font-size="11.5" font-weight="800" fill="#0369a1" text-anchor="middle">位置 ${norm}°：${phaseName}</text>
+          </svg>
+        `;
+      }
+
+      function renderQuestionDiagram(d) {
+        if (!d) {
+          el.diagramBox.classList.add("hidden");
+          el.qLayout.classList.remove("has-diagram");
+          el.diagramBox.innerHTML = "";
+          return;
+        }
+        el.diagramBox.classList.remove("hidden");
+        el.qLayout.classList.add("has-diagram");
+        let svg = "";
+        if (d.type === "quakeWave") {
+          svg = `
+            <svg viewBox="0 0 308 156" style="width:100%;max-width:308px;height:auto;" aria-label="地震波の図">
+              <line x1="20" y1="84" x2="288" y2="84" stroke="#94a3b8" stroke-width="1.5" />
+              <polyline points="20,84 48,84 54,74 60,94 66,76 72,92 78,76 84,92 140,84 148,42 156,126 164,46 172,122 180,58 190,108 210,84 280,84" fill="none" stroke="#0369a1" stroke-width="2.2" />
+              <line x1="48" y1="36" x2="140" y2="36" stroke="#b45309" stroke-width="2.4" />
+              <text x="94" y="28" font-size="11" font-weight="800" fill="#b45309" text-anchor="middle">初期微動継続時間(${d.psSec}秒)</text>
+              <text x="54" y="114" font-size="10.5" font-weight="800" fill="#0284c7">P波到着</text>
+              <text x="156" y="144" font-size="10.5" font-weight="800" fill="#dc2626">S波到着</text>
+            </svg>
+          `;
+        } else if (d.type === "humidityCurve") {
+          svg = buildHumiditySvg(d.temp, d.vapor, d.sat);
+        } else if (d.type === "moonPhase") {
+          svg = buildMoonSvg(d.angleDeg);
+        } else if (d.type === "volcano") {
+          svg = `
+            <svg viewBox="0 0 308 156" style="width:100%;max-width:308px;height:auto;" aria-label="ドーム状火山">
+              <line x1="24" y1="130" x2="284" y2="130" stroke="#475569" stroke-width="2.5" />
+              <path d="M 88 130 Q 112 46 154 46 Q 196 46 220 130 Z" fill="#e2e8f0" stroke="#475569" stroke-width="2.5" />
+              <line x1="154" y1="130" x2="154" y2="46" stroke="#dc2626" stroke-width="4" />
+              <text x="154" y="28" font-size="11.5" font-weight="800" fill="#dc2626" text-anchor="middle">粘り気 大：ドーム状・激しい噴火</text>
+            </svg>
+          `;
+        } else if (d.type === "front") {
+          svg = `
+            <svg viewBox="0 0 308 164" style="width:100%;max-width:308px;height:auto;" aria-label="寒冷前線図">
+              <line x1="20" y1="138" x2="288" y2="138" stroke="#475569" stroke-width="2.5" />
+              <path d="M 36 138 L 178 138 Q 140 80 36 86 Z" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2" />
+              <ellipse cx="164" cy="64" rx="34" ry="38" fill="#cbd5e1" stroke="#475569" stroke-width="2" />
+              <text x="94" y="122" font-size="11.5" font-weight="800" fill="#1d4ed8" text-anchor="middle">寒気 →</text>
+              <text x="234" y="102" font-size="11.5" font-weight="800" fill="#dc2626" text-anchor="middle">暖気(上昇)</text>
+              <text x="164" y="18" font-size="11" font-weight="800" fill="#334155" text-anchor="middle">積乱雲と狭い範囲の強い雨</text>
+            </svg>
+          `;
+        } else if (d.type === "earthLayer") {
+          svg = `
+            <svg viewBox="0 0 308 168" style="width:100%;max-width:308px;height:auto;" aria-label="地球内部構造">
+              <path d="M 154 148 L 62 34 A 140 140 0 0 1 246 34 Z" fill="#fed7aa" stroke="#334155" stroke-width="2.2" />
+              <path d="M 154 148 L 106 88 A 76 76 0 0 1 202 88 Z" fill="#fca5a5" stroke="#dc2626" stroke-width="1.8" />
+              <path d="M 154 148 L 134 122 A 34 34 0 0 1 174 122 Z" fill="#fde047" stroke="#b45309" stroke-width="1.8" />
+              <text x="154" y="26" font-size="10.5" font-weight="800" fill="#334155" text-anchor="middle">地殻(ごく薄い)</text>
+              <text x="154" y="62" font-size="11" font-weight="800" fill="#c2410c" text-anchor="middle">マントル(固体)</text>
+              <text x="154" y="104" font-size="11" font-weight="800" fill="#b91c1c" text-anchor="middle">外核(液体!)</text>
+              <text x="154" y="138" font-size="10.5" font-weight="800" fill="#78350f" text-anchor="middle">内核(固体)</text>
+            </svg>
+          `;
+        } else if (d.type === "plateBoundary") {
+          svg = d.mode === "diverge"
+            ? `<svg viewBox="0 0 308 156" style="width:100%;max-width:308px;height:auto;"><rect x="34" y="64" width="110" height="36" fill="#cbd5e1" stroke="#334155" stroke-width="2"/><rect x="164" y="64" width="110" height="36" fill="#cbd5e1" stroke="#334155" stroke-width="2"/><path d="M 154 134 L 154 70" stroke="#dc2626" stroke-width="5"/><text x="86" y="54" font-size="11" font-weight="800" fill="#0369a1" text-anchor="middle">← 広がる</text><text x="222" y="54" font-size="11" font-weight="800" fill="#0369a1" text-anchor="middle">広がる →</text><text x="154" y="26" font-size="11.5" font-weight="800" fill="#dc2626" text-anchor="middle">海嶺（新しいプレート誕生）</text></svg>`
+            : `<svg viewBox="0 0 308 156" style="width:100%;max-width:308px;height:auto;"><polygon points="34,64 164,64 250,136 206,136 146,88 34,88" fill="#94a3b8" stroke="#334155" stroke-width="2"/><polygon points="154,54 274,54 274,88 184,88" fill="#e2e8f0" stroke="#334155" stroke-width="2"/><text x="154" y="28" font-size="11.5" font-weight="800" fill="#0369a1" text-anchor="middle">海溝（海洋プレートの沈み込み）</text></svg>`;
+        } else if (d.type === "atmoLayer") {
+          svg = `
+            <svg viewBox="0 0 308 168" style="width:100%;max-width:308px;height:auto;" aria-label="大気圏の4層">
+              <line x1="46" y1="20" x2="46" y2="144" stroke="#475569" stroke-width="2" />
+              <line x1="46" y1="144" x2="274" y2="144" stroke="#475569" stroke-width="2" />
+              <polyline points="200,144 126,110 190,78 100,48 250,22" fill="none" stroke="#dc2626" stroke-width="3" />
+              <text x="86" y="130" font-size="10.5" font-weight="800" fill="#0369a1">対流圏</text>
+              <text x="86" y="96" font-size="10.5" font-weight="800" fill="#b45309">成層圏(オゾン層)</text>
+              <text x="86" y="66" font-size="10.5" font-weight="800" fill="#475569">中間圏</text>
+              <text x="86" y="34" font-size="10.5" font-weight="800" fill="#dc2626">熱圏</text>
+            </svg>
+          `;
+        } else if (d.type === "hrDiagram") {
+          svg = `
+            <svg viewBox="0 0 308 168" style="width:100%;max-width:308px;height:auto;" aria-label="HR図">
+              <rect x="44" y="22" width="234" height="118" fill="#f8fafc" stroke="#64748b" stroke-width="2" />
+              <line x1="74" y1="38" x2="248" y2="124" stroke="#2563eb" stroke-width="8" stroke-linecap="round" opacity="0.55" />
+              <ellipse cx="232" cy="54" rx="34" ry="18" fill="#fca5a5" opacity="0.7" />
+              <ellipse cx="96" cy="116" rx="22" ry="12" fill="#e2e8f0" stroke="#64748b" stroke-width="1.5" />
+              <text x="158" y="84" font-size="11" font-weight="800" fill="#1d4ed8">主系列星(太陽もここ)</text>
+              <text x="232" y="58" font-size="10.5" font-weight="800" fill="#b91c1c" text-anchor="middle">赤色巨星</text>
+              <text x="96" y="120" font-size="10" font-weight="800" fill="#334155" text-anchor="middle">白色矮星</text>
+              <text x="160" y="156" font-size="10.5" font-weight="800" fill="#475569" text-anchor="middle">← 高温(青白) ／ 表面温度 ／ 低温(赤) →</text>
+            </svg>
+          `;
+        }
+        el.diagramBox.innerHTML = svg + '<span class="diagram-cap">※図はイメージです</span>';
+      }
+
+      // ===== 3モード地学シミュレーター =====
+      function renderSimulator() {
+        el.simModeQuakeBtn.classList.toggle("active", state.simMode === "quake");
+        el.simModeHumBtn.classList.toggle("active", state.simMode === "humidity");
+        el.simModeAstroBtn.classList.toggle("active", state.simMode === "astro");
+
+        if (state.simMode === "quake") {
+          const tp = state.quakeDist / state.quakeVp;
+          const ts = state.quakeDist / state.quakeVs;
+          const ps = ts - tp;
+          el.simSvgWrap.innerHTML = buildQuakeGraphSvg(state.quakeDist, state.quakeVp, state.quakeVs);
+          el.simInputsArea.innerHTML = `
+            <div class="sim-slider-row">
+              <label>震源距離 d＝${state.quakeDist} km</label>
+              <input type="range" id="simQDist" min="35" max="210" step="35" value="${state.quakeDist}" />
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+              ${[35, 70, 105, 140, 210].map((d) => `<button type="button" class="sim-btn ${state.quakeDist === d ? "active" : ""}" data-qd="${d}">${d} km</button>`).join("")}
+            </div>
+          `;
+          el.simReadout.innerHTML = `
+            <div class="ro-card"><strong>P波到着時間（7km/s）</strong>${formatMathHtml(`[[${state.quakeDist}|7]] ＝ ${tp.toFixed(1)} 秒`)}</div>
+            <div class="ro-card ro-blue"><strong>S波到着時間（3.5km/s）</strong>${formatMathHtml(`[[${state.quakeDist}|3.5]] ＝ ${ts.toFixed(1)} 秒`)}</div>
+            <div class="ro-card ro-amber"><strong>初期微動継続時間（差）</strong>${ts.toFixed(1)} − ${tp.toFixed(1)} ＝ ${ps.toFixed(1)} 秒</div>
+          `;
+          el.simInputsArea.querySelectorAll("[data-qd]").forEach((b) => {
+            b.addEventListener("click", () => { state.quakeDist = Number(b.dataset.qd); renderSimulator(); });
+          });
+          document.getElementById("simQDist").addEventListener("input", (e) => {
+            state.quakeDist = Number(e.target.value);
+            renderSimulator();
+          });
+
+        } else if (state.simMode === "humidity") {
+          const sat = SAT_TABLE[state.humTemp];
+          const humPct = Math.min(100, (state.humVapor / sat) * 100);
+          const dewDrop = Math.max(0, state.humVapor - sat);
+
+          el.simSvgWrap.innerHTML = buildHumiditySvg(state.humTemp, state.humVapor, sat);
+          el.simInputsArea.innerHTML = `
+            <div class="sim-slider-row">
+              <label>気温＝${state.humTemp} ℃（飽和 ${sat}g）</label>
+              <input type="range" id="simHTemp" min="5" max="30" step="5" value="${state.humTemp}" />
+            </div>
+            <div class="sim-slider-row">
+              <label>水蒸気量＝${state.humVapor} g/m<sup>3</sup></label>
+              <input type="range" id="simHVap" min="3.4" max="24.0" step="0.5" value="${state.humVapor}" />
+            </div>
+          `;
+          el.simReadout.innerHTML = `
+            <div class="ro-card"><strong>飽和水蒸気量</strong>${sat} g/m<sup>3</sup></div>
+            <div class="ro-card ro-blue"><strong>湿度 ＝ [[水蒸気|飽和]]×100</strong>${formatMathHtml(`[[${state.humVapor}|${sat}]]×100 ≒ ${humPct.toFixed(0)} %`)}</div>
+            <div class="ro-card ro-amber"><strong>出てくる水滴</strong>${dewDrop > 0 ? `${dewDrop.toFixed(1)} g/m<sup>3</sup> 結露!` : "0 g（まだ溶ける）"}</div>
+          `;
+          document.getElementById("simHTemp").addEventListener("input", (e) => { state.humTemp = Number(e.target.value); renderSimulator(); });
+          document.getElementById("simHVap").addEventListener("input", (e) => { state.humVapor = Number(e.target.value); renderSimulator(); });
+
+        } else {
+          el.simSvgWrap.innerHTML = buildMoonSvg(state.moonDeg);
+          const presets = [
+            { deg: 0, label: "新月(0°)" },
+            { deg: 90, label: "上弦(90°)" },
+            { deg: 180, label: "満月(180°)" },
+            { deg: 270, label: "下弦(270°)" }
+          ];
+          const timeInfo = {
+            0: { rise: "朝6時ごろ", south: "昼12時ごろ", side: "太陽方向で暗い(見えず)" },
+            90: { rise: "昼12時ごろ", south: "夕方18時ごろ", side: "右側が光る半月" },
+            180: { rise: "夕方18時ごろ", south: "真夜中0時ごろ", side: "全面が光る満月" },
+            270: { rise: "真夜中0時ごろ", south: "明け方6時ごろ", side: "左側が光る半月" }
+          };
+          const nearest = [0, 90, 180, 270].reduce((a, b) => Math.abs(b - state.moonDeg) < Math.abs(a - state.moonDeg) ? b : a);
+          const inf = timeInfo[nearest];
+
+          el.simInputsArea.innerHTML = `
+            <div class="sim-slider-row">
+              <label>月の位置＝${state.moonDeg}°</label>
+              <input type="range" id="simMDeg" min="0" max="345" step="15" value="${state.moonDeg}" />
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:5px;">
+              ${presets.map((p) => `<button type="button" class="sim-btn ${state.moonDeg === p.deg ? "active" : ""}" data-md="${p.deg}">${p.label}</button>`).join("")}
+            </div>
+          `;
+          el.simReadout.innerHTML = `
+            <div class="ro-card"><strong>東から昇る時刻(目安)</strong>${inf.rise}</div>
+            <div class="ro-card ro-blue"><strong>南中する時刻(目安)</strong>${inf.south}</div>
+            <div class="ro-card ro-amber"><strong>地球からの見え方</strong>${inf.side}</div>
+          `;
+          el.simInputsArea.querySelectorAll("[data-md]").forEach((b) => {
+            b.addEventListener("click", () => { state.moonDeg = Number(b.dataset.md); renderSimulator(); });
+          });
+          document.getElementById("simMDeg").addEventListener("input", (e) => { state.moonDeg = Number(e.target.value); renderSimulator(); });
+        }
+      }
+
+      function renderStoryGuide() {
+        const lv = Number(state.level);
+        const g = GUIDES[lv];
+        if (!g) {
+          el.storyDrawer.classList.add("hidden");
+          return;
+        }
+        el.storyDrawer.classList.remove("hidden");
+        el.storySummaryTitle.textContent = `📖 1分でわかる！【${g.badge}】基礎解説＆シミュレーター（クリックで開閉）`;
+        el.storyCatch.textContent = g.catchcopy;
+        el.storyText.innerHTML = formatMathHtml(g.story);
+
+        el.storyFlow.innerHTML = "";
+        (g.flow || []).forEach((step, idx) => {
+          if (idx > 0) {
+            const arr = document.createElement("span");
+            arr.className = "flow-arrow";
+            arr.textContent = "→";
+            el.storyFlow.appendChild(arr);
+          }
+          const span = document.createElement("span");
+          span.className = "flow-step";
+          span.innerHTML = formatMathHtml(step);
+          el.storyFlow.appendChild(span);
+        });
+
+        el.storyKeywords.innerHTML = "";
+        (g.keywords || []).forEach((kw) => {
+          const div = document.createElement("div");
+          div.className = "kw-pill";
+          div.innerHTML = formatMathHtml(kw);
+          el.storyKeywords.appendChild(div);
+        });
+
+        if (["quake", "humidity", "astro"].includes(g.simMode)) {
+          state.simMode = g.simMode;
+        }
+        renderSimulator();
+      }
+
+      function syncControls() {
+        el.levelTabs.querySelectorAll(".level-tab").forEach((btn) => {
+          btn.classList.toggle("active", String(state.level) === String(btn.dataset.level));
+        });
+        el.wrongTabSub.textContent = `${state.wrongIds.length}問ストック中`;
+
+        el.limitSelect.value = state.limitMode;
+        el.customLimitInput.value = String(state.customLimit);
+        el.customLimitInput.classList.toggle("hidden", state.limitMode !== "custom");
+
+        const bestKey = state.level === "wrong" ? "L_wrong" : `L${state.level}`;
+        const best = state.bestByLevel[bestKey];
+        el.bestVal.textContent = best ? `最高記録：${best.score}/${best.total}` : "最高記録：--";
+
+        renderStoryGuide();
+      }
+
+      function buildDeck() {
+        let pool;
+        if (state.level === "wrong") {
+          const wrongSet = new Set(state.wrongIds);
+          pool = QUESTIONS.filter((q) => wrongSet.has(q.id));
+        } else {
+          pool = QUESTIONS.filter((q) => q.level === Number(state.level));
+        }
+        const shuffled = shuffle(pool);
+        state.deck = shuffled.slice(0, getLimitNumber(shuffled.length));
+        state.index = 0;
+        state.score = 0;
+        state.streak = 0;
+        state.answered = false;
+      }
+
+      function renderQuestion() {
+        syncControls();
+        el.scoreVal.textContent = String(state.score);
+        el.streakVal.textContent = String(state.streak);
+
+        if (state.level === "wrong" && state.deck.length === 0) {
+          el.questionArea.classList.add("hidden");
+          el.summaryArea.classList.add("hidden");
+          el.emptyWrongArea.classList.remove("hidden");
+          return;
+        }
+
+        if (state.index >= state.deck.length) {
+          showSummary();
+          return;
+        }
+
+        el.emptyWrongArea.classList.add("hidden");
+        el.summaryArea.classList.add("hidden");
+        el.questionArea.classList.remove("hidden");
+
+        const q = state.deck[state.index];
+        state.answered = false;
+
+        const total = state.deck.length;
+        const pct = Math.round((state.index / Math.max(1, total)) * 100);
+        el.progressFill.style.width = `${pct}%`;
+        el.progressLabel.textContent = `${state.index + 1} / ${total}`;
+
+        el.topicBadge.textContent = q.topic;
+        el.ruleBadge.textContent = q.ruleTag;
+        el.qPrompt.innerHTML = formatMathHtml(q.question);
+        renderQuestionDiagram(q.diagram || null);
+
+        el.hintBox.innerHTML = formatMathHtml(q.hint);
+        el.hintBox.classList.add("hidden");
+        el.hintToggleBtn.textContent = "💡 ヒントを見る";
+
+        el.feedbackPanel.classList.add("hidden");
+        el.feedbackPanel.classList.remove("ok", "ng");
+        el.nextBtn.classList.add("hidden");
+
+        const displayChoices = shuffle(q.choices);
+        el.choicesList.innerHTML = "";
+        displayChoices.forEach((choiceText, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "choice-btn";
+          btn.dataset.choice = choiceText;
+          btn.innerHTML = `<span class="choice-num">${idx + 1}</span><span>${formatMathHtml(choiceText)}</span>`;
+          btn.addEventListener("click", () => handleAnswer(choiceText, btn));
+          el.choicesList.appendChild(btn);
+        });
+      }
+
+      function handleAnswer(selectedText, clickedBtn) {
+        if (state.answered) return;
+        state.answered = true;
+
+        const q = state.deck[state.index];
+        const isCorrect = selectedText === q.answer;
+
+        if (isCorrect) {
+          state.score += 1;
+          state.streak += 1;
+          state.wrongIds = state.wrongIds.filter((id) => id !== q.id);
+        } else {
+          state.streak = 0;
+          if (!state.wrongIds.includes(q.id)) state.wrongIds.push(q.id);
+        }
+        saveState();
+
+        el.scoreVal.textContent = String(state.score);
+        el.streakVal.textContent = String(state.streak);
+        el.wrongTabSub.textContent = `${state.wrongIds.length}問ストック中`;
+
+        el.choicesList.querySelectorAll(".choice-btn").forEach((btn) => {
+          btn.disabled = true;
+          const val = btn.dataset.choice;
+          if (val === q.answer) btn.classList.add("is-correct");
+          else if (btn === clickedBtn && !isCorrect) btn.classList.add("is-wrong");
+        });
+
+        el.feedbackPanel.classList.remove("hidden", "ok", "ng");
+        el.feedbackPanel.classList.add(isCorrect ? "ok" : "ng");
+        el.feedbackHead.innerHTML = isCorrect
+          ? `⭕ 正解！（${formatMathHtml(q.answer)}）`
+          : `❌ 正解は「${formatMathHtml(q.answer)}」です`;
+        el.feedbackExp.innerHTML = formatMathHtml(q.exp);
+
+        el.nextBtn.textContent = state.index + 1 >= state.deck.length ? "結果を見る →" : "次の問題へ →";
+        el.nextBtn.classList.remove("hidden");
+      }
+
+      function showSummary() {
+        el.questionArea.classList.add("hidden");
+        el.emptyWrongArea.classList.add("hidden");
+        el.summaryArea.classList.remove("hidden");
+
+        const total = state.deck.length;
+        const pct = total ? Math.round((state.score / total) * 100) : 0;
+
+        if (state.level !== "wrong" && total > 0) {
+          const bestKey = `L${state.level}`;
+          const prev = state.bestByLevel[bestKey];
+          if (!prev || state.score / total >= prev.score / prev.total) {
+            state.bestByLevel[bestKey] = { score: state.score, total };
+            saveState();
+          }
+        }
+        syncControls();
+
+        el.summaryTitle.textContent =
+          state.level === "wrong" ? "まちがえ復習セット 完了！" : `Level ${state.level} トレーニング完了！`;
+        el.summaryScore.textContent = `${state.score} / ${total}（${pct}%）`;
+
+        if (pct === 100) {
+          el.summaryMsg.textContent = "パーフェクト！地球と宇宙の仕組み・計算まで完璧に身についています！";
+        } else if (pct >= 80) {
+          el.summaryMsg.textContent = "素晴らしい正答率です！まちがえた問題を確認したら次のレベルへ進みましょう。";
+        } else {
+          el.summaryMsg.textContent = "ナイスチャレンジ！上のシミュレーターでグラフや月の位置を動かして再挑戦しよう。";
+        }
+
+        el.retryWrongBtn.classList.toggle("hidden", state.wrongIds.length === 0);
+        const hasNext = state.level !== "wrong" && Number(state.level) < 6;
+        el.goNextLevelBtn.classList.toggle("hidden", !hasNext);
+      }
+
+      el.levelTabs.querySelectorAll(".level-tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const lv = btn.dataset.level;
+          state.level = lv === "wrong" ? "wrong" : Number(lv);
+          saveState();
+          buildDeck();
+          renderQuestion();
+        });
+      });
+
+      el.limitSelect.addEventListener("change", () => {
+        state.limitMode = el.limitSelect.value;
+        saveState();
+        buildDeck();
+        renderQuestion();
+      });
+
+      el.customLimitInput.addEventListener("change", () => {
+        const val = Math.max(1, Math.min(180, Number(el.customLimitInput.value) || 10));
+        state.customLimit = val;
+        el.customLimitInput.value = String(val);
+        saveState();
+        buildDeck();
+        renderQuestion();
+      });
+
+      el.restartBtn.addEventListener("click", () => {
+        buildDeck();
+        renderQuestion();
+      });
+
+      el.simModeQuakeBtn.addEventListener("click", () => { state.simMode = "quake"; renderSimulator(); });
+      el.simModeHumBtn.addEventListener("click", () => { state.simMode = "humidity"; renderSimulator(); });
+      el.simModeAstroBtn.addEventListener("click", () => { state.simMode = "astro"; renderSimulator(); });
+
+      el.hintToggleBtn.addEventListener("click", () => {
+        const hidden = el.hintBox.classList.toggle("hidden");
+        el.hintToggleBtn.textContent = hidden ? "💡 ヒントを見る" : "💡 ヒントを隠す";
+      });
+
+      el.nextBtn.addEventListener("click", () => {
+        state.index += 1;
+        renderQuestion();
+      });
+
+      el.retryWrongBtn.addEventListener("click", () => {
+        state.level = "wrong";
+        saveState();
+        buildDeck();
+        renderQuestion();
+      });
+
+      el.retrySameBtn.addEventListener("click", () => {
+        buildDeck();
+        renderQuestion();
+      });
+
+      el.goNextLevelBtn.addEventListener("click", () => {
+        if (state.level !== "wrong" && Number(state.level) < 6) {
+          state.level = Number(state.level) + 1;
+          saveState();
+          buildDeck();
+          renderQuestion();
+        }
+      });
+
+      el.backToL1Btn.addEventListener("click", () => {
+        state.level = 1;
+        saveState();
+        buildDeck();
+        renderQuestion();
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "SELECT")) return;
+        if (!state.answered && ["1", "2", "3"].includes(e.key)) {
+          const idx = Number(e.key) - 1;
+          const btns = el.choicesList.querySelectorAll(".choice-btn");
+          if (btns[idx]) btns[idx].click();
+        } else if (state.answered && e.key === "Enter") {
+          if (!el.nextBtn.classList.contains("hidden")) {
+            el.nextBtn.click();
+          }
+        }
+      });
+
+      loadSavedState();
+      buildDeck();
+      renderQuestion();
+    })();
+  </script>
+</body>
+</html>
