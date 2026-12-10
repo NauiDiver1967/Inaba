@@ -1,0 +1,1655 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>三角比の基礎からステップアップ演習（図解＆シミュレーター付き）｜数学トレーニング</title>
+  <style>
+    :root {
+      --bg: #f3f7fb;
+      --surface: #ffffff;
+      --surface-subtle: #f7faff;
+      --border: #d4dfee;
+      --border-strong: #aabdd6;
+      --text: #1b2430;
+      --text-muted: #566477;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --primary-border: #93c5fd;
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --emerald-border: #6ee7b7;
+      --rose: #dc2626;
+      --rose-soft: #fef2f2;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --amber-border: #fcd34d;
+      --correct: #15803d;
+      --correct-soft: #dcfce7;
+      --wrong: #b91c1c;
+      --wrong-soft: #fee2e2;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 9px;
+      --shadow-sm: 0 2px 8px rgba(27, 36, 48, 0.05);
+      --shadow-md: 0 8px 24px rgba(27, 36, 48, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    .app-shell {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 18px 14px 52px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* ===== 分数・数式表示 ===== */
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 3px;
+      line-height: 1.1;
+      font-size: 0.92em;
+    }
+    .frac-top {
+      padding: 0 4px 2px;
+      border-bottom: 1.5px solid currentColor;
+      font-weight: 800;
+    }
+    .frac-bot {
+      padding: 2px 4px 0;
+      font-weight: 800;
+    }
+    sup { font-size: 0.72em; line-height: 0; vertical-align: super; }
+
+    /* ===== ヘッダー ===== */
+    .app-header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+
+    .brand-badge {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), #0284c7);
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 1.15rem;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title { margin: 0; font-size: 1.16rem; font-weight: 800; }
+    .brand-sub { margin: 2px 0 0; font-size: 0.79rem; color: var(--text-muted); }
+
+    .header-links { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--primary);
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: background-color 0.14s, border-color 0.14s;
+    }
+
+    .nav-pill:hover { background: var(--primary-soft); border-color: var(--primary); }
+
+    /* ===== コントロールバー ===== */
+    .control-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .level-tabs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 7px;
+    }
+
+    .level-tab {
+      appearance: none;
+      border: 1.5px solid var(--border);
+      background: var(--surface-subtle);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      font-family: inherit;
+    }
+
+    .level-tab strong { display: block; font-size: 0.8rem; color: var(--text); }
+    .level-tab span { display: block; font-size: 0.7rem; color: var(--text-muted); margin-top: 2px; }
+
+    .level-tab:hover { border-color: var(--primary); background: var(--primary-soft); }
+    .level-tab.active { border-color: var(--primary); background: var(--primary); color: #ffffff; }
+    .level-tab.active strong, .level-tab.active span { color: #ffffff; }
+    .level-tab.review-tab.active { border-color: #475569; background: #475569; }
+
+    .control-subrow {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .limit-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .limit-select, .limit-input {
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border-strong);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text);
+      background: #ffffff;
+    }
+
+    .limit-input { width: 72px; text-align: center; }
+
+    .score-chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    .chip {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-size: 0.79rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .chip b { color: var(--primary); }
+
+    /* ===== 基礎解説＆ビジュアルシミュレーター ===== */
+    .story-drawer {
+      background: var(--surface);
+      border: 1.5px solid var(--primary-border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .story-summary {
+      list-style: none;
+      padding: 11px 16px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--primary-hover);
+      background: var(--primary-soft);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      user-select: none;
+    }
+
+    .story-summary::-webkit-details-marker { display: none; }
+
+    .story-body {
+      padding: 14px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      border-top: 1px solid #bfdbfe;
+    }
+
+    .story-catch { font-size: 0.98rem; font-weight: 900; color: var(--primary-hover); }
+    .story-text { margin: 0; font-size: 0.87rem; color: var(--text); line-height: 1.7; }
+
+    .flow-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 12px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    .flow-step {
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: #ffffff;
+      border: 1.5px solid var(--primary-border);
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .flow-arrow { font-weight: 900; color: var(--primary); font-size: 0.9rem; }
+
+    .kw-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 7px;
+    }
+
+    .kw-pill {
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      color: #78350f;
+      font-size: 0.79rem;
+      font-weight: 700;
+      line-height: 1.45;
+    }
+
+    /* ===== インタラクティブ・シミュレーター ===== */
+    .sim-box {
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      background: #fafcff;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sim-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .sim-title { font-size: 0.86rem; font-weight: 800; color: var(--text); }
+
+    .sim-mode-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .sim-btn {
+      appearance: none;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .sim-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .sim-grid {
+      display: grid;
+      grid-template-columns: 316px 1fr;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .sim-svg-wrap {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 6px;
+      display: grid;
+      place-items: center;
+    }
+
+    .sim-info { display: flex; flex-direction: column; gap: 9px; }
+
+    .sim-slider-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    .sim-slider-row input[type="range"] { flex: 1; min-width: 120px; accent-color: var(--primary); }
+
+    .sim-presets { display: flex; flex-wrap: wrap; gap: 5px; }
+
+    .sim-readout {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 7px;
+    }
+
+    .ro-card {
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      font-size: 0.82rem;
+      font-weight: 700;
+      line-height: 1.55;
+    }
+
+    .ro-card strong { display: block; font-size: 0.74rem; margin-bottom: 2px; }
+    .ro-sin strong { color: var(--emerald); }
+    .ro-cos strong { color: var(--primary); }
+    .ro-tan strong { color: var(--amber); }
+
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
+
+    /* ===== メイン問題カード ===== */
+    .quiz-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      padding: 20px 22px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .progress-row { display: flex; align-items: center; gap: 10px; }
+
+    .progress-track {
+      flex: 1;
+      height: 8px;
+      border-radius: 999px;
+      background: #dce5f2;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--emerald));
+      transition: width 0.25s ease;
+    }
+
+    .progress-label {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      min-width: 68px;
+      text-align: right;
+    }
+
+    .q-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .badge-group { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .topic-badge {
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      color: var(--primary-hover);
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+
+    .rule-badge {
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--emerald-soft);
+      border: 1px solid var(--emerald-border);
+      color: var(--emerald);
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+
+    .q-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    .q-layout.has-diagram {
+      grid-template-columns: 1fr 312px;
+    }
+
+    .q-prompt {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.7;
+      white-space: pre-line;
+      padding: 13px 15px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    .diagram-box {
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .diagram-cap {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .hint-area { display: flex; flex-direction: column; gap: 6px; }
+
+    .hint-toggle {
+      align-self: flex-start;
+      appearance: none;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--amber-border);
+      background: var(--amber-soft);
+      color: #b45309;
+      font-family: inherit;
+      font-size: 0.79rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .hint-box {
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #78350f;
+      font-size: 0.85rem;
+      font-weight: 600;
+      line-height: 1.6;
+    }
+
+    /* ===== 3択選択肢 ===== */
+    .choices-list { display: flex; flex-direction: column; gap: 9px; }
+
+    .choice-btn {
+      appearance: none;
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: transform 0.08s ease, border-color 0.14s, background-color 0.14s;
+    }
+
+    .choice-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      transform: translateY(-1px);
+    }
+
+    .choice-btn:disabled { cursor: default; }
+
+    .choice-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-strong);
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .choice-btn.is-correct { border-color: var(--correct); background: var(--correct-soft); color: #14532d; }
+    .choice-btn.is-correct .choice-num { background: var(--correct); border-color: var(--correct); color: #ffffff; }
+    .choice-btn.is-wrong { border-color: var(--wrong); background: var(--wrong-soft); color: #7f1d1d; }
+    .choice-btn.is-wrong .choice-num { background: var(--wrong); border-color: var(--wrong); color: #ffffff; }
+
+    /* ===== 解説 & 次へ ===== */
+    .feedback-panel {
+      border-radius: var(--radius-md);
+      padding: 13px 15px;
+      border: 1.5px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .feedback-panel.ok { background: #f0fdf4; border-color: #86efac; }
+    .feedback-panel.ng { background: #fef2f2; border-color: #fca5a5; }
+    .feedback-head { font-size: 0.96rem; font-weight: 800; }
+    .feedback-panel.ok .feedback-head { color: var(--correct); }
+    .feedback-panel.ng .feedback-head { color: var(--wrong); }
+
+    .feedback-exp {
+      font-size: 0.89rem;
+      color: #1e293b;
+      white-space: pre-line;
+      line-height: 1.7;
+    }
+
+    .action-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 2px;
+    }
+
+    .kbd-hint { font-size: 0.75rem; color: var(--text-muted); }
+
+    .btn-primary {
+      appearance: none;
+      padding: 10px 20px;
+      border-radius: var(--radius-md);
+      border: none;
+      background: var(--primary);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-secondary {
+      appearance: none;
+      padding: 8px 14px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover { border-color: var(--primary); color: var(--primary-hover); }
+
+    /* ===== 完了画面 ===== */
+    .summary-card {
+      text-align: center;
+      padding: 26px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .summary-score { font-size: 2.2rem; font-weight: 900; color: var(--primary); }
+    .summary-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 6px; }
+    .hidden { display: none !important; }
+
+    @media (max-width: 720px) {
+      .sim-grid, .q-layout.has-diagram { grid-template-columns: 1fr; }
+      .quiz-card { padding: 15px 14px 18px; }
+      .q-prompt { font-size: 1rem; }
+      .choice-btn { font-size: 0.92rem; padding: 10px 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ヘッダー -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-badge">sin</div>
+        <div>
+          <h1 class="brand-title">三角比 ステップアップ演習（基礎解説＆図解シミュレーター）</h1>
+          <p class="brand-sub">辺の見分け方から有名角・測量・相互関係・単位円・正弦余弦定理まで基礎から定着（全150問）</p>
+        </div>
+      </div>
+      <div class="header-links">
+        <a class="nav-pill" href="./index.html">← 数学メニューへ</a>
+        <a class="nav-pill" href="../index.html">🏠 トップポータルへ</a>
+      </div>
+    </header>
+
+    <!-- コントロールバー -->
+    <section class="control-bar" aria-label="学習レベルと問題数">
+      <div class="level-tabs" id="levelTabs">
+        <button type="button" class="level-tab active" data-level="1">
+          <strong>Level 1：辺の名前と定義</strong>
+          <span>斜辺・対辺・隣辺・25問</span>
+        </button>
+        <button type="button" class="level-tab" data-level="2">
+          <strong>Level 2：30°・45°・60°</strong>
+          <span>三角定規の比と逆算・25問</span>
+        </button>
+        <button type="button" class="level-tab" data-level="3">
+          <strong>Level 3：長さと測量</strong>
+          <span>高さ・底辺の計算応用・25問</span>
+        </button>
+        <button type="button" class="level-tab" data-level="4">
+          <strong>Level 4：相互関係・90°−θ</strong>
+          <span>sin^2＋cos^2＝1 他・25問</span>
+        </button>
+        <button type="button" class="level-tab" data-level="5">
+          <strong>Level 5：鈍角と単位円</strong>
+          <span>0°〜180°の符号と値・25問</span>
+        </button>
+        <button type="button" class="level-tab" data-level="6">
+          <strong>Level 6：面積・正弦・余弦</strong>
+          <span>三角形の3大公式・25問</span>
+        </button>
+        <button type="button" class="level-tab review-tab" data-level="wrong" id="wrongTab">
+          <strong>復習：まちがえ問題</strong>
+          <span id="wrongTabSub">0問ストック中</span>
+        </button>
+      </div>
+
+      <div class="control-subrow">
+        <div class="limit-wrap">
+          <label for="limitSelect">問題数：</label>
+          <select id="limitSelect" class="limit-select">
+            <option value="all">全問</option>
+            <option value="5">5問</option>
+            <option value="10">10問</option>
+            <option value="15">15問</option>
+            <option value="custom">自分で入力</option>
+          </select>
+          <input id="customLimitInput" class="limit-input hidden" type="number" min="1" max="150" value="10" aria-label="問題数を入力" />
+          <button type="button" class="btn-secondary" id="restartBtn">↻ 引き直す</button>
+        </div>
+
+        <div class="score-chips">
+          <span class="chip">正解数：<b id="scoreVal">0</b></span>
+          <span class="chip">連続正解：<b id="streakVal">0</b></span>
+          <span class="chip" id="bestVal">最高記録：--</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1分でわかる！基礎解説＋動かせるシミュレーター -->
+    <details class="story-drawer" id="storyDrawer" open>
+      <summary class="story-summary">
+        <span id="storySummaryTitle">📖 1分でわかる！このレベルの基礎解説＆図解ラボ（クリックで開閉）</span>
+        <span>▼</span>
+      </summary>
+      <div class="story-body">
+        <div class="story-catch" id="storyCatch"></div>
+        <p class="story-text" id="storyText"></p>
+        <div class="flow-row" id="storyFlow"></div>
+        <div class="kw-grid" id="storyKeywords"></div>
+
+        <!-- インタラクティブ・シミュレーター -->
+        <div class="sim-box">
+          <div class="sim-head">
+            <span class="sim-title">📐 動かして納得！三角比ビジュアルシミュレーター</span>
+            <div class="sim-mode-btns">
+              <button type="button" class="sim-btn active" id="simModeTriBtn">直角三角形モデル</button>
+              <button type="button" class="sim-btn" id="simModeCircleBtn">半円（単位円）0°〜180°モデル</button>
+            </div>
+          </div>
+
+          <div class="sim-grid">
+            <div class="sim-svg-wrap" id="simSvgWrap"></div>
+            <div class="sim-info">
+              <div class="sim-slider-row">
+                <label for="simAngleRange">角度 θ＝<span id="simAngleVal">30</span>°</label>
+                <input type="range" id="simAngleRange" min="15" max="75" value="30" />
+              </div>
+              <div class="sim-presets" id="simPresets"></div>
+              <div class="sim-presets" id="simOrientWrap">
+                <button type="button" class="sim-btn active" data-orient="br">向き：標準（右下90°）</button>
+                <button type="button" class="sim-btn" data-orient="bl">向き：左右反転</button>
+                <button type="button" class="sim-btn" data-orient="bl_top">向き：θが上</button>
+              </div>
+              <div class="sim-readout" id="simReadout"></div>
+              <div class="legend-row" id="simLegend">
+                <span><span class="dot" style="background:#dc2626;"></span>赤：斜辺（90°の向かい）</span>
+                <span><span class="dot" style="background:#059669;"></span>緑：対辺（θの向かい）</span>
+                <span><span class="dot" style="background:#2563eb;"></span>青：隣辺（θと90°の間）</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <!-- 問題カード -->
+    <main class="quiz-card" id="quizCard">
+      <div id="questionArea">
+        <div class="progress-row">
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+          <div class="progress-label" id="progressLabel">1 / 25</div>
+        </div>
+
+        <div class="q-meta" style="margin-top: 12px;">
+          <div class="badge-group">
+            <span class="topic-badge" id="topicBadge">辺の名前</span>
+            <span class="rule-badge" id="ruleBadge">斜辺・対辺・隣辺</span>
+          </div>
+        </div>
+
+        <div class="q-layout" id="qLayout" style="margin-top: 12px;">
+          <div>
+            <div class="q-prompt" id="qPrompt"></div>
+            <div class="hint-area" style="margin-top: 10px;">
+              <button type="button" class="hint-toggle" id="hintToggleBtn">💡 ヒントを見る</button>
+              <div class="hint-box hidden" id="hintBox"></div>
+            </div>
+          </div>
+          <div class="diagram-box hidden" id="diagramBox"></div>
+        </div>
+
+        <div class="choices-list" id="choicesList" style="margin-top: 12px;"></div>
+
+        <div class="feedback-panel hidden" id="feedbackPanel" style="margin-top: 12px;">
+          <div class="feedback-head" id="feedbackHead"></div>
+          <div class="feedback-exp" id="feedbackExp"></div>
+        </div>
+
+        <div class="action-row" style="margin-top: 12px;">
+          <span class="kbd-hint">ショートカット：数字キー 1〜3 で回答 ／ Enter で次へ</span>
+          <button type="button" class="btn-primary hidden" id="nextBtn">次の問題へ →</button>
+        </div>
+      </div>
+
+      <!-- 完了画面 -->
+      <div class="summary-card hidden" id="summaryArea">
+        <div style="font-size: 2.3rem;">📐</div>
+        <h2 style="margin: 0; font-size: 1.35rem;" id="summaryTitle">セット完了！</h2>
+        <div class="summary-score" id="summaryScore">0 / 0</div>
+        <p style="margin: 0; color: var(--text-muted); font-size: 0.94rem;" id="summaryMsg"></p>
+        <div class="summary-actions">
+          <button type="button" class="btn-secondary" id="retryWrongBtn">まちがえた問題だけ復習</button>
+          <button type="button" class="btn-secondary" id="retrySameBtn">同じレベルをもう一度</button>
+          <button type="button" class="btn-primary" id="goNextLevelBtn">次のレベルへ進む →</button>
+        </div>
+      </div>
+
+      <!-- 復習ゼロ画面 -->
+      <div class="summary-card hidden" id="emptyWrongArea">
+        <div style="font-size: 2.3rem;">✨</div>
+        <h2 style="margin: 0; font-size: 1.25rem;">まちがえストックは 0 問です！</h2>
+        <p style="margin: 0; color: var(--text-muted); font-size: 0.92rem;">
+          間違えた問題が自動的にここに保存されます。今は全問クリア状態です！
+        </p>
+        <button type="button" class="btn-primary" id="backToL1Btn">Level 1 に戻る</button>
+      </div>
+    </main>
+  </div>
+
+  <script src="./trigonometry-questions.js?v=20261210a"></script>
+  <script>
+    (() => {
+      "use strict";
+
+      const STORAGE_KEY = "math_trigonometry_state_v1";
+      const GUIDES = window.TRIG_GUIDES || {};
+      const QUESTIONS = Array.isArray(window.TRIG_QUESTIONS) ? window.TRIG_QUESTIONS : [];
+
+      const state = {
+        level: 1,         // 1..6 | "wrong"
+        limitMode: "all", // "all" | "5" | "10" | "15" | "custom"
+        customLimit: 10,
+        deck: [],
+        index: 0,
+        score: 0,
+        streak: 0,
+        answered: false,
+        wrongIds: [],
+        bestByLevel: {},
+        simMode: "tri",   // "tri" | "circle"
+        simAngle: 30,
+        simOrient: "br"   // "br" | "bl" | "bl_top"
+      };
+
+      const el = {
+        levelTabs: document.getElementById("levelTabs"),
+        wrongTabSub: document.getElementById("wrongTabSub"),
+        limitSelect: document.getElementById("limitSelect"),
+        customLimitInput: document.getElementById("customLimitInput"),
+        restartBtn: document.getElementById("restartBtn"),
+        scoreVal: document.getElementById("scoreVal"),
+        streakVal: document.getElementById("streakVal"),
+        bestVal: document.getElementById("bestVal"),
+        storyDrawer: document.getElementById("storyDrawer"),
+        storySummaryTitle: document.getElementById("storySummaryTitle"),
+        storyCatch: document.getElementById("storyCatch"),
+        storyText: document.getElementById("storyText"),
+        storyFlow: document.getElementById("storyFlow"),
+        storyKeywords: document.getElementById("storyKeywords"),
+        simModeTriBtn: document.getElementById("simModeTriBtn"),
+        simModeCircleBtn: document.getElementById("simModeCircleBtn"),
+        simSvgWrap: document.getElementById("simSvgWrap"),
+        simAngleRange: document.getElementById("simAngleRange"),
+        simAngleVal: document.getElementById("simAngleVal"),
+        simPresets: document.getElementById("simPresets"),
+        simOrientWrap: document.getElementById("simOrientWrap"),
+        simReadout: document.getElementById("simReadout"),
+        simLegend: document.getElementById("simLegend"),
+        questionArea: document.getElementById("questionArea"),
+        summaryArea: document.getElementById("summaryArea"),
+        emptyWrongArea: document.getElementById("emptyWrongArea"),
+        progressFill: document.getElementById("progressFill"),
+        progressLabel: document.getElementById("progressLabel"),
+        topicBadge: document.getElementById("topicBadge"),
+        ruleBadge: document.getElementById("ruleBadge"),
+        qLayout: document.getElementById("qLayout"),
+        qPrompt: document.getElementById("qPrompt"),
+        diagramBox: document.getElementById("diagramBox"),
+        hintToggleBtn: document.getElementById("hintToggleBtn"),
+        hintBox: document.getElementById("hintBox"),
+        choicesList: document.getElementById("choicesList"),
+        feedbackPanel: document.getElementById("feedbackPanel"),
+        feedbackHead: document.getElementById("feedbackHead"),
+        feedbackExp: document.getElementById("feedbackExp"),
+        nextBtn: document.getElementById("nextBtn"),
+        summaryTitle: document.getElementById("summaryTitle"),
+        summaryScore: document.getElementById("summaryScore"),
+        summaryMsg: document.getElementById("summaryMsg"),
+        retryWrongBtn: document.getElementById("retryWrongBtn"),
+        retrySameBtn: document.getElementById("retrySameBtn"),
+        goNextLevelBtn: document.getElementById("goNextLevelBtn"),
+        backToL1Btn: document.getElementById("backToL1Btn")
+      };
+
+      function loadSavedState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") {
+            if (parsed.level === "wrong" || (Number(parsed.level) >= 1 && Number(parsed.level) <= 6)) {
+              state.level = parsed.level === "wrong" ? "wrong" : Number(parsed.level);
+            }
+            if (["all", "5", "10", "15", "custom"].includes(parsed.limitMode)) state.limitMode = parsed.limitMode;
+            if (Number(parsed.customLimit) >= 1) state.customLimit = Math.min(150, Number(parsed.customLimit));
+            if (Array.isArray(parsed.wrongIds)) state.wrongIds = parsed.wrongIds.filter((id) => typeof id === "string");
+            if (parsed.bestByLevel && typeof parsed.bestByLevel === "object") state.bestByLevel = parsed.bestByLevel;
+          }
+        } catch (_) {}
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            level: state.level,
+            limitMode: state.limitMode,
+            customLimit: state.customLimit,
+            wrongIds: state.wrongIds,
+            bestByLevel: state.bestByLevel
+          }));
+        } catch (_) {}
+      }
+
+      function shuffle(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      // 分数 [[分子|分母]] と ^2 をきれいなHTMLへ変換
+      function formatMathHtml(rawText) {
+        let safe = escapeHtml(rawText);
+        safe = safe.replace(/\^2/g, "<sup>2</sup>");
+        safe = safe.replace(/\[\[([^\|\]]+)\|([^\]]+)\]\]/g, (_, top, bot) => {
+          return `<span class="frac"><span class="frac-top">${top}</span><span class="frac-bot">${bot}</span></span>`;
+        });
+        return safe;
+      }
+
+      function cleanMathText(rawText) {
+        return String(rawText).replace(/\[\[([^\|\]]+)\|([^\]]+)\]\]/g, "$1/$2");
+      }
+
+      function getLimitNumber(totalAvailable) {
+        if (state.limitMode === "all") return totalAvailable;
+        if (state.limitMode === "custom") return Math.max(1, Math.min(totalAvailable, state.customLimit));
+        return Math.max(1, Math.min(totalAvailable, Number(state.limitMode) || totalAvailable));
+      }
+
+      // ===== SVG 図形レンダリング（問題カード用 & シミュレーター用） =====
+      function buildRightTriangleSvg(opts) {
+        // orient: "br"(右下90°,左下θ), "bl"(左下90°,右下θ), "tr"(右上90°,左上θ), "tl"(左上90°,右上θ), "bl_top"(左下90°,左上θ)
+        const orient = opts.orient || "br";
+        const w = 308;
+        const h = 192;
+        const hypCol = (opts.highlight === "sin" || opts.highlight === "cos" || opts.highlight === "all") ? "#dc2626" : "#334155";
+        const oppCol = (opts.highlight === "sin" || opts.highlight === "tan" || opts.highlight === "opp" || opts.highlight === "all") ? "#059669" : "#334155";
+        const adjCol = (opts.highlight === "cos" || opts.highlight === "tan" || opts.highlight === "adj" || opts.highlight === "all") ? "#2563eb" : "#334155";
+
+        // 角度に応じて辺の長さ比を動的に変化させる（斜辺L=134固定で角度変化を直感的に見せる）
+        let deg = Number(opts.angleDeg);
+        if (!Number.isFinite(deg)) {
+          const parsed = parseFloat(String(opts.thetaLabel || ""));
+          deg = (Number.isFinite(parsed) && parsed >= 10 && parsed <= 80) ? parsed : 35;
+        }
+        deg = Math.max(15, Math.min(75, deg));
+        const rad = (deg * Math.PI) / 180;
+        const L = 134;
+        const adjLen = L * Math.cos(rad);
+        const oppLen = L * Math.sin(rad);
+
+        const cxMid = 154;
+        const yBot = 154;
+        const yTop = 34;
+
+        // P90=直角頂点, Pth=角θの頂点, P3=もう一つの頂点
+        // lAdj/lOpp/lHyp は [x, y, textAnchor]
+        let P90, Pth, P3, lAdj, lOpp, lHyp;
+        if (orient === "br") {
+          Pth = [cxMid - adjLen / 2, yBot];
+          P90 = [cxMid + adjLen / 2, yBot];
+          P3  = [cxMid + adjLen / 2, yBot - oppLen];
+          lAdj = [cxMid, yBot + 20, "middle"];
+          lOpp = [P90[0] + 10, (P90[1] + P3[1]) / 2 + 4, "start"];
+          lHyp = [(Pth[0] + P3[0]) / 2 - 10, (Pth[1] + P3[1]) / 2 - 8, "end"];
+        } else if (orient === "bl") {
+          P90 = [cxMid - adjLen / 2, yBot];
+          Pth = [cxMid + adjLen / 2, yBot];
+          P3  = [cxMid - adjLen / 2, yBot - oppLen];
+          lAdj = [cxMid, yBot + 20, "middle"];
+          lOpp = [P90[0] - 10, (P90[1] + P3[1]) / 2 + 4, "end"];
+          lHyp = [(Pth[0] + P3[0]) / 2 + 10, (Pth[1] + P3[1]) / 2 - 8, "start"];
+        } else if (orient === "bl_top") {
+          // 直角が左下、角θが左上（下の横辺が対辺、左の縦辺が隣辺）
+          P90 = [cxMid - oppLen / 2, yBot];
+          P3  = [cxMid + oppLen / 2, yBot];
+          Pth = [cxMid - oppLen / 2, yBot - adjLen];
+          lAdj = [P90[0] - 10, (P90[1] + Pth[1]) / 2 + 4, "end"];
+          lOpp = [cxMid, yBot + 20, "middle"];
+          lHyp = [(Pth[0] + P3[0]) / 2 + 10, (Pth[1] + P3[1]) / 2 - 8, "start"];
+        } else if (orient === "tr") {
+          // 直角が右上、角θが左上
+          Pth = [cxMid - adjLen / 2, yTop];
+          P90 = [cxMid + adjLen / 2, yTop];
+          P3  = [cxMid + adjLen / 2, yTop + oppLen];
+          lAdj = [cxMid, yTop - 12, "middle"];
+          lOpp = [P90[0] + 10, (P90[1] + P3[1]) / 2 + 4, "start"];
+          lHyp = [(Pth[0] + P3[0]) / 2 - 10, (Pth[1] + P3[1]) / 2 + 14, "end"];
+        } else {
+          // "tl": 直角が左上、角θが右上
+          P90 = [cxMid - adjLen / 2, yTop];
+          Pth = [cxMid + adjLen / 2, yTop];
+          P3  = [cxMid - adjLen / 2, yTop + oppLen];
+          lAdj = [cxMid, yTop - 12, "middle"];
+          lOpp = [P90[0] - 10, (P90[1] + P3[1]) / 2 + 4, "end"];
+          lHyp = [(Pth[0] + P3[0]) / 2 + 10, (Pth[1] + P3[1]) / 2 + 14, "start"];
+        }
+
+        // 直角マークと角θの円弧をベクトルから正確に計算
+        const unit = (ax, ay, bx, by) => {
+          const dx = bx - ax;
+          const dy = by - ay;
+          const len = Math.hypot(dx, dy) || 1;
+          return [dx / len, dy / len, len];
+        };
+
+        const u1 = unit(P90[0], P90[1], Pth[0], Pth[1]);
+        const u2 = unit(P90[0], P90[1], P3[0], P3[1]);
+        const sqSize = Math.min(13, u1[2] * 0.35, u2[2] * 0.35);
+        const sqA = [P90[0] + u1[0] * sqSize, P90[1] + u1[1] * sqSize];
+        const sqB = [sqA[0] + u2[0] * sqSize, sqA[1] + u2[1] * sqSize];
+        const sqC = [P90[0] + u2[0] * sqSize, P90[1] + u2[1] * sqSize];
+        const sqPath = `M ${sqA[0].toFixed(1)} ${sqA[1].toFixed(1)} L ${sqB[0].toFixed(1)} ${sqB[1].toFixed(1)} L ${sqC[0].toFixed(1)} ${sqC[1].toFixed(1)}`;
+
+        const v1 = unit(Pth[0], Pth[1], P90[0], P90[1]);
+        const v2 = unit(Pth[0], Pth[1], P3[0], P3[1]);
+        const arcR = Math.min(26, v1[2] * 0.62, v2[2] * 0.62);
+        const a1 = [Pth[0] + v1[0] * arcR, Pth[1] + v1[1] * arcR];
+        const a2 = [Pth[0] + v2[0] * arcR, Pth[1] + v2[1] * arcR];
+        const cross = v1[0] * v2[1] - v1[1] * v2[0];
+        const sweep = cross > 0 ? 1 : 0;
+        const thArc = `M ${a1[0].toFixed(1)} ${a1[1].toFixed(1)} A ${arcR.toFixed(1)} ${arcR.toFixed(1)} 0 0 ${sweep} ${a2[0].toFixed(1)} ${a2[1].toFixed(1)}`;
+
+        const bx = v1[0] + v2[0];
+        const by = v1[1] + v2[1];
+        const bLen = Math.hypot(bx, by) || 1;
+        const labelDist = deg < 26 ? arcR + 18 : arcR + 14;
+        const cx = Pth[0] + (bx / bLen) * labelDist;
+        const cy = Pth[1] + (by / bLen) * labelDist + 4;
+
+        const adjStroke = opts.highlight === "sin" ? "#cbd5e1" : adjCol;
+        const oppStroke = opts.highlight === "cos" ? "#cbd5e1" : oppCol;
+        const hypStroke = opts.highlight === "tan" ? "#cbd5e1" : hypCol;
+
+        return `
+          <svg viewBox="0 0 ${w} ${h}" style="width:100%;max-width:${w}px;height:auto;" aria-label="直角三角形の図">
+            <polygon points="${Pth[0].toFixed(1)},${Pth[1].toFixed(1)} ${P90[0].toFixed(1)},${P90[1].toFixed(1)} ${P3[0].toFixed(1)},${P3[1].toFixed(1)}" fill="#f8fafc" />
+            <path d="${sqPath}" fill="none" stroke="#64748b" stroke-width="2" />
+            <path d="${thArc}" fill="none" stroke="#f59e0b" stroke-width="2.5" />
+            <!-- 隣辺(Pth-P90) -->
+            <line x1="${Pth[0].toFixed(1)}" y1="${Pth[1].toFixed(1)}" x2="${P90[0].toFixed(1)}" y2="${P90[1].toFixed(1)}" stroke="${adjStroke}" stroke-width="3.5" stroke-linecap="round" />
+            <!-- 対辺(P90-P3) -->
+            <line x1="${P90[0].toFixed(1)}" y1="${P90[1].toFixed(1)}" x2="${P3[0].toFixed(1)}" y2="${P3[1].toFixed(1)}" stroke="${oppStroke}" stroke-width="3.5" stroke-linecap="round" />
+            <!-- 斜辺(Pth-P3) -->
+            <line x1="${Pth[0].toFixed(1)}" y1="${Pth[1].toFixed(1)}" x2="${P3[0].toFixed(1)}" y2="${P3[1].toFixed(1)}" stroke="${hypStroke}" stroke-width="3.5" stroke-linecap="round" />
+            <text x="${cx.toFixed(1)}" y="${cy.toFixed(1)}" font-size="12" font-weight="800" fill="#b45309" stroke="#ffffff" stroke-width="4" paint-order="stroke" text-anchor="middle">${escapeHtml(opts.thetaLabel || "θ")}</text>
+            ${opts.adj ? `<text x="${lAdj[0].toFixed(1)}" y="${lAdj[1].toFixed(1)}" font-size="12.5" font-weight="800" fill="${adjCol}" text-anchor="${lAdj[2]}">${escapeHtml(opts.adj)}</text>` : ""}
+            ${opts.opp ? `<text x="${lOpp[0].toFixed(1)}" y="${lOpp[1].toFixed(1)}" font-size="12.5" font-weight="800" fill="${oppCol}" text-anchor="${lOpp[2]}">${escapeHtml(opts.opp)}</text>` : ""}
+            ${opts.hyp ? `<text x="${lHyp[0].toFixed(1)}" y="${lHyp[1].toFixed(1)}" font-size="12.5" font-weight="800" fill="${hypCol}" text-anchor="${lHyp[2]}">${escapeHtml(opts.hyp)}</text>` : ""}
+          </svg>
+        `;
+      }
+
+      function buildUnitCircleSvg(opts) {
+        const deg = Number(opts.angleDeg ?? 60);
+        const rad = (deg * Math.PI) / 180;
+        const cx = 124;
+        const cy = 126;
+        const R = 82;
+        const px = cx + R * Math.cos(rad);
+        const py = cy - R * Math.sin(rad);
+        const arcR = 24;
+        const ax = cx + arcR * Math.cos(rad);
+        const ay = cy - arcR * Math.sin(rad);
+        const largeArc = 0;
+
+        return `
+          <svg viewBox="0 0 248 160" width="248" height="160" aria-label="単位円の図">
+            <!-- 軸 -->
+            <line x1="20" y1="${cy}" x2="228" y2="${cy}" stroke="#94a3b8" stroke-width="1.5" />
+            <line x1="${cx}" y1="22" x2="${cx}" y2="146" stroke="#94a3b8" stroke-width="1.5" />
+            <!-- 半円 -->
+            <path d="M ${cx - R} ${cy} A ${R} ${R} 0 0 1 ${cx + R} ${cy}" fill="#f8fafc" stroke="#64748b" stroke-width="2" />
+            <!-- 垂線とx成分 -->
+            <line x1="${cx}" y1="${cy}" x2="${px}" y2="${cy}" stroke="#2563eb" stroke-width="3.2" />
+            <line x1="${px}" y1="${cy}" x2="${px}" y2="${py}" stroke="#059669" stroke-width="3.2" stroke-dasharray="4 2" />
+            <!-- 動径 -->
+            <line x1="${cx}" y1="${cy}" x2="${px}" y2="${py}" stroke="#dc2626" stroke-width="3" />
+            ${deg > 0 && deg < 180 ? `<path d="M ${cx + arcR} ${cy} A ${arcR} ${arcR} 0 ${largeArc} 0 ${ax} ${ay}" fill="none" stroke="#f59e0b" stroke-width="2.5" />` : ""}
+            <circle cx="${px}" cy="${py}" r="4.5" fill="#dc2626" />
+            <text x="${cx + (deg > 90 ? -18 : 26)}" y="${cy - 12}" font-size="11" font-weight="800" fill="#b45309">${deg}°</text>
+            <text x="${(cx + px) / 2}" y="${cy + 15}" font-size="11" font-weight="800" fill="#2563eb" text-anchor="middle">${escapeHtml(opts.xLabel || "")}</text>
+            ${deg > 0 && deg < 180 ? `<text x="${px + (px >= cx ? 14 : -14)}" y="${(cy + py) / 2}" font-size="11" font-weight="800" fill="#059669" text-anchor="middle">${escapeHtml(opts.yLabel || "")}</text>` : ""}
+            <text x="${(cx + px) / 2 + (px >= cx ? -10 : 10)}" y="${(cy + py) / 2 - 8}" font-size="11" font-weight="800" fill="#dc2626">${escapeHtml(opts.rLabel || "1")}</text>
+            <text x="${cx + R + 10}" y="${cy + 4}" font-size="10" fill="#64748b">x</text>
+            <text x="${cx + 6}" y="26" font-size="10" fill="#64748b">y</text>
+          </svg>
+        `;
+      }
+
+      function buildGeneralTriangleSvg(opts) {
+        const A = [44, 134];
+        const B = [208, 134];
+        const C = [148, 34];
+        const fillCol = opts.highlight === "area" ? "#dcfce7" : "#f8fafc";
+        return `
+          <svg viewBox="0 0 248 164" width="248" height="164" aria-label="三角形の図">
+            <polygon points="${A[0]},${A[1]} ${B[0]},${B[1]} ${C[0]},${C[1]}" fill="${fillCol}" stroke="#334155" stroke-width="2.6" stroke-linejoin="round" />
+            ${opts.highlight === "sine" ? `<circle cx="126" cy="96" r="82" fill="none" stroke="#93c5fd" stroke-width="1.5" stroke-dasharray="4 3" />` : ""}
+            <!-- 頂点ラベル（内角など） -->
+            <text x="${A[0] - 10}" y="${A[1] + 16}" font-size="12" font-weight="800" fill="#1d4ed8">${escapeHtml(opts.labelA || "A")}</text>
+            <text x="${B[0] + 6}" y="${B[1] + 16}" font-size="12" font-weight="800" fill="#1d4ed8">${escapeHtml(opts.labelB || "B")}</text>
+            <text x="${C[0]}" y="${C[1] - 10}" font-size="12" font-weight="800" fill="#1d4ed8" text-anchor="middle">${escapeHtml(opts.labelC || "C")}</text>
+            <!-- 向かい合う辺ラベル a(BC), b(AC), c(AB) -->
+            ${opts.sideA ? `<text x="${(B[0] + C[0]) / 2 + 16}" y="${(B[1] + C[1]) / 2}" font-size="12" font-weight="800" fill="#dc2626">${escapeHtml(opts.sideA)}</text>` : ""}
+            ${opts.sideB ? `<text x="${(A[0] + C[0]) / 2 - 16}" y="${(A[1] + C[1]) / 2}" font-size="12" font-weight="800" fill="#059669">${escapeHtml(opts.sideB)}</text>` : ""}
+            ${opts.sideC ? `<text x="${(A[0] + B[0]) / 2}" y="${A[1] + 18}" font-size="12" font-weight="800" fill="#334155" text-anchor="middle">${escapeHtml(opts.sideC)}</text>` : ""}
+          </svg>
+        `;
+      }
+
+      function renderQuestionDiagram(d) {
+        if (!d) {
+          el.diagramBox.classList.add("hidden");
+          el.qLayout.classList.remove("has-diagram");
+          el.diagramBox.innerHTML = "";
+          return;
+        }
+        el.diagramBox.classList.remove("hidden");
+        el.qLayout.classList.add("has-diagram");
+        if (d.type === "rightTriangle") {
+          el.diagramBox.innerHTML = buildRightTriangleSvg(d) + '<span class="diagram-cap">※図はイメージです（辺の長さ比は正確でない場合があります）</span>';
+        } else if (d.type === "unitCircle") {
+          el.diagramBox.innerHTML = buildUnitCircleSvg(d) + '<span class="diagram-cap">単位円（半円）イメージ</span>';
+        } else if (d.type === "generalTriangle") {
+          el.diagramBox.innerHTML = buildGeneralTriangleSvg(d) + '<span class="diagram-cap">△ABC イメージ図</span>';
+        }
+      }
+
+      // ===== シミュレーター描画 =====
+      function formatExactTrig(deg, isCircle) {
+        const sLbl = isCircle ? "[[y|r]]" : "[[対辺|斜辺]]";
+        const cLbl = isCircle ? "[[x|r]]" : "[[隣辺|斜辺]]";
+        const tLbl = isCircle ? "[[y|x]]" : "[[対辺|隣辺]]";
+        const table = {
+          0: {
+            s: `${sLbl} ＝ [[0|1]] ＝ 0`,
+            c: `${cLbl} ＝ [[1|1]] ＝ 1`,
+            t: `${tLbl} ＝ [[0|1]] ＝ 0`
+          },
+          30: {
+            s: `${sLbl} ＝ [[1|2]] ＝ 0.50`,
+            c: `${cLbl} ＝ [[√3|2]] ≒ 0.87`,
+            t: `${tLbl} ＝ [[1|√3]] ≒ 0.58`
+          },
+          45: {
+            s: `${sLbl} ＝ [[1|√2]] ≒ 0.71`,
+            c: `${cLbl} ＝ [[1|√2]] ≒ 0.71`,
+            t: `${tLbl} ＝ [[1|1]] ＝ 1`
+          },
+          60: {
+            s: `${sLbl} ＝ [[√3|2]] ≒ 0.87`,
+            c: `${cLbl} ＝ [[1|2]] ＝ 0.50`,
+            t: `${tLbl} ＝ [[√3|1]] ＝ √3 ≒ 1.73`
+          },
+          90: {
+            s: `${sLbl} ＝ [[1|1]] ＝ 1`,
+            c: `${cLbl} ＝ [[0|1]] ＝ 0`,
+            t: `${tLbl} ＝ [[1|0]]（定義なし）`
+          },
+          120: {
+            s: `${sLbl} ＝ [[√3|2]] ≒ 0.87`,
+            c: `${cLbl} ＝ −[[1|2]] ＝ −0.50`,
+            t: `${tLbl} ＝ [[√3|−1]] ＝ −√3 ≒ −1.73`
+          },
+          135: {
+            s: `${sLbl} ＝ [[1|√2]] ≒ 0.71`,
+            c: `${cLbl} ＝ −[[1|√2]] ≒ −0.71`,
+            t: `${tLbl} ＝ [[1|−1]] ＝ −1`
+          },
+          150: {
+            s: `${sLbl} ＝ [[1|2]] ＝ 0.50`,
+            c: `${cLbl} ＝ −[[√3|2]] ≒ −0.87`,
+            t: `${tLbl} ＝ [[1|−√3]] ≒ −0.58`
+          },
+          180: {
+            s: `${sLbl} ＝ [[0|1]] ＝ 0`,
+            c: `${cLbl} ＝ [[−1|1]] ＝ −1`,
+            t: `${tLbl} ＝ [[0|−1]] ＝ 0`
+          }
+        };
+        if (table[deg]) return table[deg];
+        const rad = (deg * Math.PI) / 180;
+        const sinV = Math.sin(rad);
+        const cosV = Math.cos(rad);
+        const sinS = sinV.toFixed(2);
+        const cosS = cosV < 0 ? `−${Math.abs(cosV).toFixed(2)}` : cosV.toFixed(2);
+        const tanV = Math.tan(rad);
+        const tanS = tanV < 0 ? `−${Math.abs(tanV).toFixed(2)}` : tanV.toFixed(2);
+        return {
+          s: `${sLbl} ＝ [[${sinS}|1]] ≒ ${sinS}`,
+          c: `${cLbl} ＝ [[${cosS}|1]] ≒ ${cosS}`,
+          t: Math.abs(deg - 90) < 0.1
+            ? `${tLbl} ＝ [[1|0]]（定義なし）`
+            : `${tLbl} ＝ [[${sinS}|${cosS}]] ≒ ${tanS}`
+        };
+      }
+
+      function renderSimulator() {
+        const isCircle = state.simMode === "circle";
+        el.simModeTriBtn.classList.toggle("active", !isCircle);
+        el.simModeCircleBtn.classList.toggle("active", isCircle);
+        el.simOrientWrap.classList.toggle("hidden", isCircle);
+
+        if (isCircle) {
+          el.simAngleRange.min = "0";
+          el.simAngleRange.max = "180";
+          el.simAngleVal.textContent = String(state.simAngle);
+          el.simAngleRange.value = String(state.simAngle);
+
+          const presetDegs = [0, 30, 45, 60, 90, 120, 135, 150, 180];
+          el.simPresets.innerHTML = presetDegs.map((d) =>
+            `<button type="button" class="sim-btn ${state.simAngle === d ? "active" : ""}" data-deg="${d}">${d}°</button>`
+          ).join("");
+
+          const rad = (state.simAngle * Math.PI) / 180;
+          el.simSvgWrap.innerHTML = buildUnitCircleSvg({
+            angleDeg: state.simAngle,
+            xLabel: `x=${Math.cos(rad).toFixed(2)}`,
+            yLabel: `y=${Math.sin(rad).toFixed(2)}`,
+            rLabel: "1"
+          });
+          el.simLegend.innerHTML =
+            '<span><span class="dot" style="background:#059669;"></span>緑：y座標＝sinθ（常に0以上）</span>' +
+            '<span><span class="dot" style="background:#2563eb;"></span>青：x座標＝cosθ（90°超で負！）</span>';
+        } else {
+          if (state.simAngle < 15 || state.simAngle > 75) state.simAngle = 30;
+          el.simAngleRange.min = "15";
+          el.simAngleRange.max = "75";
+          el.simAngleVal.textContent = String(state.simAngle);
+          el.simAngleRange.value = String(state.simAngle);
+
+          const presetDegs = [30, 45, 60];
+          el.simPresets.innerHTML = presetDegs.map((d) =>
+            `<button type="button" class="sim-btn ${state.simAngle === d ? "active" : ""}" data-deg="${d}">${d}°</button>`
+          ).join("");
+
+          const rad = (state.simAngle * Math.PI) / 180;
+          const exactMap = {
+            30: { adj: "隣辺 √3", opp: "対辺 1", hyp: "斜辺 2" },
+            45: { adj: "隣辺 1", opp: "対辺 1", hyp: "斜辺 √2" },
+            60: { adj: "隣辺 1", opp: "対辺 √3", hyp: "斜辺 2" }
+          };
+          const lbl = exactMap[state.simAngle] || {
+            adj: `隣辺 ${Math.cos(rad).toFixed(2)}`,
+            opp: `対辺 ${Math.sin(rad).toFixed(2)}`,
+            hyp: "斜辺 1"
+          };
+
+          el.simSvgWrap.innerHTML = buildRightTriangleSvg({
+            orient: state.simOrient,
+            angleDeg: state.simAngle,
+            thetaLabel: `${state.simAngle}°`,
+            adj: lbl.adj,
+            opp: lbl.opp,
+            hyp: lbl.hyp,
+            highlight: "all"
+          });
+          el.simLegend.innerHTML =
+            '<span><span class="dot" style="background:#dc2626;"></span>赤：斜辺（90°の向かい）</span>' +
+            '<span><span class="dot" style="background:#059669;"></span>緑：対辺（θの向かい）</span>' +
+            '<span><span class="dot" style="background:#2563eb;"></span>青：隣辺（間の辺）</span>';
+        }
+
+        const vals = formatExactTrig(state.simAngle, isCircle);
+        el.simReadout.innerHTML = `
+          <div class="ro-card ro-sin"><strong>sin${state.simAngle}°</strong>${formatMathHtml(vals.s)}</div>
+          <div class="ro-card ro-cos"><strong>cos${state.simAngle}°</strong>${formatMathHtml(vals.c)}</div>
+          <div class="ro-card ro-tan"><strong>tan${state.simAngle}°</strong>${formatMathHtml(vals.t)}</div>
+        `;
+
+        el.simPresets.querySelectorAll(".sim-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.simAngle = Number(btn.dataset.deg);
+            renderSimulator();
+          });
+        });
+      }
+
+      // ===== ガイド描画 =====
+      function renderStoryGuide() {
+        const lv = Number(state.level);
+        const g = GUIDES[lv];
+        if (!g) {
+          el.storyDrawer.classList.add("hidden");
+          return;
+        }
+        el.storyDrawer.classList.remove("hidden");
+        el.storySummaryTitle.textContent = `📖 1分でわかる！【${g.badge}】解説＆シミュレーター（クリックで開閉）`;
+        el.storyCatch.textContent = g.catchcopy;
+        el.storyText.innerHTML = formatMathHtml(g.story);
+
+        el.storyFlow.innerHTML = "";
+        (g.flow || []).forEach((step, idx) => {
+          if (idx > 0) {
+            const arr = document.createElement("span");
+            arr.className = "flow-arrow";
+            arr.textContent = "→";
+            el.storyFlow.appendChild(arr);
+          }
+          const span = document.createElement("span");
+          span.className = "flow-step";
+          span.innerHTML = formatMathHtml(step);
+          el.storyFlow.appendChild(span);
+        });
+
+        el.storyKeywords.innerHTML = "";
+        (g.keywords || []).forEach((kw) => {
+          const div = document.createElement("div");
+          div.className = "kw-pill";
+          div.innerHTML = formatMathHtml(kw);
+          el.storyKeywords.appendChild(div);
+        });
+
+        // レベルに応じてシミュレーターモードを自動切り替え
+        state.simMode = g.simMode === "unit_circle" ? "circle" : "tri";
+        if (state.simMode === "circle" && state.simAngle < 90) state.simAngle = 120;
+        if (state.simMode === "tri" && state.simAngle > 75) state.simAngle = 30;
+        renderSimulator();
+      }
+
+      function syncControls() {
+        el.levelTabs.querySelectorAll(".level-tab").forEach((btn) => {
+          btn.classList.toggle("active", String(state.level) === String(btn.dataset.level));
+        });
+        el.wrongTabSub.textContent = `${state.wrongIds.length}問ストック中`;
+
+        el.limitSelect.value = state.limitMode;
+        el.customLimitInput.value = String(state.customLimit);
+        el.customLimitInput.classList.toggle("hidden", state.limitMode !== "custom");
+
+        const bestKey = state.level === "wrong" ? "L_wrong" : `L${state.level}`;
+        const best = state.bestByLevel[bestKey];
+        el.bestVal.textContent = best ? `最高記録：${best.score}/${best.total}` : "最高記録：--";
+
+        renderStoryGuide();
+      }
+
+      function buildDeck() {
+        let pool;
+        if (state.level === "wrong") {
+          const wrongSet = new Set(state.wrongIds);
+          pool = QUESTIONS.filter((q) => wrongSet.has(q.id));
+        } else {
+          pool = QUESTIONS.filter((q) => q.level === Number(state.level));
+        }
+        const shuffled = shuffle(pool);
+        state.deck = shuffled.slice(0, getLimitNumber(shuffled.length));
+        state.index = 0;
+        state.score = 0;
+        state.streak = 0;
+        state.answered = false;
+      }
+
+      function renderQuestion() {
+        syncControls();
+        el.scoreVal.textContent = String(state.score);
+        el.streakVal.textContent = String(state.streak);
+
+        if (state.level === "wrong" && state.deck.length === 0) {
+          el.questionArea.classList.add("hidden");
+          el.summaryArea.classList.add("hidden");
+          el.emptyWrongArea.classList.remove("hidden");
+          return;
+        }
+
+        if (state.index >= state.deck.length) {
+          showSummary();
+          return;
+        }
+
+        el.emptyWrongArea.classList.add("hidden");
+        el.summaryArea.classList.add("hidden");
+        el.questionArea.classList.remove("hidden");
+
+        const q = state.deck[state.index];
+        state.answered = false;
+
+        const total = state.deck.length;
+        const pct = Math.round((state.index / Math.max(1, total)) * 100);
+        el.progressFill.style.width = `${pct}%`;
+        el.progressLabel.textContent = `${state.index + 1} / ${total}`;
+
+        el.topicBadge.textContent = q.topic;
+        el.ruleBadge.textContent = q.ruleTag;
+        el.qPrompt.innerHTML = formatMathHtml(q.question);
+        renderQuestionDiagram(q.diagram || null);
+
+        el.hintBox.innerHTML = formatMathHtml(q.hint);
+        el.hintBox.classList.add("hidden");
+        el.hintToggleBtn.textContent = "💡 ヒントを見る";
+
+        el.feedbackPanel.classList.add("hidden");
+        el.feedbackPanel.classList.remove("ok", "ng");
+        el.nextBtn.classList.add("hidden");
+
+        const displayChoices = shuffle(q.choices);
+        el.choicesList.innerHTML = "";
+        displayChoices.forEach((choiceText, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "choice-btn";
+          btn.dataset.choice = choiceText;
+          btn.innerHTML = `<span class="choice-num">${idx + 1}</span><span>${formatMathHtml(choiceText)}</span>`;
+          btn.addEventListener("click", () => handleAnswer(choiceText, btn));
+          el.choicesList.appendChild(btn);
+        });
+      }
+
+      function handleAnswer(selectedText, clickedBtn) {
+        if (state.answered) return;
+        state.answered = true;
+
+        const q = state.deck[state.index];
+        const isCorrect = selectedText === q.answer;
+
+        if (isCorrect) {
+          state.score += 1;
+          state.streak += 1;
+          state.wrongIds = state.wrongIds.filter((id) => id !== q.id);
+        } else {
+          state.streak = 0;
+          if (!state.wrongIds.includes(q.id)) state.wrongIds.push(q.id);
+        }
+        saveState();
+
+        el.scoreVal.textContent = String(state.score);
+        el.streakVal.textContent = String(state.streak);
+        el.wrongTabSub.textContent = `${state.wrongIds.length}問ストック中`;
+
+        el.choicesList.querySelectorAll(".choice-btn").forEach((btn) => {
+          btn.disabled = true;
+          const val = btn.dataset.choice;
+          if (val === q.answer) btn.classList.add("is-correct");
+          else if (btn === clickedBtn && !isCorrect) btn.classList.add("is-wrong");
+        });
+
+        el.feedbackPanel.classList.remove("hidden", "ok", "ng");
+        el.feedbackPanel.classList.add(isCorrect ? "ok" : "ng");
+        el.feedbackHead.innerHTML = isCorrect
+          ? `⭕ 正解！（${formatMathHtml(q.answer)}）`
+          : `❌ 正解は「${formatMathHtml(q.answer)}」です`;
+        el.feedbackExp.innerHTML = formatMathHtml(q.exp);
+
+        el.nextBtn.textContent = state.index + 1 >= state.deck.length ? "結果を見る →" : "次の問題へ →";
+        el.nextBtn.classList.remove("hidden");
+      }
+
+      function showSummary() {
+        el.questionArea.classList.add("hidden");
+        el.emptyWrongArea.classList.add("hidden");
+        el.summaryArea.classList.remove("hidden");
+
+        const total = state.deck.length;
+        const pct = total ? Math.round((state.score / total) * 100) : 0;
+
+        if (state.level !== "wrong" && total > 0) {
+          const bestKey = `L${state.level}`;
+          const prev = state.bestByLevel[bestKey];
+          if (!prev || state.score / total >= prev.score / prev.total) {
+            state.bestByLevel[bestKey] = { score: state.score, total };
+            saveState();
+          }
+        }
+        syncControls();
+
+        el.summaryTitle.textContent =
+          state.level === "wrong" ? "まちがえ復習セット 完了！" : `Level ${state.level} トレーニング完了！`;
+        el.summaryScore.textContent = `${state.score} / ${total}（${pct}%）`;
+
+        if (pct === 100) {
+          el.summaryMsg.textContent = "パーフェクト！図のイメージと計算手順が完全に身につきました！";
+        } else if (pct >= 80) {
+          el.summaryMsg.textContent = "素晴らしい正答率です！まちがえた問題だけ確認したら次のレベルへ進めます。";
+        } else {
+          el.summaryMsg.textContent = "ナイスチャレンジ！上のシミュレーターで辺の位置や符号を動かしながら再挑戦してみよう。";
+        }
+
+        el.retryWrongBtn.classList.toggle("hidden", state.wrongIds.length === 0);
+        const hasNext = state.level !== "wrong" && Number(state.level) < 6;
+        el.goNextLevelBtn.classList.toggle("hidden", !hasNext);
+      }
+
+      // ===== イベント登録 =====
+      el.levelTabs.querySelectorAll(".level-tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const lv = btn.dataset.level;
+          state.level = lv === "wrong" ? "wrong" : Number(lv);
+          saveState();
+          buildDeck();
+          renderQuestion();
+        });
+      });
+
+      el.limitSelect.addEventListener("change", () => {
+        state.limitMode = el.limitSelect.value;
+        saveState();
+        buildDeck();
+        renderQuestion();
+      });
+
+      el.customLimitInput.addEventListener("change", () => {
+        const val = Math.max(1, Math.min(150, Number(el.customLimitInput.value) || 10));
+        state.customLimit = val;
+        el.customLimitInput.value = String(val);
+        saveState();
+        buildDeck();
+        renderQuestion();
+      });
+
+      el.restartBtn.addEventListener("click", () => {
+        buildDeck();
+        renderQuestion();
+      });
+
+      el.simModeTriBtn.addEventListener("click", () => {
+        state.simMode = "tri";
+        renderSimulator();
+      });
+
+      el.simModeCircleBtn.addEventListener("click", () => {
+        state.simMode = "circle";
+        if (state.simAngle < 90) state.simAngle = 120;
+        renderSimulator();
+      });
+
+      el.simAngleRange.addEventListener("input", () => {
+        state.simAngle = Number(el.simAngleRange.value);
+        renderSimulator();
+      });
+
+      el.simOrientWrap.querySelectorAll(".sim-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.simOrient = btn.dataset.orient;
+          el.simOrientWrap.querySelectorAll(".sim-btn").forEach((b) => b.classList.toggle("active", b === btn));
+          renderSimulator();
+        });
+      });
+
+      el.hintToggleBtn.addEventListener("click", () => {
+        const hidden = el.hintBox.classList.toggle("hidden");
+        el.hintToggleBtn.textContent = hidden ? "💡 ヒントを見る" : "💡 ヒントを隠す";
+      });
+
+      el.nextBtn.addEventListener("click", () => {
+        state.index += 1;
+        renderQuestion();
+      });
+
+      el.retryWrongBtn.addEventListener("click", () => {
+        state.level = "wrong";
+        saveState();
+        buildDeck();
+        renderQuestion();
+      });
+
+      el.retrySameBtn.addEventListener("click", () => {
+        buildDeck();
+        renderQuestion();
+      });
+
+      el.goNextLevelBtn.addEventListener("click", () => {
+        if (state.level !== "wrong" && Number(state.level) < 6) {
+          state.level = Number(state.level) + 1;
+          saveState();
+          buildDeck();
+          renderQuestion();
+        }
+      });
+
+      el.backToL1Btn.addEventListener("click", () => {
+        state.level = 1;
+        saveState();
+        buildDeck();
+        renderQuestion();
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "SELECT")) return;
+        if (!state.answered && ["1", "2", "3"].includes(e.key)) {
+          const idx = Number(e.key) - 1;
+          const btns = el.choicesList.querySelectorAll(".choice-btn");
+          if (btns[idx]) btns[idx].click();
+        } else if (state.answered && e.key === "Enter") {
+          if (!el.nextBtn.classList.contains("hidden")) {
+            el.nextBtn.click();
+          }
+        }
+      });
+
+      loadSavedState();
+      buildDeck();
+      renderQuestion();
+    })();
+  </script>
+</body>
+</html>

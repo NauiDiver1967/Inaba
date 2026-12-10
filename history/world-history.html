@@ -1,0 +1,1507 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>世界史ステップアップ演習（解説付き・並べ替えパズル）｜社会トレーニング</title>
+  <style>
+    :root {
+      --bg: #f3f6fb;
+      --surface: #ffffff;
+      --surface-subtle: #f7f9fc;
+      --border: #d5dfec;
+      --border-strong: #aebfd4;
+      --text: #1b222c;
+      --text-muted: #566375;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #eff6ff;
+      --primary-border: #93c5fd;
+      --amber: #b45309;
+      --amber-hover: #92400e;
+      --amber-soft: #fef3c7;
+      --amber-border: #fcd34d;
+      --indigo: #284b7a;
+      --indigo-soft: #eef2ff;
+      --indigo-border: #c7d2fe;
+      --correct: #15803d;
+      --correct-soft: #dcfce7;
+      --wrong: #b91c1c;
+      --wrong-soft: #fee2e2;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 9px;
+      --shadow-sm: 0 2px 8px rgba(27, 34, 44, 0.05);
+      --shadow-md: 0 8px 24px rgba(27, 34, 44, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    .app-shell {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 18px 14px 52px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* ===== ヘッダー ===== */
+    .app-header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+
+    .brand-badge {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 1.4rem;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title { margin: 0; font-size: 1.18rem; font-weight: 800; }
+    .brand-sub { margin: 2px 0 0; font-size: 0.79rem; color: var(--text-muted); }
+
+    .header-links { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--primary);
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: background-color 0.14s, border-color 0.14s;
+    }
+
+    .nav-pill:hover { background: var(--primary-soft); border-color: var(--primary); }
+
+    /* ===== コントロールバー ===== */
+    .control-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .level-tabs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 7px;
+    }
+
+    .level-tab {
+      appearance: none;
+      border: 1.5px solid var(--border);
+      background: var(--surface-subtle);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      font-family: inherit;
+    }
+
+    .level-tab strong { display: block; font-size: 0.81rem; color: var(--text); }
+    .level-tab span { display: block; font-size: 0.7rem; color: var(--text-muted); margin-top: 2px; }
+
+    .level-tab:hover { border-color: var(--primary); background: var(--primary-soft); }
+    .level-tab.active { border-color: var(--primary); background: var(--primary); color: #ffffff; }
+    .level-tab.active strong, .level-tab.active span { color: #ffffff; }
+
+    .level-tab.puzzle-tab.active { border-color: var(--amber); background: var(--amber); }
+    .level-tab.review-tab.active { border-color: #475569; background: #475569; }
+
+    .control-subrow {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .limit-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .limit-select, .limit-input {
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border-strong);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text);
+      background: #ffffff;
+    }
+
+    .limit-input { width: 72px; text-align: center; }
+
+    .score-chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    .chip {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-size: 0.79rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .chip b { color: var(--primary); }
+
+    /* ===== 1分でわかる！時代ストーリー図解 ===== */
+    .story-drawer {
+      background: var(--surface);
+      border: 1.5px solid var(--primary-border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .story-summary {
+      list-style: none;
+      padding: 11px 16px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--primary-hover);
+      background: var(--primary-soft);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      user-select: none;
+    }
+
+    .story-summary::-webkit-details-marker { display: none; }
+
+    .story-body {
+      padding: 14px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      border-top: 1px solid #bfdbfe;
+    }
+
+    .story-catch {
+      font-size: 0.98rem;
+      font-weight: 900;
+      color: var(--primary-hover);
+    }
+
+    .story-text {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--text);
+      line-height: 1.7;
+    }
+
+    .flow-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 12px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    .flow-step {
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: #ffffff;
+      border: 1.5px solid var(--primary-border);
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .flow-arrow {
+      font-weight: 900;
+      color: var(--primary);
+      font-size: 0.9rem;
+    }
+
+    .kw-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 7px;
+    }
+
+    .kw-pill {
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      color: var(--amber-hover);
+      font-size: 0.77rem;
+      font-weight: 700;
+    }
+
+    /* ===== メイン問題カード ===== */
+    .quiz-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      padding: 20px 22px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .progress-row { display: flex; align-items: center; gap: 10px; }
+
+    .progress-track {
+      flex: 1;
+      height: 8px;
+      border-radius: 999px;
+      background: #dde5f0;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--amber));
+      transition: width 0.25s ease;
+    }
+
+    .progress-label {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      min-width: 68px;
+      text-align: right;
+    }
+
+    .q-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .badge-group { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .topic-badge {
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      color: var(--primary-hover);
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+
+    .rule-badge {
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      color: var(--amber-hover);
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+
+    .q-prompt {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.65;
+      white-space: pre-line;
+      padding: 12px 14px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    .hl-word {
+      color: #1e40af;
+      background: #dbeafe;
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-weight: 900;
+    }
+
+    .hint-area { display: flex; flex-direction: column; gap: 6px; }
+
+    .hint-toggle {
+      align-self: flex-start;
+      appearance: none;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--amber-border);
+      background: var(--amber-soft);
+      color: var(--amber-hover);
+      font-family: inherit;
+      font-size: 0.79rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .hint-box {
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #78350f;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    /* ===== 3択選択肢 ===== */
+    .choices-list { display: flex; flex-direction: column; gap: 9px; }
+
+    .choice-btn {
+      appearance: none;
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.97rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: transform 0.08s ease, border-color 0.14s, background-color 0.14s;
+    }
+
+    .choice-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      transform: translateY(-1px);
+    }
+
+    .choice-btn:disabled { cursor: default; }
+
+    .choice-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-strong);
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .choice-btn.is-correct { border-color: var(--correct); background: var(--correct-soft); color: #14532d; }
+    .choice-btn.is-correct .choice-num { background: var(--correct); border-color: var(--correct); color: #ffffff; }
+    .choice-btn.is-wrong { border-color: var(--wrong); background: var(--wrong-soft); color: #7f1d1d; }
+    .choice-btn.is-wrong .choice-num { background: var(--wrong); border-color: var(--wrong); color: #ffffff; }
+
+    /* ===== 並べ替えパズル ===== */
+    .order-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .order-instruction {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--amber-hover);
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+    }
+
+    .order-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .order-card {
+      background: #ffffff;
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 11px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: grab;
+      user-select: none;
+      transition: transform 0.1s ease, border-color 0.12s ease, background-color 0.12s ease;
+    }
+
+    .order-card:active { cursor: grabbing; }
+    .order-card.dragging { opacity: 0.5; border-style: dashed; border-color: var(--primary); }
+    .order-card.drag-over { border-color: var(--amber); background: var(--amber-soft); transform: scale(1.01); }
+    .order-card.is-ok { border-color: var(--correct); background: var(--correct-soft); cursor: default; }
+    .order-card.is-ng { border-color: var(--wrong); background: var(--wrong-soft); cursor: default; }
+
+    .order-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .order-pos {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 0.82rem;
+      font-weight: 900;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .order-text {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .order-year-tag {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 1px 8px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1px solid var(--border-strong);
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .order-btns {
+      display: flex;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .move-btn {
+      appearance: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface-subtle);
+      color: var(--text);
+      font-size: 0.84rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .move-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .move-btn:disabled { opacity: 0.35; cursor: default; }
+
+    .order-submit-row {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    /* ===== 解説 & 次へ ===== */
+    .feedback-panel {
+      border-radius: var(--radius-md);
+      padding: 13px 15px;
+      border: 1.5px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .feedback-panel.ok { background: #f0fdf4; border-color: #86efac; }
+    .feedback-panel.ng { background: #fef2f2; border-color: #fca5a5; }
+    .feedback-head { font-size: 0.96rem; font-weight: 800; }
+    .feedback-panel.ok .feedback-head { color: var(--correct); }
+    .feedback-panel.ng .feedback-head { color: var(--wrong); }
+
+    .feedback-exp {
+      font-size: 0.88rem;
+      color: #1e293b;
+      white-space: pre-line;
+      line-height: 1.65;
+    }
+
+    .order-answer-box {
+      padding: 9px 12px;
+      border-radius: 8px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      font-size: 0.84rem;
+      color: var(--text);
+      line-height: 1.65;
+    }
+
+    .action-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 2px;
+    }
+
+    .kbd-hint { font-size: 0.75rem; color: var(--text-muted); }
+
+    .btn-primary {
+      appearance: none;
+      padding: 10px 20px;
+      border-radius: var(--radius-md);
+      border: none;
+      background: var(--primary);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-amber {
+      appearance: none;
+      padding: 10px 20px;
+      border-radius: var(--radius-md);
+      border: none;
+      background: var(--amber);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-amber:hover { background: var(--amber-hover); }
+
+    .btn-secondary {
+      appearance: none;
+      padding: 8px 14px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover { border-color: var(--primary); color: var(--primary-hover); }
+
+    /* ===== 完了画面 ===== */
+    .summary-card {
+      text-align: center;
+      padding: 26px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .summary-score { font-size: 2.2rem; font-weight: 900; color: var(--primary); }
+
+    .summary-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 600px) {
+      .quiz-card { padding: 15px 14px 18px; }
+      .q-prompt { font-size: 1rem; }
+      .choice-btn { font-size: 0.91rem; padding: 10px 12px; }
+      .order-text { font-size: 0.88rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ヘッダー -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-badge">🌍</div>
+        <div>
+          <h1 class="brand-title">世界史ステップアップ演習（解説付き・並べ替えパズル）</h1>
+          <p class="brand-sub">各時代のストーリー図解で世界のつながりを理解し、3択＆並べ替えパズルで定着（全180問）</p>
+        </div>
+      </div>
+      <div class="header-links">
+        <a class="nav-pill" href="./index.html">← 歴史メニューへ</a>
+        <a class="nav-pill" href="../social/index.html">社会メニューへ</a>
+        <a class="nav-pill" href="../index.html">🏠 トップポータルへ</a>
+      </div>
+    </header>
+
+    <!-- コントロールバー -->
+    <section class="control-bar" aria-label="学習レベルと出題形式">
+      <div class="level-tabs" id="levelTabs">
+        <button type="button" class="level-tab active" data-level="1">
+          <strong>Level 1：古代文明・宗教</strong>
+          <span>四大文明・ギリシャ・ローマ・30問</span>
+        </button>
+        <button type="button" class="level-tab" data-level="2">
+          <strong>Level 2：中世欧州・アジア</strong>
+          <span>イスラム・十字軍・唐宋元・30問</span>
+        </button>
+        <button type="button" class="level-tab" data-level="3">
+          <strong>Level 3：ルネサンス・大航海</strong>
+          <span>宗教改革・絶対王政・明清・30問</span>
+        </button>
+        <button type="button" class="level-tab" data-level="4">
+          <strong>Level 4：市民革命・産業革命</strong>
+          <span>英米仏革命・南北戦争・清・30問</span>
+        </button>
+        <button type="button" class="level-tab" data-level="5">
+          <strong>Level 5：帝国主義・世界大戦</strong>
+          <span>第一次・第二次世界大戦・30問</span>
+        </button>
+        <button type="button" class="level-tab" data-level="6">
+          <strong>Level 6：冷戦・現代世界</strong>
+          <span>米ソ冷戦・独立・現代課題・30問</span>
+        </button>
+        <button type="button" class="level-tab puzzle-tab" data-level="puzzle" id="puzzleTab">
+          <strong>🧩 並べ替えパズル特訓</strong>
+          <span>全時代の時代順パズル・36問</span>
+        </button>
+        <button type="button" class="level-tab review-tab" data-level="wrong" id="wrongTab">
+          <strong>復習：まちがえ問題</strong>
+          <span id="wrongTabSub">0問ストック中</span>
+        </button>
+      </div>
+
+      <div class="control-subrow">
+        <div class="limit-wrap">
+          <div id="typeFilterWrap" style="display:flex; align-items:center; gap:6px;">
+            <label for="typeFilterSelect">形式：</label>
+            <select id="typeFilterSelect" class="limit-select">
+              <option value="all">すべて（3択＋並べ替え）</option>
+              <option value="choice">3択問題のみ（24問）</option>
+              <option value="order">並べ替えパズルのみ（6問）</option>
+            </select>
+          </div>
+
+          <label for="limitSelect">問題数：</label>
+          <select id="limitSelect" class="limit-select">
+            <option value="all">全問</option>
+            <option value="5">5問</option>
+            <option value="10">10問</option>
+            <option value="15">15問</option>
+            <option value="20">20問</option>
+            <option value="custom">自分で入力</option>
+          </select>
+          <input id="customLimitInput" class="limit-input hidden" type="number" min="1" max="180" value="10" aria-label="問題数を入力" />
+          <button type="button" class="btn-secondary" id="restartBtn">↻ 引き直す</button>
+        </div>
+
+        <div class="score-chips">
+          <span class="chip">正解数：<b id="scoreVal">0</b></span>
+          <span class="chip">連続正解：<b id="streakVal">0</b></span>
+          <span class="chip" id="bestVal">最高記録：--</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1分でわかる！時代ストーリー図解（Level 1〜6で切替表示） -->
+    <details class="story-drawer" id="storyDrawer" open>
+      <summary class="story-summary">
+        <span id="storySummaryTitle">📖 1分でわかる！この時代のストーリー図解（クリックで開閉）</span>
+        <span>▼</span>
+      </summary>
+      <div class="story-body">
+        <div class="story-catch" id="storyCatch"></div>
+        <p class="story-text" id="storyText"></p>
+        <div class="flow-row" id="storyFlow"></div>
+        <div class="kw-grid" id="storyKeywords"></div>
+      </div>
+    </details>
+
+    <!-- 問題表示カード -->
+    <main class="quiz-card" id="quizCard">
+      <div id="questionArea">
+        <div class="progress-row">
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+          <div class="progress-label" id="progressLabel">1 / 30</div>
+        </div>
+
+        <div class="q-meta" style="margin-top: 12px;">
+          <div class="badge-group">
+            <span class="topic-badge" id="topicBadge">古代文明</span>
+            <span class="rule-badge" id="ruleBadge">四大文明</span>
+          </div>
+        </div>
+
+        <div class="q-prompt" id="qPrompt" style="margin-top: 10px;"></div>
+
+        <div class="hint-area" style="margin-top: 10px;">
+          <button type="button" class="hint-toggle" id="hintToggleBtn">💡 ヒントを見る</button>
+          <div class="hint-box hidden" id="hintBox"></div>
+        </div>
+
+        <!-- 3択UI -->
+        <div class="choices-list" id="choicesList" style="margin-top: 12px;"></div>
+
+        <!-- 並べ替えパズルUI -->
+        <div class="order-wrap hidden" id="orderWrap" style="margin-top: 12px;">
+          <div class="order-instruction">
+            ✋ カードをドラッグ＆ドロップするか、右の「▲」「▼」ボタンで古い順（上から下）に並べてください。
+          </div>
+          <div class="order-list" id="orderList"></div>
+          <div class="order-submit-row">
+            <button type="button" class="btn-amber" id="orderCheckBtn">✅ この順番で決定！</button>
+          </div>
+        </div>
+
+        <!-- 解説パネル -->
+        <div class="feedback-panel hidden" id="feedbackPanel" style="margin-top: 12px;">
+          <div class="feedback-head" id="feedbackHead"></div>
+          <div class="order-answer-box hidden" id="orderAnswerBox"></div>
+          <div class="feedback-exp" id="feedbackExp"></div>
+        </div>
+
+        <div class="action-row" style="margin-top: 12px;">
+          <span class="kbd-hint" id="kbdHint">ショートカット：数字キー 1〜3 で回答 ／ Enter で次へ</span>
+          <button type="button" class="btn-primary hidden" id="nextBtn">次の問題へ →</button>
+        </div>
+      </div>
+
+      <!-- 完了画面 -->
+      <div class="summary-card hidden" id="summaryArea">
+        <div style="font-size: 2.3rem;">🌍</div>
+        <h2 style="margin: 0; font-size: 1.35rem;" id="summaryTitle">セット完了！</h2>
+        <div class="summary-score" id="summaryScore">0 / 0</div>
+        <p style="margin: 0; color: var(--text-muted); font-size: 0.94rem;" id="summaryMsg"></p>
+        <div class="summary-actions">
+          <button type="button" class="btn-secondary" id="retryWrongBtn">まちがえた問題だけ復習</button>
+          <button type="button" class="btn-secondary" id="retrySameBtn">同じレベルをもう一度</button>
+          <button type="button" class="btn-primary" id="goNextLevelBtn">次の時代へ進む →</button>
+        </div>
+      </div>
+
+      <!-- 復習ゼロ画面 -->
+      <div class="summary-card hidden" id="emptyWrongArea">
+        <div style="font-size: 2.3rem;">✨</div>
+        <h2 style="margin: 0; font-size: 1.25rem;">まちがえストックは 0 問です！</h2>
+        <p style="margin: 0; color: var(--text-muted); font-size: 0.92rem;">
+          各時代でまちがえた問題が自動的にここへ保存されます。素晴らしい進み具合です！
+        </p>
+        <button type="button" class="btn-primary" id="backToL1Btn">Level 1 に戻る</button>
+      </div>
+    </main>
+  </div>
+
+  <script src="./world-history-questions.js?v=20261210a"></script>
+  <script>
+    (() => {
+      "use strict";
+
+      const STORAGE_KEY = "world_history_state_v1";
+      const GUIDES = window.WORLD_HISTORY_GUIDES || {};
+      const QUESTIONS = Array.isArray(window.WORLD_HISTORY_QUESTIONS) ? window.WORLD_HISTORY_QUESTIONS : [];
+
+      const state = {
+        level: 1,         // 1..6 | "puzzle" | "wrong"
+        typeFilter: "all",// "all" | "choice" | "order"
+        limitMode: "all", // "all" | "5" | "10" | "15" | "20" | "custom"
+        customLimit: 10,
+        deck: [],
+        index: 0,
+        score: 0,
+        streak: 0,
+        answered: false,
+        wrongIds: [],
+        bestByLevel: {},
+        currentOrder: []  // [{ text, correctIdx, note }]
+      };
+
+      const el = {
+        levelTabs: document.getElementById("levelTabs"),
+        wrongTabSub: document.getElementById("wrongTabSub"),
+        typeFilterWrap: document.getElementById("typeFilterWrap"),
+        typeFilterSelect: document.getElementById("typeFilterSelect"),
+        limitSelect: document.getElementById("limitSelect"),
+        customLimitInput: document.getElementById("customLimitInput"),
+        restartBtn: document.getElementById("restartBtn"),
+        scoreVal: document.getElementById("scoreVal"),
+        streakVal: document.getElementById("streakVal"),
+        bestVal: document.getElementById("bestVal"),
+        storyDrawer: document.getElementById("storyDrawer"),
+        storySummaryTitle: document.getElementById("storySummaryTitle"),
+        storyCatch: document.getElementById("storyCatch"),
+        storyText: document.getElementById("storyText"),
+        storyFlow: document.getElementById("storyFlow"),
+        storyKeywords: document.getElementById("storyKeywords"),
+        questionArea: document.getElementById("questionArea"),
+        summaryArea: document.getElementById("summaryArea"),
+        emptyWrongArea: document.getElementById("emptyWrongArea"),
+        progressFill: document.getElementById("progressFill"),
+        progressLabel: document.getElementById("progressLabel"),
+        topicBadge: document.getElementById("topicBadge"),
+        ruleBadge: document.getElementById("ruleBadge"),
+        qPrompt: document.getElementById("qPrompt"),
+        hintToggleBtn: document.getElementById("hintToggleBtn"),
+        hintBox: document.getElementById("hintBox"),
+        choicesList: document.getElementById("choicesList"),
+        orderWrap: document.getElementById("orderWrap"),
+        orderList: document.getElementById("orderList"),
+        orderCheckBtn: document.getElementById("orderCheckBtn"),
+        feedbackPanel: document.getElementById("feedbackPanel"),
+        feedbackHead: document.getElementById("feedbackHead"),
+        orderAnswerBox: document.getElementById("orderAnswerBox"),
+        feedbackExp: document.getElementById("feedbackExp"),
+        kbdHint: document.getElementById("kbdHint"),
+        nextBtn: document.getElementById("nextBtn"),
+        summaryTitle: document.getElementById("summaryTitle"),
+        summaryScore: document.getElementById("summaryScore"),
+        summaryMsg: document.getElementById("summaryMsg"),
+        retryWrongBtn: document.getElementById("retryWrongBtn"),
+        retrySameBtn: document.getElementById("retrySameBtn"),
+        goNextLevelBtn: document.getElementById("goNextLevelBtn"),
+        backToL1Btn: document.getElementById("backToL1Btn")
+      };
+
+      // 保存された学習状態の読み込み
+      function loadSavedState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") {
+            if (parsed.level === "wrong" || parsed.level === "puzzle" || (Number(parsed.level) >= 1 && Number(parsed.level) <= 6)) {
+              state.level = (parsed.level === "wrong" || parsed.level === "puzzle") ? parsed.level : Number(parsed.level);
+            }
+            if (["all", "choice", "order"].includes(parsed.typeFilter)) state.typeFilter = parsed.typeFilter;
+            if (["all", "5", "10", "15", "20", "custom"].includes(parsed.limitMode)) state.limitMode = parsed.limitMode;
+            if (Number(parsed.customLimit) >= 1) state.customLimit = Math.min(180, Number(parsed.customLimit));
+            if (Array.isArray(parsed.wrongIds)) state.wrongIds = parsed.wrongIds.filter((id) => typeof id === "string");
+            if (parsed.bestByLevel && typeof parsed.bestByLevel === "object") state.bestByLevel = parsed.bestByLevel;
+          }
+        } catch (_) {}
+      }
+
+      // 学習状態の保存
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            level: state.level,
+            typeFilter: state.typeFilter,
+            limitMode: state.limitMode,
+            customLimit: state.customLimit,
+            wrongIds: state.wrongIds,
+            bestByLevel: state.bestByLevel
+          }));
+        } catch (_) {}
+      }
+
+      // URLパラメータの反映（?level=...&mode=puzzle&count=...）
+      function applyQueryParams() {
+        const params = new URLSearchParams(window.location.search);
+        const lvParam = params.get("level");
+        const modeParam = params.get("mode");
+        const countParam = params.get("count");
+        if (lvParam === "wrong" || lvParam === "puzzle") state.level = lvParam;
+        else if (lvParam && Number(lvParam) >= 1 && Number(lvParam) <= 6) state.level = Number(lvParam);
+
+        if (modeParam === "puzzle" || modeParam === "order") state.level = "puzzle";
+        if (countParam) {
+          if (countParam === "all") state.limitMode = "all";
+          else if (["5", "10", "15", "20"].includes(countParam)) state.limitMode = countParam;
+          else if (Number(countParam) >= 1) {
+            state.limitMode = "custom";
+            state.customLimit = Math.min(180, Number(countParam));
+          }
+        }
+      }
+
+      function shuffle(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function formatHighlightHtml(rawText) {
+        return escapeHtml(rawText).replace(/\[H\](.*?)\[\/H\]/g, '<span class="hl-word">$1</span>');
+      }
+
+      function getLimitNumber(totalAvailable) {
+        if (state.limitMode === "all") return totalAvailable;
+        if (state.limitMode === "custom") return Math.max(1, Math.min(totalAvailable, state.customLimit));
+        return Math.max(1, Math.min(totalAvailable, Number(state.limitMode) || totalAvailable));
+      }
+
+      // 時代ストーリー図解パネルの描画
+      function renderStoryGuide() {
+        const lv = Number(state.level);
+        const g = GUIDES[lv];
+        if (!g) {
+          el.storyDrawer.classList.add("hidden");
+          return;
+        }
+        el.storyDrawer.classList.remove("hidden");
+        el.storySummaryTitle.textContent = `📖 1分でわかる！【${g.badge}】ストーリー図解（クリックで開閉）`;
+        el.storyCatch.textContent = g.catchcopy;
+        el.storyText.textContent = g.story;
+
+        el.storyFlow.innerHTML = "";
+        (g.flow || []).forEach((step, idx) => {
+          if (idx > 0) {
+            const arr = document.createElement("span");
+            arr.className = "flow-arrow";
+            arr.textContent = "→";
+            el.storyFlow.appendChild(arr);
+          }
+          const span = document.createElement("span");
+          span.className = "flow-step";
+          span.textContent = step;
+          el.storyFlow.appendChild(span);
+        });
+
+        el.storyKeywords.innerHTML = "";
+        (g.keywords || []).forEach((kw) => {
+          const div = document.createElement("div");
+          div.className = "kw-pill";
+          div.textContent = kw;
+          el.storyKeywords.appendChild(div);
+        });
+      }
+
+      function syncControls() {
+        el.levelTabs.querySelectorAll(".level-tab").forEach((btn) => {
+          btn.classList.toggle("active", String(state.level) === String(btn.dataset.level));
+        });
+        el.wrongTabSub.textContent = `${state.wrongIds.length}問ストック中`;
+
+        const showTypeFilter = state.level !== "puzzle" && state.level !== "wrong";
+        el.typeFilterWrap.classList.toggle("hidden", !showTypeFilter);
+        el.typeFilterWrap.style.display = showTypeFilter ? "flex" : "none";
+        el.typeFilterSelect.value = state.typeFilter;
+
+        el.limitSelect.value = state.limitMode;
+        el.customLimitInput.value = String(state.customLimit);
+        el.customLimitInput.classList.toggle("hidden", state.limitMode !== "custom");
+
+        const bestKey = state.level === "puzzle"
+          ? "L_puzzle"
+          : state.level === "wrong"
+          ? "L_wrong"
+          : `L${state.level}_${state.typeFilter}`;
+        const best = state.bestByLevel[bestKey];
+        el.bestVal.textContent = best ? `最高記録：${best.score}/${best.total}` : "最高記録：--";
+
+        renderStoryGuide();
+      }
+
+      // 出題デッキの構築
+      function buildDeck() {
+        let pool;
+        if (state.level === "wrong") {
+          const wrongSet = new Set(state.wrongIds);
+          pool = QUESTIONS.filter((q) => wrongSet.has(q.id));
+        } else if (state.level === "puzzle") {
+          pool = QUESTIONS.filter((q) => q.type === "order");
+        } else {
+          pool = QUESTIONS.filter((q) => q.level === Number(state.level));
+          if (state.typeFilter !== "all") {
+            pool = pool.filter((q) => q.type === state.typeFilter);
+          }
+        }
+        const ordered = state.level === "puzzle" ? pool.slice() : shuffle(pool);
+        state.deck = ordered.slice(0, getLimitNumber(ordered.length));
+        state.index = 0;
+        state.score = 0;
+        state.streak = 0;
+        state.answered = false;
+      }
+
+      // ===== 並べ替えパズルの描画と操作 =====
+      let dragSrcIdx = null;
+
+      function renderOrderCards() {
+        el.orderList.innerHTML = "";
+        state.currentOrder.forEach((item, idx) => {
+          const card = document.createElement("div");
+          card.className = "order-card";
+          card.draggable = !state.answered;
+          card.dataset.idx = String(idx);
+
+          const left = document.createElement("div");
+          left.className = "order-left";
+
+          const pos = document.createElement("span");
+          pos.className = "order-pos";
+          pos.textContent = String(idx + 1);
+
+          const textWrap = document.createElement("div");
+          textWrap.className = "order-text";
+          textWrap.textContent = item.text;
+
+          if (state.answered) {
+            const isPosOk = item.correctIdx === idx;
+            card.classList.add(isPosOk ? "is-ok" : "is-ng");
+            if (item.note) {
+              const yr = document.createElement("span");
+              yr.className = "order-year-tag";
+              yr.textContent = `正：${item.correctIdx + 1}番目（${item.note}）`;
+              textWrap.appendChild(yr);
+            }
+          }
+
+          left.appendChild(pos);
+          left.appendChild(textWrap);
+          card.appendChild(left);
+
+          if (!state.answered) {
+            const btns = document.createElement("div");
+            btns.className = "order-btns";
+
+            const upBtn = document.createElement("button");
+            upBtn.type = "button";
+            upBtn.className = "move-btn";
+            upBtn.textContent = "▲";
+            upBtn.title = "1つ上へ";
+            upBtn.disabled = idx === 0;
+            upBtn.addEventListener("click", (e) => {
+              e.stopPropagation();
+              if (idx > 0) {
+                [state.currentOrder[idx - 1], state.currentOrder[idx]] = [state.currentOrder[idx], state.currentOrder[idx - 1]];
+                renderOrderCards();
+              }
+            });
+
+            const downBtn = document.createElement("button");
+            downBtn.type = "button";
+            downBtn.className = "move-btn";
+            downBtn.textContent = "▼";
+            downBtn.title = "1つ下へ";
+            downBtn.disabled = idx === state.currentOrder.length - 1;
+            downBtn.addEventListener("click", (e) => {
+              e.stopPropagation();
+              if (idx < state.currentOrder.length - 1) {
+                [state.currentOrder[idx + 1], state.currentOrder[idx]] = [state.currentOrder[idx], state.currentOrder[idx + 1]];
+                renderOrderCards();
+              }
+            });
+
+            btns.appendChild(upBtn);
+            btns.appendChild(downBtn);
+            card.appendChild(btns);
+
+            // ドラッグ＆ドロップ
+            card.addEventListener("dragstart", (e) => {
+              dragSrcIdx = idx;
+              card.classList.add("dragging");
+              if (e.dataTransfer) {
+                e.dataTransfer.effectAllowed = "move";
+                e.dataTransfer.setData("text/plain", String(idx));
+              }
+            });
+            card.addEventListener("dragend", () => {
+              card.classList.remove("dragging");
+              el.orderList.querySelectorAll(".order-card").forEach((c) => c.classList.remove("drag-over"));
+            });
+            card.addEventListener("dragover", (e) => {
+              e.preventDefault();
+              card.classList.add("drag-over");
+            });
+            card.addEventListener("dragleave", () => {
+              card.classList.remove("drag-over");
+            });
+            card.addEventListener("drop", (e) => {
+              e.preventDefault();
+              card.classList.remove("drag-over");
+              if (dragSrcIdx === null || dragSrcIdx === idx) return;
+              const moved = state.currentOrder.splice(dragSrcIdx, 1)[0];
+              state.currentOrder.splice(idx, 0, moved);
+              dragSrcIdx = null;
+              renderOrderCards();
+            });
+          }
+
+          el.orderList.appendChild(card);
+        });
+      }
+
+      function setupOrderQuestion(q) {
+        const raw = (q.orderItems || []).map((text, idx) => ({
+          text,
+          correctIdx: idx,
+          note: Array.isArray(q.orderNotes) ? q.orderNotes[idx] : ""
+        }));
+        let shuffled = shuffle(raw);
+        // 最初から完全に正解順になっていたら必ず1か所入れ替える
+        if (shuffled.length >= 2 && shuffled.every((item, i) => item.correctIdx === i)) {
+          [shuffled[0], shuffled[1]] = [shuffled[1], shuffled[0]];
+        }
+        state.currentOrder = shuffled;
+        el.orderCheckBtn.classList.remove("hidden");
+        renderOrderCards();
+      }
+
+      function handleOrderCheck() {
+        if (state.answered) return;
+        state.answered = true;
+        const q = state.deck[state.index];
+        const isCorrect = state.currentOrder.every((item, idx) => item.correctIdx === idx);
+
+        if (isCorrect) {
+          state.score += 1;
+          state.streak += 1;
+          state.wrongIds = state.wrongIds.filter((id) => id !== q.id);
+        } else {
+          state.streak = 0;
+          if (!state.wrongIds.includes(q.id)) state.wrongIds.push(q.id);
+        }
+        saveState();
+
+        el.scoreVal.textContent = String(state.score);
+        el.streakVal.textContent = String(state.streak);
+        el.wrongTabSub.textContent = `${state.wrongIds.length}問ストック中`;
+
+        el.orderCheckBtn.classList.add("hidden");
+        renderOrderCards();
+
+        el.feedbackPanel.classList.remove("hidden", "ok", "ng");
+        el.feedbackPanel.classList.add(isCorrect ? "ok" : "ng");
+        el.feedbackHead.textContent = isCorrect
+          ? "⭕ 正解！歴史の流れを正確につかめています！"
+          : "❌ おしい！正しい時代の順番を確認しましょう";
+
+        el.orderAnswerBox.classList.remove("hidden");
+        el.orderAnswerBox.innerHTML = "<b>【正しい順番（古い順）】</b><br>" +
+          (q.orderItems || []).map((t, i) => {
+            const nt = Array.isArray(q.orderNotes) && q.orderNotes[i] ? `（${escapeHtml(q.orderNotes[i])}）` : "";
+            return `${i + 1}. ${escapeHtml(t)} <span style="color:#1e40af;font-weight:800;">${nt}</span>`;
+          }).join("<br>");
+
+        el.feedbackExp.textContent = q.exp;
+        el.nextBtn.textContent = state.index + 1 >= state.deck.length ? "結果を見る →" : "次の問題へ →";
+        el.nextBtn.classList.remove("hidden");
+      }
+
+      function renderQuestion() {
+        syncControls();
+        el.scoreVal.textContent = String(state.score);
+        el.streakVal.textContent = String(state.streak);
+
+        if (state.level === "wrong" && state.deck.length === 0) {
+          el.questionArea.classList.add("hidden");
+          el.summaryArea.classList.add("hidden");
+          el.emptyWrongArea.classList.remove("hidden");
+          return;
+        }
+
+        if (state.index >= state.deck.length) {
+          showSummary();
+          return;
+        }
+
+        el.emptyWrongArea.classList.add("hidden");
+        el.summaryArea.classList.add("hidden");
+        el.questionArea.classList.remove("hidden");
+
+        const q = state.deck[state.index];
+        state.answered = false;
+
+        const total = state.deck.length;
+        const pct = Math.round((state.index / Math.max(1, total)) * 100);
+        el.progressFill.style.width = `${pct}%`;
+        el.progressLabel.textContent = `${state.index + 1} / ${total}`;
+
+        el.topicBadge.textContent = q.topic;
+        el.ruleBadge.textContent = q.ruleTag;
+        el.qPrompt.innerHTML = formatHighlightHtml(q.question);
+
+        el.hintBox.textContent = q.hint;
+        el.hintBox.classList.add("hidden");
+        el.hintToggleBtn.textContent = "💡 ヒントを見る";
+
+        el.feedbackPanel.classList.add("hidden");
+        el.feedbackPanel.classList.remove("ok", "ng");
+        el.orderAnswerBox.classList.add("hidden");
+        el.nextBtn.classList.add("hidden");
+
+        if (q.type === "order") {
+          el.choicesList.classList.add("hidden");
+          el.orderWrap.classList.remove("hidden");
+          el.kbdHint.textContent = "カードをドラッグまたは ▲▼ で並べ替えて「決定！」 ／ Enter で次へ";
+          setupOrderQuestion(q);
+        } else {
+          el.orderWrap.classList.add("hidden");
+          el.choicesList.classList.remove("hidden");
+          el.kbdHint.textContent = "ショートカット：数字キー 1〜3 で回答 ／ Enter で次へ";
+
+          const displayChoices = q.fixedOrder ? q.choices.slice() : shuffle(q.choices);
+          el.choicesList.innerHTML = "";
+          displayChoices.forEach((choiceText, idx) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "choice-btn";
+            btn.dataset.choice = choiceText;
+            btn.innerHTML = `<span class="choice-num">${idx + 1}</span><span>${formatHighlightHtml(choiceText)}</span>`;
+            btn.addEventListener("click", () => handleChoiceAnswer(choiceText, btn));
+            el.choicesList.appendChild(btn);
+          });
+        }
+      }
+
+      function handleChoiceAnswer(selectedText, clickedBtn) {
+        if (state.answered) return;
+        state.answered = true;
+
+        const q = state.deck[state.index];
+        const isCorrect = selectedText === q.answer;
+
+        if (isCorrect) {
+          state.score += 1;
+          state.streak += 1;
+          state.wrongIds = state.wrongIds.filter((id) => id !== q.id);
+        } else {
+          state.streak = 0;
+          if (!state.wrongIds.includes(q.id)) state.wrongIds.push(q.id);
+        }
+        saveState();
+
+        el.scoreVal.textContent = String(state.score);
+        el.streakVal.textContent = String(state.streak);
+        el.wrongTabSub.textContent = `${state.wrongIds.length}問ストック中`;
+
+        el.choicesList.querySelectorAll(".choice-btn").forEach((btn) => {
+          btn.disabled = true;
+          const val = btn.dataset.choice;
+          if (val === q.answer) btn.classList.add("is-correct");
+          else if (btn === clickedBtn && !isCorrect) btn.classList.add("is-wrong");
+        });
+
+        el.feedbackPanel.classList.remove("hidden", "ok", "ng");
+        el.feedbackPanel.classList.add(isCorrect ? "ok" : "ng");
+        const cleanAnswer = q.answer.replace(/\[H\](.*?)\[\/H\]/g, "$1");
+        el.feedbackHead.textContent = isCorrect
+          ? `⭕ 正解！（${cleanAnswer}）`
+          : `❌ 正解は「${cleanAnswer}」です`;
+        el.feedbackExp.textContent = q.exp;
+
+        el.nextBtn.textContent = state.index + 1 >= state.deck.length ? "結果を見る →" : "次の問題へ →";
+        el.nextBtn.classList.remove("hidden");
+      }
+
+      function showSummary() {
+        el.questionArea.classList.add("hidden");
+        el.emptyWrongArea.classList.add("hidden");
+        el.summaryArea.classList.remove("hidden");
+
+        const total = state.deck.length;
+        const pct = total ? Math.round((state.score / total) * 100) : 0;
+
+        if (state.level !== "wrong" && total > 0) {
+          const bestKey = state.level === "puzzle" ? "L_puzzle" : `L${state.level}_${state.typeFilter}`;
+          const prev = state.bestByLevel[bestKey];
+          if (!prev || state.score / total >= prev.score / prev.total) {
+            state.bestByLevel[bestKey] = { score: state.score, total };
+            saveState();
+          }
+        }
+        syncControls();
+
+        el.summaryTitle.textContent =
+          state.level === "wrong"
+            ? "まちがえ復習セット 完了！"
+            : state.level === "puzzle"
+            ? "並べ替えパズル特訓 完了！"
+            : `Level ${state.level} トレーニング完了！`;
+        el.summaryScore.textContent = `${state.score} / ${total}（${pct}%）`;
+
+        if (pct === 100) {
+          el.summaryMsg.textContent = "パーフェクト！世界史の流れと地域同士のつながりまでバッチリです。";
+        } else if (pct >= 80) {
+          el.summaryMsg.textContent = "素晴らしい正答率です！まちがえた問題だけ確認したら次の時代へ進めます。";
+        } else {
+          el.summaryMsg.textContent = "ナイスチャレンジ！上の「ストーリー図解」や「まちがえ復習」でもう一度流れを見直そう。";
+        }
+
+        el.retryWrongBtn.classList.toggle("hidden", state.wrongIds.length === 0);
+        const hasNext = state.level !== "wrong" && state.level !== "puzzle" && Number(state.level) < 6;
+        el.goNextLevelBtn.classList.toggle("hidden", !hasNext);
+      }
+
+      el.levelTabs.querySelectorAll(".level-tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const lv = btn.dataset.level;
+          state.level = (lv === "wrong" || lv === "puzzle") ? lv : Number(lv);
+          saveState();
+          buildDeck();
+          renderQuestion();
+        });
+      });
+
+      el.typeFilterSelect.addEventListener("change", () => {
+        state.typeFilter = el.typeFilterSelect.value;
+        saveState();
+        buildDeck();
+        renderQuestion();
+      });
+
+      el.limitSelect.addEventListener("change", () => {
+        state.limitMode = el.limitSelect.value;
+        saveState();
+        buildDeck();
+        renderQuestion();
+      });
+
+      el.customLimitInput.addEventListener("change", () => {
+        const val = Math.max(1, Math.min(180, Number(el.customLimitInput.value) || 10));
+        state.customLimit = val;
+        el.customLimitInput.value = String(val);
+        saveState();
+        buildDeck();
+        renderQuestion();
+      });
+
+      el.restartBtn.addEventListener("click", () => {
+        buildDeck();
+        renderQuestion();
+      });
+
+      el.hintToggleBtn.addEventListener("click", () => {
+        const hidden = el.hintBox.classList.toggle("hidden");
+        el.hintToggleBtn.textContent = hidden ? "💡 ヒントを見る" : "💡 ヒントを隠す";
+      });
+
+      el.orderCheckBtn.addEventListener("click", handleOrderCheck);
+
+      el.nextBtn.addEventListener("click", () => {
+        state.index += 1;
+        renderQuestion();
+      });
+
+      el.retryWrongBtn.addEventListener("click", () => {
+        state.level = "wrong";
+        saveState();
+        buildDeck();
+        renderQuestion();
+      });
+
+      el.retrySameBtn.addEventListener("click", () => {
+        buildDeck();
+        renderQuestion();
+      });
+
+      el.goNextLevelBtn.addEventListener("click", () => {
+        if (state.level !== "wrong" && state.level !== "puzzle" && Number(state.level) < 6) {
+          state.level = Number(state.level) + 1;
+          saveState();
+          buildDeck();
+          renderQuestion();
+        }
+      });
+
+      el.backToL1Btn.addEventListener("click", () => {
+        state.level = 1;
+        saveState();
+        buildDeck();
+        renderQuestion();
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "SELECT")) return;
+        const q = state.deck[state.index];
+        if (!state.answered && q && q.type !== "order" && ["1", "2", "3", "4"].includes(e.key)) {
+          const idx = Number(e.key) - 1;
+          const btns = el.choicesList.querySelectorAll(".choice-btn");
+          if (btns[idx]) btns[idx].click();
+        } else if (state.answered && e.key === "Enter") {
+          if (!el.nextBtn.classList.contains("hidden")) {
+            el.nextBtn.click();
+          }
+        }
+      });
+
+      loadSavedState();
+      applyQueryParams();
+      buildDeck();
+      renderQuestion();
+    })();
+  </script>
+</body>
+</html>
