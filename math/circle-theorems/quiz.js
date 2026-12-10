@@ -1583,11 +1583,13 @@
 
     shuffledChoices = shuffle(q.choices);
     el.choicesWrap.innerHTML = "";
+    const labels = ["A", "B", "C", "D"];
     shuffledChoices.forEach((choiceText, idx) => {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "quiz-choice-btn";
-      btn.innerHTML = `<span class="quiz-choice-key">${idx + 1}</span><span>${choiceText}</span>`;
+      const labelChar = labels[idx] || String(idx + 1);
+      btn.innerHTML = `<span class="quiz-choice-key">${labelChar}</span><span>${choiceText}</span>`;
       btn.addEventListener("click", () => handleAnswer(choiceText, btn));
       el.choicesWrap.appendChild(btn);
     });
