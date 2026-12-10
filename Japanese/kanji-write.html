@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>手書き漢字書き取り演習（漢検3級〜2級）｜国語トレーニング</title>
+  <title>手書き漢字書き取り演習（漢検5級〜2級）｜国語トレーニング</title>
   <style>
     :root {
       --bg: #f7f4ec;
@@ -191,7 +191,7 @@
 
     .level-tabs {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(134px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
       gap: 7px;
     }
 
@@ -861,8 +861,8 @@
       <div class="brand">
         <div class="brand-badge">筆</div>
         <div>
-          <h1 class="brand-title">手書き漢字書き取り演習（漢検3級〜2級）</h1>
-          <p class="brand-sub">ペン・マウス・指で大きな枠に書いてAI文字認識＆お手本なぞり練習（全6レベル・300問）</p>
+          <h1 class="brand-title">手書き漢字書き取り演習（漢検5級〜2級）</h1>
+          <p class="brand-sub">ペン・マウス・指で大きな枠に書いてAI文字認識＆お手本なぞり練習（全8レベル・400問）</p>
         </div>
       </div>
       <div class="header-links">
@@ -901,27 +901,35 @@
     <section class="control-bar" aria-label="学習レベルと出題数">
       <div class="level-tabs" id="levelTabs">
         <button type="button" class="level-tab active" data-level="1">
-          <strong>Level 1：3級 基礎</strong>
-          <span>日常・学校重要字・50問</span>
+          <strong>Level 1：5級 基礎</strong>
+          <span>小学校修了・基本字・50問</span>
         </button>
         <button type="button" class="level-tab" data-level="2">
-          <strong>Level 2：3級 同音異義</strong>
-          <span>誤字対策・使い分け・50問</span>
+          <strong>Level 2：4級 基礎</strong>
+          <span>中学校前半・頻出熟語・50問</span>
         </button>
         <button type="button" class="level-tab" data-level="3">
-          <strong>Level 3：準2級 基礎</strong>
-          <span>高校頻出語彙・50問</span>
+          <strong>Level 3：3級 基礎</strong>
+          <span>日常・学校重要字・50問</span>
         </button>
         <button type="button" class="level-tab" data-level="4">
-          <strong>Level 4：準2級 応用</strong>
-          <span>四字熟語・同訓・対義・50問</span>
+          <strong>Level 4：3級 同音異義</strong>
+          <span>誤字対策・使い分け・50問</span>
         </button>
         <button type="button" class="level-tab" data-level="5">
-          <strong>Level 5：2級 基礎</strong>
-          <span>評論文・現代語彙・50問</span>
+          <strong>Level 5：準2級 基礎</strong>
+          <span>高校頻出語彙・50問</span>
         </button>
         <button type="button" class="level-tab" data-level="6">
-          <strong>Level 6：2級 応用</strong>
+          <strong>Level 6：準2級 応用</strong>
+          <span>四字熟語・同訓・対義・50問</span>
+        </button>
+        <button type="button" class="level-tab" data-level="7">
+          <strong>Level 7：2級 基礎</strong>
+          <span>評論文・現代語彙・50問</span>
+        </button>
+        <button type="button" class="level-tab" data-level="8">
+          <strong>Level 8：2級 応用</strong>
           <span>同音・四字熟語・難関・50問</span>
         </button>
         <button type="button" class="level-tab review-tab" data-level="wrong" id="wrongTab">
@@ -942,7 +950,7 @@
             <option value="all">全問（50問）</option>
             <option value="custom">自分で入力</option>
           </select>
-          <input id="customLimitInput" class="limit-input hidden" type="number" min="1" max="300" value="10" aria-label="問題数を入力" />
+          <input id="customLimitInput" class="limit-input hidden" type="number" min="1" max="400" value="10" aria-label="問題数を入力" />
           <button type="button" class="btn-secondary" id="restartBtn">↻ 最初から引き直す</button>
         </div>
 
@@ -966,8 +974,8 @@
 
         <div class="q-meta" style="margin-top: 10px;">
           <div class="badge-group">
-            <span class="grade-badge" id="gradeBadge">漢検 3級</span>
-            <span class="cat-badge" id="catBadge">日常・学校</span>
+            <span class="grade-badge" id="gradeBadge">漢検 5級</span>
+            <span class="cat-badge" id="catBadge">5級基礎</span>
           </div>
           <div class="tool-toggles">
             <button type="button" class="toggle-pill is-on" id="gridToggleBtn">十字ガイド ON</button>
@@ -1043,12 +1051,12 @@
     </main>
   </div>
 
-  <script src="./kanji-write-questions.js?v=20261210a"></script>
+  <script src="./kanji-write-questions.js?v=20261210b"></script>
   <script>
     (() => {
       "use strict";
 
-      const STORAGE_KEY = "kanji_write_state_v1";
+      const STORAGE_KEY = "kanji_write_state_v2";
       const QUESTIONS = Array.isArray(window.KANJI_WRITE_QUESTIONS) ? window.KANJI_WRITE_QUESTIONS : [];
 
       // =========================================================================
@@ -1555,14 +1563,14 @@
           if (!raw) return;
           const parsed = JSON.parse(raw);
           if (parsed && typeof parsed === "object") {
-            if (parsed.level === "wrong" || (Number(parsed.level) >= 1 && Number(parsed.level) <= 6)) {
+            if (parsed.level === "wrong" || (Number(parsed.level) >= 1 && Number(parsed.level) <= 8)) {
               state.level = parsed.level === "wrong" ? "wrong" : Number(parsed.level);
             }
             if (["5", "10", "15", "20", "30", "all", "custom"].includes(parsed.limitMode)) {
               state.limitMode = parsed.limitMode;
             }
             if (Number(parsed.customLimit) >= 1) {
-              state.customLimit = Math.min(300, Number(parsed.customLimit));
+              state.customLimit = Math.min(400, Number(parsed.customLimit));
             }
             if (Array.isArray(parsed.wrongIds)) {
               state.wrongIds = parsed.wrongIds.filter((id) => typeof id === "string");
@@ -1591,14 +1599,14 @@
         const lvParam = params.get("level");
         const countParam = params.get("count");
         if (lvParam === "wrong") state.level = "wrong";
-        else if (lvParam && Number(lvParam) >= 1 && Number(lvParam) <= 6) state.level = Number(lvParam);
+        else if (lvParam && Number(lvParam) >= 1 && Number(lvParam) <= 8) state.level = Number(lvParam);
 
         if (countParam) {
           if (countParam === "all" || countParam === "50") state.limitMode = "all";
           else if (["5", "10", "15", "20", "30"].includes(countParam)) state.limitMode = countParam;
           else if (Number(countParam) >= 1) {
             state.limitMode = "custom";
-            state.customLimit = Math.min(300, Number(countParam));
+            state.customLimit = Math.min(400, Number(countParam));
           }
         }
       }
@@ -2028,7 +2036,7 @@
         }
 
         el.retryWrongBtn.classList.toggle("hidden", state.wrongIds.length === 0);
-        const hasNext = state.level !== "wrong" && Number(state.level) < 6;
+        const hasNext = state.level !== "wrong" && Number(state.level) < 8;
         el.goNextLevelBtn.classList.toggle("hidden", !hasNext);
       }
 
@@ -2051,7 +2059,7 @@
       });
 
       el.customLimitInput.addEventListener("change", () => {
-        const val = Math.max(1, Math.min(300, Number(el.customLimitInput.value) || 10));
+        const val = Math.max(1, Math.min(400, Number(el.customLimitInput.value) || 10));
         state.customLimit = val;
         el.customLimitInput.value = String(val);
         saveState();
@@ -2158,7 +2166,7 @@
       });
 
       el.goNextLevelBtn.addEventListener("click", () => {
-        if (state.level !== "wrong" && Number(state.level) < 6) {
+        if (state.level !== "wrong" && Number(state.level) < 8) {
           state.level = Number(state.level) + 1;
           saveState();
           buildDeck();
