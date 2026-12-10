@@ -1,0 +1,1455 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>漢文ステップアップ演習（基礎〜高校初期）｜国語トレーニング</title>
+  <style>
+    :root {
+      --bg-paper: #f7f4ec;
+      --bg-card: #fffdf8;
+      --bg-subtle: #f1ece1;
+      --ink-main: #24201b;
+      --ink-muted: #5c5449;
+      --ink-light: #877d6f;
+      --accent-shu: #c44230;
+      --accent-shu-hover: #a83322;
+      --accent-shu-soft: #fbeae7;
+      --accent-indigo: #284b7a;
+      --accent-indigo-hover: #1e3a60;
+      --accent-indigo-soft: #eaf0f8;
+      --accent-green: #246a46;
+      --accent-green-soft: #e6f4ec;
+      --accent-gold: #b4821e;
+      --accent-gold-soft: #fbf2db;
+      --border-soft: #e2dacb;
+      --border-strong: #c9bea9;
+      --shadow-card: 0 10px 30px rgba(45, 35, 20, 0.08);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 9px;
+      --font-serif: "Yu Mincho", "YuMincho", "Hiragino Mincho ProN", "MS PMincho", Georgia, serif;
+      --font-sans: "Yu Gothic UI", "Hiragino Kaku Gothic ProN", "Meiryo", system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-paper);
+      background-image: radial-gradient(rgba(160, 140, 110, 0.08) 1px, transparent 0);
+      background-size: 24px 24px;
+      color: var(--ink-main);
+      font-family: var(--font-sans);
+      line-height: 1.65;
+      min-height: 100dvh;
+    }
+
+    .app-shell {
+      max-width: 940px;
+      margin: 0 auto;
+      padding: 18px 14px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* ===== ヘッダー ===== */
+    .app-header {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: var(--accent-shu);
+      color: #ffffff;
+      font-family: var(--font-serif);
+      font-weight: 800;
+      font-size: 1.35rem;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.18rem;
+      font-weight: 800;
+      color: var(--ink-main);
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 0.79rem;
+      color: var(--ink-muted);
+    }
+
+    .header-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--accent-indigo);
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: background-color 0.14s, border-color 0.14s;
+    }
+
+    .nav-pill:hover {
+      background: var(--accent-indigo-soft);
+      border-color: var(--accent-indigo);
+    }
+
+    /* ===== 早見表ガイド（開閉式） ===== */
+    .guide-drawer {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 4px 14px rgba(45, 35, 20, 0.05);
+      overflow: hidden;
+    }
+
+    .guide-summary {
+      list-style: none;
+      padding: 10px 16px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--accent-shu);
+      background: var(--accent-shu-soft);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+    }
+
+    .guide-summary::-webkit-details-marker { display: none; }
+
+    .guide-body {
+      padding: 12px 16px 14px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
+      gap: 10px;
+      border-top: 1px solid var(--border-soft);
+      font-size: 0.8rem;
+    }
+
+    .guide-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+    }
+
+    .guide-box h4 {
+      margin: 0 0 4px;
+      font-size: 0.82rem;
+      color: var(--ink-main);
+    }
+
+    .guide-box p {
+      margin: 0;
+      color: var(--ink-muted);
+      line-height: 1.55;
+    }
+
+    .kw {
+      display: inline-block;
+      padding: 0 6px;
+      border-radius: 5px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      color: var(--accent-shu);
+      font-weight: 800;
+      font-size: 0.76rem;
+      margin: 1px 2px 1px 0;
+    }
+
+    /* ===== コントロールバー ===== */
+    .control-bar {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 4px 14px rgba(45, 35, 20, 0.05);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .level-tabs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 7px;
+    }
+
+    .level-tab {
+      appearance: none;
+      text-align: left;
+      padding: 8px 10px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-soft);
+      background: var(--bg-subtle);
+      color: var(--ink-muted);
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transition: all 0.14s ease;
+    }
+
+    .level-tab strong {
+      font-size: 0.82rem;
+      color: var(--ink-main);
+    }
+
+    .level-tab span {
+      font-size: 0.71rem;
+    }
+
+    .level-tab:hover { border-color: #d49c93; }
+
+    .level-tab.active {
+      border-color: var(--accent-shu);
+      background: var(--accent-shu-soft);
+      color: var(--accent-shu);
+      box-shadow: 0 2px 8px rgba(196, 66, 48, 0.14);
+    }
+
+    .level-tab.active strong { color: #8f281a; }
+
+    .level-tab.review-tab.active {
+      border-color: var(--accent-indigo);
+      background: var(--accent-indigo-soft);
+      color: var(--accent-indigo);
+    }
+
+    .level-tab.review-tab.active strong { color: var(--accent-indigo); }
+
+    .control-subrow {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border-soft);
+    }
+
+    .limit-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    .limit-select,
+    .limit-input {
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border-strong);
+      font-family: inherit;
+      font-size: 0.83rem;
+      font-weight: 700;
+      color: var(--ink-main);
+      background: var(--bg-card);
+    }
+
+    .limit-input { width: 72px; text-align: center; }
+
+    .score-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .chip {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-soft);
+      font-size: 0.79rem;
+      font-weight: 700;
+      color: var(--ink-main);
+    }
+
+    .chip b { color: var(--accent-shu); }
+
+    /* ===== メイン問題カード ===== */
+    .quiz-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: 20px 22px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .progress-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-shu), var(--accent-indigo));
+      transition: width 0.25s ease;
+    }
+
+    .progress-label {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--ink-muted);
+      min-width: 66px;
+      text-align: right;
+    }
+
+    .q-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .badge-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .topic-badge {
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--accent-shu-soft);
+      border: 1px solid #f0bfb8;
+      color: var(--accent-shu);
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+
+    .rule-badge {
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--accent-indigo-soft);
+      border: 1px solid #bfd1e8;
+      color: var(--accent-indigo);
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+
+    .dir-toggle-btn {
+      appearance: none;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg-subtle);
+      color: var(--ink-main);
+      font-family: inherit;
+      font-size: 0.77rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .dir-toggle-btn:hover {
+      border-color: var(--accent-indigo);
+      background: var(--accent-indigo-soft);
+      color: var(--accent-indigo);
+    }
+
+    /* ===== 漢文訓点ビジュアルボード ===== */
+    .kanbun-board {
+      background: #fdfbf4;
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .kanbun-tokens {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 26px;
+    }
+
+    .kanbun-tokens.is-horizontal {
+      flex-direction: row;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      padding: 10px 14px;
+    }
+
+    .kb-cell {
+      position: relative;
+      width: 56px;
+      height: 54px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-serif);
+      font-size: 2rem;
+      font-weight: 700;
+      color: #1c1814;
+      user-select: none;
+    }
+
+    /* 右下：送り仮名 */
+    .kb-okuri {
+      position: absolute;
+      right: -14px;
+      bottom: -2px;
+      font-family: var(--font-sans);
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--ink-main);
+      line-height: 1.05;
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    /* 左下：返り点 */
+    .kb-kaeri {
+      position: absolute;
+      left: -12px;
+      bottom: -3px;
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      font-weight: 900;
+      color: var(--accent-shu);
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    /* ハイフン（縦書き時は文字と文字の下端中央に、横書き時は右端中央に表示） */
+    .kb-kaeri.is-hyphen {
+      left: 50%;
+      bottom: -9px;
+      transform: translateX(-50%);
+      font-size: 0.95rem;
+    }
+
+    .kanbun-tokens.is-horizontal .kb-kaeri.is-hyphen {
+      left: auto;
+      right: -13px;
+      top: 50%;
+      bottom: auto;
+      transform: translateY(-50%) rotate(90deg);
+    }
+
+    /* 左上：再読文字の2回目の送り仮名 */
+    .kb-okuri2 {
+      position: absolute;
+      left: -24px;
+      top: 2px;
+      font-family: var(--font-sans);
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--accent-indigo);
+      background: var(--accent-indigo-soft);
+      padding: 0 3px;
+      border-radius: 4px;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    /* 解答後に表示される読む順番バッジ */
+    .kb-seq {
+      position: absolute;
+      top: -6px;
+      right: -18px;
+      font-family: var(--font-sans);
+      font-size: 0.72rem;
+      font-weight: 900;
+      padding: 1px 5px;
+      border-radius: 999px;
+      background: var(--accent-green);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+      white-space: nowrap;
+    }
+
+    .kb-seq.is-skip {
+      background: var(--ink-light);
+    }
+
+    .kb-legend {
+      font-size: 0.75rem;
+      color: var(--ink-light);
+      text-align: center;
+    }
+
+    .q-prompt {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--ink-main);
+      line-height: 1.65;
+      white-space: pre-line;
+      padding: 10px 14px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+    }
+
+    .hint-area {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .hint-toggle {
+      align-self: flex-start;
+      appearance: none;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid #d9b86b;
+      background: var(--accent-gold-soft);
+      color: #825b10;
+      font-family: inherit;
+      font-size: 0.79rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .hint-box {
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      background: #fdf8ea;
+      border: 1px solid #ead49b;
+      color: #63450b;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    /* ===== 選択肢 ===== */
+    .choices-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .choice-btn {
+      appearance: none;
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border-soft);
+      background: var(--bg-card);
+      color: var(--ink-main);
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: transform 0.08s ease, border-color 0.14s, background-color 0.14s;
+    }
+
+    .choice-btn:hover:not(:disabled) {
+      border-color: var(--accent-shu);
+      background: var(--accent-shu-soft);
+      transform: translateY(-1px);
+    }
+
+    .choice-btn:disabled { cursor: default; }
+
+    .choice-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-strong);
+      color: var(--ink-muted);
+      font-size: 0.8rem;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .choice-btn.is-correct {
+      border-color: var(--accent-green);
+      background: var(--accent-green-soft);
+      color: #144d31;
+    }
+
+    .choice-btn.is-correct .choice-num {
+      background: var(--accent-green);
+      border-color: var(--accent-green);
+      color: #ffffff;
+    }
+
+    .choice-btn.is-wrong {
+      border-color: var(--accent-shu);
+      background: var(--accent-shu-soft);
+      color: #7d2114;
+    }
+
+    .choice-btn.is-wrong .choice-num {
+      background: var(--accent-shu);
+      border-color: var(--accent-shu);
+      color: #ffffff;
+    }
+
+    /* ===== 解説 & 書き下し表示 ===== */
+    .feedback-panel {
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      border: 1.5px solid var(--border-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .feedback-panel.ok {
+      background: var(--accent-green-soft);
+      border-color: #96cfaf;
+    }
+
+    .feedback-panel.ng {
+      background: var(--accent-shu-soft);
+      border-color: #e4a9a0;
+    }
+
+    .feedback-head {
+      font-size: 0.97rem;
+      font-weight: 800;
+    }
+
+    .feedback-panel.ok .feedback-head { color: var(--accent-green); }
+    .feedback-panel.ng .feedback-head { color: var(--accent-shu); }
+
+    .kaki-summary {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.86rem;
+    }
+
+    .kaki-row strong {
+      color: var(--accent-indigo);
+      margin-right: 6px;
+    }
+
+    .feedback-exp {
+      font-size: 0.88rem;
+      color: var(--ink-main);
+      white-space: pre-line;
+      line-height: 1.65;
+    }
+
+    .action-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 2px;
+    }
+
+    .kbd-hint {
+      font-size: 0.75rem;
+      color: var(--ink-light);
+    }
+
+    .btn-primary {
+      appearance: none;
+      padding: 10px 20px;
+      border-radius: var(--radius-md);
+      border: none;
+      background: var(--accent-shu);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover { background: var(--accent-shu-hover); }
+
+    .btn-secondary {
+      appearance: none;
+      padding: 9px 16px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--ink-main);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent-shu);
+      color: var(--accent-shu);
+    }
+
+    /* ===== 完了画面 ===== */
+    .summary-card {
+      text-align: center;
+      padding: 26px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .summary-score {
+      font-size: 2.2rem;
+      font-weight: 900;
+      color: var(--accent-shu);
+    }
+
+    .summary-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 600px) {
+      .quiz-card { padding: 15px 14px 18px; }
+      .kb-cell { font-size: 1.7rem; width: 48px; height: 48px; }
+      .q-prompt { font-size: 0.98rem; }
+      .choice-btn { font-size: 0.92rem; padding: 10px 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ヘッダー -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-badge">漢</div>
+        <div>
+          <h1 class="brand-title">漢文ステップアップ演習（基礎〜高校初期）</h1>
+          <p class="brand-sub">返り点（レ・一二・上下）・置き字・書き下し文・再読文字5選・有名漢詩と故事まで段階習得（全150問）</p>
+        </div>
+      </div>
+      <div class="header-links">
+        <a class="nav-pill" href="./index.html">← 国語メニューへ</a>
+        <a class="nav-pill" href="../index.html">🏠 トップポータルへ</a>
+      </div>
+    </header>
+
+    <!-- 開閉式：漢文ルール早見表 -->
+    <details class="guide-drawer">
+      <summary>
+        <span>📌 いつでも確認！漢文「返り点・置き字・再読文字」ミニ早見表（クリックで開閉）</span>
+        <span>▼</span>
+      </summary>
+      <div class="guide-body">
+        <div class="guide-box">
+          <h4>1. 返り点のサイズと順番</h4>
+          <p>
+            小：<span class="kw">レ点</span>（すぐ下の1字から戻る）<br />
+            中：<span class="kw">一・二点</span>（「二」を飛ばして「一→二」）<br />
+            大：<span class="kw">上・下点</span>（「一二」を外側からまたぐ「上→下」）<br />
+            熟語：<span class="kw">ー</span>（ハイフンは1かたまり）
+          </p>
+        </div>
+        <div class="guide-box">
+          <h4>2. 書き下し文・置き字</h4>
+          <p>
+            ・送り仮名は<span class="kw">ひらがな＋歴史的仮名遣い</span>（思ふ・言はず）<br />
+            ・読まない<span class="kw">置き字</span>：<span class="kw">而・於・焉・矣</span><br />
+            → 書き下し文には書かずに消す！
+          </p>
+        </div>
+        <div class="guide-box">
+          <h4>3. 必須の再読文字5選</h4>
+          <p>
+            <span class="kw">未</span>いまダ〜ず（まだ〜ない）<br />
+            <span class="kw">将</span>まさニ〜んとす（いまにも〜しようとする）<br />
+            <span class="kw">当</span>まさニ〜べし（当然〜すべきだ）<br />
+            <span class="kw">須</span>すべからク〜べし／<span class="kw">宜</span>よろシク〜べし
+          </p>
+        </div>
+        <div class="guide-box">
+          <h4>4. よく出る基本句形</h4>
+          <p>
+            否定：<span class="kw">不(ず)</span> <span class="kw">非(にあらず)</span> <span class="kw">無(なし)</span> <span class="kw">勿(なかれ)</span><br />
+            反語：<span class="kw">豈〜哉</span>（どうして〜か、いや〜ない）<br />
+            使役：<span class="kw">使/令 A B</span>（AにBさせる）<br />
+            受身：<span class="kw">見〜 / 被〜</span>（〜される）
+          </p>
+        </div>
+      </div>
+    </details>
+
+    <!-- コントロールバー -->
+    <section class="control-bar" aria-label="学習レベルと出題数">
+      <div class="level-tabs" id="levelTabs">
+        <button type="button" class="level-tab active" data-level="1">
+          <strong>Level 1：しくみとレ点</strong>
+          <span>語順の基本・レ点の戻り方・30問</span>
+        </button>
+        <button type="button" class="level-tab" data-level="2">
+          <strong>Level 2：一二点と上下点</strong>
+          <span>2字以上戻る・ハイフン・上下・30問</span>
+        </button>
+        <button type="button" class="level-tab" data-level="3">
+          <strong>Level 3：書き下し・置き字</strong>
+          <span>歴史的仮名遣い・読まない字・否定・30問</span>
+        </button>
+        <button type="button" class="level-tab" data-level="4">
+          <strong>Level 4：再読と基本句形</strong>
+          <span>未将当須宜・反語・使役受身・30問</span>
+        </button>
+        <button type="button" class="level-tab" data-level="5">
+          <strong>Level 5：漢詩と名文読解</strong>
+          <span>絶句律詩・春暁/静夜思/論語/故事・30問</span>
+        </button>
+        <button type="button" class="level-tab review-tab" data-level="wrong" id="wrongTab">
+          <strong>復習：まちがえ問題</strong>
+          <span id="wrongTabSub">0問ストック中</span>
+        </button>
+      </div>
+
+      <div class="control-subrow">
+        <div class="limit-wrap">
+          <label for="limitSelect">挑戦する問題数：</label>
+          <select id="limitSelect" class="limit-select">
+            <option value="all">全問（30問）</option>
+            <option value="5">5問</option>
+            <option value="10">10問</option>
+            <option value="15">15問</option>
+            <option value="20">20問</option>
+            <option value="custom">自分で入力</option>
+          </select>
+          <input id="customLimitInput" class="limit-input hidden" type="number" min="1" max="150" value="10" aria-label="問題数を入力" />
+          <button type="button" class="btn-secondary" id="restartBtn">↻ 最初から引き直す</button>
+        </div>
+
+        <div class="score-chips">
+          <span class="chip">正解数：<b id="scoreVal">0</b></span>
+          <span class="chip">連続正解：<b id="streakVal">0</b></span>
+          <span class="chip" id="bestVal">最高記録：--</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 問題表示カード -->
+    <main class="quiz-card" id="quizCard">
+      <div id="questionArea">
+        <div class="progress-row">
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+          <div class="progress-label" id="progressLabel">1 / 30</div>
+        </div>
+
+        <div class="q-meta" style="margin-top: 12px;">
+          <div class="badge-group">
+            <span class="topic-badge" id="topicBadge">漢文のしくみ</span>
+            <span class="rule-badge" id="ruleBadge">レ点の基本</span>
+          </div>
+          <button type="button" class="dir-toggle-btn" id="dirToggleBtn">⇔ 横書き表示に切替</button>
+        </div>
+
+        <!-- 漢文訓点ビジュアル表示（tokens がある問題のみ表示） -->
+        <div class="kanbun-board hidden" id="kanbunBoard" style="margin-top: 10px;">
+          <div class="kanbun-tokens" id="kanbunTokens"></div>
+          <div class="kb-legend" id="kbLegend">
+            赤色（左下）＝返り点 ／ 黒小文字（右下）＝送り仮名 ／ 青（左上）＝再読2回目
+          </div>
+        </div>
+
+        <div class="q-prompt" id="qPrompt" style="margin-top: 10px;"></div>
+
+        <div class="hint-area" style="margin-top: 10px;">
+          <button type="button" class="hint-toggle" id="hintToggleBtn">💡 ヒントを見る</button>
+          <div class="hint-box hidden" id="hintBox"></div>
+        </div>
+
+        <div class="choices-list" id="choicesList" style="margin-top: 12px;"></div>
+
+        <div class="feedback-panel hidden" id="feedbackPanel" style="margin-top: 12px;">
+          <div class="feedback-head" id="feedbackHead"></div>
+          <div class="kaki-summary hidden" id="kakiSummary">
+            <div class="kaki-row hidden" id="kakiRow"><strong>【書き下し文】</strong><span id="kakiText"></span></div>
+            <div class="kaki-row hidden" id="meanRow"><strong>【現代語訳】</strong><span id="meanText"></span></div>
+          </div>
+          <div class="feedback-exp" id="feedbackExp"></div>
+        </div>
+
+        <div class="action-row" style="margin-top: 12px;">
+          <span class="kbd-hint">ショートカット：数字キー 1〜3 で回答 ／ Enter で次へ</span>
+          <button type="button" class="btn-primary hidden" id="nextBtn">次の問題へ →</button>
+        </div>
+      </div>
+
+      <!-- セッション完了画面 -->
+      <div class="summary-card hidden" id="summaryArea">
+        <div style="font-size: 2.3rem;">📜</div>
+        <h2 style="margin: 0; font-size: 1.35rem;" id="summaryTitle">セット完了！</h2>
+        <div class="summary-score" id="summaryScore">0 / 0</div>
+        <p style="margin: 0; color: var(--ink-muted); font-size: 0.94rem;" id="summaryMsg"></p>
+        <div class="summary-actions">
+          <button type="button" class="btn-secondary" id="retryWrongBtn">まちがえた問題だけ復習</button>
+          <button type="button" class="btn-secondary" id="retrySameBtn">同じレベルをもう一度</button>
+          <button type="button" class="btn-primary" id="goNextLevelBtn">次のレベルへ進む →</button>
+        </div>
+      </div>
+
+      <!-- 復習問題ゼロ時メッセージ -->
+      <div class="summary-card hidden" id="emptyWrongArea">
+        <div style="font-size: 2.3rem;">✨</div>
+        <h2 style="margin: 0; font-size: 1.25rem;">まちがえストックは 0 問です！</h2>
+        <p style="margin: 0; color: var(--ink-muted); font-size: 0.92rem;">
+          各レベルでまちがえた問題が自動的にここへ保存されます。素晴らしい進み具合です！
+        </p>
+        <button type="button" class="btn-primary" id="backToL1Btn">Level 1 に戻る</button>
+      </div>
+    </main>
+  </div>
+
+  <script src="./kanbun-questions.js?v=20261210c"></script>
+  <script>
+    (() => {
+      "use strict";
+
+      const STORAGE_KEY = "kanbun_state_v1";
+      const QUESTIONS = Array.isArray(window.KANBUN_QUESTIONS) ? window.KANBUN_QUESTIONS : [];
+      const CIRCLED_NUMS = ["置", "①", "②", "③", "④", "⑤", "⑥", "⑦", "⑧", "⑨", "⑩"];
+
+      const state = {
+        level: 1,         // 1..5 または "wrong"
+        limitMode: "all", // "all" | "5" | "10" | "15" | "20" | "custom"
+        customLimit: 10,
+        horizontal: false,
+        deck: [],
+        index: 0,
+        score: 0,
+        streak: 0,
+        answered: false,
+        wrongIds: [],
+        bestByLevel: {}
+      };
+
+      const el = {
+        levelTabs: document.getElementById("levelTabs"),
+        wrongTabSub: document.getElementById("wrongTabSub"),
+        limitSelect: document.getElementById("limitSelect"),
+        customLimitInput: document.getElementById("customLimitInput"),
+        restartBtn: document.getElementById("restartBtn"),
+        scoreVal: document.getElementById("scoreVal"),
+        streakVal: document.getElementById("streakVal"),
+        bestVal: document.getElementById("bestVal"),
+        questionArea: document.getElementById("questionArea"),
+        summaryArea: document.getElementById("summaryArea"),
+        emptyWrongArea: document.getElementById("emptyWrongArea"),
+        progressFill: document.getElementById("progressFill"),
+        progressLabel: document.getElementById("progressLabel"),
+        topicBadge: document.getElementById("topicBadge"),
+        ruleBadge: document.getElementById("ruleBadge"),
+        dirToggleBtn: document.getElementById("dirToggleBtn"),
+        kanbunBoard: document.getElementById("kanbunBoard"),
+        kanbunTokens: document.getElementById("kanbunTokens"),
+        qPrompt: document.getElementById("qPrompt"),
+        hintToggleBtn: document.getElementById("hintToggleBtn"),
+        hintBox: document.getElementById("hintBox"),
+        choicesList: document.getElementById("choicesList"),
+        feedbackPanel: document.getElementById("feedbackPanel"),
+        feedbackHead: document.getElementById("feedbackHead"),
+        kakiSummary: document.getElementById("kakiSummary"),
+        kakiRow: document.getElementById("kakiRow"),
+        kakiText: document.getElementById("kakiText"),
+        meanRow: document.getElementById("meanRow"),
+        meanText: document.getElementById("meanText"),
+        feedbackExp: document.getElementById("feedbackExp"),
+        nextBtn: document.getElementById("nextBtn"),
+        summaryTitle: document.getElementById("summaryTitle"),
+        summaryScore: document.getElementById("summaryScore"),
+        summaryMsg: document.getElementById("summaryMsg"),
+        retryWrongBtn: document.getElementById("retryWrongBtn"),
+        retrySameBtn: document.getElementById("retrySameBtn"),
+        goNextLevelBtn: document.getElementById("goNextLevelBtn"),
+        backToL1Btn: document.getElementById("backToL1Btn")
+      };
+
+      function loadSavedState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") {
+            if (parsed.level === "wrong" || (Number(parsed.level) >= 1 && Number(parsed.level) <= 5)) {
+              state.level = parsed.level === "wrong" ? "wrong" : Number(parsed.level);
+            }
+            if (["all", "5", "10", "15", "20", "custom"].includes(parsed.limitMode)) {
+              state.limitMode = parsed.limitMode;
+            }
+            if (Number(parsed.customLimit) >= 1) {
+              state.customLimit = Math.min(150, Number(parsed.customLimit));
+            }
+            if (typeof parsed.horizontal === "boolean") {
+              state.horizontal = parsed.horizontal;
+            }
+            if (Array.isArray(parsed.wrongIds)) {
+              state.wrongIds = parsed.wrongIds.filter((id) => typeof id === "string");
+            }
+            if (parsed.bestByLevel && typeof parsed.bestByLevel === "object") {
+              state.bestByLevel = parsed.bestByLevel;
+            }
+          }
+        } catch (_) {}
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            level: state.level,
+            limitMode: state.limitMode,
+            customLimit: state.customLimit,
+            horizontal: state.horizontal,
+            wrongIds: state.wrongIds,
+            bestByLevel: state.bestByLevel
+          }));
+        } catch (_) {}
+      }
+
+      function applyQueryParams() {
+        const params = new URLSearchParams(window.location.search);
+        const lvParam = params.get("level");
+        const countParam = params.get("count");
+        if (lvParam === "wrong") {
+          state.level = "wrong";
+        } else if (lvParam && Number(lvParam) >= 1 && Number(lvParam) <= 5) {
+          state.level = Number(lvParam);
+        }
+        if (countParam) {
+          if (countParam === "all" || countParam === "30") {
+            state.limitMode = "all";
+          } else if (["5", "10", "15", "20"].includes(countParam)) {
+            state.limitMode = countParam;
+          } else if (Number(countParam) >= 1) {
+            state.limitMode = "custom";
+            state.customLimit = Math.min(150, Number(countParam));
+          }
+        }
+      }
+
+      function shuffle(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function getLimitNumber(totalAvailable) {
+        if (state.limitMode === "all") return totalAvailable;
+        if (state.limitMode === "custom") return Math.max(1, Math.min(totalAvailable, state.customLimit));
+        return Math.max(1, Math.min(totalAvailable, Number(state.limitMode) || totalAvailable));
+      }
+
+      function syncControls() {
+        el.levelTabs.querySelectorAll(".level-tab").forEach((btn) => {
+          const lv = btn.dataset.level;
+          btn.classList.toggle("active", String(state.level) === String(lv));
+        });
+        el.wrongTabSub.textContent = `${state.wrongIds.length}問ストック中`;
+        el.limitSelect.value = state.limitMode;
+        el.customLimitInput.value = String(state.customLimit);
+        el.customLimitInput.classList.toggle("hidden", state.limitMode !== "custom");
+
+        el.kanbunTokens.classList.toggle("is-horizontal", state.horizontal);
+        el.dirToggleBtn.textContent = state.horizontal ? "⇔ 縦書き表示に戻す" : "⇔ 横書き表示に切替";
+
+        const bestKey = `L${state.level}`;
+        const best = state.bestByLevel[bestKey];
+        el.bestVal.textContent = best ? `最高記録：${best.score}/${best.total}` : "最高記録：--";
+      }
+
+      function buildDeck() {
+        let pool;
+        if (state.level === "wrong") {
+          const wrongSet = new Set(state.wrongIds);
+          pool = QUESTIONS.filter((q) => wrongSet.has(q.id));
+        } else {
+          pool = QUESTIONS.filter((q) => q.level === Number(state.level));
+        }
+        const shuffledPool = shuffle(pool);
+        const count = getLimitNumber(shuffledPool.length);
+        state.deck = shuffledPool.slice(0, count);
+        state.index = 0;
+        state.score = 0;
+        state.streak = 0;
+        state.answered = false;
+      }
+
+      // 漢文トークン列を教科書風の訓点付きブロックとして描画
+      function renderKanbunBoard(q, showOrderBadges) {
+        if (!Array.isArray(q.tokens) || q.tokens.length === 0) {
+          el.kanbunBoard.classList.add("hidden");
+          el.dirToggleBtn.classList.add("hidden");
+          el.kanbunTokens.innerHTML = "";
+          return;
+        }
+        el.kanbunBoard.classList.remove("hidden");
+        el.dirToggleBtn.classList.remove("hidden");
+        el.kanbunTokens.innerHTML = "";
+
+        q.tokens.forEach((tok, idx) => {
+          const cell = document.createElement("div");
+          cell.className = "kb-cell";
+
+          const charSpan = document.createElement("span");
+          charSpan.textContent = tok.c || "";
+          cell.appendChild(charSpan);
+
+          if (tok.o) {
+            const okuri = document.createElement("span");
+            okuri.className = "kb-okuri";
+            okuri.textContent = tok.o;
+            cell.appendChild(okuri);
+          }
+
+          if (tok.k) {
+            const kaeri = document.createElement("span");
+            kaeri.className = tok.k === "ー" ? "kb-kaeri is-hyphen" : "kb-kaeri";
+            kaeri.textContent = tok.k === "ー" ? "｜" : tok.k;
+            cell.appendChild(kaeri);
+          }
+
+          if (tok.o2) {
+            const okuri2 = document.createElement("span");
+            okuri2.className = "kb-okuri2";
+            okuri2.textContent = tok.o2;
+            cell.appendChild(okuri2);
+          }
+
+          if (showOrderBadges && Array.isArray(q.readOrder) && q.readOrder[idx] !== undefined) {
+            const rawSeq = q.readOrder[idx];
+            const seq = document.createElement("span");
+            if (rawSeq === 0) {
+              seq.className = "kb-seq is-skip";
+              seq.textContent = "置";
+            } else {
+              seq.className = "kb-seq";
+              seq.textContent = typeof rawSeq === "number" ? (CIRCLED_NUMS[rawSeq] || String(rawSeq)) : String(rawSeq);
+            }
+            cell.appendChild(seq);
+          }
+
+          el.kanbunTokens.appendChild(cell);
+        });
+      }
+
+      function renderQuestion() {
+        syncControls();
+        el.scoreVal.textContent = String(state.score);
+        el.streakVal.textContent = String(state.streak);
+
+        if (state.level === "wrong" && state.deck.length === 0) {
+          el.questionArea.classList.add("hidden");
+          el.summaryArea.classList.add("hidden");
+          el.emptyWrongArea.classList.remove("hidden");
+          return;
+        }
+
+        if (state.index >= state.deck.length) {
+          showSummary();
+          return;
+        }
+
+        el.emptyWrongArea.classList.add("hidden");
+        el.summaryArea.classList.add("hidden");
+        el.questionArea.classList.remove("hidden");
+
+        const q = state.deck[state.index];
+        state.answered = false;
+
+        const total = state.deck.length;
+        const pct = Math.round((state.index / Math.max(1, total)) * 100);
+        el.progressFill.style.width = `${pct}%`;
+        el.progressLabel.textContent = `${state.index + 1} / ${total}`;
+
+        el.topicBadge.textContent = q.topic;
+        el.ruleBadge.textContent = q.ruleTag;
+
+        renderKanbunBoard(q, false);
+        el.qPrompt.textContent = q.question;
+
+        el.hintBox.textContent = q.hint;
+        el.hintBox.classList.add("hidden");
+        el.hintToggleBtn.textContent = "💡 ヒントを見る";
+
+        el.feedbackPanel.classList.add("hidden");
+        el.feedbackPanel.classList.remove("ok", "ng");
+        el.nextBtn.classList.add("hidden");
+
+        const displayChoices = q.fixedOrder ? q.choices.slice() : shuffle(q.choices);
+        el.choicesList.innerHTML = "";
+
+        displayChoices.forEach((choiceText, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "choice-btn";
+          btn.dataset.choice = choiceText;
+          btn.innerHTML = `<span class="choice-num">${idx + 1}</span><span>${escapeHtml(choiceText)}</span>`;
+          btn.addEventListener("click", () => handleAnswer(choiceText, btn));
+          el.choicesList.appendChild(btn);
+        });
+      }
+
+      function handleAnswer(selectedText, clickedBtn) {
+        if (state.answered) return;
+        state.answered = true;
+
+        const q = state.deck[state.index];
+        const isCorrect = selectedText === q.answer;
+
+        if (isCorrect) {
+          state.score += 1;
+          state.streak += 1;
+          state.wrongIds = state.wrongIds.filter((id) => id !== q.id);
+        } else {
+          state.streak = 0;
+          if (!state.wrongIds.includes(q.id)) {
+            state.wrongIds.push(q.id);
+          }
+        }
+        saveState();
+
+        el.scoreVal.textContent = String(state.score);
+        el.streakVal.textContent = String(state.streak);
+        el.wrongTabSub.textContent = `${state.wrongIds.length}問ストック中`;
+
+        el.choicesList.querySelectorAll(".choice-btn").forEach((btn) => {
+          btn.disabled = true;
+          const val = btn.dataset.choice;
+          if (val === q.answer) {
+            btn.classList.add("is-correct");
+          } else if (btn === clickedBtn && !isCorrect) {
+            btn.classList.add("is-wrong");
+          }
+        });
+
+        // 解答後に「読む順番バッジ ①②③」を表示
+        renderKanbunBoard(q, true);
+
+        el.feedbackPanel.classList.remove("hidden", "ok", "ng");
+        el.feedbackPanel.classList.add(isCorrect ? "ok" : "ng");
+        el.feedbackHead.textContent = isCorrect
+          ? `⭕ 正解！（${q.answer}）`
+          : `❌ 正解は「${q.answer}」です`;
+
+        const hasKaki = Boolean(q.kakikudashi);
+        const hasMean = Boolean(q.meaning);
+        el.kakiSummary.classList.toggle("hidden", !hasKaki && !hasMean);
+        el.kakiRow.classList.toggle("hidden", !hasKaki);
+        el.meanRow.classList.toggle("hidden", !hasMean);
+        el.kakiText.textContent = q.kakikudashi || "";
+        el.meanText.textContent = q.meaning || "";
+
+        el.feedbackExp.textContent = q.exp;
+
+        el.nextBtn.textContent = state.index + 1 >= state.deck.length ? "結果を見る →" : "次の問題へ →";
+        el.nextBtn.classList.remove("hidden");
+      }
+
+      function showSummary() {
+        el.questionArea.classList.add("hidden");
+        el.emptyWrongArea.classList.add("hidden");
+        el.summaryArea.classList.remove("hidden");
+
+        const total = state.deck.length;
+        const pct = total ? Math.round((state.score / total) * 100) : 0;
+
+        if (state.level !== "wrong" && total > 0) {
+          const key = `L${state.level}`;
+          const prev = state.bestByLevel[key];
+          if (!prev || state.score / total >= prev.score / prev.total) {
+            state.bestByLevel[key] = { score: state.score, total };
+            saveState();
+          }
+        }
+        syncControls();
+
+        el.summaryTitle.textContent =
+          state.level === "wrong"
+            ? "まちがえ復習セット 完了！"
+            : `Level ${state.level} トレーニング完了！`;
+        el.summaryScore.textContent = `${state.score} / ${total}（${pct}%）`;
+
+        if (pct === 100) {
+          el.summaryMsg.textContent = "パーフェクト！漢文の語順も返り点もしっかり読めています。";
+        } else if (pct >= 80) {
+          el.summaryMsg.textContent = "素晴らしい正答率です！まちがえた問題だけ見直したら次のレベルへ進めます。";
+        } else {
+          el.summaryMsg.textContent = "ナイスチャレンジ！上の「ミニ早見表」や「まちがえ復習」でもう一度確認してみよう。";
+        }
+
+        el.retryWrongBtn.classList.toggle("hidden", state.wrongIds.length === 0);
+        const hasNext = state.level !== "wrong" && Number(state.level) < 5;
+        el.goNextLevelBtn.classList.toggle("hidden", !hasNext);
+      }
+
+      el.levelTabs.querySelectorAll(".level-tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const lv = btn.dataset.level;
+          state.level = lv === "wrong" ? "wrong" : Number(lv);
+          saveState();
+          buildDeck();
+          renderQuestion();
+        });
+      });
+
+      el.limitSelect.addEventListener("change", () => {
+        state.limitMode = el.limitSelect.value;
+        saveState();
+        buildDeck();
+        renderQuestion();
+      });
+
+      el.customLimitInput.addEventListener("change", () => {
+        const val = Math.max(1, Math.min(150, Number(el.customLimitInput.value) || 10));
+        state.customLimit = val;
+        el.customLimitInput.value = String(val);
+        saveState();
+        buildDeck();
+        renderQuestion();
+      });
+
+      el.restartBtn.addEventListener("click", () => {
+        buildDeck();
+        renderQuestion();
+      });
+
+      el.dirToggleBtn.addEventListener("click", () => {
+        state.horizontal = !state.horizontal;
+        saveState();
+        syncControls();
+      });
+
+      el.hintToggleBtn.addEventListener("click", () => {
+        const hidden = el.hintBox.classList.toggle("hidden");
+        el.hintToggleBtn.textContent = hidden ? "💡 ヒントを見る" : "💡 ヒントを隠す";
+      });
+
+      el.nextBtn.addEventListener("click", () => {
+        state.index += 1;
+        renderQuestion();
+      });
+
+      el.retryWrongBtn.addEventListener("click", () => {
+        state.level = "wrong";
+        saveState();
+        buildDeck();
+        renderQuestion();
+      });
+
+      el.retrySameBtn.addEventListener("click", () => {
+        buildDeck();
+        renderQuestion();
+      });
+
+      el.goNextLevelBtn.addEventListener("click", () => {
+        if (state.level !== "wrong" && Number(state.level) < 5) {
+          state.level = Number(state.level) + 1;
+          saveState();
+          buildDeck();
+          renderQuestion();
+        }
+      });
+
+      el.backToL1Btn.addEventListener("click", () => {
+        state.level = 1;
+        saveState();
+        buildDeck();
+        renderQuestion();
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "SELECT")) return;
+        if (!state.answered && ["1", "2", "3", "4"].includes(e.key)) {
+          const idx = Number(e.key) - 1;
+          const btns = el.choicesList.querySelectorAll(".choice-btn");
+          if (btns[idx]) btns[idx].click();
+        } else if (state.answered && e.key === "Enter") {
+          if (!el.nextBtn.classList.contains("hidden")) {
+            el.nextBtn.click();
+          }
+        }
+      });
+
+      loadSavedState();
+      applyQueryParams();
+      buildDeck();
+      renderQuestion();
+    })();
+  </script>
+</body>
+</html>

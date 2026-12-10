@@ -1,0 +1,1298 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>受動態（be動詞 + 過去分詞）トレーニング（Level 1〜5）</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --border: #dce3ee;
+      --border-strong: #b9c5d8;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --accent: #6d28d9;
+      --accent-hover: #5b21b6;
+      --accent-soft: #f5f3ff;
+      --accent-border: #ddd6fe;
+      --orange-accent: #c2410c;
+      --orange-soft: #fff7ed;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --correct: #15803d;
+      --correct-soft: #dcfce7;
+      --wrong: #b91c1c;
+      --wrong-soft: #fee2e2;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 9px;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      font-family: "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    .app-shell {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 18px 14px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* ===== ヘッダー ===== */
+    .app-header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 1.05rem;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.18rem;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 0.79rem;
+      color: var(--text-muted);
+    }
+
+    .header-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background-color 0.14s, border-color 0.14s;
+    }
+
+    .nav-pill:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* ===== 早見表ガイド（開閉式） ===== */
+    .guide-drawer {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .guide-summary {
+      list-style: none;
+      padding: 10px 16px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--accent);
+      background: var(--accent-soft);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+    }
+
+    .guide-summary::-webkit-details-marker { display: none; }
+
+    .guide-body {
+      padding: 12px 16px 14px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+      border-top: 1px solid var(--accent-border);
+      font-size: 0.8rem;
+    }
+
+    .guide-box {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+    }
+
+    .guide-box h4 {
+      margin: 0 0 4px;
+      font-size: 0.82rem;
+      color: #0f172a;
+    }
+
+    .guide-box p {
+      margin: 0;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .kw {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: var(--orange-soft);
+      color: var(--orange-accent);
+      font-weight: 700;
+      font-size: 0.76rem;
+      margin: 1px 2px 1px 0;
+    }
+
+    /* ===== コントロールバー ===== */
+    .control-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .level-tabs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 7px;
+    }
+
+    .level-tab {
+      appearance: none;
+      text-align: left;
+      padding: 8px 10px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text-muted);
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transition: all 0.14s ease;
+    }
+
+    .level-tab strong {
+      font-size: 0.82rem;
+      color: #0f172a;
+    }
+
+    .level-tab span {
+      font-size: 0.71rem;
+    }
+
+    .level-tab:hover { border-color: #c4b5fd; }
+
+    .level-tab.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      box-shadow: 0 2px 8px rgba(109, 40, 217, 0.14);
+    }
+
+    .level-tab.active strong { color: #5b21b6; }
+
+    .level-tab.review-tab.active {
+      border-color: var(--wrong);
+      background: var(--wrong-soft);
+      color: var(--wrong);
+    }
+
+    .level-tab.review-tab.active strong { color: var(--wrong); }
+
+    .control-subrow {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+    }
+
+    .limit-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .limit-select,
+    .limit-input {
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border-strong);
+      font-family: inherit;
+      font-size: 0.83rem;
+      font-weight: 700;
+      color: var(--text);
+      background: var(--surface);
+    }
+
+    .limit-input { width: 72px; text-align: center; }
+
+    .score-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .chip {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-size: 0.79rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .chip b { color: var(--accent); }
+
+    /* ===== メイン問題カード ===== */
+    .quiz-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      padding: 20px 22px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .progress-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 8px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #6d28d9, #2563eb);
+      transition: width 0.25s ease;
+    }
+
+    .progress-label {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      min-width: 66px;
+      text-align: right;
+    }
+
+    .q-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .badge-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .topic-badge {
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+
+    .rule-badge {
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--orange-soft);
+      border: 1px solid #fed7aa;
+      color: var(--orange-accent);
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+
+    .speak-btn {
+      appearance: none;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface-subtle);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .speak-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .speak-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .q-prompt {
+      font-size: 1.24rem;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.65;
+      white-space: pre-line;
+      padding: 12px 14px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    .subj-hl {
+      color: #1d4ed8;
+      background: #dbeafe;
+      padding: 1px 6px;
+      border-radius: 6px;
+    }
+
+    .time-hl {
+      color: #c2410c;
+      background: #ffedd5;
+      padding: 1px 6px;
+      border-radius: 6px;
+    }
+
+    .blank-slot {
+      display: inline-block;
+      min-width: 78px;
+      padding: 0 10px;
+      margin: 0 3px;
+      border-bottom: 3px solid var(--accent);
+      color: var(--accent);
+      text-align: center;
+      font-weight: 800;
+    }
+
+    .blank-slot.filled-ok {
+      border-bottom-color: var(--correct);
+      background: var(--correct-soft);
+      color: var(--correct);
+      border-radius: 6px 6px 0 0;
+    }
+
+    .blank-slot.filled-ng {
+      border-bottom-color: var(--wrong);
+      background: var(--wrong-soft);
+      color: var(--wrong);
+      border-radius: 6px 6px 0 0;
+    }
+
+    .jp-box {
+      font-size: 0.93rem;
+      font-weight: 700;
+      color: #334155;
+      padding: 2px 4px;
+    }
+
+    .hint-area {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .hint-toggle {
+      align-self: flex-start;
+      appearance: none;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid #fcd34d;
+      background: var(--amber-soft);
+      color: var(--amber);
+      font-family: inherit;
+      font-size: 0.79rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .hint-box {
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #78350f;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    /* ===== 選択肢 ===== */
+    .choices-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .choice-btn {
+      appearance: none;
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.99rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: transform 0.08s ease, border-color 0.14s, background-color 0.14s;
+    }
+
+    .choice-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      transform: translateY(-1px);
+    }
+
+    .choice-btn:disabled { cursor: default; }
+
+    .choice-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-strong);
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .choice-btn.is-correct {
+      border-color: var(--correct);
+      background: var(--correct-soft);
+      color: #14532d;
+    }
+
+    .choice-btn.is-correct .choice-num {
+      background: var(--correct);
+      border-color: var(--correct);
+      color: #ffffff;
+    }
+
+    .choice-btn.is-wrong {
+      border-color: var(--wrong);
+      background: var(--wrong-soft);
+      color: #7f1d1d;
+    }
+
+    .choice-btn.is-wrong .choice-num {
+      background: var(--wrong);
+      border-color: var(--wrong);
+      color: #ffffff;
+    }
+
+    /* ===== 解説 & 次へ ===== */
+    .feedback-panel {
+      border-radius: var(--radius-md);
+      padding: 13px 15px;
+      border: 1.5px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .feedback-panel.ok {
+      background: #f0fdf4;
+      border-color: #86efac;
+    }
+
+    .feedback-panel.ng {
+      background: #fef2f2;
+      border-color: #fca5a5;
+    }
+
+    .feedback-head {
+      font-size: 0.96rem;
+      font-weight: 800;
+    }
+
+    .feedback-panel.ok .feedback-head { color: var(--correct); }
+    .feedback-panel.ng .feedback-head { color: var(--wrong); }
+
+    .feedback-exp {
+      font-size: 0.87rem;
+      color: #1e293b;
+      white-space: pre-line;
+      line-height: 1.6;
+    }
+
+    .action-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 2px;
+    }
+
+    .kbd-hint {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .btn-primary {
+      appearance: none;
+      padding: 10px 20px;
+      border-radius: var(--radius-md);
+      border: none;
+      background: var(--accent);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover { background: var(--accent-hover); }
+
+    .btn-secondary {
+      appearance: none;
+      padding: 9px 16px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* ===== 完了画面 ===== */
+    .summary-card {
+      text-align: center;
+      padding: 26px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .summary-score {
+      font-size: 2.2rem;
+      font-weight: 900;
+      color: var(--accent);
+    }
+
+    .summary-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 600px) {
+      .quiz-card { padding: 15px 14px 18px; }
+      .q-prompt { font-size: 1.08rem; }
+      .choice-btn { font-size: 0.92rem; padding: 10px 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ヘッダー -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-badge">p.p.</div>
+        <div>
+          <h1 class="brand-title">受動態（be動詞 + 過去分詞）ステップアップ演習</h1>
+          <p class="brand-sub">する vs される・不規則p.p.・by以外の前置詞・第4文型・進行形/完了形との合体まで完全マスター（全150問）</p>
+        </div>
+      </div>
+      <div class="header-links">
+        <a class="nav-pill" href="../index.html">← 英語トップへ</a>
+        <a class="nav-pill" href="../../index.html">🏠 トップポータルへ</a>
+      </div>
+    </header>
+
+    <!-- 開閉式ルール早見表 -->
+    <details class="guide-drawer">
+      <summary>
+        <span>📌 いつでも確認！受動態の「形・by以外の前置詞・進行/完了合体」ミニ図解（クリックで開閉）</span>
+        <span>▼</span>
+      </summary>
+      <div class="guide-body">
+        <div class="guide-box">
+          <h4>1. 受動態の基本と助動詞</h4>
+          <p>
+            現在：<span class="kw">am / is / are + 過去分詞</span><br />
+            過去：<span class="kw">was / were + 過去分詞</span><br />
+            助動詞：<span class="kw">will / can / must + be + p.p.</span><br />
+            動作主：<span class="kw">by ＋ 目的格</span>（by people 等は省略）
+          </p>
+        </div>
+        <div class="guide-box">
+          <h4>2. by を使わない超頻出イディオム</h4>
+          <p>
+            <span class="kw">interested in</span> <span class="kw">surprised at</span><br />
+            <span class="kw">covered with</span> <span class="kw">filled with</span><br />
+            <span class="kw">known to(人)/for(理由)/as(〜として)</span><br />
+            <span class="kw">made of</span>（見た目そのまま）vs <span class="kw">from</span>（変化）
+          </p>
+        </div>
+        <div class="guide-box">
+          <h4>3. 第4文型(SVOO)と群動詞</h4>
+          <p>
+            人主語：<span class="kw">I was given a watch</span><br />
+            モノ主語：<span class="kw">given to me</span> / <span class="kw">bought for me</span><br />
+            群動詞：<span class="kw">was laughed at by 〜</span><br />
+            （後ろの at / of / to を落とさない！）
+          </p>
+        </div>
+        <div class="guide-box">
+          <h4>4. 進行形・現在完了形との見分け</h4>
+          <p>
+            進行：<span class="kw">is making</span>（作っている）<br />
+            受動：<span class="kw">is made</span>（作られる）<br />
+            進行受動：<span class="kw">is being made</span>（今作られている）<br />
+            完了受動：<span class="kw">has been made</span>（作られた）
+          </p>
+        </div>
+      </div>
+    </details>
+
+    <!-- コントロールバー -->
+    <section class="control-bar" aria-label="学習レベルと出題数">
+      <div class="level-tabs" id="levelTabs">
+        <button type="button" class="level-tab active" data-level="1">
+          <strong>Level 1：視点チェンジ</strong>
+          <span>する(能動) vs される(受動)・30問</span>
+        </button>
+        <button type="button" class="level-tab" data-level="2">
+          <strong>Level 2：パーツ作り</strong>
+          <span>現在/過去be＋不規則p.p.・30問</span>
+        </button>
+        <button type="button" class="level-tab" data-level="3">
+          <strong>Level 3：疑問・助動詞・変換</strong>
+          <span>疑問否定・will/can・書き換え・30問</span>
+        </button>
+        <button type="button" class="level-tab" data-level="4">
+          <strong>Level 4：by以外＆SVOO</strong>
+          <span>interested in・of/from・人モノ・30問</span>
+        </button>
+        <button type="button" class="level-tab" data-level="5">
+          <strong>Level 5：総仕上げ＆高校準備</strong>
+          <span>進行受動・完了受動・群動詞・30問</span>
+        </button>
+        <button type="button" class="level-tab review-tab" data-level="wrong" id="wrongTab">
+          <strong>復習：まちがえ問題</strong>
+          <span id="wrongTabSub">0問ストック中</span>
+        </button>
+      </div>
+
+      <div class="control-subrow">
+        <div class="limit-wrap">
+          <label for="limitSelect">挑戦する問題数：</label>
+          <select id="limitSelect" class="limit-select">
+            <option value="all">全問（30問）</option>
+            <option value="5">5問</option>
+            <option value="10">10問</option>
+            <option value="15">15問</option>
+            <option value="20">20問</option>
+            <option value="custom">自分で入力</option>
+          </select>
+          <input id="customLimitInput" class="limit-input hidden" type="number" min="1" max="150" value="10" aria-label="問題数を入力" />
+          <button type="button" class="btn-secondary" id="restartBtn">↻ 最初から引き直す</button>
+        </div>
+
+        <div class="score-chips">
+          <span class="chip">正解数：<b id="scoreVal">0</b></span>
+          <span class="chip">連続正解：<b id="streakVal">0</b></span>
+          <span class="chip" id="bestVal">最高記録：--</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 問題表示カード -->
+    <main class="quiz-card" id="quizCard">
+      <div id="questionArea">
+        <div class="progress-row">
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+          <div class="progress-label" id="progressLabel">1 / 30</div>
+        </div>
+
+        <div class="q-meta" style="margin-top: 12px;">
+          <div class="badge-group">
+            <span class="topic-badge" id="topicBadge">視点判定</span>
+            <span class="rule-badge" id="ruleBadge">する側 vs される側</span>
+          </div>
+          <button type="button" class="speak-btn" id="speakBtn">🔊 英文を聞く</button>
+        </div>
+
+        <div class="q-prompt" id="qPrompt" style="margin-top: 10px;"></div>
+        <div class="jp-box" id="jpBox" style="margin-top: 8px;"></div>
+
+        <div class="hint-area" style="margin-top: 10px;">
+          <button type="button" class="hint-toggle" id="hintToggleBtn">💡 ヒントを見る</button>
+          <div class="hint-box hidden" id="hintBox"></div>
+        </div>
+
+        <div class="choices-list" id="choicesList" style="margin-top: 12px;"></div>
+
+        <div class="feedback-panel hidden" id="feedbackPanel" style="margin-top: 12px;">
+          <div class="feedback-head" id="feedbackHead"></div>
+          <div class="feedback-exp" id="feedbackExp"></div>
+        </div>
+
+        <div class="action-row" style="margin-top: 12px;">
+          <span class="kbd-hint">ショートカット：数字キー 1〜3 で回答 ／ Enter で次へ</span>
+          <button type="button" class="btn-primary hidden" id="nextBtn">次の問題へ →</button>
+        </div>
+      </div>
+
+      <!-- セッション完了画面 -->
+      <div class="summary-card hidden" id="summaryArea">
+        <div style="font-size: 2.3rem;">🔄</div>
+        <h2 style="margin: 0; font-size: 1.35rem;" id="summaryTitle">セット完了！</h2>
+        <div class="summary-score" id="summaryScore">0 / 0</div>
+        <p style="margin: 0; color: var(--text-muted); font-size: 0.94rem;" id="summaryMsg"></p>
+        <div class="summary-actions">
+          <button type="button" class="btn-secondary" id="retryWrongBtn">まちがえた問題だけ復習</button>
+          <button type="button" class="btn-secondary" id="retrySameBtn">同じレベルをもう一度</button>
+          <button type="button" class="btn-primary" id="goNextLevelBtn">次のレベルへ進む →</button>
+        </div>
+      </div>
+
+      <!-- 復習問題ゼロ時メッセージ -->
+      <div class="summary-card hidden" id="emptyWrongArea">
+        <div style="font-size: 2.3rem;">✨</div>
+        <h2 style="margin: 0; font-size: 1.25rem;">まちがえストックは 0 問です！</h2>
+        <p style="margin: 0; color: var(--text-muted); font-size: 0.92rem;">
+          各レベルの問題でまちがえた問題が自動的にここへ保存されます。素晴らしい進み具合です！
+        </p>
+        <button type="button" class="btn-primary" id="backToL1Btn">Level 1 に戻る</button>
+      </div>
+    </main>
+  </div>
+
+  <script src="./questions.js?v=20261210c"></script>
+  <script>
+    (() => {
+      "use strict";
+
+      const STORAGE_KEY = "passive_state_v1";
+      const QUESTIONS = Array.isArray(window.PASSIVE_QUESTIONS) ? window.PASSIVE_QUESTIONS : [];
+
+      const state = {
+        level: 1,         // 1..5 または "wrong"
+        limitMode: "all", // "all" | "5" | "10" | "15" | "20" | "custom"
+        customLimit: 10,
+        deck: [],
+        index: 0,
+        score: 0,
+        streak: 0,
+        answered: false,
+        wrongIds: [],
+        bestByLevel: {}
+      };
+
+      const el = {
+        levelTabs: document.getElementById("levelTabs"),
+        wrongTabSub: document.getElementById("wrongTabSub"),
+        limitSelect: document.getElementById("limitSelect"),
+        customLimitInput: document.getElementById("customLimitInput"),
+        restartBtn: document.getElementById("restartBtn"),
+        scoreVal: document.getElementById("scoreVal"),
+        streakVal: document.getElementById("streakVal"),
+        bestVal: document.getElementById("bestVal"),
+        questionArea: document.getElementById("questionArea"),
+        summaryArea: document.getElementById("summaryArea"),
+        emptyWrongArea: document.getElementById("emptyWrongArea"),
+        progressFill: document.getElementById("progressFill"),
+        progressLabel: document.getElementById("progressLabel"),
+        topicBadge: document.getElementById("topicBadge"),
+        ruleBadge: document.getElementById("ruleBadge"),
+        speakBtn: document.getElementById("speakBtn"),
+        qPrompt: document.getElementById("qPrompt"),
+        jpBox: document.getElementById("jpBox"),
+        hintToggleBtn: document.getElementById("hintToggleBtn"),
+        hintBox: document.getElementById("hintBox"),
+        choicesList: document.getElementById("choicesList"),
+        feedbackPanel: document.getElementById("feedbackPanel"),
+        feedbackHead: document.getElementById("feedbackHead"),
+        feedbackExp: document.getElementById("feedbackExp"),
+        nextBtn: document.getElementById("nextBtn"),
+        summaryTitle: document.getElementById("summaryTitle"),
+        summaryScore: document.getElementById("summaryScore"),
+        summaryMsg: document.getElementById("summaryMsg"),
+        retryWrongBtn: document.getElementById("retryWrongBtn"),
+        retrySameBtn: document.getElementById("retrySameBtn"),
+        goNextLevelBtn: document.getElementById("goNextLevelBtn"),
+        backToL1Btn: document.getElementById("backToL1Btn")
+      };
+
+      function loadSavedState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") {
+            if (parsed.level === "wrong" || (Number(parsed.level) >= 1 && Number(parsed.level) <= 5)) {
+              state.level = parsed.level === "wrong" ? "wrong" : Number(parsed.level);
+            }
+            if (["all", "5", "10", "15", "20", "custom"].includes(parsed.limitMode)) {
+              state.limitMode = parsed.limitMode;
+            }
+            if (Number(parsed.customLimit) >= 1) {
+              state.customLimit = Math.min(150, Number(parsed.customLimit));
+            }
+            if (Array.isArray(parsed.wrongIds)) {
+              state.wrongIds = parsed.wrongIds.filter((id) => typeof id === "string");
+            }
+            if (parsed.bestByLevel && typeof parsed.bestByLevel === "object") {
+              state.bestByLevel = parsed.bestByLevel;
+            }
+          }
+        } catch (_) {}
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            level: state.level,
+            limitMode: state.limitMode,
+            customLimit: state.customLimit,
+            wrongIds: state.wrongIds,
+            bestByLevel: state.bestByLevel
+          }));
+        } catch (_) {}
+      }
+
+      function applyQueryParams() {
+        const params = new URLSearchParams(window.location.search);
+        const lvParam = params.get("level");
+        const countParam = params.get("count");
+        if (lvParam === "wrong") {
+          state.level = "wrong";
+        } else if (lvParam && Number(lvParam) >= 1 && Number(lvParam) <= 5) {
+          state.level = Number(lvParam);
+        }
+        if (countParam) {
+          if (countParam === "all" || countParam === "30") {
+            state.limitMode = "all";
+          } else if (["5", "10", "15", "20"].includes(countParam)) {
+            state.limitMode = countParam;
+          } else if (Number(countParam) >= 1) {
+            state.limitMode = "custom";
+            state.customLimit = Math.min(150, Number(countParam));
+          }
+        }
+      }
+
+      function shuffle(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function formatQuestionHtml(rawText) {
+        let html = escapeHtml(rawText);
+        html = html.replace(/\[S\](.*?)\[\/S\]/g, '<span class="subj-hl">$1</span>');
+        html = html.replace(/\[T\](.*?)\[\/T\]/g, '<span class="time-hl">$1</span>');
+        let slotIdx = 0;
+        html = html.replace(/___/g, () => `<span class="blank-slot" data-slot="${slotIdx++}">？</span>`);
+        return html;
+      }
+
+      function speakText(text) {
+        if (!text || !("speechSynthesis" in window)) return;
+        try {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = "en-US";
+          utter.rate = 0.94;
+          window.speechSynthesis.speak(utter);
+        } catch (_) {}
+      }
+
+      function getLimitNumber(totalAvailable) {
+        if (state.limitMode === "all") return totalAvailable;
+        if (state.limitMode === "custom") return Math.max(1, Math.min(totalAvailable, state.customLimit));
+        return Math.max(1, Math.min(totalAvailable, Number(state.limitMode) || totalAvailable));
+      }
+
+      function syncControls() {
+        el.levelTabs.querySelectorAll(".level-tab").forEach((btn) => {
+          const lv = btn.dataset.level;
+          btn.classList.toggle("active", String(state.level) === String(lv));
+        });
+        el.wrongTabSub.textContent = `${state.wrongIds.length}問ストック中`;
+        el.limitSelect.value = state.limitMode;
+        el.customLimitInput.value = String(state.customLimit);
+        el.customLimitInput.classList.toggle("hidden", state.limitMode !== "custom");
+
+        const bestKey = `L${state.level}`;
+        const best = state.bestByLevel[bestKey];
+        el.bestVal.textContent = best ? `最高記録：${best.score}/${best.total}` : "最高記録：--";
+      }
+
+      function buildDeck() {
+        let pool;
+        if (state.level === "wrong") {
+          const wrongSet = new Set(state.wrongIds);
+          pool = QUESTIONS.filter((q) => wrongSet.has(q.id));
+        } else {
+          pool = QUESTIONS.filter((q) => q.level === Number(state.level));
+        }
+        const shuffledPool = shuffle(pool);
+        const count = getLimitNumber(shuffledPool.length);
+        state.deck = shuffledPool.slice(0, count);
+        state.index = 0;
+        state.score = 0;
+        state.streak = 0;
+        state.answered = false;
+      }
+
+      function renderQuestion() {
+        syncControls();
+        el.scoreVal.textContent = String(state.score);
+        el.streakVal.textContent = String(state.streak);
+
+        if (state.level === "wrong" && state.deck.length === 0) {
+          el.questionArea.classList.add("hidden");
+          el.summaryArea.classList.add("hidden");
+          el.emptyWrongArea.classList.remove("hidden");
+          return;
+        }
+
+        if (state.index >= state.deck.length) {
+          showSummary();
+          return;
+        }
+
+        el.emptyWrongArea.classList.add("hidden");
+        el.summaryArea.classList.add("hidden");
+        el.questionArea.classList.remove("hidden");
+
+        const q = state.deck[state.index];
+        state.answered = false;
+
+        const total = state.deck.length;
+        const pct = Math.round((state.index / Math.max(1, total)) * 100);
+        el.progressFill.style.width = `${pct}%`;
+        el.progressLabel.textContent = `${state.index + 1} / ${total}`;
+
+        el.topicBadge.textContent = q.topic;
+        el.ruleBadge.textContent = q.ruleTag;
+        el.speakBtn.disabled = !q.speak;
+        el.speakBtn.onclick = () => speakText(q.speak);
+
+        el.qPrompt.innerHTML = formatQuestionHtml(q.question);
+        el.jpBox.textContent = q.jp;
+
+        el.hintBox.textContent = q.hint;
+        el.hintBox.classList.add("hidden");
+        el.hintToggleBtn.textContent = "💡 ヒントを見る";
+
+        el.feedbackPanel.classList.add("hidden");
+        el.feedbackPanel.classList.remove("ok", "ng");
+        el.nextBtn.classList.add("hidden");
+
+        const displayChoices = q.fixedOrder ? q.choices.slice() : shuffle(q.choices);
+        el.choicesList.innerHTML = "";
+
+        displayChoices.forEach((choiceText, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "choice-btn";
+          btn.dataset.choice = choiceText;
+          btn.innerHTML = `<span class="choice-num">${idx + 1}</span><span>${escapeHtml(choiceText)}</span>`;
+          btn.addEventListener("click", () => handleAnswer(choiceText, btn));
+          el.choicesList.appendChild(btn);
+        });
+      }
+
+      function fillBlankSlots(answerText, isCorrect) {
+        const slots = el.qPrompt.querySelectorAll(".blank-slot");
+        if (!slots.length) return;
+        const parts = answerText.includes(" / ") ? answerText.split(" / ") : [answerText];
+        slots.forEach((slotEl, i) => {
+          slotEl.textContent = parts[i] || answerText;
+          slotEl.classList.add(isCorrect ? "filled-ok" : "filled-ng");
+        });
+      }
+
+      function handleAnswer(selectedText, clickedBtn) {
+        if (state.answered) return;
+        state.answered = true;
+
+        const q = state.deck[state.index];
+        const isCorrect = selectedText === q.answer;
+
+        if (isCorrect) {
+          state.score += 1;
+          state.streak += 1;
+          state.wrongIds = state.wrongIds.filter((id) => id !== q.id);
+        } else {
+          state.streak = 0;
+          if (!state.wrongIds.includes(q.id)) {
+            state.wrongIds.push(q.id);
+          }
+        }
+        saveState();
+
+        el.scoreVal.textContent = String(state.score);
+        el.streakVal.textContent = String(state.streak);
+        el.wrongTabSub.textContent = `${state.wrongIds.length}問ストック中`;
+
+        el.choicesList.querySelectorAll(".choice-btn").forEach((btn) => {
+          btn.disabled = true;
+          const val = btn.dataset.choice;
+          if (val === q.answer) {
+            btn.classList.add("is-correct");
+          } else if (btn === clickedBtn && !isCorrect) {
+            btn.classList.add("is-wrong");
+          }
+        });
+
+        fillBlankSlots(q.answer, isCorrect);
+
+        el.feedbackPanel.classList.remove("hidden", "ok", "ng");
+        el.feedbackPanel.classList.add(isCorrect ? "ok" : "ng");
+        el.feedbackHead.textContent = isCorrect
+          ? `⭕ 正解！（${q.answer}）`
+          : `❌ 正解は「${q.answer}」です`;
+        el.feedbackExp.textContent = q.exp;
+
+        el.nextBtn.textContent = state.index + 1 >= state.deck.length ? "結果を見る →" : "次の問題へ →";
+        el.nextBtn.classList.remove("hidden");
+
+        if (q.speak) {
+          speakText(q.speak);
+        }
+      }
+
+      function showSummary() {
+        el.questionArea.classList.add("hidden");
+        el.emptyWrongArea.classList.add("hidden");
+        el.summaryArea.classList.remove("hidden");
+
+        const total = state.deck.length;
+        const pct = total ? Math.round((state.score / total) * 100) : 0;
+
+        if (state.level !== "wrong" && total > 0) {
+          const key = `L${state.level}`;
+          const prev = state.bestByLevel[key];
+          if (!prev || state.score / total >= prev.score / prev.total) {
+            state.bestByLevel[key] = { score: state.score, total };
+            saveState();
+          }
+        }
+        syncControls();
+
+        el.summaryTitle.textContent =
+          state.level === "wrong"
+            ? "まちがえ復習セット 完了！"
+            : `Level ${state.level} トレーニング完了！`;
+        el.summaryScore.textContent = `${state.score} / ${total}（${pct}%）`;
+
+        if (pct === 100) {
+          el.summaryMsg.textContent = "パーフェクト！視点の切り替えから高校レベルの群動詞・進行受動まで完璧です。";
+        } else if (pct >= 80) {
+          el.summaryMsg.textContent = "素晴らしい正答率です！まちがえた問題を復習したら次のレベルへ進めます。";
+        } else {
+          el.summaryMsg.textContent = "ナイスチャレンジ！上の「ミニ図解」や「まちがえ復習」でもう一度整理しよう。";
+        }
+
+        el.retryWrongBtn.classList.toggle("hidden", state.wrongIds.length === 0);
+        const hasNext = state.level !== "wrong" && Number(state.level) < 5;
+        el.goNextLevelBtn.classList.toggle("hidden", !hasNext);
+      }
+
+      el.levelTabs.querySelectorAll(".level-tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const lv = btn.dataset.level;
+          state.level = lv === "wrong" ? "wrong" : Number(lv);
+          saveState();
+          buildDeck();
+          renderQuestion();
+        });
+      });
+
+      el.limitSelect.addEventListener("change", () => {
+        state.limitMode = el.limitSelect.value;
+        saveState();
+        buildDeck();
+        renderQuestion();
+      });
+
+      el.customLimitInput.addEventListener("change", () => {
+        const val = Math.max(1, Math.min(150, Number(el.customLimitInput.value) || 10));
+        state.customLimit = val;
+        el.customLimitInput.value = String(val);
+        saveState();
+        buildDeck();
+        renderQuestion();
+      });
+
+      el.restartBtn.addEventListener("click", () => {
+        buildDeck();
+        renderQuestion();
+      });
+
+      el.hintToggleBtn.addEventListener("click", () => {
+        const hidden = el.hintBox.classList.toggle("hidden");
+        el.hintToggleBtn.textContent = hidden ? "💡 ヒントを見る" : "💡 ヒントを隠す";
+      });
+
+      el.nextBtn.addEventListener("click", () => {
+        state.index += 1;
+        renderQuestion();
+      });
+
+      el.retryWrongBtn.addEventListener("click", () => {
+        state.level = "wrong";
+        saveState();
+        buildDeck();
+        renderQuestion();
+      });
+
+      el.retrySameBtn.addEventListener("click", () => {
+        buildDeck();
+        renderQuestion();
+      });
+
+      el.goNextLevelBtn.addEventListener("click", () => {
+        if (state.level !== "wrong" && Number(state.level) < 5) {
+          state.level = Number(state.level) + 1;
+          saveState();
+          buildDeck();
+          renderQuestion();
+        }
+      });
+
+      el.backToL1Btn.addEventListener("click", () => {
+        state.level = 1;
+        saveState();
+        buildDeck();
+        renderQuestion();
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "SELECT")) return;
+        if (!state.answered && ["1", "2", "3", "4"].includes(e.key)) {
+          const idx = Number(e.key) - 1;
+          const btns = el.choicesList.querySelectorAll(".choice-btn");
+          if (btns[idx]) btns[idx].click();
+        } else if (state.answered && e.key === "Enter") {
+          if (!el.nextBtn.classList.contains("hidden")) {
+            el.nextBtn.click();
+          }
+        }
+      });
+
+      loadSavedState();
+      applyQueryParams();
+      buildDeck();
+      renderQuestion();
+    })();
+  </script>
+</body>
+</html>

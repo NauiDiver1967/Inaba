@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>英文法トレーニング｜トップページ</title>
-  <link rel="stylesheet" href="styles.css?v=20261210" />
+  <link rel="stylesheet" href="styles.css?v=20261210c" />
 </head>
 <body>
   <div class="top-shell">
@@ -76,6 +76,34 @@
               </div>
               <p class="unit-desc">
                 過去（点）との違いから、不規則p.p.、3用法と合図単語（just/already/yet/ever/for/since）、高校準備まで5段階で習得できます。
+              </p>
+            </div>
+          </label>
+
+          <label class="unit-card">
+            <input type="radio" name="studyUnit" value="progressive" />
+            <div class="unit-card-body">
+              <div class="unit-card-head">
+                <span class="unit-icon">🏃</span>
+                <strong>進行形</strong>
+                <span class="unit-tag">be動詞＋〜ing（全150問）</span>
+              </div>
+              <p class="unit-desc">
+                ふだんの現在形との見分け、-ingつづり4ルール、過去進行形、状態動詞（know/like/have）の罠、近い未来まで5段階で学べます。
+              </p>
+            </div>
+          </label>
+
+          <label class="unit-card">
+            <input type="radio" name="studyUnit" value="passive" />
+            <div class="unit-card-body">
+              <div class="unit-card-head">
+                <span class="unit-icon">🔄</span>
+                <strong>受動態</strong>
+                <span class="unit-tag">be動詞＋過去分詞（全150問）</span>
+              </div>
+              <p class="unit-desc">
+                するvsされるの視点変換、時制・助動詞、by以外の前置詞（interested in等）、第4文型、進行受動・完了受動まで完全網羅。
               </p>
             </div>
           </label>
@@ -558,6 +586,166 @@
         </div>
       </section>
 
+      <!-- 2E. 進行形の設定パネル -->
+      <section id="progressiveOptionsPanel" class="panel hidden" aria-label="進行形の設定">
+        <h2 class="panel-title">2. 進行形のレベル・出題数を選ぶ</h2>
+
+        <div class="sub-group">
+          <span class="sub-label">学習レベル（5段階ステップアップ）</span>
+          <div class="choice-row choice-row-3">
+            <label class="option-card">
+              <input type="radio" name="pgLevel" value="1" checked />
+              <div>
+                <strong>Level 1：イメージ判定</strong>
+                <small>ふだん(現在形) vs 今(進行形)（30問）</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="pgLevel" value="2" />
+              <div>
+                <strong>Level 2：パーツ作り</strong>
+                <small>be動詞＋-ingつづり4パターン（30問）</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="pgLevel" value="3" />
+              <div>
+                <strong>Level 3：過去進行・疑問否定</strong>
+                <small>was/were＋疑問文・否定文（30問）</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="pgLevel" value="4" />
+              <div>
+                <strong>Level 4：状態動詞の壁</strong>
+                <small>know/like/want/haveの罠（30問）</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="pgLevel" value="5" />
+              <div>
+                <strong>Level 5：応用＆高校準備</strong>
+                <small>近い未来・always・完了進行対比（30問）</small>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="sub-group">
+          <span class="sub-label">1回の出題数</span>
+          <div class="choice-row choice-row-4">
+            <label class="option-card">
+              <input type="radio" name="pgCount" value="10" checked />
+              <div>
+                <strong>10問（標準）</strong>
+                <small>バランスよく演習</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="pgCount" value="5" />
+              <div>
+                <strong>5問</strong>
+                <small>サクッと短時間練習</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="pgCount" value="15" />
+              <div>
+                <strong>15問</strong>
+                <small>しっかり集中演習</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="pgCount" value="all" />
+              <div>
+                <strong>全問（30問）</strong>
+                <small>収録問題をすべて練習</small>
+              </div>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2F. 受動態の設定パネル -->
+      <section id="passiveOptionsPanel" class="panel hidden" aria-label="受動態の設定">
+        <h2 class="panel-title">2. 受動態のレベル・出題数を選ぶ</h2>
+
+        <div class="sub-group">
+          <span class="sub-label">学習レベル（5段階ステップアップ）</span>
+          <div class="choice-row choice-row-3">
+            <label class="option-card">
+              <input type="radio" name="pvLevel" value="1" checked />
+              <div>
+                <strong>Level 1：視点チェンジ</strong>
+                <small>する側(能動) vs される側(受動)（30問）</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="pvLevel" value="2" />
+              <div>
+                <strong>Level 2：パーツ作り</strong>
+                <small>現在/過去be＋不規則p.p.（30問）</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="pvLevel" value="3" />
+              <div>
+                <strong>Level 3：疑問・助動詞・変換</strong>
+                <small>疑問否定・will/can・書き換え（30問）</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="pvLevel" value="4" />
+              <div>
+                <strong>Level 4：by以外＆SVOO</strong>
+                <small>interested in・of/from・人モノ（30問）</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="pvLevel" value="5" />
+              <div>
+                <strong>Level 5：総仕上げ＆高校準備</strong>
+                <small>進行受動・完了受動・群動詞（30問）</small>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="sub-group">
+          <span class="sub-label">1回の出題数</span>
+          <div class="choice-row choice-row-4">
+            <label class="option-card">
+              <input type="radio" name="pvCount" value="10" checked />
+              <div>
+                <strong>10問（標準）</strong>
+                <small>バランスよく演習</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="pvCount" value="5" />
+              <div>
+                <strong>5問</strong>
+                <small>サクッと短時間練習</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="pvCount" value="15" />
+              <div>
+                <strong>15問</strong>
+                <small>しっかり集中演習</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="pvCount" value="all" />
+              <div>
+                <strong>全問（30問）</strong>
+                <small>収録問題をすべて練習</small>
+              </div>
+            </label>
+          </div>
+        </div>
+      </section>
+
       <!-- デバイス保存中のAPIキー通知バー -->
       <div id="deviceKeyBanner" class="device-key-banner hidden">
         <span id="deviceKeyBannerText"></span>
@@ -580,11 +768,15 @@
           <a href="./一般動詞/index.html">一般動詞フォルダ</a>
           <span>／</span>
           <a href="./現在完了形/index.html">現在完了形フォルダ</a>
+          <span>／</span>
+          <a href="./進行形/index.html">進行形フォルダ</a>
+          <span>／</span>
+          <a href="./受動態/index.html">受動態フォルダ</a>
         </div>
       </div>
     </main>
   </div>
 
-  <script defer src="top.js?v=20261210"></script>
+  <script defer src="top.js?v=20261210c"></script>
 </body>
 </html>

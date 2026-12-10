@@ -6,6 +6,8 @@
   const BE_SETTINGS_KEY = "be_verb_step1_settings_v1";
   const GV_SETTINGS_KEY = "english_edu_gv_top_settings_v1";
   const PP_SETTINGS_KEY = "english_edu_pp_top_settings_v1";
+  const PG_SETTINGS_KEY = "english_edu_pg_top_settings_v1";
+  const PV_SETTINGS_KEY = "english_edu_pv_top_settings_v1";
   const SHARED_KEY_STORAGE = "english_edu_shared_api_key_v1";
   const TOP_UNIT_KEY = "english_edu_last_unit_v1";
 
@@ -20,6 +22,8 @@
     beVerbOptionsPanel: document.getElementById("beVerbOptionsPanel"),
     generalVerbOptionsPanel: document.getElementById("generalVerbOptionsPanel"),
     presentPerfectOptionsPanel: document.getElementById("presentPerfectOptionsPanel"),
+    progressiveOptionsPanel: document.getElementById("progressiveOptionsPanel"),
+    passiveOptionsPanel: document.getElementById("passiveOptionsPanel"),
     pronounLocalSummary: document.getElementById("pronounLocalSummary"),
     topGeminiBox: document.getElementById("topGeminiBox"),
     topApiKeyInput: document.getElementById("topApiKeyInput"),
@@ -178,7 +182,9 @@
       lastUnit === "pronoun" ||
       lastUnit === "beVerb" ||
       lastUnit === "generalVerb" ||
-      lastUnit === "presentPerfect"
+      lastUnit === "presentPerfect" ||
+      lastUnit === "progressive" ||
+      lastUnit === "passive"
     ) {
       const unitRadio = document.querySelector(`input[name="studyUnit"][value="${lastUnit}"]`);
       if (unitRadio) unitRadio.checked = true;
@@ -285,6 +291,34 @@
     const ppCountRadio = document.querySelector(`input[name="ppCount"][value="${ppCnt}"]`);
     if (ppCountRadio) ppCountRadio.checked = true;
 
+    // 進行形の復元
+    const pgSettings = readJson(PG_SETTINGS_KEY, {});
+    const pgLv = ["1", "2", "3", "4", "5"].includes(String(pgSettings.level))
+      ? String(pgSettings.level)
+      : "1";
+    const pgLevelRadio = document.querySelector(`input[name="pgLevel"][value="${pgLv}"]`);
+    if (pgLevelRadio) pgLevelRadio.checked = true;
+
+    const pgCnt = ["5", "10", "15", "all"].includes(String(pgSettings.count))
+      ? String(pgSettings.count)
+      : "10";
+    const pgCountRadio = document.querySelector(`input[name="pgCount"][value="${pgCnt}"]`);
+    if (pgCountRadio) pgCountRadio.checked = true;
+
+    // 受動態の復元
+    const pvSettings = readJson(PV_SETTINGS_KEY, {});
+    const pvLv = ["1", "2", "3", "4", "5"].includes(String(pvSettings.level))
+      ? String(pvSettings.level)
+      : "1";
+    const pvLevelRadio = document.querySelector(`input[name="pvLevel"][value="${pvLv}"]`);
+    if (pvLevelRadio) pvLevelRadio.checked = true;
+
+    const pvCnt = ["5", "10", "15", "all"].includes(String(pvSettings.count))
+      ? String(pvSettings.count)
+      : "10";
+    const pvCountRadio = document.querySelector(`input[name="pvCount"][value="${pvCnt}"]`);
+    if (pvCountRadio) pvCountRadio.checked = true;
+
     syncPanels();
     syncApiKeyStatus("normal");
   }
@@ -296,6 +330,8 @@
     el.beVerbOptionsPanel.classList.toggle("hidden", unit !== "beVerb");
     el.generalVerbOptionsPanel.classList.toggle("hidden", unit !== "generalVerb");
     el.presentPerfectOptionsPanel.classList.toggle("hidden", unit !== "presentPerfect");
+    el.progressiveOptionsPanel.classList.toggle("hidden", unit !== "progressive");
+    el.passiveOptionsPanel.classList.toggle("hidden", unit !== "passive");
 
     const pSource = document.querySelector('input[name="pronounSource"]:checked')?.value || "local";
     el.topGeminiBox.classList.toggle("hidden", pSource !== "gemini");
@@ -323,6 +359,8 @@
     const gvTenseLv = document.querySelector('input[name="gvTenseLevel"]:checked')?.value || "1";
 
     const ppLv = document.querySelector('input[name="ppLevel"]:checked')?.value || "1";
+    const pgLv = document.querySelector('input[name="pgLevel"]:checked')?.value || "1";
+    const pvLv = document.querySelector('input[name="pvLevel"]:checked')?.value || "1";
 
     if (unit === "pronoun") {
       el.launchBtn.textContent = "▶ 代名詞トレーニングをスタート";
@@ -335,6 +373,10 @@
           : `▶ 一般動詞（並べ替え Level ${gvReorderLv}）をスタート`;
     } else if (unit === "presentPerfect") {
       el.launchBtn.textContent = `▶ 現在完了形 Level ${ppLv} をスタート`;
+    } else if (unit === "progressive") {
+      el.launchBtn.textContent = `▶ 進行形 Level ${pgLv} をスタート`;
+    } else if (unit === "passive") {
+      el.launchBtn.textContent = `▶ 受動態 Level ${pvLv} をスタート`;
     } else {
       el.launchBtn.textContent = `▶ Be動詞 Level ${bLevel} をスタート`;
     }
@@ -433,6 +475,36 @@
       return;
     }
 
+    if (unit === "progressive") {
+      const pgLevel = document.querySelector('input[name="pgLevel"]:checked')?.value || "1";
+      const pgCount = document.querySelector('input[name="pgCount"]:checked')?.value || "10";
+      writeJson(PG_SETTINGS_KEY, {
+        level: pgLevel,
+        count: pgCount
+      });
+      const params = new URLSearchParams({
+        level: pgLevel,
+        count: pgCount
+      });
+      window.location.href = `./進行形/index.html?${params.toString()}`;
+      return;
+    }
+
+    if (unit === "passive") {
+      const pvLevel = document.querySelector('input[name="pvLevel"]:checked')?.value || "1";
+      const pvCount = document.querySelector('input[name="pvCount"]:checked')?.value || "10";
+      writeJson(PV_SETTINGS_KEY, {
+        level: pvLevel,
+        count: pvCount
+      });
+      const params = new URLSearchParams({
+        level: pvLevel,
+        count: pvCount
+      });
+      window.location.href = `./受動態/index.html?${params.toString()}`;
+      return;
+    }
+
     // Be動詞
     const level = document.querySelector('input[name="beLevel"]:checked')?.value || "1";
     const source = document.querySelector('input[name="beSource"]:checked')?.value || "local";
@@ -478,7 +550,7 @@
     document.querySelectorAll('input[name="gvStep"], input[name="gvReorderLevel"], input[name="gvThirdLevel"], input[name="gvTenseLevel"]').forEach((r) => {
       r.addEventListener("change", syncPanels);
     });
-    document.querySelectorAll('input[name="ppLevel"]').forEach((r) => {
+    document.querySelectorAll('input[name="ppLevel"], input[name="pgLevel"], input[name="pvLevel"]').forEach((r) => {
       r.addEventListener("change", syncPanels);
     });
 
