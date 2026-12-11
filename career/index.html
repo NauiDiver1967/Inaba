@@ -1,0 +1,1577 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>進学・就職対策｜自己推薦文・小論文・作文トレーニング＆AI添削</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --subtle: #f8fafc;
+      --border: #dce3ee;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --rose: #dc2626;
+      --rose-soft: #fef2f2;
+      --violet: #6d28d9;
+      --violet-soft: #f5f3ff;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      font-family: "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    .shell {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      color: #334155;
+      font-size: 0.86rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: all 0.14s;
+    }
+    .back-link:hover { border-color: #93c5fd; color: var(--primary); background: var(--primary-soft); }
+
+    .net-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+    }
+    .net-badge.online { background: var(--emerald-soft); border-color: #a7f3d0; color: #065f46; }
+    .net-badge.offline { background: #f1f5f9; border-color: #cbd5e1; color: #475569; }
+
+    .hero-card, .panel-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      padding: 20px 22px;
+    }
+
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+
+    .hero-title { margin: 0 0 4px; font-size: 1.48rem; font-weight: 800; color: #0f172a; }
+    .hero-sub { margin: 0; font-size: 0.88rem; color: var(--muted); }
+
+    .mode-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .mode-tab {
+      flex: 1 1 190px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border);
+      background: var(--subtle);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.14s;
+    }
+    .mode-tab span { display: block; font-size: 0.76rem; font-weight: 600; color: var(--muted); margin-top: 2px; }
+    .mode-tab:hover { border-color: #93c5fd; }
+    .mode-tab.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: #1e3a8a;
+    }
+
+    .step-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .step-title {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .preset-label { font-size: 0.78rem; font-weight: 700; color: var(--muted); margin-right: 4px; }
+    .preset-chip {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+    .preset-chip:hover { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+    }
+    .field label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #334155;
+      margin-bottom: 4px;
+    }
+    .field input, .field select {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      font-family: inherit;
+      font-size: 0.92rem;
+      color: var(--text);
+      background: #fff;
+    }
+    .field input:focus, .field select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 800;
+      cursor: pointer;
+      border: 1.5px solid transparent;
+      transition: all 0.14s;
+    }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-emerald { background: var(--emerald); color: #fff; }
+    .btn-emerald:hover:not(:disabled) { background: #047857; }
+    .btn-violet { background: var(--violet); color: #fff; }
+    .btn-violet:hover:not(:disabled) { background: #5b21b6; }
+    .btn-outline { background: #fff; border-color: var(--border); color: #334155; }
+    .btn-outline:hover:not(:disabled) { border-color: #93c5fd; background: var(--primary-soft); color: var(--primary); }
+
+    /* 問題表示ボックス */
+    .question-stage {
+      margin-top: 16px;
+      padding: 16px 18px;
+      border-radius: var(--radius-md);
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+    }
+    .trend-bar {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #1e40af;
+      background: var(--primary-soft);
+      border: 1px solid #bfdbfe;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 12px;
+    }
+    .prompt-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .prompt-pill {
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: #475569;
+    }
+    .prompt-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .prompt-title { font-size: 0.84rem; font-weight: 800; color: var(--emerald); margin-bottom: 6px; }
+    .prompt-text {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: #0f172a;
+      background: #fff;
+      padding: 14px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      line-height: 1.7;
+    }
+
+    details.guide-box {
+      margin-top: 12px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+    }
+    details.guide-box summary {
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: #334155;
+      cursor: pointer;
+    }
+    .guide-cols {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+    .guide-cols h4 { margin: 0 0 6px; font-size: 0.82rem; color: var(--primary); }
+    .guide-cols ul, .guide-cols ol { margin: 0; padding-left: 18px; font-size: 0.82rem; color: #334155; }
+    .guide-cols li + li { margin-top: 4px; }
+
+    /* エディタ */
+    .editor-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .meter-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .meter-chip {
+      font-size: 0.8rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #334155;
+    }
+    .meter-chip.good { background: var(--emerald-soft); color: #065f46; }
+    .meter-chip.over { background: var(--rose-soft); color: #991b1b; }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      transition: width 0.2s, background-color 0.2s;
+    }
+
+    textarea#essayInput {
+      width: 100%;
+      min-height: 270px;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border);
+      font-family: "Yu Mincho", "Hiragino Mincho ProN", "Yu Gothic UI", serif;
+      font-size: 1rem;
+      line-height: 1.85;
+      color: #0f172a;
+      resize: vertical;
+      background: #fff;
+    }
+
+    .diag-box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border);
+      background: #f8fafc;
+      display: none;
+    }
+    .diag-box.show { display: block; }
+    .diag-item {
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      margin-top: 6px;
+    }
+    .diag-item.ok { background: var(--emerald-soft); color: #065f46; }
+    .diag-item.warn { background: var(--amber-soft); color: #92400e; }
+    .diag-item.error { background: var(--rose-soft); color: #991b1b; }
+    .diag-item.info { background: var(--primary-soft); color: #1e40af; }
+
+    /* AI添削パネル */
+    .ai-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .ai-option {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border);
+      background: #f8fafc;
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+    .ai-option:hover { border-color: #a78bfa; }
+    .ai-option input { margin: 0; accent-color: var(--violet); }
+    .ai-option.selected { background: var(--violet-soft); border-color: var(--violet); }
+    .ai-option-title { font-size: 0.88rem; font-weight: 800; color: #0f172a; display: block; }
+    .ai-option-sub { font-size: 0.72rem; color: var(--muted); display: block; }
+
+    .opt-checks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #334155;
+    }
+    .opt-checks label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
+
+    .toast-banner {
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--emerald-soft);
+      border: 1.5px solid #a7f3d0;
+      color: #065f46;
+      font-size: 0.84rem;
+      font-weight: 800;
+      display: none;
+    }
+    .toast-banner.show { display: block; }
+
+    .api-box {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 1px dashed #cbd5e1;
+      background: #f8fafc;
+    }
+    .api-box summary { font-size: 0.84rem; font-weight: 800; color: #475569; cursor: pointer; }
+    .api-result {
+      margin-top: 12px;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background: #fff;
+      border: 1.5px solid #c4b5fd;
+      white-space: pre-wrap;
+      font-size: 0.9rem;
+      line-height: 1.7;
+      display: none;
+    }
+    .api-result.show { display: block; }
+
+    .prompt-preview {
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: var(--radius-sm);
+      font-family: Consolas, monospace;
+      font-size: 0.78rem;
+      white-space: pre-wrap;
+      max-height: 220px;
+      overflow: auto;
+      display: none;
+    }
+    .prompt-preview.show { display: block; }
+
+    /* 写真撮影・手書き原稿アップロード */
+    .photo-section {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 2px dashed var(--border);
+    }
+    .photo-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .photo-title {
+      margin: 0;
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .photo-dropzone {
+      border: 2px dashed #93c5fd;
+      background: #f8fafc;
+      border-radius: var(--radius-md);
+      padding: 16px;
+      text-align: center;
+      transition: all 0.14s;
+    }
+    .photo-dropzone.dragover {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+    }
+    .photo-drop-text {
+      margin: 0 0 10px;
+      font-size: 0.84rem;
+      color: #475569;
+      font-weight: 700;
+    }
+    .webcam-box {
+      display: none;
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      background: #0f172a;
+      color: #f8fafc;
+      text-align: center;
+    }
+    .webcam-box.show { display: block; }
+    .webcam-box video {
+      width: 100%;
+      max-width: 520px;
+      max-height: 360px;
+      border-radius: var(--radius-sm);
+      background: #000;
+    }
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .photo-card {
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      background: #fff;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .photo-card img {
+      width: 100%;
+      height: 180px;
+      object-fit: contain;
+      background: #f1f5f9;
+      border-radius: var(--radius-sm);
+    }
+    .photo-card-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: #334155;
+    }
+    .photo-card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .mini-btn {
+      flex: 1 1 auto;
+      padding: 5px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: #334155;
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .mini-btn:hover { background: var(--primary-soft); border-color: #93c5fd; color: var(--primary); }
+    .mini-btn.danger:hover { background: var(--rose-soft); border-color: #fca5a5; color: var(--rose); }
+    .attach-notice {
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.83rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+    }
+    .attach-notice.has-photos {
+      background: var(--violet-soft);
+      border-color: #c4b5fd;
+      color: #4c1d95;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="top-bar">
+      <a href="../index.html" class="back-link">← トップポータルに戻る</a>
+      <div id="netBadge" class="net-badge online">🟢 ネット接続確認中…</div>
+    </div>
+
+    <header class="hero-card">
+      <div class="hero-top">
+        <div>
+          <span class="hero-badge">Career &amp; Entrance Exam Prep / 進学・就職対策</span>
+          <h1 class="hero-title">自己推薦文・小論文・就職作文 対策ラボ</h1>
+          <p class="hero-sub">志望の大学名・学部・学科（または就職先）を入力すると過去の出題傾向から関連練習問題を出題。ネット環境があれば好きなAIを指定して添削できます。</p>
+        </div>
+      </div>
+
+      <div class="mode-tabs" id="modeTabs">
+        <button type="button" class="mode-tab active" data-mode="essay">
+          📝 小論文対策
+          <span>大学・短大・看護医療・専門学校の課題論述</span>
+        </button>
+        <button type="button" class="mode-tab" data-mode="selfrec">
+          🌟 自己推薦文・志望理由書
+          <span>総合型選抜・学校推薦・高校/就職PR向け</span>
+        </button>
+        <button type="button" class="mode-tab" data-mode="job">
+          💼 就職作文・公務員対策
+          <span>高卒就職・企業試験・公務員テーマ作文</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- STEP 1: 志望先入力＆問題生成 -->
+    <section class="panel-card">
+      <div class="step-head">
+        <h2 class="step-title"><span class="step-num">STEP 1</span> 志望先を入力して関連練習問題を出題する</h2>
+      </div>
+
+      <div class="preset-row">
+        <span class="preset-label">よく使われる例をセット：</span>
+        <button type="button" class="preset-chip" data-s="県立看護大学" data-f="看護学部" data-d="看護学科" data-m="essay">看護学部・看護学科</button>
+        <button type="button" class="preset-chip" data-s="日本工科大学" data-f="工学部" data-d="情報工学科" data-m="essay">工学部・情報工学科</button>
+        <button type="button" class="preset-chip" data-s="東京経済大学" data-f="経済学部" data-d="経営学科" data-m="essay">経済学部・経営学科</button>
+        <button type="button" class="preset-chip" data-s="中央法政大学" data-f="法学部" data-d="法律学科" data-m="essay">法学部・法律学科</button>
+        <button type="button" class="preset-chip" data-s="文教教育大学" data-f="教育学部" data-d="学校教育学科" data-m="essay">教育学部・心理系</button>
+        <button type="button" class="preset-chip" data-s="地域農業大学" data-f="農学部" data-d="食料環境学科" data-m="essay">農学・食品・環境系</button>
+        <button type="button" class="preset-chip" data-s="株式会社〇〇製作所" data-f="製造・技術職" data-d="生産ライン・品質管理" data-m="job">就職（製造・事務）</button>
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="schoolInput" id="lblSchool">大学名・学校名（または企業名）</label>
+          <input type="text" id="schoolInput" placeholder="例：〇〇大学 / △△専門学校" />
+        </div>
+        <div class="field">
+          <label for="facultyInput" id="lblFaculty">学部（または業界・志望分野）</label>
+          <input type="text" id="facultyInput" placeholder="例：情報学部 / 看護学部 / 経済学部" />
+        </div>
+        <div class="field">
+          <label for="deptInput" id="lblDept">学科・専攻（または職種）</label>
+          <input type="text" id="deptInput" placeholder="例：データサイエンス学科 / 事務職" />
+        </div>
+        <div class="field">
+          <label for="charsSelect">目標文字数</label>
+          <select id="charsSelect">
+            <option value="400">400字程度（原稿用紙1枚）</option>
+            <option value="600">600字程度（原稿用紙1.5枚）</option>
+            <option value="800" selected>800字程度（原稿用紙2枚・標準）</option>
+            <option value="1000">1000字程度（原稿用紙2.5枚）</option>
+            <option value="1200">1200字程度（長文・自己推薦）</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" id="btnGenerate" class="btn btn-primary">🔍 過去問傾向から関連練習問題を作成する</button>
+        <button type="button" id="btnAiNewPrompt" class="btn btn-outline">✨ ネット上のAIに実在の過去問傾向から新作問題を作らせる</button>
+      </div>
+
+      <div class="question-stage" id="questionStage">
+        <div class="trend-bar" id="trendBar">志望先を入力して「練習問題を作成する」を押すと、学部・学科に合った過去の頻出テーマから練習問題が出題されます。</div>
+        <div class="prompt-tabs" id="promptTabs"></div>
+        <div class="prompt-title" id="promptTitle">練習課題</div>
+        <div class="prompt-text" id="promptText" contenteditable="true" aria-label="出題問題文（自由に編集可能）"></div>
+        <div style="font-size:0.74rem; color:var(--muted); margin-top:4px;">※ 問題文はクリックして直接書き換え・過去問をそのまま貼り付けすることもできます。</div>
+
+        <details class="guide-box" open>
+          <summary>📖 評価のポイント＆4段落の構成テンプレートを見る ▾</summary>
+          <div class="guide-cols">
+            <div>
+              <h4>🎯 出題側の採点・評価ポイント</h4>
+              <ul id="focusList"></ul>
+            </div>
+            <div>
+              <h4>🧱 おすすめ段落構成（設計図）</h4>
+              <ol id="outlineList"></ol>
+            </div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- STEP 2: 執筆エディタ＆オフライン自動診断 -->
+    <section class="panel-card">
+      <div class="step-head">
+        <h2 class="step-title"><span class="step-num">STEP 2</span> 解答を書く＆ローカル自動診断（オフライン可）</h2>
+        <span id="saveStatus" style="font-size:0.78rem; font-weight:700; color:var(--muted);">自動保存待機中</span>
+      </div>
+
+      <div class="editor-meta">
+        <div class="meter-chips">
+          <span class="meter-chip" id="chipChars">現在：0字 / 目標 800字</span>
+          <span class="meter-chip" id="chipSheets">400字原稿用紙：0.0枚</span>
+          <span class="meter-chip" id="chipParas">段落：0</span>
+        </div>
+        <button type="button" id="btnIndent" class="btn btn-outline" style="padding:5px 10px; font-size:0.78rem;">段落の頭に全角スペース「　」を挿入</button>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="charProgressFill"></div></div>
+
+      <textarea id="essayInput" placeholder="　ここに自己推薦文・小論文・作文を入力してください。上の構成メモを見ながら、第1段落でまず結論（自分の立場・志望理由の核心）をはっきり書くのが高得点のコツです。"></textarea>
+
+      <div class="btn-row">
+        <button type="button" id="btnLocalCheck" class="btn btn-emerald">🔎 文章をセルフチェック（文体・話し言葉・構成診断）</button>
+        <button type="button" id="btnDownloadTxt" class="btn btn-outline">💾 .txtファイルで保存</button>
+        <button type="button" id="btnClearEssay" class="btn btn-outline">🗑️ 下書きを消す</button>
+      </div>
+
+      <div class="diag-box" id="diagBox"></div>
+
+      <!-- 手書き作文・原稿用紙の写真を撮ってAI添削 -->
+      <div class="photo-section" id="photoSection">
+        <div class="photo-head">
+          <h3 class="photo-title">📷 手書きの作文・原稿用紙の写真を撮ってAI添削してもらう（最大4枚）</h3>
+          <span id="photoCountChip" class="meter-chip">写真：0 / 4枚</span>
+        </div>
+
+        <div class="photo-dropzone" id="photoDropzone">
+          <p class="photo-drop-text">
+            ノートや原稿用紙に自分で書いた作文をスマホ・カメラで撮影するか、画像をここにドラッグ＆ドロップしてください。<br />
+            複数ページある場合も順番に並べてまとめて添削できます（傾いた写真は下の「90°回転」で直せます）。
+          </p>
+          <div class="btn-row" style="justify-content:center; margin-top:0;">
+            <button type="button" id="btnTakePhoto" class="btn btn-primary">📸 スマホ・タブレットで写真を撮る</button>
+            <button type="button" id="btnOpenWebcam" class="btn btn-outline">💻 PCのカメラを起動して撮る</button>
+            <button type="button" id="btnPickPhotos" class="btn btn-outline">🖼️ 保存した写真を選ぶ</button>
+          </div>
+          <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none;" />
+          <input type="file" id="photoFileInput" accept="image/*" multiple style="display:none;" />
+        </div>
+
+        <div class="webcam-box" id="webcamBox">
+          <video id="webcamVideo" autoplay playsinline muted></video>
+          <div class="btn-row" style="justify-content:center; margin-top:10px;">
+            <button type="button" id="btnWebcamSnap" class="btn btn-emerald">📷 シャッターを切る（撮影）</button>
+            <button type="button" id="btnWebcamClose" class="btn btn-outline">閉じる</button>
+          </div>
+          <div id="webcamStatus" style="font-size:0.78rem; color:#cbd5e1; margin-top:6px;"></div>
+        </div>
+
+        <div class="photo-grid" id="photoGrid"></div>
+      </div>
+    </section>
+
+    <!-- STEP 3: ネット環境でのAI指定添削 -->
+    <section class="panel-card">
+      <div class="step-head">
+        <h2 class="step-title"><span class="step-num" style="background:var(--violet);">STEP 3</span> ネット環境がある場合：AIを指定して添削する</h2>
+      </div>
+
+      <div id="photoAttachNotice" class="attach-notice">
+        ✍️ 現在はテキスト入力の解答を添削する設定です（紙の作文を添削したい場合はSTEP 2で写真を撮ってください）。
+      </div>
+
+      <p style="margin:0 0 10px; font-size:0.86rem; color:var(--muted);">
+        添削に使いたいAIを選んでください。志望先・出題文・あなたの解答・採点基準をまとめた<strong>専用添削依頼プロンプト</strong>を自動作成します。
+      </p>
+
+      <div class="ai-grid" id="aiGrid">
+        <label class="ai-option selected">
+          <input type="radio" name="aiProvider" value="gemini" checked />
+          <span><span class="ai-option-title">Google Gemini</span><span class="ai-option-sub">Googleアカウントで無料利用可</span></span>
+        </label>
+        <label class="ai-option">
+          <input type="radio" name="aiProvider" value="chatgpt" />
+          <span><span class="ai-option-title">ChatGPT (OpenAI)</span><span class="ai-option-sub">OpenAIアカウントで利用可</span></span>
+        </label>
+        <label class="ai-option">
+          <input type="radio" name="aiProvider" value="claude" />
+          <span><span class="ai-option-title">Claude (Anthropic)</span><span class="ai-option-sub">日本語の文章添削が得意</span></span>
+        </label>
+        <label class="ai-option">
+          <input type="radio" name="aiProvider" value="copilot" />
+          <span><span class="ai-option-title">Microsoft Copilot</span><span class="ai-option-sub">Microsoftアカウントで利用可</span></span>
+        </label>
+        <label class="ai-option">
+          <input type="radio" name="aiProvider" value="perplexity" />
+          <span><span class="ai-option-title">Perplexity</span><span class="ai-option-sub">大学の最新情報検索も併せて可</span></span>
+        </label>
+      </div>
+
+      <div class="opt-checks">
+        <label><input type="checkbox" id="chkStrict" checked /> 入試/採用本番の厳しめ基準で100点採点する</label>
+        <label><input type="checkbox" id="chkGrammar" checked /> 誤字脱字・話し言葉・常体/敬体の不統一を指摘する</label>
+        <label><input type="checkbox" id="chkRewrite" checked /> 合格レベルの改善リライト例文も書いてもらう</label>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" id="btnCopyAndOpenAi" class="btn btn-violet">🤖 添削プロンプトをコピーして指定したAIを開く（APIキー不要）</button>
+        <button type="button" id="btnTogglePreview" class="btn btn-outline">📋 作成される添削プロンプトを確認／コピーのみ</button>
+      </div>
+
+      <div class="toast-banner" id="aiToast"></div>
+      <pre class="prompt-preview" id="promptPreview"></pre>
+
+      <details class="api-box">
+        <summary>🔑 APIキーを使って、この画面内で直接AI添削を受け取る（任意・上級者／先生向け） ▾</summary>
+        <p style="margin:8px 0; font-size:0.8rem; color:var(--muted);">
+          OpenAI APIキー または Google Gemini APIキー をお持ちの場合、外部サイトへ移動せずこのページ上に直接AIの添削結果を表示できます（キーはブラウザの一時メモリにのみ保持され、外部サーバーへ保存されません）。
+        </p>
+        <div class="form-grid">
+          <div class="field">
+            <label for="apiEngineSelect">直接呼び出すAIエンジン</label>
+            <select id="apiEngineSelect">
+              <option value="gemini">Google Gemini API (gemini-2.5-flash)</option>
+              <option value="openai">OpenAI API (gpt-4o-mini)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="apiKeyInput">APIキー</label>
+            <input type="password" id="apiKeyInput" placeholder="AIza... または sk-..." autocomplete="off" />
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="button" id="btnRunDirectApi" class="btn btn-primary">⚡ この画面でAI添削を実行する</button>
+        </div>
+        <div class="api-result" id="apiResultBox"></div>
+      </details>
+    </section>
+  </div>
+
+  <script src="./prompts-db.js"></script>
+  <script>
+    (() => {
+      const STORAGE_KEY = "career_essay_studio_v1";
+      const AI_URLS = {
+        gemini: "https://gemini.google.com/app",
+        chatgpt: "https://chatgpt.com/",
+        claude: "https://claude.ai/new",
+        copilot: "https://copilot.microsoft.com/",
+        perplexity: "https://www.perplexity.ai/"
+      };
+      const AI_NAMES = {
+        gemini: "Google Gemini",
+        chatgpt: "ChatGPT",
+        claude: "Claude",
+        copilot: "Microsoft Copilot",
+        perplexity: "Perplexity"
+      };
+
+      const el = {
+        netBadge: document.getElementById("netBadge"),
+        modeTabs: document.querySelectorAll(".mode-tab"),
+        schoolInput: document.getElementById("schoolInput"),
+        facultyInput: document.getElementById("facultyInput"),
+        deptInput: document.getElementById("deptInput"),
+        charsSelect: document.getElementById("charsSelect"),
+        lblSchool: document.getElementById("lblSchool"),
+        lblFaculty: document.getElementById("lblFaculty"),
+        lblDept: document.getElementById("lblDept"),
+        btnGenerate: document.getElementById("btnGenerate"),
+        btnAiNewPrompt: document.getElementById("btnAiNewPrompt"),
+        trendBar: document.getElementById("trendBar"),
+        promptTabs: document.getElementById("promptTabs"),
+        promptTitle: document.getElementById("promptTitle"),
+        promptText: document.getElementById("promptText"),
+        focusList: document.getElementById("focusList"),
+        outlineList: document.getElementById("outlineList"),
+        essayInput: document.getElementById("essayInput"),
+        saveStatus: document.getElementById("saveStatus"),
+        chipChars: document.getElementById("chipChars"),
+        chipSheets: document.getElementById("chipSheets"),
+        chipParas: document.getElementById("chipParas"),
+        charProgressFill: document.getElementById("charProgressFill"),
+        btnIndent: document.getElementById("btnIndent"),
+        btnLocalCheck: document.getElementById("btnLocalCheck"),
+        btnDownloadTxt: document.getElementById("btnDownloadTxt"),
+        btnClearEssay: document.getElementById("btnClearEssay"),
+        diagBox: document.getElementById("diagBox"),
+        aiGrid: document.getElementById("aiGrid"),
+        chkStrict: document.getElementById("chkStrict"),
+        chkGrammar: document.getElementById("chkGrammar"),
+        chkRewrite: document.getElementById("chkRewrite"),
+        btnCopyAndOpenAi: document.getElementById("btnCopyAndOpenAi"),
+        btnTogglePreview: document.getElementById("btnTogglePreview"),
+        aiToast: document.getElementById("aiToast"),
+        promptPreview: document.getElementById("promptPreview"),
+        apiEngineSelect: document.getElementById("apiEngineSelect"),
+        apiKeyInput: document.getElementById("apiKeyInput"),
+        btnRunDirectApi: document.getElementById("btnRunDirectApi"),
+        apiResultBox: document.getElementById("apiResultBox"),
+        photoCountChip: document.getElementById("photoCountChip"),
+        photoDropzone: document.getElementById("photoDropzone"),
+        btnTakePhoto: document.getElementById("btnTakePhoto"),
+        btnOpenWebcam: document.getElementById("btnOpenWebcam"),
+        btnPickPhotos: document.getElementById("btnPickPhotos"),
+        cameraInput: document.getElementById("cameraInput"),
+        photoFileInput: document.getElementById("photoFileInput"),
+        webcamBox: document.getElementById("webcamBox"),
+        webcamVideo: document.getElementById("webcamVideo"),
+        btnWebcamSnap: document.getElementById("btnWebcamSnap"),
+        btnWebcamClose: document.getElementById("btnWebcamClose"),
+        webcamStatus: document.getElementById("webcamStatus"),
+        photoGrid: document.getElementById("photoGrid"),
+        photoAttachNotice: document.getElementById("photoAttachNotice")
+      };
+
+      let attachedPhotos = [];
+      let webcamStream = null;
+      const MAX_PHOTOS = 4;
+
+      let state = {
+        mode: "essay",
+        school: "",
+        faculty: "",
+        dept: "",
+        chars: "800",
+        selectedPromptIdx: 0,
+        essay: ""
+      };
+      let currentSet = null;
+
+      function loadSaved() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) state = Object.assign(state, JSON.parse(raw));
+        } catch (e) { /* ignore */ }
+      }
+
+      function saveDraft() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          el.saveStatus.textContent = "ブラウザに自動保存済み";
+        } catch (e) { /* ignore */ }
+      }
+
+      function updateNetworkUi() {
+        const isOnline = navigator.onLine !== false;
+        el.netBadge.className = `net-badge ${isOnline ? "online" : "offline"}`;
+        el.netBadge.textContent = isOnline
+          ? "🟢 ネット接続あり（AI指定添削・予想問題生成が利用可能）"
+          : "⚪ オフライン（過去問課題生成＆ローカル診断が利用可能）";
+        el.btnCopyAndOpenAi.disabled = !isOnline;
+        el.btnAiNewPrompt.disabled = !isOnline;
+        el.btnRunDirectApi.disabled = !isOnline;
+      }
+
+      function updateLabelsForMode() {
+        el.modeTabs.forEach(t => t.classList.toggle("active", t.dataset.mode === state.mode));
+        if (state.mode === "job") {
+          el.lblSchool.textContent = "志望企業名・自治体名（または職種群）";
+          el.schoolInput.placeholder = "例：株式会社〇〇製作所 / △△市役所";
+          el.lblFaculty.textContent = "業界・分野";
+          el.facultyInput.placeholder = "例：製造業 / IT / 公務員 / 販売サービス";
+          el.lblDept.textContent = "希望職種・仕事内容";
+          el.deptInput.placeholder = "例：一般事務 / 機械整備 / 営業職";
+        } else {
+          el.lblSchool.textContent = "大学名・学校名";
+          el.schoolInput.placeholder = "例：〇〇大学 / △△看護専門学校";
+          el.lblFaculty.textContent = "学部・科";
+          el.facultyInput.placeholder = "例：工学部 / 看護学部 / 経済学部";
+          el.lblDept.textContent = "学科・専攻・コース";
+          el.deptInput.placeholder = "例：情報工学科 / 国際関係学科";
+        }
+      }
+
+      function esc(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function renderGeneratedSet() {
+        currentSet = window.CareerEngine.generatePracticeSet(state);
+        const prompts = currentSet.prompts || [];
+        if (state.selectedPromptIdx >= prompts.length) state.selectedPromptIdx = 0;
+
+        const trendLine = currentSet.domain.pastTrends.slice(0, 3).map(t => `・${esc(t)}`).join("　");
+        el.trendBar.innerHTML = `<strong>【分析分野：${esc(currentSet.domain.name)}】</strong> よく問われる過去問テーマ：${trendLine}`;
+
+        el.promptTabs.innerHTML = prompts.map((_, i) =>
+          `<button type="button" class="prompt-pill ${i === state.selectedPromptIdx ? "active" : ""}" data-pi="${i}">練習問題 #${i + 1}</button>`
+        ).join("");
+        el.promptTabs.querySelectorAll("[data-pi]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            state.selectedPromptIdx = parseInt(btn.dataset.pi, 10);
+            renderSelectedPrompt();
+            saveDraft();
+          });
+        });
+
+        renderSelectedPrompt();
+      }
+
+      function renderSelectedPrompt() {
+        if (!currentSet) return;
+        const prompts = currentSet.prompts;
+        el.promptTabs.querySelectorAll(".prompt-pill").forEach((b, i) => {
+          b.classList.toggle("active", i === state.selectedPromptIdx);
+        });
+        const item = prompts[state.selectedPromptIdx] || prompts[0];
+        if (!item) return;
+        el.promptTitle.textContent = item.title;
+        el.promptText.textContent = item.prompt;
+        el.focusList.innerHTML = item.focus.map(f => `<li>${esc(f)}</li>`).join("");
+        el.outlineList.innerHTML = item.outline.map(o => `<li>${esc(o)}</li>`).join("");
+      }
+
+      function updateMeters() {
+        const text = el.essayInput.value;
+        const limit = parseInt(state.chars, 10) || 800;
+        const count = text.replace(/\r?\n/g, "").length;
+        const paras = text.split(/\r?\n/).filter(p => p.trim().length > 0).length;
+        const pct = Math.min(100, Math.round((count / limit) * 100));
+
+        el.chipChars.textContent = `現在：${count}字 / 目標 ${limit}字（${pct}%）`;
+        el.chipChars.className = "meter-chip";
+        if (count >= limit * 0.8 && count <= limit * 1.05) el.chipChars.classList.add("good");
+        else if (count > limit * 1.05) el.chipChars.classList.add("over");
+
+        el.chipSheets.textContent = `400字原稿用紙：${(count / 400).toFixed(1)}枚分`;
+        el.chipParas.textContent = `段落：${paras}`;
+        el.charProgressFill.style.width = `${pct}%`;
+        el.charProgressFill.style.background = count > limit * 1.05 ? "#dc2626" : (count >= limit * 0.8 ? "#059669" : "#2563eb");
+      }
+
+      function getSelectedAi() {
+        const checked = document.querySelector('input[name="aiProvider"]:checked');
+        return checked ? checked.value : "gemini";
+      }
+
+      function buildAiCorrectionPrompt() {
+        const modeLabel = state.mode === "selfrec" ? "自己推薦文・志望理由書" : (state.mode === "job" ? "就職作文・公務員作文" : "大学入試 小論文");
+        const target = [state.school, state.faculty, state.dept].filter(Boolean).join(" ") || "指定なし";
+        const qText = el.promptText.textContent.trim();
+        const essay = el.essayInput.value.trim();
+        const actualCount = essay.replace(/\r?\n/g, "").length;
+        const hasPhotos = attachedPhotos.length > 0;
+
+        const criteria = [];
+        if (hasPhotos) {
+          criteria.push(`・【重要】まず添付した手書き原稿の写真（計${attachedPhotos.length}枚）の文字を正確に読み取り、段落ごとに文字起こししてください。`);
+          criteria.push("・手書きの文字や漢字の誤字・脱字、送り仮名、原稿用紙のマス目（行頭1マス下げ・句読点の位置）で気になる点も指摘してください。");
+        }
+        if (el.chkStrict.checked) criteria.push("・志望先のアドミッションポリシー・試験本番基準で100点満点で採点し、合格ラインとの差を教えてください。");
+        if (el.chkGrammar.checked) criteria.push("・誤字脱字、話し言葉、ら抜き言葉、「だ・である」と「です・ます」の混在、主述のねじれを箇所ごとに指摘してください。");
+        if (el.chkRewrite.checked) criteria.push("・改善ポイントを反映した「合格レベルの改善例文（目標文字数に沿った模範リライト）」も提示してください。");
+
+        const bodySection = hasPhotos
+          ? [
+              `【解答提出形式】手書き作文の写真（${attachedPhotos.length}枚添付）`,
+              essay ? `【補足テキスト入力】\n${essay}` : "（※添付画像内の手書き文字を読み取って添削してください）"
+            ].join("\n")
+          : [
+              `【目標文字数】${state.chars}字程度（今回の記述文字数：${actualCount}字）`,
+              ``,
+              `【生徒の解答文】`,
+              essay || "（※まだ解答が未入力です。まずはこの設問で高評価を得るための具体的な構成案と書き出し例を教えてください）"
+            ].join("\n");
+
+        return [
+          `あなたは日本の大学入試・専門学校入試・高校生の就職試験を長年指導している小論文・自己推薦文のプロ講師です。`,
+          `以下の受験生（または就活生）の解答を丁寧に添削してください。`,
+          ``,
+          `【対策区分】${modeLabel}`,
+          `【志望先】${target}`,
+          `【設問・課題】`,
+          qText,
+          hasPhotos ? `【目標文字数】${state.chars}字程度` : "",
+          ``,
+          bodySection,
+          ``,
+          `【お願いしたい添削項目】`,
+          `1. 総合評価（良かった点・合格に近づく核心アドバイス）`,
+          `2. 設問の条件・志望先（${target}）への合致度`,
+          `3. 構成（序論・本論・結論のつながりと具体例の説得力）`,
+          ...criteria
+        ].filter(line => line !== null && line !== undefined).join("\n");
+      }
+
+      function buildAiNewQuestionPrompt() {
+        const target = [state.school, state.faculty, state.dept].filter(Boolean).join(" ") || "志望校未指定";
+        const modeLabel = state.mode === "selfrec" ? "自己推薦文・志望理由書" : (state.mode === "job" ? "就職作文・採用試験作文" : "総合型選抜・推薦・一般入試の小論文");
+        return [
+          `あなたは日本の進路指導・入試分析の専門家です。`,
+          `以下の志望先について、実際の過去の出題傾向・求める学生像（アドミッションポリシーや業界課題）を踏まえ、「${modeLabel}」のオリジナル練習問題を2問作成してください。`,
+          ``,
+          `【志望先】${target}`,
+          `【文字数目安】${state.chars}字程度`,
+          ``,
+          `各問題について以下を含めて出力してください：`,
+          `・実際の過去問・近年の出題傾向のポイント`,
+          `・練習問題文（本番形式）`,
+          `・高得点を取るための構成メモ（序論・本論・結論）と注意点`
+        ].join("\n");
+      }
+
+      async function copyText(str) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          try {
+            await navigator.clipboard.writeText(str);
+            return true;
+          } catch (e) { /* fallback */ }
+        }
+        const ta = document.createElement("textarea");
+        ta.value = str;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        let ok = false;
+        try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+        document.body.removeChild(ta);
+        return ok;
+      }
+
+      function compressOrRotateDataUrl(dataUrl, rotateDeg = 0) {
+        return new Promise((resolve, reject) => {
+          const img = new Image();
+          img.onload = () => {
+            const maxDim = 1600;
+            let w = img.width;
+            let h = img.height;
+            const scale = Math.min(1, maxDim / Math.max(w, h));
+            w = Math.round(w * scale);
+            h = Math.round(h * scale);
+
+            const canvas = document.createElement("canvas");
+            const swap = (rotateDeg % 180) !== 0;
+            canvas.width = swap ? h : w;
+            canvas.height = swap ? w : h;
+            const ctx2d = canvas.getContext("2d");
+            ctx2d.fillStyle = "#ffffff";
+            ctx2d.fillRect(0, 0, canvas.width, canvas.height);
+            ctx2d.translate(canvas.width / 2, canvas.height / 2);
+            ctx2d.rotate((rotateDeg * Math.PI) / 180);
+            ctx2d.drawImage(img, -w / 2, -h / 2, w, h);
+
+            const outUrl = canvas.toDataURL("image/jpeg", 0.86);
+            const base64 = outUrl.split(",")[1];
+            resolve({ dataUrl: outUrl, base64, mimeType: "image/jpeg" });
+          };
+          img.onerror = reject;
+          img.src = dataUrl;
+        });
+      }
+
+      function renderPhotosUi() {
+        el.photoCountChip.textContent = `写真：${attachedPhotos.length} / ${MAX_PHOTOS}枚`;
+        el.photoCountChip.className = attachedPhotos.length > 0 ? "meter-chip good" : "meter-chip";
+
+        if (attachedPhotos.length > 0) {
+          el.photoAttachNotice.className = "attach-notice has-photos";
+          el.photoAttachNotice.textContent = `📷 手書き作文の写真が ${attachedPhotos.length}枚 添付されています！指定したAIが画像から文字を読み取って添削します。`;
+        } else {
+          el.photoAttachNotice.className = "attach-notice";
+          el.photoAttachNotice.textContent = "✍️ 現在はテキスト入力の解答を添削する設定です（紙の作文を添削したい場合はSTEP 2で写真を撮ってください）。";
+        }
+
+        el.photoGrid.innerHTML = "";
+        attachedPhotos.forEach((p, idx) => {
+          const card = document.createElement("div");
+          card.className = "photo-card";
+          card.innerHTML = `
+            <div class="photo-card-meta"><span>${idx + 1}枚目（${esc(p.name)}）</span></div>
+            <img alt="${idx + 1}枚目の作文写真" />
+            <div class="photo-card-actions">
+              <button type="button" class="mini-btn" data-act="rot">↻ 90°回転</button>
+              <button type="button" class="mini-btn" data-act="cp">📋 画像コピー</button>
+              <button type="button" class="mini-btn" data-act="dl">💾 保存</button>
+              <button type="button" class="mini-btn danger" data-act="del">🗑️ 削除</button>
+            </div>
+          `;
+          card.querySelector("img").src = p.dataUrl;
+          card.querySelector('[data-act="rot"]').addEventListener("click", async () => {
+            const rotated = await compressOrRotateDataUrl(p.dataUrl, 90);
+            p.dataUrl = rotated.dataUrl;
+            p.base64 = rotated.base64;
+            renderPhotosUi();
+          });
+          card.querySelector('[data-act="cp"]').addEventListener("click", async () => {
+            try {
+              const img = new Image();
+              await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = p.dataUrl; });
+              const c = document.createElement("canvas");
+              c.width = img.width; c.height = img.height;
+              c.getContext("2d").drawImage(img, 0, 0);
+              const pngBlob = await new Promise(res => c.toBlob(res, "image/png"));
+              await navigator.clipboard.write([new ClipboardItem({ "image/png": pngBlob })]);
+              el.aiToast.textContent = `📋 ${idx + 1}枚目の画像をクリップボードにコピーしました！AIの画面にそのまま貼り付け（Ctrl+V）できます。`;
+              el.aiToast.classList.add("show");
+            } catch (err) {
+              el.aiToast.textContent = `⚠️ お使いのブラウザでは画像コピー非対応のため、「💾 保存」ボタンで保存してからAIに添付してください。`;
+              el.aiToast.classList.add("show");
+            }
+          });
+          card.querySelector('[data-act="dl"]').addEventListener("click", () => {
+            const a = document.createElement("a");
+            a.href = p.dataUrl;
+            a.download = `手書き作文_${idx + 1}枚目.jpg`;
+            a.click();
+          });
+          card.querySelector('[data-act="del"]').addEventListener("click", () => {
+            attachedPhotos = attachedPhotos.filter(x => x.id !== p.id);
+            renderPhotosUi();
+          });
+          el.photoGrid.appendChild(card);
+        });
+      }
+
+      async function addImageFiles(files) {
+        for (const file of files) {
+          if (attachedPhotos.length >= MAX_PHOTOS) break;
+          if (!file.type.startsWith("image/")) continue;
+          const rawUrl = await new Promise((resolve, reject) => {
+            const fr = new FileReader();
+            fr.onload = () => resolve(fr.result);
+            fr.onerror = reject;
+            fr.readAsDataURL(file);
+          });
+          const processed = await compressOrRotateDataUrl(rawUrl, 0);
+          attachedPhotos.push({
+            id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+            name: file.name || `photo_${attachedPhotos.length + 1}.jpg`,
+            dataUrl: processed.dataUrl,
+            base64: processed.base64,
+            mimeType: processed.mimeType
+          });
+        }
+        renderPhotosUi();
+      }
+
+      function closeWebcam() {
+        if (webcamStream) {
+          webcamStream.getTracks().forEach(t => t.stop());
+          webcamStream = null;
+        }
+        el.webcamVideo.srcObject = null;
+        el.webcamBox.classList.remove("show");
+        el.webcamStatus.textContent = "";
+      }
+
+      async function runDirectApi() {
+        const key = el.apiKeyInput.value.trim();
+        const engine = el.apiEngineSelect.value;
+        const prompt = buildAiCorrectionPrompt();
+        if (!key) {
+          el.apiResultBox.textContent = "APIキーを入力してください（お持ちでない場合は上の「APIキー不要でAIを開く」ボタンをご利用ください）。";
+          el.apiResultBox.classList.add("show");
+          return;
+        }
+        el.btnRunDirectApi.disabled = true;
+        el.apiResultBox.textContent = attachedPhotos.length > 0
+          ? `AIが写真 ${attachedPhotos.length}枚 を読み取って添削中です…（数秒〜15秒ほどかかります）`
+          : "AIが添削中です…しばらくお待ちください。";
+        el.apiResultBox.classList.add("show");
+
+        try {
+          let replyText = "";
+          if (engine === "gemini") {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`;
+            const parts = [{ text: prompt }];
+            attachedPhotos.forEach(p => {
+              parts.push({ inline_data: { mime_type: p.mimeType, data: p.base64 } });
+            });
+            const res = await fetch(url, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ contents: [{ parts }] })
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error((data.error && data.error.message) || `HTTP ${res.status}`);
+            replyText = data.candidates?.[0]?.content?.parts?.[0]?.text || "応答テキストを取得できませんでした。";
+          } else {
+            const content = attachedPhotos.length > 0
+              ? [
+                  { type: "text", text: prompt },
+                  ...attachedPhotos.map(p => ({ type: "image_url", image_url: { url: p.dataUrl } }))
+                ]
+              : prompt;
+            const res = await fetch("https://api.openai.com/v1/chat/completions", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${key}`
+              },
+              body: JSON.stringify({
+                model: "gpt-4o-mini",
+                messages: [{ role: "user", content }],
+                temperature: 0.4
+              })
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error((data.error && data.error.message) || `HTTP ${res.status}`);
+            replyText = data.choices?.[0]?.message?.content || "応答テキストを取得できませんでした。";
+          }
+          el.apiResultBox.textContent = replyText;
+        } catch (err) {
+          el.apiResultBox.textContent = `AI API 呼び出しでエラーが発生しました：${err.message}\n（※キーの入力ミス・利用上限・ネットワーク環境をご確認ください）`;
+        } finally {
+          updateNetworkUi();
+        }
+      }
+
+      // 初期化
+      loadSaved();
+      el.schoolInput.value = state.school || "";
+      el.facultyInput.value = state.faculty || "";
+      el.deptInput.value = state.dept || "";
+      el.charsSelect.value = state.chars || "800";
+      el.essayInput.value = state.essay || "";
+
+      updateLabelsForMode();
+      renderGeneratedSet();
+      updateMeters();
+      updateNetworkUi();
+
+      window.addEventListener("online", updateNetworkUi);
+      window.addEventListener("offline", updateNetworkUi);
+
+      el.modeTabs.forEach(tab => {
+        tab.addEventListener("click", () => {
+          state.mode = tab.dataset.mode;
+          state.selectedPromptIdx = 0;
+          updateLabelsForMode();
+          renderGeneratedSet();
+          updateMeters();
+          saveDraft();
+        });
+      });
+
+      document.querySelectorAll(".preset-chip").forEach(chip => {
+        chip.addEventListener("click", () => {
+          state.school = chip.dataset.s;
+          state.faculty = chip.dataset.f;
+          state.dept = chip.dataset.d;
+          state.mode = chip.dataset.m;
+          state.selectedPromptIdx = 0;
+          el.schoolInput.value = state.school;
+          el.facultyInput.value = state.faculty;
+          el.deptInput.value = state.dept;
+          updateLabelsForMode();
+          renderGeneratedSet();
+          saveDraft();
+        });
+      });
+
+      [el.schoolInput, el.facultyInput, el.deptInput].forEach(inp => {
+        inp.addEventListener("input", () => {
+          state.school = el.schoolInput.value;
+          state.faculty = el.facultyInput.value;
+          state.dept = el.deptInput.value;
+          saveDraft();
+        });
+      });
+
+      el.charsSelect.addEventListener("change", () => {
+        state.chars = el.charsSelect.value;
+        renderGeneratedSet();
+        updateMeters();
+        saveDraft();
+      });
+
+      el.btnGenerate.addEventListener("click", () => {
+        state.school = el.schoolInput.value;
+        state.faculty = el.facultyInput.value;
+        state.dept = el.deptInput.value;
+        state.selectedPromptIdx = 0;
+        renderGeneratedSet();
+        saveDraft();
+      });
+
+      el.btnAiNewPrompt.addEventListener("click", async () => {
+        const ai = getSelectedAi();
+        const prompt = buildAiNewQuestionPrompt();
+        const copied = await copyText(prompt);
+        window.open(AI_URLS[ai], "_blank", "noopener");
+        el.aiToast.textContent = copied
+          ? `✅ 「${AI_NAMES[ai]}」向けの過去問傾向・予想問題作成プロンプトをコピーして別タブで開きました！入力欄に貼り付けて送信してください。`
+          : `⚠️ 自動コピーに失敗したため、下のプロンプト確認欄からコピーして ${AI_NAMES[ai]} に貼り付けてください。`;
+        el.aiToast.classList.add("show");
+        el.promptPreview.textContent = prompt;
+        el.promptPreview.classList.add("show");
+      });
+
+      el.essayInput.addEventListener("input", () => {
+        state.essay = el.essayInput.value;
+        updateMeters();
+        saveDraft();
+      });
+
+      el.btnIndent.addEventListener("click", () => {
+        const ta = el.essayInput;
+        const pos = ta.selectionStart || 0;
+        const before = ta.value.slice(0, pos);
+        const after = ta.value.slice(pos);
+        ta.value = `${before}　${after}`;
+        ta.focus();
+        ta.setSelectionRange(pos + 1, pos + 1);
+        state.essay = ta.value;
+        updateMeters();
+        saveDraft();
+      });
+
+      el.btnLocalCheck.addEventListener("click", () => {
+        const res = window.CareerEngine.analyzeLocalEssay(el.essayInput.value, state);
+        let html = `<strong>🔎 ローカル自動診断結果（${res.totalChars}字 ／ 段落 ${res.paragraphCount}）</strong>`;
+        res.positives.forEach(p => { html += `<div class="diag-item ok">✅ ${p}</div>`; });
+        res.issues.forEach(it => {
+          const icon = it.level === "error" ? "❌" : (it.level === "warn" ? "⚠️" : "💡");
+          html += `<div class="diag-item ${it.level}">${icon} ${it.msg}</div>`;
+        });
+        el.diagBox.innerHTML = html;
+        el.diagBox.classList.add("show");
+      });
+
+      el.btnDownloadTxt.addEventListener("click", () => {
+        const target = [state.school, state.faculty, state.dept].filter(Boolean).join("_") || "下書き";
+        const content = `【志望先】${target}\n【課題】\n${el.promptText.textContent.trim()}\n\n【解答（${el.essayInput.value.replace(/\r?\n/g, "").length}字）】\n${el.essayInput.value}`;
+        const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `小論文・推薦文_${target}.txt`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+      });
+
+      el.btnClearEssay.addEventListener("click", () => {
+        if (!el.essayInput.value || confirm("現在の解答文をすべて消去しますか？")) {
+          el.essayInput.value = "";
+          state.essay = "";
+          el.diagBox.classList.remove("show");
+          updateMeters();
+          saveDraft();
+        }
+      });
+
+      el.aiGrid.querySelectorAll('input[name="aiProvider"]').forEach(radio => {
+        radio.addEventListener("change", () => {
+          el.aiGrid.querySelectorAll(".ai-option").forEach(lbl => {
+            lbl.classList.toggle("selected", lbl.querySelector("input").checked);
+          });
+        });
+      });
+
+      el.btnCopyAndOpenAi.addEventListener("click", async () => {
+        const ai = getSelectedAi();
+        const prompt = buildAiCorrectionPrompt();
+        const copied = await copyText(prompt);
+        window.open(AI_URLS[ai], "_blank", "noopener");
+        if (attachedPhotos.length > 0) {
+          el.aiToast.textContent = copied
+            ? `✅ 写真添削プロンプトをコピーし、「${AI_NAMES[ai]}」を開きました！①文章を貼り付け（Ctrl+V） ②STEP 2の写真カード「📋 画像コピー」または「💾 保存」した写真をAIに添付して送信してください！`
+            : `⚠️ 下の黒枠のプロンプトをコピーし、撮影した写真と一緒に ${AI_NAMES[ai]} へ送信してください。`;
+        } else {
+          el.aiToast.textContent = copied
+            ? `✅ 添削プロンプトをクリップボードにコピーし、「${AI_NAMES[ai]}」を新しいタブで開きました！そのまま貼り付け（Ctrl+V / ペースト）して送信してください。`
+            : `⚠️ 自動コピーがブロックされたため、下の黒い枠から全文をコピーして ${AI_NAMES[ai]} に貼り付けてください。`;
+        }
+        el.aiToast.classList.add("show");
+        if (!copied) {
+          el.promptPreview.textContent = prompt;
+          el.promptPreview.classList.add("show");
+        }
+      });
+
+      el.btnTakePhoto.addEventListener("click", () => {
+        el.cameraInput.value = "";
+        el.cameraInput.click();
+      });
+      el.btnPickPhotos.addEventListener("click", () => {
+        el.photoFileInput.value = "";
+        el.photoFileInput.click();
+      });
+      el.cameraInput.addEventListener("change", e => {
+        if (e.target.files && e.target.files.length) addImageFiles(e.target.files);
+      });
+      el.photoFileInput.addEventListener("change", e => {
+        if (e.target.files && e.target.files.length) addImageFiles(e.target.files);
+      });
+
+      el.photoDropzone.addEventListener("dragover", e => {
+        e.preventDefault();
+        el.photoDropzone.classList.add("dragover");
+      });
+      el.photoDropzone.addEventListener("dragleave", () => {
+        el.photoDropzone.classList.remove("dragover");
+      });
+      el.photoDropzone.addEventListener("drop", e => {
+        e.preventDefault();
+        el.photoDropzone.classList.remove("dragover");
+        if (e.dataTransfer && e.dataTransfer.files) addImageFiles(e.dataTransfer.files);
+      });
+
+      el.btnOpenWebcam.addEventListener("click", async () => {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          alert("このブラウザはWebカメラ起動に対応していません。「📸 スマホ・タブレットで写真を撮る」または「🖼️ 保存した写真を選ぶ」をご利用ください。");
+          return;
+        }
+        try {
+          webcamStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: "environment", width: { ideal: 1600 }, height: { ideal: 1200 } },
+            audio: false
+          });
+          el.webcamVideo.srcObject = webcamStream;
+          el.webcamBox.classList.add("show");
+          el.webcamStatus.textContent = "原稿用紙・ノートがはっきり枠内に映るようにして「シャッターを切る」を押してください。";
+        } catch (err) {
+          alert(`カメラを起動できませんでした（${err.message}）。カメラへのアクセス許可を確認するか、ファイルから写真を選択してください。`);
+        }
+      });
+
+      el.btnWebcamClose.addEventListener("click", closeWebcam);
+
+      el.btnWebcamSnap.addEventListener("click", async () => {
+        if (!webcamStream || !el.webcamVideo.videoWidth) return;
+        if (attachedPhotos.length >= MAX_PHOTOS) {
+          alert(`写真は最大 ${MAX_PHOTOS}枚 まで添付できます。`);
+          return;
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = el.webcamVideo.videoWidth;
+        canvas.height = el.webcamVideo.videoHeight;
+        canvas.getContext("2d").drawImage(el.webcamVideo, 0, 0);
+        const rawUrl = canvas.toDataURL("image/jpeg", 0.9);
+        const processed = await compressOrRotateDataUrl(rawUrl, 0);
+        attachedPhotos.push({
+          id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+          name: `カメラ撮影_${attachedPhotos.length + 1}.jpg`,
+          dataUrl: processed.dataUrl,
+          base64: processed.base64,
+          mimeType: processed.mimeType
+        });
+        renderPhotosUi();
+        el.webcamStatus.textContent = `✅ 撮影しました（現在 ${attachedPhotos.length} / ${MAX_PHOTOS}枚）。続けて撮影するか「閉じる」を押してください。`;
+      });
+
+      el.btnTogglePreview.addEventListener("click", async () => {
+        const prompt = buildAiCorrectionPrompt();
+        el.promptPreview.textContent = prompt;
+        el.promptPreview.classList.toggle("show");
+        if (el.promptPreview.classList.contains("show")) {
+          const ok = await copyText(prompt);
+          if (ok) {
+            el.aiToast.textContent = "📋 添削プロンプトをコピーしました（下にもプレビュー表示しています）。";
+            el.aiToast.classList.add("show");
+          }
+        }
+      });
+
+      el.btnRunDirectApi.addEventListener("click", runDirectApi);
+    })();
+  </script>
+</body>
+</html>
