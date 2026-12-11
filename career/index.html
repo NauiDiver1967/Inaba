@@ -272,6 +272,101 @@
       border-radius: var(--radius-sm);
       margin-bottom: 12px;
     }
+    .policy-card {
+      background: #ffffff;
+      border: 1.5px solid #c7d2fe;
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+    .policy-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .policy-title {
+      margin: 0;
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: #312e81;
+    }
+    .policy-note {
+      margin: 0 0 10px;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+    .policy-pillars {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .pillar-item {
+      background: #f5f3ff;
+      border: 1px solid #ddd6fe;
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      font-size: 0.78rem;
+      line-height: 1.5;
+      color: #1e293b;
+    }
+    .pillar-item strong {
+      display: block;
+      font-size: 0.76rem;
+      color: #4c1d95;
+      margin-bottom: 2px;
+    }
+    .policy-kw-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .policy-kw {
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: #eef2ff;
+      color: #3730a3;
+      border: 1px solid #c7d2fe;
+    }
+    .policy-memo-wrap {
+      margin-top: 8px;
+    }
+    .policy-memo-wrap label {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: #334155;
+      margin-bottom: 4px;
+    }
+    textarea#policyMemoInput {
+      width: 100%;
+      min-height: 58px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      font-family: inherit;
+      font-size: 0.82rem;
+      line-height: 1.5;
+      resize: vertical;
+      background: #f8fafc;
+      color: var(--text);
+    }
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #1e40af;
+      background: var(--primary-soft);
+      border: 1px solid #bfdbfe;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 12px;
+    }
     .prompt-tabs {
       display: flex;
       flex-wrap: wrap;
@@ -703,6 +798,32 @@
 
       <div class="question-stage" id="questionStage">
         <div class="trend-bar" id="trendBar">志望先を入力して「練習問題を作成する」を押すと、学部・学科に合った過去の頻出テーマから練習問題が出題されます。</div>
+
+        <!-- アドミッション・ポリシー（求める学生像）表示パネル -->
+        <div class="policy-card" id="policyCard">
+          <div class="policy-head">
+            <h3 class="policy-title" id="policyTitle">🎓 アドミッション・ポリシー（求める学生像の目安）</h3>
+            <div style="display:flex; flex-wrap:wrap; gap:6px;">
+              <button type="button" id="btnPolicyGoogle" class="btn btn-outline" style="padding:5px 10px; font-size:0.76rem;">🌐 公式ポリシーをGoogle検索</button>
+              <button type="button" id="btnPolicyAi" class="btn btn-outline" style="padding:5px 10px; font-size:0.76rem; border-color:#a78bfa; color:#4c1d95;">🤖 AIで当該校のポリシーを要約</button>
+            </div>
+          </div>
+          <p class="policy-note" id="policySubNote">※ 入力された学部・学科の分野標準モデル（3つの柱）を表示しています。実在校の公式文言は上の検索・AIボタンで確認できます。</p>
+          <div class="policy-pillars">
+            <div class="pillar-item"><strong>① 知識・技能</strong><span id="policyKnow"></span></div>
+            <div class="pillar-item"><strong>② 思考力・判断力・表現力</strong><span id="policyThink"></span></div>
+            <div class="pillar-item"><strong>③ 主体性・協働性</strong><span id="policyAtt"></span></div>
+          </div>
+          <div class="policy-kw-row">
+            <span style="font-size:0.75rem; font-weight:800; color:#475569;">自己推薦文に活かしたい要素：</span>
+            <span id="policyKws" style="display:inline-flex; flex-wrap:wrap; gap:5px;"></span>
+          </div>
+          <div class="policy-memo-wrap">
+            <label for="policyMemoInput">📝 調べた大学の公式アドミッション・ポリシー（メモ欄・入力するとAI添削の合致度判定に自動反映されます）</label>
+            <textarea id="policyMemoInput" placeholder="例：〇〇大学公式ページや上のAI要約で調べた「求める学生像」やキーワードをここにメモ・貼り付けできます（自動保存）。"></textarea>
+          </div>
+        </div>
+
         <div class="prompt-tabs" id="promptTabs"></div>
         <div class="prompt-title" id="promptTitle">練習課題</div>
         <div class="prompt-text" id="promptText" contenteditable="true" aria-label="出題問題文（自由に編集可能）"></div>
@@ -915,6 +1036,15 @@
         step1AiFeedback: document.getElementById("step1AiFeedback"),
         step1PromptPreview: document.getElementById("step1PromptPreview"),
         trendBar: document.getElementById("trendBar"),
+        policyTitle: document.getElementById("policyTitle"),
+        policySubNote: document.getElementById("policySubNote"),
+        policyKnow: document.getElementById("policyKnow"),
+        policyThink: document.getElementById("policyThink"),
+        policyAtt: document.getElementById("policyAtt"),
+        policyKws: document.getElementById("policyKws"),
+        btnPolicyGoogle: document.getElementById("btnPolicyGoogle"),
+        btnPolicyAi: document.getElementById("btnPolicyAi"),
+        policyMemoInput: document.getElementById("policyMemoInput"),
         promptTabs: document.getElementById("promptTabs"),
         promptTitle: document.getElementById("promptTitle"),
         promptText: document.getElementById("promptText"),
@@ -970,6 +1100,7 @@
         dept: "",
         chars: "800",
         selectedPromptIdx: 0,
+        policyMemo: "",
         essay: ""
       };
       let currentSet = null;
@@ -997,6 +1128,8 @@
         el.btnCopyAndOpenAi.disabled = !isOnline;
         el.btnAiNewPrompt.disabled = !isOnline;
         el.btnRunDirectApi.disabled = !isOnline;
+        el.btnPolicyGoogle.disabled = !isOnline;
+        el.btnPolicyAi.disabled = !isOnline;
       }
 
       function updateLabelsForMode() {
@@ -1026,7 +1159,30 @@
           .replace(/"/g, "&quot;");
       }
 
+      function renderPolicyBox() {
+        const school = el.schoolInput.value.trim();
+        const faculty = el.facultyInput.value.trim();
+        const dept = el.deptInput.value.trim();
+        const domain = window.CareerEngine.detectDomain(school, faculty, dept, state.mode);
+        const ap = domain.admissionPolicy || {};
+        const target = [school, faculty, dept].filter(Boolean).join(" ") || domain.name;
+
+        el.policyTitle.textContent = state.mode === "job"
+          ? `💼 ${target} が求める人材像・採用方針の目安`
+          : `🎓 ${target} のアドミッション・ポリシー（求める学生像の目安）`;
+        el.policySubNote.textContent = school
+          ? `※ 「${school}」の分野標準モデル（${domain.name}）を表示中です。実際の公式文言は右の「公式ポリシーをGoogle検索」「AIで要約」から確認し、下のメモ欄に残せます。`
+          : `※ 入力された学部・学科の分野標準モデル（${domain.name}）を表示中です。大学名を入れると公式ページの検索・AI要約もワンクリックで行えます。`;
+        el.policyKnow.textContent = ap.knowledge || "";
+        el.policyThink.textContent = ap.thinking || "";
+        el.policyAtt.textContent = ap.attitude || "";
+        el.policyKws.innerHTML = (ap.keywords || [])
+          .map(k => `<span class="policy-kw">${esc(k)}</span>`)
+          .join("");
+      }
+
       function renderGeneratedSet() {
+        renderPolicyBox();
         currentSet = window.CareerEngine.generatePracticeSet(state);
         const prompts = currentSet.prompts || [];
         if (state.selectedPromptIdx >= prompts.length) state.selectedPromptIdx = 0;
@@ -1094,6 +1250,9 @@
         const target = [school, faculty, dept].filter(Boolean).join(" ") || "指定なし";
         const qText = el.promptText.textContent.trim();
         const essay = el.essayInput.value.trim();
+        const policyMemo = el.policyMemoInput.value.trim();
+        const domain = window.CareerEngine.detectDomain(school, faculty, dept, state.mode);
+        const policyKws = (domain.admissionPolicy && domain.admissionPolicy.keywords) ? domain.admissionPolicy.keywords.join("・") : "";
         const actualCount = essay.replace(/\r?\n/g, "").length;
         const hasPhotos = attachedPhotos.length > 0;
 
@@ -1124,6 +1283,7 @@
           ``,
           `【対策区分】${modeLabel}`,
           `【志望先】${target}`,
+          policyMemo ? `【志望先の公式アドミッション・ポリシー（参考メモ）】\n${policyMemo}` : (policyKws ? `【志望分野の重視キーワード目安】${policyKws}` : ""),
           `【設問・課題】`,
           qText,
           hasPhotos ? `【目標文字数】${state.chars}字程度` : "",
@@ -1376,6 +1536,7 @@
       el.facultyInput.value = state.faculty || "";
       el.deptInput.value = state.dept || "";
       el.charsSelect.value = state.chars || "800";
+      el.policyMemoInput.value = state.policyMemo || "";
       el.essayInput.value = state.essay || "";
 
       updateLabelsForMode();
@@ -1418,8 +1579,45 @@
           state.school = el.schoolInput.value;
           state.faculty = el.facultyInput.value;
           state.dept = el.deptInput.value;
+          renderPolicyBox();
           saveDraft();
         });
+      });
+
+      el.policyMemoInput.addEventListener("input", () => {
+        state.policyMemo = el.policyMemoInput.value;
+        saveDraft();
+      });
+
+      el.btnPolicyGoogle.addEventListener("click", () => {
+        const s = el.schoolInput.value.trim();
+        const f = el.facultyInput.value.trim();
+        const d = el.deptInput.value.trim();
+        const tail = state.mode === "job" ? "求める人材像 採用方針" : "アドミッションポリシー";
+        const q = [s, f, d, tail].filter(Boolean).join(" ");
+        window.open(`https://www.google.com/search?q=${encodeURIComponent(q)}`, "_blank", "noopener");
+      });
+
+      el.btnPolicyAi.addEventListener("click", async () => {
+        const s = el.schoolInput.value.trim();
+        const f = el.facultyInput.value.trim();
+        const d = el.deptInput.value.trim();
+        const target = [s, f, d].filter(Boolean).join(" ") || "志望校未指定";
+        const ai = el.step1AiSelect.value === "google" ? "perplexity" : (el.step1AiSelect.value || "perplexity");
+        const prompt = state.mode === "job"
+          ? `日本の就職指導の専門家として、「${target}」が求める人材像・採用方針・重視する強みを調べ、志望動機や自己PR・就職作文に盛り込むべきポイントを箇条書きでわかりやすく教えてください。`
+          : `日本の大学進路指導の専門家として、「${target}」の公式アドミッション・ポリシー（求める学生像の3要素：知識・技能／思考力・判断力・表現力／主体性・協働性）と重要なキーワードをまとめ、自己推薦文・志望理由書・小論文でどこをアピールすべきか具体的に教えてください。`;
+        const copied = await copyText(prompt);
+        const url = buildAiTargetUrl(ai, prompt);
+        window.open(url, "_blank", "noopener");
+        el.step1AiFeedback.textContent = ai === "gemini"
+          ? (copied
+            ? `📋 「${target}」のアドミッションポリシー調査用プロンプトをコピーして Google Gemini を開きました。貼り付け（Ctrl+V）して送信し、得られた要点を下のメモ欄に控えられます。`
+            : `⚠️ 下のプロンプトをコピーして Google Gemini に貼り付けてください。`)
+          : `✅ 「${target}」の公式アドミッションポリシー要約用プロンプトをURLで引き継いで「${AI_NAMES[ai]}」を開きました！要約結果を下のメモ欄に貼るとAI添削にも反映されます。`;
+        el.step1AiFeedback.classList.add("show");
+        el.step1PromptPreview.textContent = prompt;
+        el.step1PromptPreview.classList.add("show");
       });
 
       el.charsSelect.addEventListener("change", () => {
