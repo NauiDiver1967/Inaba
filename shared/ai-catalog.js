@@ -1,0 +1,550 @@
+/**
+ * 全5教科（国語・社会・数学・理科・英語）単元＆レベルカタログ
+ * 共通ポータルUI（shared/subject-portal.js）および共通AI出題・保存クイズ（shared/ai-quiz.html）が参照する。
+ */
+(function () {
+  const CATALOG = {
+    japanese: {
+      subjectName: "国語",
+      badge: "Japanese / 国語",
+      title: "国語トレーニング",
+      subtitle: "学習単元・レベル・出題元（内蔵問題 / Gemini AI生成）を選んで始めましょう。",
+      units: [
+        {
+          id: "shijigo",
+          name: "青空文庫 指示語ドリル",
+          icon: "✍️",
+          tag: "読解4択（58問）＋AI",
+          tagStyle: "",
+          desc: "文豪の名作の一節から「これ・それ・あれ」などの指示語が指す内容を読み解きます。難問挑戦やAI出題に対応。",
+          href: "./shijigo.html",
+          nativeAi: true,
+          levels: [
+            { value: "mixed", label: "バランスよく", desc: "初級〜上級を混合" },
+            { value: "1", label: "初級", desc: "身近な指示語" },
+            { value: "2", label: "中級", desc: "文章中の指示内容" },
+            { value: "3", label: "上級・難問", desc: "長め・抽象的な読解" }
+          ],
+          counts: ["10", "15", "20", "all"]
+        },
+        {
+          id: "kojiseigo",
+          name: "故事成語 意味チェック",
+          icon: "📜",
+          tag: "3択・全100問＋AI",
+          tagStyle: "green",
+          desc: "有名な故事成語100語の意味・由来・使い方を3択で確認。AI生成問題と保存問題バンクでの演習も可能です。",
+          href: "./koji-seigo.html",
+          levels: [
+            { value: "all", label: "全レベル混合", desc: "全100語からランダム" },
+            { value: "1", label: "初級", desc: "中学必修の基本語" },
+            { value: "2", label: "中級", desc: "よく出る故事成語" },
+            { value: "3", label: "上級", desc: "高校入試・漢文重要語" }
+          ],
+          counts: ["10", "20", "30", "all"]
+        },
+        {
+          id: "kanbun",
+          name: "漢文ステップアップ",
+          icon: "漢",
+          tag: "L1〜5 全150問＋AI",
+          tagStyle: "",
+          desc: "レ点・一二点・上下点の返り点から置き字・再読文字（未・将・当・須・猶・宜）、重要句法まで5段階で習得。",
+          href: "./kanbun.html",
+          levels: [
+            { value: "1", label: "Lv.1 訓読のきほん", desc: "レ点・一二点" },
+            { value: "2", label: "Lv.2 置き字と送り仮名", desc: "於・而・之・矣など" },
+            { value: "3", label: "Lv.3 再読文字", desc: "未・将・当・須など" },
+            { value: "4", label: "Lv.4 否定・疑問・反語", desc: "基本句法" },
+            { value: "5", label: "Lv.5 高校初期の句法", desc: "使役・受身・比較" }
+          ],
+          counts: ["10", "15", "20", "all"]
+        },
+        {
+          id: "kobun",
+          name: "古文・助動詞・長文読解",
+          icon: "⛩️",
+          tag: "L1〜6 全320問＋AI",
+          tagStyle: "green",
+          desc: "歴史的仮名遣いから係り結び、助動詞28種完全理解、名作古文の長文読解20作品まで段階的に学べます。",
+          href: "./kobun.html",
+          levels: [
+            { value: "1", label: "Lv.1 仮名遣いと音便", desc: "古文の読み方" },
+            { value: "2", label: "Lv.2 重要古語・敬語", desc: "高校基本単語" },
+            { value: "3", label: "Lv.3 係り結びの法則", desc: "ぞなむやかの活用" },
+            { value: "4", label: "Lv.4 助動詞完全理解", desc: "接続・意味・活用" },
+            { value: "5", label: "Lv.5 総合＆入試基礎", desc: "主語補いと和歌" },
+            { value: "6", label: "Lv.6 長文読解20作", desc: "実戦読解演習" }
+          ],
+          counts: ["10", "15", "20", "all"]
+        },
+        {
+          id: "kanjiWrite",
+          name: "手書き漢字書き取り",
+          icon: "🖌️",
+          tag: "漢検5級〜2級 400問＋AI",
+          tagStyle: "",
+          desc: "画面にペンやマウスで直接書いてAI文字認識＆書き癖学習。Gemini AIで新しい漢字出題と保存も可能です。",
+          href: "./kanji-write.html",
+          levels: [
+            { value: "5", label: "漢検5級", desc: "小学校6年レベル" },
+            { value: "4", label: "漢検4級", desc: "中学校在学レベル" },
+            { value: "3", label: "漢検3級", desc: "中学校卒業レベル" },
+            { value: "pre2", label: "漢検準2級", desc: "高校在学レベル" },
+            { value: "2", label: "漢検2級", desc: "高校卒業・常用漢字" }
+          ],
+          counts: ["10", "15", "20", "all"]
+        }
+      ]
+    },
+
+    social: {
+      subjectName: "社会",
+      badge: "Social Studies / 社会",
+      title: "社会トレーニング",
+      subtitle: "地理・歴史の単元とレベル、内蔵問題／AI新規出題＆保存モードを選んでスタートしましょう。",
+      units: [
+        {
+          id: "mapQuiz",
+          name: "日本地図・都道府県クイズ",
+          icon: "🗾",
+          tag: "47都道府県・難関18自治体＋AI",
+          tagStyle: "",
+          desc: "地図をクリックして都道府県名・県庁所在地を回答（2回ミスでフラッシュ）。AI生成＆保存での知識問題も可。",
+          href: "../Geography/map-quiz.html",
+          levels: [
+            { value: "prefecture", label: "都道府県名", desc: "全47都道府県を地図から選ぶ" },
+            { value: "capital", label: "県庁所在地", desc: "都道府県名と異なる庁所在地も" },
+            { value: "hard18", label: "難関18自治体", desc: "県名と庁所在地が異なる18件" }
+          ],
+          paramNameLevel: "mode",
+          counts: ["10", "15", "20", "all"]
+        },
+        {
+          id: "japanGeo",
+          name: "日本地理ステップ演習",
+          icon: "⛰️",
+          tag: "L1〜5 全150問＋AI",
+          tagStyle: "green",
+          desc: "地形・気候（雨温図）・農林水産業・工業・暮らしと文化まで日本の地理を基礎から5段階で学びます。",
+          href: "../Geography/japan-geo.html",
+          levels: [
+            { value: "1", label: "Lv.1 日本の地形と自然", desc: "山脈・川・平野・海流" },
+            { value: "2", label: "Lv.2 気候と雨温図", desc: "6つの気候区分" },
+            { value: "3", label: "Lv.3 農林水産業・資源", desc: "産地と特色" },
+            { value: "4", label: "Lv.4 工業・交通・地域", desc: "工業地帯と交通網" },
+            { value: "5", label: "Lv.5 暮らしと総合対策", desc: "地方の課題と入試演習" }
+          ],
+          counts: ["10", "15", "20", "all"]
+        },
+        {
+          id: "worldGeo",
+          name: "世界地理ステップ演習",
+          icon: "🌍",
+          tag: "L1〜5 全150問＋AI",
+          tagStyle: "",
+          desc: "地球の姿・世界の気候帯・アジア/ヨーロッパ/アフリカ/アメリカ各州の特徴まで基礎から学習。",
+          href: "../Geography/world-geo.html",
+          levels: [
+            { value: "1", label: "Lv.1 地球と緯度・経度", desc: "大陸・海洋・時差" },
+            { value: "2", label: "Lv.2 世界の気候と雨温図", desc: "5つの気候帯と暮らし" },
+            { value: "3", label: "Lv.3 アジア・オセアニア", desc: "人口・産業・宗教" },
+            { value: "4", label: "Lv.4 欧州・アフリカ・米州", desc: "EU・農業・資源" },
+            { value: "5", label: "Lv.5 総合＆比較演習", desc: "データ読解と入試" }
+          ],
+          counts: ["10", "15", "20", "all"]
+        },
+        {
+          id: "japanHistory",
+          name: "日本史（解説＋パズル）",
+          icon: "🏯",
+          tag: "L1〜6 全180問＋AI",
+          tagStyle: "green",
+          desc: "各時代のストーリー解説パネルで流れを掴み、180問の3択演習や時代順並べ替えパズルに挑戦。",
+          href: "../history/japan-history.html",
+          levels: [
+            { value: "1", label: "Lv.1 原始〜飛鳥・奈良", desc: "土器・聖徳太子・律令" },
+            { value: "2", label: "Lv.2 平安〜鎌倉", desc: "摂関・武士政権" },
+            { value: "3", label: "Lv.3 室町〜安土桃山", desc: "一揆・戦国・天下統一" },
+            { value: "4", label: "Lv.4 江戸時代", desc: "鎖国・三大改革" },
+            { value: "5", label: "Lv.5 明治〜大正", desc: "開国・維新・護憲運動" },
+            { value: "6", label: "Lv.6 昭和〜現代・総合", desc: "戦後復興と現代日本" }
+          ],
+          counts: ["10", "15", "20", "all"]
+        },
+        {
+          id: "worldHistory",
+          name: "世界史（解説＋パズル）",
+          icon: "🏛️",
+          tag: "L1〜6 全180問＋AI",
+          tagStyle: "",
+          desc: "古代文明から近現代・冷戦まで各時代の解説付きで世界史の流れを習得。AIによる新作問題生成も可。",
+          href: "../history/world-history.html",
+          levels: [
+            { value: "1", label: "Lv.1 古代文明とギリシャ", desc: "四大文明・ローマ" },
+            { value: "2", label: "Lv.2 イスラームと中世欧州", desc: "十字軍・封建社会" },
+            { value: "3", label: "Lv.3 大航海・宗教改革", desc: "ルネサンス・アジア帝国" },
+            { value: "4", label: "Lv.4 市民革命と産業革命", desc: "近代国家の誕生" },
+            { value: "5", label: "Lv.5 帝国主義と二つの大戦", desc: "世界恐慌・戦間期" },
+            { value: "6", label: "Lv.6 冷戦〜現代・総合", desc: "国際連合と現代世界" }
+          ],
+          counts: ["10", "15", "20", "all"]
+        }
+      ]
+    },
+
+    math: {
+      subjectName: "数学",
+      badge: "Mathematics / 数学・算数",
+      title: "数学・算数トレーニング",
+      subtitle: "単元・レベル・出題形式（内蔵問題＋シミュレーター / Gemini AI新規出題＆保存）を選んで始めましょう。",
+      units: [
+        {
+          id: "trumpMath",
+          name: "トランプ正負の計算ドリル",
+          icon: "🃏",
+          tag: "四則計算＋AI",
+          tagStyle: "",
+          desc: "黒を＋、赤を−に見立てたトランプカードと引き算→足し算変換ボタンで正負の計算を直感的に練習。",
+          href: "./trump-math.html",
+          levels: [
+            { value: "addsub", label: "たし算・ひき算", desc: "正負の基礎計算" },
+            { value: "muldiv", label: "かけ算・わり算", desc: "符号のルール" },
+            { value: "mix", label: "四則混合", desc: "カッコ・累乗含む" }
+          ],
+          counts: ["10", "15", "20", "all"]
+        },
+        {
+          id: "algebra",
+          name: "文字式（基礎〜証明）",
+          icon: "🔤",
+          tag: "L1〜6 全120問＋AI",
+          tagStyle: "green",
+          desc: "×÷の省略や負の代入から1次・連立方程式、展開と因数分解（たすき掛け）、2nによる証明・対称式まで。",
+          href: "./algebra.html",
+          levels: [
+            { value: "1", label: "Lv.1 文字式のきほん", desc: "×÷省略・数量表現" },
+            { value: "2", label: "Lv.2 代入・1次式計算", desc: "同類項・通分" },
+            { value: "3", label: "Lv.3 方程式・等式変形", desc: "移項・分数・文章題" },
+            { value: "4", label: "Lv.4 多項式と連立", desc: "乗除・加減代入法" },
+            { value: "5", label: "Lv.5 展開と因数分解", desc: "乗法公式・たすき掛け" },
+            { value: "6", label: "Lv.6 証明・対称式・√", desc: "2nの証明・有理化" }
+          ],
+          counts: ["10", "15", "20", "all"]
+        },
+        {
+          id: "functions",
+          name: "1次関数・2次関数",
+          icon: "📉",
+          tag: "L1〜6 全120問＋AI",
+          tagStyle: "",
+          desc: "比例・反比例から1次関数の傾き切片・交点応用、放物線 y=ax²、平方完成・最大最小・2次不等式まで。",
+          href: "./functions.html",
+          levels: [
+            { value: "1", label: "Lv.1 比例〜1次関数", desc: "座標・傾きと切片" },
+            { value: "2", label: "Lv.2 直線の式・変域", desc: "2点決定・平行垂直" },
+            { value: "3", label: "Lv.3 交点と関数応用", desc: "面積・動点・速さ" },
+            { value: "4", label: "Lv.4 2次関数 y＝ax²", desc: "変化割合・0またぐ変域" },
+            { value: "5", label: "Lv.5 平方完成と頂点", desc: "高校2次・平行移動" },
+            { value: "6", label: "Lv.6 最大最小・D・不等式", desc: "定義域・判別式" }
+          ],
+          counts: ["10", "15", "20", "all"]
+        },
+        {
+          id: "circleTheorems",
+          name: "円の定理ビジュアル＆演習",
+          icon: "📐",
+          tag: "図解アニメ＋64問＋AI",
+          tagStyle: "green",
+          desc: "円周角の定理・内接四角形の外角・接弦定理を動く図解で確認し、練習問題に挑戦できます。",
+          href: "./circle-theorems/index.html",
+          levels: [
+            { value: "inscribed", label: "円周角の定理", desc: "中心角と円周角" },
+            { value: "cyclic", label: "内接四角形と外角", desc: "対角の和180°" },
+            { value: "tangent", label: "接弦定理", desc: "接線と弦の角" },
+            { value: "mixed", label: "3定理ミックス総合", desc: "実戦角度計算" }
+          ],
+          counts: ["10", "15", "20", "all"]
+        },
+        {
+          id: "trigonometry",
+          name: "三角比（sin/cos/tan）",
+          icon: "📏",
+          tag: "L1〜6 全150問＋AI",
+          tagStyle: "",
+          desc: "直角三角形の比と分数表示から相互関係、鈍角180°−θ、正弦定理・余弦定理、三角形の面積まで。",
+          href: "./trigonometry.html",
+          levels: [
+            { value: "1", label: "Lv.1 直角三角形と比", desc: "分数で見るsin/cos/tan" },
+            { value: "2", label: "Lv.2 30°/45°/60°と測量", desc: "有名角と高さ計算" },
+            { value: "3", label: "Lv.3 相互関係と90°−θ", desc: "sin²+cos²=1" },
+            { value: "4", label: "Lv.4 鈍角への拡張", desc: "単位円と180°−θ" },
+            { value: "5", label: "Lv.5 正弦・余弦定理", desc: "外接円と3辺" },
+            { value: "6", label: "Lv.6 面積・総合応用", desc: "三角形面積と方程式" }
+          ],
+          counts: ["10", "15", "20", "all"]
+        },
+        {
+          id: "sequences",
+          name: "数列（等差・等比・Σ）",
+          icon: "🔢",
+          tag: "L1〜6 全150問＋AI",
+          tagStyle: "green",
+          desc: "規則発見から等差・等比数列の一般項と和、Σ計算、階差数列・部分分数・漸化式まで6段階で学習。",
+          href: "./sequences.html",
+          levels: [
+            { value: "1", label: "Lv.1 等差数列", desc: "初項・公差・和" },
+            { value: "2", label: "Lv.2 等比数列", desc: "公比・和の公式" },
+            { value: "3", label: "Lv.3 Σ（シグマ）計算", desc: "k・k²・展開" },
+            { value: "4", label: "Lv.4 階差・和と一般項", desc: "n≧2の確認" },
+            { value: "5", label: "Lv.5 特殊な和", desc: "部分分数・等差×等比" },
+            { value: "6", label: "Lv.6 漸化式入門", desc: "特性方程式と一般項" }
+          ],
+          counts: ["10", "15", "20", "all"]
+        },
+        {
+          id: "sets",
+          name: "集合と命題",
+          icon: "⭕",
+          tag: "L1〜6 全120問＋AI",
+          tagStyle: "",
+          desc: "∈・⊂とベン図、ド・モルガン、要素の個数、反例と否定、必要・十分条件、対偶と背理法まで。",
+          href: "./sets.html",
+          levels: [
+            { value: "1", label: "Lv.1 集合のきほん", desc: "∈・⊂・∩・∪" },
+            { value: "2", label: "Lv.2 補集合・ドモルガン", desc: "バー反転" },
+            { value: "3", label: "Lv.3 要素の個数", desc: "ベン図・倍数" },
+            { value: "4", label: "Lv.4 命題の真偽・否定", desc: "反例・すべて/ある" },
+            { value: "5", label: "Lv.5 必要・十分条件", desc: "矢印の出入り判定" },
+            { value: "6", label: "Lv.6 対偶と背理法", desc: "証明の王道" }
+          ],
+          counts: ["10", "15", "20", "all"]
+        },
+        {
+          id: "probability",
+          name: "場合の数と確率",
+          icon: "🎲",
+          tag: "L1〜6 全120問＋AI",
+          tagStyle: "green",
+          desc: "樹形図と和積の法則、順列P・組合せCの使い分け、重複組合せ、余事象、反復試行、条件付き確率。",
+          href: "./probability.html",
+          levels: [
+            { value: "1", label: "Lv.1 和・積の法則", desc: "樹形図と数え上げ" },
+            { value: "2", label: "Lv.2 順列 P と組合せ C", desc: "並べる vs 選ぶ" },
+            { value: "3", label: "Lv.3 応用場合の数", desc: "円順列・同じもの" },
+            { value: "4", label: "Lv.4 確率のきほん", desc: "サイコロ・くじ" },
+            { value: "5", label: "Lv.5 余事象・反復試行", desc: "少なくとも・nCk" },
+            { value: "6", label: "Lv.6 条件付き確率", desc: "原因の確率" }
+          ],
+          counts: ["10", "15", "20", "all"]
+        },
+        {
+          id: "expLog",
+          name: "指数・対数",
+          icon: "📈",
+          tag: "L1〜6 全120問＋AI",
+          tagStyle: "",
+          desc: "0乗・マイナス乗・分数乗から指数方程式/不等式、logの定義、底の変換、常用対数による桁数判定まで。",
+          href: "./exp-log.html",
+          levels: [
+            { value: "1", label: "Lv.1 指数法則の拡張", desc: "0乗・負乗・分数乗" },
+            { value: "2", label: "Lv.2 指数関数と方程式", desc: "底＞1 と 0＜a＜1" },
+            { value: "3", label: "Lv.3 対数 log のきほん", desc: "a^p=M ⇔ log_a M=p" },
+            { value: "4", label: "Lv.4 対数の計算・底変換", desc: "和差と係数移動" },
+            { value: "5", label: "Lv.5 対数方程式・不等式", desc: "真数条件 ＞ 0" },
+            { value: "6", label: "Lv.6 常用対数と桁数", desc: "何桁・小数第何位" }
+          ],
+          counts: ["10", "15", "20", "all"]
+        },
+        {
+          id: "vectors",
+          name: "ベクトル",
+          icon: "➡️",
+          tag: "L1〜6 全120問＋AI",
+          tagStyle: "green",
+          desc: "矢印の足し引きから成分・大きさ・単位ベクトル、内積と垂直条件、位置ベクトルと分点、空間ベクトル。",
+          href: "./vectors.html",
+          levels: [
+            { value: "1", label: "Lv.1 ベクトルのきほん", desc: "足し引き・逆ベクトル" },
+            { value: "2", label: "Lv.2 成分表示と大きさ", desc: "x, y成分と単位ベクトル" },
+            { value: "3", label: "Lv.3 内積と垂直条件", desc: "|a||b|cosθ・a・b=0" },
+            { value: "4", label: "Lv.4 位置ベクトルと分点", desc: "内分・重心・共線" },
+            { value: "5", label: "Lv.5 図形への応用", desc: "三角形・垂線・交点" },
+            { value: "6", label: "Lv.6 空間ベクトル入門", desc: "z成分・共面・正射影" }
+          ],
+          counts: ["10", "15", "20", "all"]
+        },
+        {
+          id: "calculus",
+          name: "微分・積分",
+          icon: "∫",
+          tag: "L1〜6 全120問＋AI",
+          tagStyle: "",
+          desc: "平均変化率・導関数から接線・増減表と極値、不定積分・定積分、放物線と直線の面積（1/6公式）まで。",
+          href: "./calculus.html",
+          levels: [
+            { value: "1", label: "Lv.1 極限と導関数", desc: "平均変化率・微分公式" },
+            { value: "2", label: "Lv.2 接線の方程式", desc: "傾き f'(a) と接点" },
+            { value: "3", label: "Lv.3 増減表・極値・最大", desc: "3次関数の山と谷" },
+            { value: "4", label: "Lv.4 不定積分", desc: "微分の逆と定数+C" },
+            { value: "5", label: "Lv.5 定積分と方程式", desc: "F(b)−F(a)・面積符号" },
+            { value: "6", label: "Lv.6 面積と 1/6公式", desc: "曲線間の面積計算" }
+          ],
+          counts: ["10", "15", "20", "all"]
+        }
+      ]
+    },
+
+    science: {
+      subjectName: "理科",
+      badge: "Science / 理科",
+      title: "理科トレーニング",
+      subtitle: "物理・化学・生物・地学の単元とレベル、内蔵問題／AI新規出題＆保存を選んでスタートしましょう。",
+      units: [
+        {
+          id: "physics",
+          name: "物理（中学基礎〜物理基礎）",
+          icon: "⚡",
+          tag: "L1〜6 全180問＋AI",
+          tagStyle: "",
+          desc: "力・圧力・オームの法則・音と光の中学基礎から、等加速度運動・仕事とエネルギー・波・電気まで。",
+          href: "./physics.html",
+          levels: [
+            { value: "1", label: "Lv.1 光・音・力・圧力", desc: "中1物理基礎" },
+            { value: "2", label: "Lv.2 電気・磁界", desc: "オームの法則と電力" },
+            { value: "3", label: "Lv.3 運動・仕事と力エネ", desc: "中3物理" },
+            { value: "4", label: "Lv.4 速度と等加速度", desc: "物理基礎・力学①" },
+            { value: "5", label: "Lv.5 運動方程式とエネ", desc: "ma=F・保存則" },
+            { value: "6", label: "Lv.6 熱・波・交流入門", desc: "物理基礎・波動電磁気" }
+          ],
+          counts: ["10", "15", "20", "all"]
+        },
+        {
+          id: "chemistry",
+          name: "化学（中学基礎〜化学基礎）",
+          icon: "🧪",
+          tag: "L1〜6 全180問＋AI",
+          tagStyle: "green",
+          desc: "気体・水溶液・化学変化とイオンから、電子配置・mol計算・酸塩基の中和滴定・酸化還元まで。",
+          href: "./chemistry.html",
+          levels: [
+            { value: "1", label: "Lv.1 物質・気体・水溶液", desc: "密度・状態変化" },
+            { value: "2", label: "Lv.2 原子・分子と化学変化", desc: "質量保存と定比例" },
+            { value: "3", label: "Lv.3 イオンと中和・電池", desc: "中3化学" },
+            { value: "4", label: "Lv.4 原子構造・化学結合", desc: "化学基礎①" },
+            { value: "5", label: "Lv.5 物質量(mol)と反応式", desc: "6.0×10²³・モル計算" },
+            { value: "6", label: "Lv.6 酸塩基と酸化還元", desc: "pH・滴定・酸化数" }
+          ],
+          counts: ["10", "15", "20", "all"]
+        },
+        {
+          id: "chemEquations",
+          name: "化学反応式・熱化学方程式",
+          icon: "⚗️",
+          tag: "3択・全60問＋AI",
+          tagStyle: "",
+          desc: "中学の基本化学反応式から高校のイオン反応式・熱化学方程式（発熱/吸熱）の意味を3択で素早く判定。",
+          href: "./chemistry-equations.html",
+          levels: [
+            { value: "jhs", label: "中学基礎", desc: "燃焼・分解・還元" },
+            { value: "high_basic", label: "高校・化学基礎", desc: "中和・酸化還元・イオン式" },
+            { value: "thermo", label: "熱化学・化学", desc: "発熱・吸熱・平衡" }
+          ],
+          counts: ["10", "15", "20", "all"]
+        },
+        {
+          id: "biology",
+          name: "生物（中学基礎〜生物基礎）",
+          icon: "🧬",
+          tag: "L1〜6 全180問＋AI",
+          tagStyle: "green",
+          desc: "植物のつくり・消化と呼吸・遺伝と進化から、細胞とATP・DNA複製とタンパク質合成・免疫・生態系まで。",
+          href: "./biology.html",
+          levels: [
+            { value: "1", label: "Lv.1 植物と動物・顕微鏡", desc: "光合成・分類" },
+            { value: "2", label: "Lv.2 細胞・消化・血液循環", desc: "消化酵素と神経" },
+            { value: "3", label: "Lv.3 細胞分裂・遺伝・生態系", desc: "優性顕性・食物連鎖" },
+            { value: "4", label: "Lv.4 細胞小器官と代謝ATP", desc: "生物基礎①" },
+            { value: "5", label: "Lv.5 遺伝情報DNAと発現", desc: "転写・翻訳・細胞周期" },
+            { value: "6", label: "Lv.6 恒常性・免疫・バイオーム", desc: "ホルモン・植物群系" }
+          ],
+          counts: ["10", "15", "20", "all"]
+        },
+        {
+          id: "earthScience",
+          name: "地学（中学基礎〜地学基礎）",
+          icon: "🌋",
+          tag: "L1〜6 全180問＋AI",
+          tagStyle: "",
+          desc: "火山・地震・地層・天気・天体の日周運動から、プレートテクトニクス・大気海洋循環・宇宙の進化まで。",
+          href: "./earth-science.html",
+          levels: [
+            { value: "1", label: "Lv.1 火山・地震・地層", desc: "P波S波・示準化石" },
+            { value: "2", label: "Lv.2 気象・前線・日本の天気", desc: "飽和水蒸気量と気団" },
+            { value: "3", label: "Lv.3 天体・太陽系・星の動き", desc: "日周・年周・月の満ち欠け" },
+            { value: "4", label: "Lv.4 地球の内部とプレート", desc: "地学基礎①" },
+            { value: "5", label: "Lv.5 大気・海洋・地球環境", desc: "偏西風・エルニーニョ" },
+            { value: "6", label: "Lv.6 恒星・銀河と宇宙史", desc: "HR図・ビッグバン" }
+          ],
+          counts: ["10", "15", "20", "all"]
+        }
+      ]
+    },
+
+    english: {
+      subjectName: "英語",
+      badge: "English Grammar / 英語",
+      title: "英文法トレーニング",
+      units: [
+        {
+          id: "generalVerb",
+          name: "一般動詞（並べ替え・3単現・時制）",
+          icon: "🧩",
+          levels: [
+            { value: "reorder", label: "STEP 1：英語の並べ替え（L1〜4）", desc: "SVO〜疑問否定の語順" },
+            { value: "thirdPerson", label: "STEP 2：三人称単数現在形（L1〜5）", desc: "主語の見極め〜does" },
+            { value: "tense", label: "STEP 3：動詞の時制（L1〜5）", desc: "現在・過去・未来・不規則動詞" }
+          ]
+        },
+        {
+          id: "presentPerfect",
+          name: "現在完了形（have/has + p.p.）",
+          icon: "⏳",
+          levels: [
+            { value: "1", label: "Level 1：イメージ判定", desc: "過去 vs 現在完了" },
+            { value: "2", label: "Level 2：パーツ作り", desc: "have/has ＋ 過去分詞" },
+            { value: "3", label: "Level 3：3用法と合図語", desc: "just/already/yet/for/since" },
+            { value: "4", label: "Level 4：疑問・否定と語順", desc: "Have you ever...? など" },
+            { value: "5", label: "Level 5：総合＆高校準備", desc: "完了進行形・since節" }
+          ]
+        },
+        {
+          id: "progressive",
+          name: "進行形（be動詞 + 〜ing）",
+          icon: "🏃",
+          levels: [
+            { value: "1", label: "Level 1：イメージ判定", desc: "現在形 vs 進行形" },
+            { value: "2", label: "Level 2：パーツ作り", desc: "-ingつづり4ルール" },
+            { value: "3", label: "Level 3：過去進行・疑問否定", desc: "was/were + -ing" },
+            { value: "4", label: "Level 4：状態動詞の壁", desc: "know/like/have の注意点" },
+            { value: "5", label: "Level 5：応用＆高校準備", desc: "近い未来・always" }
+          ]
+        },
+        {
+          id: "passive",
+          name: "受動態（be動詞 + 過去分詞）",
+          icon: "🔄",
+          levels: [
+            { value: "1", label: "Level 1：視点チェンジ", desc: "能動 vs 受動" },
+            { value: "2", label: "Level 2：パーツ作り", desc: "現在・過去・不規則p.p." },
+            { value: "3", label: "Level 3：疑問・助動詞・変換", desc: "will be p.p. / 書き換え" },
+            { value: "4", label: "Level 4：by以外＆第4文型", desc: "interested in / SVOO受動" },
+            { value: "5", label: "Level 5：総仕上げ＆高校準備", desc: "進行受動・完了受動・群動詞" }
+          ]
+        }
+      ]
+    }
+  };
+
+  window.INABA_CATALOG = CATALOG;
+})();

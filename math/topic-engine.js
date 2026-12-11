@@ -347,6 +347,29 @@
       }
     });
 
-    buildQuizSession();
+    // URLパラメータ（ポータルからのレベル・問題数引き継ぎ）
+    const urlParams = new URLSearchParams(window.location.search);
+    const pCount = urlParams.get("count");
+    if (pCount && el.countSelect) {
+      const hasOpt = Array.from(el.countSelect.options).some(o => o.value === pCount);
+      if (hasOpt) {
+        el.countSelect.value = pCount;
+        if (el.customCount) el.customCount.style.display = "none";
+      } else {
+        const n = parseInt(pCount, 10);
+        if (n > 0 && el.customCount) {
+          el.countSelect.value = "custom";
+          el.customCount.value = String(n);
+          el.customCount.style.display = "inline-block";
+        }
+      }
+    }
+    const pLevel = urlParams.get("level");
+    const initTab = pLevel && el.levelTabs ? el.levelTabs.querySelector(`[data-level="${pLevel}"]`) : null;
+    if (initTab) {
+      initTab.click();
+    } else {
+      buildQuizSession();
+    }
   };
 })();

@@ -3,174 +3,109 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>社会メニュー｜学習する分野を選ぶ</title>
-  <style>
-    :root {
-      --bg: #f3f6fa;
-      --surface: #ffffff;
-      --surface-subtle: #f8fafc;
-      --border: #d8e1ec;
-      --text: #0f172a;
-      --text-muted: #475569;
-      --blue: #1d4ed8;
-      --blue-hover: #1e40af;
-      --blue-soft: #eff6ff;
-      --amber: #b45309;
-      --amber-hover: #92400e;
-      --amber-soft: #fef3c7;
-      --radius-lg: 16px;
-      --radius-sm: 10px;
-      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      min-height: 100dvh;
-      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.55;
-    }
-    .shell {
-      max-width: 920px;
-      margin: 0 auto;
-      padding: 24px 16px 40px;
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-    }
-    .top-nav { display: flex; }
-    .back-link {
-      display: inline-flex;
-      align-items: center;
-      padding: 6px 14px;
-      border-radius: 999px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--blue);
-      font-size: 0.84rem;
-      font-weight: 700;
-      text-decoration: none;
-    }
-    .back-link:hover { background: var(--blue-soft); border-color: var(--blue); }
-    .page-header { text-align: center; }
-    .badge {
-      display: inline-block;
-      font-size: 0.76rem;
-      font-weight: 800;
-      padding: 3px 12px;
-      border-radius: 999px;
-      background: var(--amber-soft);
-      color: var(--amber);
-      margin-bottom: 6px;
-    }
-    .page-title { margin: 0 0 6px; font-size: 1.6rem; font-weight: 800; }
-    .page-sub { margin: 0; font-size: 0.92rem; color: var(--text-muted); }
-    .cards-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 16px;
-    }
-    .item-card {
-      background: var(--surface);
-      border: 1.5px solid var(--border);
-      border-radius: var(--radius-lg);
-      box-shadow: var(--shadow);
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 14px;
-      transition: transform 0.14s, border-color 0.14s;
-    }
-    .item-card:hover { transform: translateY(-2px); border-color: #93c5fd; }
-    .card-head { display: flex; align-items: center; gap: 12px; }
-    .card-icon {
-      width: 44px; height: 44px; border-radius: 12px;
-      display: grid; place-items: center; font-size: 1.35rem;
-      background: var(--blue-soft); flex-shrink: 0;
-    }
-    .card-icon.amber { background: var(--amber-soft); }
-    .card-title { margin: 0; font-size: 1.12rem; font-weight: 800; }
-    .card-tag { font-size: 0.76rem; color: var(--text-muted); font-weight: 600; }
-    .card-desc { margin: 10px 0 0; font-size: 0.88rem; color: var(--text-muted); }
-    .sublinks { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-    .sublink-pill {
-      display: inline-flex; align-items: center;
-      padding: 4px 10px; border-radius: 999px;
-      border: 1px solid var(--border); background: var(--surface-subtle);
-      color: #334155; font-size: 0.76rem; font-weight: 600; text-decoration: none;
-    }
-    .sublink-pill:hover { background: var(--blue-soft); border-color: var(--blue); color: var(--blue); }
-    .open-btn {
-      display: inline-flex; align-items: center; justify-content: center; width: 100%;
-      padding: 11px 16px; border-radius: var(--radius-sm);
-      background: var(--blue); color: #fff; font-size: 0.94rem; font-weight: 700;
-      text-decoration: none; transition: background-color 0.14s;
-    }
-    .open-btn:hover { background: var(--blue-hover); }
-    .open-btn.amber { background: var(--amber); }
-    .open-btn.amber:hover { background: var(--amber-hover); }
-  </style>
+  <title>社会トレーニング｜稲葉学園</title>
+  <link rel="stylesheet" href="../shared/subject-portal.css" />
 </head>
 <body>
-  <div class="shell">
-    <nav class="top-nav">
-      <a href="../index.html" class="back-link">← トップポータルに戻る</a>
-    </nav>
-
-    <header class="page-header">
-      <span class="badge">Social Studies / 社会</span>
-      <h1 class="page-title">社会 学習メニュー</h1>
-      <p class="page-sub">学習したい分野（地理・歴史）を選んでスタートしてください。</p>
+  <div class="top-shell">
+    <header class="top-header">
+      <div class="top-nav-row">
+        <a class="portal-back-link" href="../index.html">← トップポータルに戻る</a>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a class="portal-back-link" href="../Geography/index.html">🗺 地理メニュー</a>
+          <a class="portal-back-link" href="../history/index.html">🏯 歴史メニュー</a>
+        </div>
+      </div>
+      <div class="top-brand">
+        <span class="brand-badge">社会トレーニング</span>
+        <h1 class="top-title">学習する内容・問題を選んでスタート</h1>
+      </div>
+      <p class="top-subtitle">地理・歴史の単元とレベル・出題形式（内蔵問題／保存AI問題／Gemini AI新規作成）を選んでスタートできます</p>
     </header>
 
-    <main class="cards-grid">
-      <article class="item-card">
-        <div>
-          <div class="card-head">
-            <span class="card-icon">🗾</span>
-            <div>
-              <h2 class="card-title">地理（都道府県・日本地理・世界地理）</h2>
-              <span class="card-tag">Geography/</span>
-            </div>
-          </div>
-          <p class="card-desc">
-            日本地図クリックの都道府県・県庁所在地クイズに加えて、日本地理・世界地理の地形・気候（雨温図）・産業・暮らしを基礎から学べるステップアップ演習を用意しています。
-          </p>
-          <div class="sublinks">
-            <a class="sublink-pill" href="../Geography/map-quiz.html?mode=prefecture">都道府県名へ</a>
-            <a class="sublink-pill" href="../Geography/map-quiz.html?mode=capital">県庁所在地へ</a>
-            <a class="sublink-pill" href="../Geography/map-quiz.html?mode=capital&amp;diff=1">難関18自治体へ</a>
-            <a class="sublink-pill" href="../Geography/japan-geo.html">日本地理(L1〜5)へ</a>
-            <a class="sublink-pill" href="../Geography/world-geo.html">世界地理(L1〜5)へ</a>
-          </div>
-        </div>
-        <a href="../Geography/index.html" class="open-btn">地理メニューを開く →</a>
-      </article>
+    <main class="top-main">
+      <!-- 1. 学習内容を選ぶ -->
+      <section class="panel">
+        <h2 class="panel-title">1. 学習内容を選ぶ</h2>
+        <div id="unitGrid" class="unit-grid"></div>
+      </section>
 
-      <article class="item-card">
-        <div>
-          <div class="card-head">
-            <span class="card-icon amber">🏛️</span>
-            <div>
-              <h2 class="card-title">歴史（解説付き・並べ替えパズル）</h2>
-              <span class="card-tag">history/</span>
-            </div>
+      <!-- 2. レベル・出題形式・問題数を選ぶ -->
+      <section class="panel">
+        <h2 id="optionsPanelTitle" class="panel-title">2. レベル・出題形式・問題数を選ぶ</h2>
+
+        <div class="sub-group">
+          <span class="sub-label">レベル（段階）</span>
+          <div id="levelsWrap" class="choice-row choice-row-3"></div>
+        </div>
+
+        <div class="sub-group">
+          <span class="sub-label">出題元（問題ソース）</span>
+          <div class="choice-row choice-row-3">
+            <label class="option-card">
+              <input type="radio" name="questionSource" value="local" checked />
+              <div>
+                <strong>内蔵問題</strong>
+                <small id="sourceLocalDesc">収録された解説・問題で演習</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input id="sourceSavedRadio" type="radio" name="questionSource" value="saved" />
+              <div>
+                <strong>保存済みAI問題</strong>
+                <small id="sourceSavedDesc">保存されたAI問題から出題</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="questionSource" value="gemini" />
+              <div>
+                <strong>Gemini AI 新規作成・保存</strong>
+                <small>APIキーを使ってAIが新規出題＆自動保存</small>
+              </div>
+            </label>
           </div>
-          <p class="card-desc">
-            各時代のストーリー図解で流れを理解しながら、日本史（180問）・世界史（180問）の3択演習＆時代順並べ替えパズルに挑戦します。
-          </p>
-          <div class="sublinks">
-            <a class="sublink-pill" href="../history/japan-history.html">日本史 L1〜6へ</a>
-            <a class="sublink-pill" href="../history/world-history.html">世界史 L1〜6へ</a>
-            <a class="sublink-pill" href="../history/japan-history.html?mode=puzzle">日本史パズルへ</a>
-            <a class="sublink-pill" href="../history/world-history.html?mode=puzzle">世界史パズルへ</a>
+
+          <div id="geminiBox" class="gemini-box hidden">
+            <label for="apiKeyInput" style="font-size:0.84rem;font-weight:700;color:#1e3a8a;">Gemini API キー（全教科共通・このブラウザに安全に保存可能）</label>
+            <div class="api-key-row">
+              <input id="apiKeyInput" class="text-input" type="password" placeholder="AIza... （無料枠のキーで全教科のAI出題が利用できます）" autocomplete="off" />
+              <button id="deleteApiKeyBtn" type="button" class="btn-danger-outline" disabled>キーを削除</button>
+            </div>
+            <div id="apiKeyStatus" class="api-key-status">未設定（APIキーはこのデバイスに保存されていません）</div>
           </div>
         </div>
-        <a href="../history/index.html" class="open-btn amber">歴史メニューを開く →</a>
-      </article>
+
+        <div class="sub-group">
+          <span class="sub-label">1セットの問題数</span>
+          <div id="countsWrap" class="choice-row choice-row-4"></div>
+        </div>
+
+        <div class="bank-bar">
+          <span id="bankSummaryText">💾 AI保存問題：読み込み中...</span>
+          <div class="bank-actions">
+            <button id="exportBankBtn" type="button" class="btn-mini">📤 保存問題を書き出す(JSON)</button>
+            <button id="importBankBtn" type="button" class="btn-mini">📥 JSONから読み込む</button>
+            <input id="importBankInput" type="file" accept=".json,application/json" class="hidden" />
+            <button id="clearUnitBankBtn" type="button" class="btn-mini">🗑 この単元のAI問題を削除</button>
+          </div>
+        </div>
+      </section>
+
+      <div id="deviceKeyBanner" class="device-key-banner hidden" role="status">
+        <span id="deviceKeyBannerText">🔑 このデバイスに Gemini API キーが保存されています。</span>
+        <button id="deleteDeviceApiKeyBtn" type="button" class="btn-danger-outline">この端末からAPIキーを削除</button>
+      </div>
+
+      <div class="launch-bar">
+        <button id="launchBtn" type="button" class="btn-launch">▶ この設定でスタートする</button>
+        <div id="directLinks" class="direct-links"></div>
+      </div>
     </main>
   </div>
+
+  <script src="../shared/ai-catalog.js"></script>
+  <script src="../shared/ai-bank.js"></script>
+  <script src="../shared/subject-portal.js"></script>
+  <script>window.initSubjectPortal("social");</script>
 </body>
 </html>

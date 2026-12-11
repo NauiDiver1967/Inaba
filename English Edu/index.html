@@ -746,6 +746,59 @@
         </div>
       </section>
 
+      <!-- 2G. 一般動詞・現在完了形・進行形・受動態 共通 AI出題・保存設定 -->
+      <section id="englishExtraAiPanel" class="panel hidden" aria-label="AI出題と保存設定">
+        <h2 class="panel-title">3. 出題元・AI出題と保存管理（共通）</h2>
+
+        <div class="sub-group">
+          <span class="sub-label">出題元（問題ソース）</span>
+          <div class="choice-row choice-row-3">
+            <label class="option-card">
+              <input type="radio" name="extraSource" value="local" checked />
+              <div>
+                <strong>内蔵問題</strong>
+                <small id="extraSourceLocalDesc">収録された解説・問題で演習</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input id="extraSourceSavedRadio" type="radio" name="extraSource" value="saved" />
+              <div>
+                <strong>保存済みAI問題</strong>
+                <small id="extraSourceSavedDesc">保存されたAI問題から出題</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="extraSource" value="gemini" />
+              <div>
+                <strong>Gemini AI 新規作成・保存</strong>
+                <small>APIキーを使ってAIが新規出題＆自動保存</small>
+              </div>
+            </label>
+          </div>
+
+          <div id="extraGeminiBox" class="gemini-box hidden">
+            <label class="sub-label" for="extraApiKeyInput">Gemini API キー（全教科共通・この端末に保存可能）</label>
+            <div class="api-key-row">
+              <input id="extraApiKeyInput" class="text-input" type="password" placeholder="AIza... （無料枠のキーでAI生成できます）" autocomplete="off" />
+              <button id="deleteExtraApiKeyBtn" class="btn-danger-outline" type="button">
+                🗑️ キーを削除
+              </button>
+            </div>
+            <span id="extraApiKeyStatus" class="api-key-status">未設定（APIキーはこのデバイスに保存されていません）</span>
+          </div>
+        </div>
+
+        <div class="bank-bar">
+          <span id="extraBankSummary">💾 AI保存問題：読み込み中...</span>
+          <div class="bank-actions">
+            <button id="extraExportBankBtn" type="button" class="btn-mini">📤 保存問題を書き出す(JSON)</button>
+            <button id="extraImportBankBtn" type="button" class="btn-mini">📥 JSONから読み込む</button>
+            <input id="extraImportBankInput" type="file" accept=".json,application/json" class="hidden" />
+            <button id="extraClearBankBtn" type="button" class="btn-mini">🗑 この単元のAI問題を削除</button>
+          </div>
+        </div>
+      </section>
+
       <!-- デバイス保存中のAPIキー通知バー -->
       <div id="deviceKeyBanner" class="device-key-banner hidden">
         <span id="deviceKeyBannerText"></span>
@@ -777,6 +830,8 @@
     </main>
   </div>
 
-  <script defer src="top.js?v=20261210c"></script>
+  <script defer src="../shared/ai-catalog.js?v=20261211"></script>
+  <script defer src="../shared/ai-bank.js?v=20261211"></script>
+  <script defer src="top.js?v=20261211"></script>
 </body>
 </html>

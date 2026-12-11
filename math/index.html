@@ -3,296 +3,106 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>数学メニュー｜学習する項目を選ぶ</title>
-  <style>
-    :root {
-      --bg: #f4f7fb;
-      --surface: #ffffff;
-      --border: #dce3ee;
-      --text: #1e293b;
-      --text-muted: #64748b;
-      --primary: #2563eb;
-      --primary-hover: #1d4ed8;
-      --primary-soft: #eff6ff;
-      --emerald: #059669;
-      --emerald-hover: #047857;
-      --emerald-soft: #ecfdf5;
-      --radius-lg: 16px;
-      --radius-sm: 10px;
-      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      min-height: 100dvh;
-      font-family: "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.55;
-    }
-    .shell {
-      max-width: 920px;
-      margin: 0 auto;
-      padding: 24px 16px 40px;
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-    }
-    .top-nav { display: flex; }
-    .back-link {
-      display: inline-flex;
-      align-items: center;
-      padding: 6px 14px;
-      border-radius: 999px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--primary);
-      font-size: 0.84rem;
-      font-weight: 700;
-      text-decoration: none;
-    }
-    .back-link:hover { background: var(--primary-soft); border-color: var(--primary); }
-    .page-header { text-align: center; }
-    .badge {
-      display: inline-block;
-      font-size: 0.76rem;
-      font-weight: 800;
-      padding: 3px 12px;
-      border-radius: 999px;
-      background: var(--primary-soft);
-      color: var(--primary);
-      margin-bottom: 6px;
-    }
-    .page-title { margin: 0 0 6px; font-size: 1.6rem; font-weight: 800; color: #0f172a; }
-    .page-sub { margin: 0; font-size: 0.92rem; color: var(--text-muted); }
-    .cards-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 16px;
-    }
-    .item-card {
-      background: var(--surface);
-      border: 1.5px solid var(--border);
-      border-radius: var(--radius-lg);
-      box-shadow: var(--shadow);
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 16px;
-      transition: transform 0.14s, border-color 0.14s;
-    }
-    .item-card:hover { transform: translateY(-2px); border-color: #93c5fd; }
-    .card-head { display: flex; align-items: center; gap: 12px; }
-    .card-icon {
-      width: 44px; height: 44px; border-radius: 12px;
-      display: grid; place-items: center; font-size: 1.35rem;
-      background: var(--emerald-soft); flex-shrink: 0;
-    }
-    .card-icon.blue { background: var(--primary-soft); }
-    .card-title { margin: 0; font-size: 1.1rem; font-weight: 800; color: #0f172a; }
-    .card-tag { font-size: 0.76rem; color: var(--text-muted); font-weight: 600; }
-    .card-desc { margin: 10px 0 0; font-size: 0.88rem; color: var(--text-muted); }
-    .open-btn {
-      display: inline-flex; align-items: center; justify-content: center; width: 100%;
-      padding: 11px 16px; border-radius: var(--radius-sm);
-      background: var(--emerald); color: #fff; font-size: 0.94rem; font-weight: 700;
-      text-decoration: none; transition: background-color 0.14s;
-    }
-    .open-btn:hover { background: var(--emerald-hover); }
-    .open-btn.blue { background: var(--primary); }
-    .open-btn.blue:hover { background: var(--primary-hover); }
-  </style>
+  <title>数学トレーニング｜稲葉学園</title>
+  <link rel="stylesheet" href="../shared/subject-portal.css" />
 </head>
 <body>
-  <div class="shell">
-    <nav class="top-nav">
-      <a href="../index.html" class="back-link">← トップポータルに戻る</a>
-    </nav>
-
-    <header class="page-header">
-      <span class="badge">Mathematics / 数学・算数</span>
-      <h1 class="page-title">数学・算数 学習メニュー</h1>
-      <p class="page-sub">学習したい項目を選んでスタートしてください。</p>
+  <div class="top-shell">
+    <header class="top-header">
+      <div class="top-nav-row">
+        <a class="portal-back-link" href="../index.html">← トップポータルに戻る</a>
+        <span></span>
+      </div>
+      <div class="top-brand">
+        <span class="brand-badge">数学トレーニング</span>
+        <h1 class="top-title">学習する内容・問題を選んでスタート</h1>
+      </div>
+      <p class="top-subtitle">中学基礎〜高校数学の各単元とレベル・出題形式（内蔵問題／保存AI問題／Gemini AI新規作成）を選んでスタートできます</p>
     </header>
 
-    <main class="cards-grid">
-      <article class="item-card">
-        <div>
-          <div class="card-head">
-            <span class="card-icon">🔢</span>
-            <div>
-              <h2 class="card-title">トランプ正負の計算ドリル</h2>
-              <span class="card-tag">四則計算 / 正の数・負の数</span>
-            </div>
-          </div>
-          <p class="card-desc">
-            黒のカードをプラス、赤のカードをマイナスに見立てて、正負の数のたし算・ひき算・かけ算・わり算を4択で練習できます。
-          </p>
-        </div>
-        <a href="./trump-math.html" class="open-btn">正負の計算を開く →</a>
-      </article>
+    <main class="top-main">
+      <!-- 1. 学習内容を選ぶ -->
+      <section class="panel">
+        <h2 class="panel-title">1. 学習内容を選ぶ</h2>
+        <div id="unitGrid" class="unit-grid"></div>
+      </section>
 
-      <article class="item-card">
-        <div>
-          <div class="card-head">
-            <span class="card-icon blue">🔤</span>
-            <div>
-              <h2 class="card-title">文字式（基礎解説＆演習）</h2>
-              <span class="card-tag">×÷の省略・代入・1次方程式・連立・展開と因数分解・証明（全120問）</span>
-            </div>
-          </div>
-          <p class="card-desc">
-            文字式のルールと負の数の代入から、1次方程式と等式変形、連立方程式、乗法公式・因数分解（たすき掛け）、2nによる証明・対称式まで6段階で学べます。
-          </p>
-        </div>
-        <a href="./algebra.html" class="open-btn blue">文字式を学ぶ →</a>
-      </article>
+      <!-- 2. レベル・出題形式・問題数を選ぶ -->
+      <section class="panel">
+        <h2 id="optionsPanelTitle" class="panel-title">2. レベル・出題形式・問題数を選ぶ</h2>
 
-      <article class="item-card">
-        <div>
-          <div class="card-head">
-            <span class="card-icon">📉</span>
-            <div>
-              <h2 class="card-title">1次関数・2次関数（基礎解説＆演習）</h2>
-              <span class="card-tag">比例・傾きと切片・交点・y＝ax²・平方完成・最大最小・2次不等式（全120問）</span>
-            </div>
-          </div>
-          <p class="card-desc">
-            座標と比例・反比例から1次関数の式決定と交点・面積応用、放物線 y＝ax² の変域、高校の平方完成と頂点・判別式・2次不等式までグラフで学べます。
-          </p>
+        <div class="sub-group">
+          <span class="sub-label">レベル（段階）</span>
+          <div id="levelsWrap" class="choice-row choice-row-3"></div>
         </div>
-        <a href="./functions.html" class="open-btn">1次・2次関数を学ぶ →</a>
-      </article>
 
-      <article class="item-card">
-        <div>
-          <div class="card-head">
-            <span class="card-icon blue">📐</span>
-            <div>
-              <h2 class="card-title">円の定理ビジュアル解説</h2>
-              <span class="card-tag">円周角・内接四角形と外角・接弦定理</span>
-            </div>
+        <div class="sub-group">
+          <span class="sub-label">出題元（問題ソース）</span>
+          <div class="choice-row choice-row-3">
+            <label class="option-card">
+              <input type="radio" name="questionSource" value="local" checked />
+              <div>
+                <strong>内蔵問題</strong>
+                <small id="sourceLocalDesc">収録された解説・問題で演習</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input id="sourceSavedRadio" type="radio" name="questionSource" value="saved" />
+              <div>
+                <strong>保存済みAI問題</strong>
+                <small id="sourceSavedDesc">保存されたAI問題から出題</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="questionSource" value="gemini" />
+              <div>
+                <strong>Gemini AI 新規作成・保存</strong>
+                <small>APIキーを使ってAIが新規出題＆自動保存</small>
+              </div>
+            </label>
           </div>
-          <p class="card-desc">
-            円周角の定理、円に内接する四角形の外角、接弦定理、および3定理をつなぐ統合ストーリーをアニメーションとドラッグ操作で学べます。
-          </p>
-        </div>
-        <a href="./circle-theorems/index.html" class="open-btn blue">円の定理を開く →</a>
-      </article>
 
-      <article class="item-card">
-        <div>
-          <div class="card-head">
-            <span class="card-icon blue">📏</span>
-            <div>
-              <h2 class="card-title">三角比（基礎解説＆演習）</h2>
-              <span class="card-tag">sin・cos・tan / 単位円 / 正弦・余弦定理（全150問）</span>
+          <div id="geminiBox" class="gemini-box hidden">
+            <label for="apiKeyInput" style="font-size:0.84rem;font-weight:700;color:#1e3a8a;">Gemini API キー（全教科共通・このブラウザに安全に保存可能）</label>
+            <div class="api-key-row">
+              <input id="apiKeyInput" class="text-input" type="password" placeholder="AIza... （無料枠のキーで全教科のAI出題が利用できます）" autocomplete="off" />
+              <button id="deleteApiKeyBtn" type="button" class="btn-danger-outline" disabled>キーを削除</button>
             </div>
+            <div id="apiKeyStatus" class="api-key-status">未設定（APIキーはこのデバイスに保存されていません）</div>
           </div>
-          <p class="card-desc">
-            斜辺・対辺・隣辺の見分け方と動かせる直角三角形＆単位円シミュレーターで仕組みを理解しながら、有名角・測量・相互関係・正弦余弦定理まで6段階で学べます。
-          </p>
         </div>
-        <a href="./trigonometry.html" class="open-btn blue">三角比を学ぶ →</a>
-      </article>
 
-      <article class="item-card">
-        <div>
-          <div class="card-head">
-            <span class="card-icon blue">🔢</span>
-            <div>
-              <h2 class="card-title">数列（基礎解説＆演習）</h2>
-              <span class="card-tag">等差・等比・Σ・階差・部分分数・漸化式（全150問）</span>
-            </div>
-          </div>
-          <p class="card-desc">
-            数の規則発見から等差・等比の和、Σ（シグマ）ブロック図、階差数列、部分分数分解、特性方程式を使う漸化式までシミュレーター付きで6段階に学べます。
-          </p>
+        <div class="sub-group">
+          <span class="sub-label">1セットの問題数</span>
+          <div id="countsWrap" class="choice-row choice-row-4"></div>
         </div>
-        <a href="./sequences.html" class="open-btn blue">数列を学ぶ →</a>
-      </article>
 
-      <article class="item-card">
-        <div>
-          <div class="card-head">
-            <span class="card-icon">⭕</span>
-            <div>
-              <h2 class="card-title">集合と命題（基礎解説＆演習）</h2>
-              <span class="card-tag">ベン図・要素の個数・ドモルガン・必要十分・背理法（全120問）</span>
-            </div>
+        <div class="bank-bar">
+          <span id="bankSummaryText">💾 AI保存問題：読み込み中...</span>
+          <div class="bank-actions">
+            <button id="exportBankBtn" type="button" class="btn-mini">📤 保存問題を書き出す(JSON)</button>
+            <button id="importBankBtn" type="button" class="btn-mini">📥 JSONから読み込む</button>
+            <input id="importBankInput" type="file" accept=".json,application/json" class="hidden" />
+            <button id="clearUnitBankBtn" type="button" class="btn-mini">🗑 この単元のAI問題を削除</button>
           </div>
-          <p class="card-desc">
-            ∈・⊂の記号やベン図の読み取りから、和集合の個数、対偶と背理法、必要条件・十分条件の判定までシミュレーター付きで6段階に学べます。
-          </p>
         </div>
-        <a href="./sets.html" class="open-btn">集合と命題を学ぶ →</a>
-      </article>
+      </section>
 
-      <article class="item-card">
-        <div>
-          <div class="card-head">
-            <span class="card-icon blue">🎲</span>
-            <div>
-              <h2 class="card-title">場合の数と確率（基礎解説＆演習）</h2>
-              <span class="card-tag">樹形図・P と C・余事象・反復試行・条件付き確率（全120問）</span>
-            </div>
-          </div>
-          <p class="card-desc">
-            和の法則・積の法則から順列 P・組合せ C の使い分け、重複組合せ、反復試行、ベイズにつながる条件付き確率まで6段階で身につけます。
-          </p>
-        </div>
-        <a href="./probability.html" class="open-btn blue">場合の数と確率を学ぶ →</a>
-      </article>
+      <div id="deviceKeyBanner" class="device-key-banner hidden" role="status">
+        <span id="deviceKeyBannerText">🔑 このデバイスに Gemini API キーが保存されています。</span>
+        <button id="deleteDeviceApiKeyBtn" type="button" class="btn-danger-outline">この端末からAPIキーを削除</button>
+      </div>
 
-      <article class="item-card">
-        <div>
-          <div class="card-head">
-            <span class="card-icon">📈</span>
-            <div>
-              <h2 class="card-title">指数・対数（基礎解説＆演習）</h2>
-              <span class="card-tag">指数法則・グラフ・log の定義・底の変換・桁数判定（全120問）</span>
-            </div>
-          </div>
-          <p class="card-desc">
-            0乗・マイナス乗の意味から、指数関数・対数関数のグラフと方程式・不等式、常用対数を使った何桁・小数第何位の問題まで6段階で攻略します。
-          </p>
-        </div>
-        <a href="./exp-log.html" class="open-btn">指数・対数を学ぶ →</a>
-      </article>
-
-      <article class="item-card">
-        <div>
-          <div class="card-head">
-            <span class="card-icon blue">➡️</span>
-            <div>
-              <h2 class="card-title">ベクトル（基礎解説＆演習）</h2>
-              <span class="card-tag">有向線分・成分・内積・位置ベクトル・空間ベクトル（全120問）</span>
-            </div>
-          </div>
-          <p class="card-desc">
-            矢印の足し算・引き算から成分計算、垂直条件で強力な内積、分点・共線条件、空間ベクトルの共面・垂線まで図解と演習で学べます。
-          </p>
-        </div>
-        <a href="./vectors.html" class="open-btn blue">ベクトルを学ぶ →</a>
-      </article>
-
-      <article class="item-card">
-        <div>
-          <div class="card-head">
-            <span class="card-icon">∫</span>
-            <div>
-              <h2 class="card-title">微分・積分（基礎解説＆演習）</h2>
-              <span class="card-tag">極限と導関数・増減表・極値・不定積分・定積分・1/6公式（全120問）</span>
-            </div>
-          </div>
-          <p class="card-desc">
-            平均変化率と接線の傾きから増減表と3次関数の最大・最小、不定積分・定積分の計算、放物線と直線の面積を出す 1/6 公式まで6段階で学べます。
-          </p>
-        </div>
-        <a href="./calculus.html" class="open-btn">微分・積分を学ぶ →</a>
-      </article>
+      <div class="launch-bar">
+        <button id="launchBtn" type="button" class="btn-launch">▶ この設定でスタートする</button>
+        <div id="directLinks" class="direct-links"></div>
+      </div>
     </main>
   </div>
+
+  <script src="../shared/ai-catalog.js"></script>
+  <script src="../shared/ai-bank.js"></script>
+  <script src="../shared/subject-portal.js"></script>
+  <script>window.initSubjectPortal("math");</script>
 </body>
 </html>

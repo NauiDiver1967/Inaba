@@ -2266,8 +2266,27 @@
         }
       });
 
-      // 初期起動
-      renderProblem(generateProblem());
+      // URLパラメータ（ポータルからの設定引き継ぎ）
+      const urlParams = new URLSearchParams(window.location.search);
+      const pLevel = urlParams.get('level');
+      if (pLevel === 'addsub' || pLevel === 'muldiv' || pLevel === 'mix') {
+        const targetOps = pLevel === 'addsub' ? ['+', '-'] : pLevel === 'muldiv' ? ['*', '/'] : ['+', '-', '*', '/'];
+        state.selectedOps = new Set(targetOps);
+        el.opSelector.querySelectorAll('.op-chip').forEach(btn => {
+          btn.classList.toggle('active', state.selectedOps.has(btn.dataset.op));
+        });
+      }
+      const pCount = urlParams.get('count');
+      if (pCount === '10') {
+        state.quizMode = 'challenge10';
+        el.modeSelector.querySelectorAll('.seg-btn').forEach(b => {
+          b.classList.toggle('active', b.dataset.mode === 'challenge10');
+        });
+        resetSession(true);
+      } else {
+        // 初期起動
+        renderProblem(generateProblem());
+      }
     })();
   </script>
 </body>

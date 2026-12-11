@@ -3,201 +3,106 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>国語メニュー｜学習する項目を選ぶ</title>
-  <style>
-    :root {
-      --bg: #f7f4ec;
-      --surface: #fffdf8;
-      --border: #e2dacb;
-      --text: #24201b;
-      --text-muted: #5c5449;
-      --accent: #c44230;
-      --accent-hover: #a83322;
-      --accent-soft: #fbeae7;
-      --indigo: #284b7a;
-      --indigo-soft: #eaf0f8;
-      --radius-lg: 16px;
-      --radius-sm: 10px;
-      --shadow: 0 8px 24px rgba(45, 35, 20, 0.08);
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      min-height: 100dvh;
-      font-family: "Yu Gothic UI", "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
-      background: var(--bg);
-      background-image: radial-gradient(rgba(160, 140, 110, 0.08) 1px, transparent 0);
-      background-size: 24px 24px;
-      color: var(--text);
-      line-height: 1.55;
-    }
-    .shell {
-      max-width: 920px;
-      margin: 0 auto;
-      padding: 24px 16px 40px;
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-    }
-    .top-nav { display: flex; }
-    .back-link {
-      display: inline-flex;
-      align-items: center;
-      padding: 6px 14px;
-      border-radius: 999px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--indigo);
-      font-size: 0.84rem;
-      font-weight: 700;
-      text-decoration: none;
-    }
-    .back-link:hover { background: var(--indigo-soft); border-color: var(--indigo); }
-    .page-header { text-align: center; }
-    .badge {
-      display: inline-block;
-      font-size: 0.76rem;
-      font-weight: 800;
-      padding: 3px 12px;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      color: var(--accent);
-      margin-bottom: 6px;
-    }
-    .page-title { margin: 0 0 6px; font-size: 1.6rem; font-weight: 800; }
-    .page-sub { margin: 0; font-size: 0.92rem; color: var(--text-muted); }
-    .cards-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 16px;
-    }
-    .item-card {
-      background: var(--surface);
-      border: 1.5px solid var(--border);
-      border-radius: var(--radius-lg);
-      box-shadow: var(--shadow);
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 16px;
-      transition: transform 0.14s, border-color 0.14s;
-    }
-    .item-card:hover { transform: translateY(-2px); border-color: #d49c93; }
-    .card-head { display: flex; align-items: center; gap: 12px; }
-    .card-icon {
-      width: 44px; height: 44px; border-radius: 12px;
-      display: grid; place-items: center; font-size: 1.35rem;
-      background: var(--accent-soft); flex-shrink: 0;
-    }
-    .card-icon.indigo { background: var(--indigo-soft); }
-    .card-title { margin: 0; font-size: 1.1rem; font-weight: 800; }
-    .card-tag { font-size: 0.76rem; color: var(--text-muted); font-weight: 600; }
-    .card-desc { margin: 10px 0 0; font-size: 0.88rem; color: var(--text-muted); }
-    .open-btn {
-      display: inline-flex; align-items: center; justify-content: center; width: 100%;
-      padding: 11px 16px; border-radius: var(--radius-sm);
-      background: var(--accent); color: #fff; font-size: 0.94rem; font-weight: 700;
-      text-decoration: none; transition: background-color 0.14s;
-    }
-    .open-btn:hover { background: var(--accent-hover); }
-    .open-btn.indigo { background: var(--indigo); }
-    .open-btn.indigo:hover { background: #1e3a60; }
-  </style>
+  <title>国語トレーニング｜稲葉学園</title>
+  <link rel="stylesheet" href="../shared/subject-portal.css" />
 </head>
 <body>
-  <div class="shell">
-    <nav class="top-nav">
-      <a href="../index.html" class="back-link">← トップポータルに戻る</a>
-    </nav>
-
-    <header class="page-header">
-      <span class="badge">Japanese / 国語</span>
-      <h1 class="page-title">国語 学習メニュー</h1>
-      <p class="page-sub">学習したい項目を選んでスタートしてください。</p>
+  <div class="top-shell">
+    <header class="top-header">
+      <div class="top-nav-row">
+        <a class="portal-back-link" href="../index.html">← トップポータルに戻る</a>
+        <span></span>
+      </div>
+      <div class="top-brand">
+        <span class="brand-badge">国語トレーニング</span>
+        <h1 class="top-title">学習する内容・問題を選んでスタート</h1>
+      </div>
+      <p class="top-subtitle">学習内容・レベル・出題形式（内蔵問題／保存AI問題／Gemini AI新規作成）を選んでスタートできます</p>
     </header>
 
-    <main class="cards-grid">
-      <article class="item-card">
-        <div>
-          <div class="card-head">
-            <span class="card-icon indigo">✍️</span>
-            <div>
-              <h2 class="card-title">青空文庫 指示語ドリル（4択）</h2>
-              <span class="card-tag">初級・中級・上級・難問 / 問題数選択</span>
-            </div>
-          </div>
-          <p class="card-desc">
-            文豪の名作の一節から「これ・それ・あれ」などの指示語が指す内容を読み解きます。難問挑戦や問題数の設定、AI無限生成にも対応しています。
-          </p>
-        </div>
-        <a href="./shijigo.html" class="open-btn indigo">指示語の学習を開く →</a>
-      </article>
+    <main class="top-main">
+      <!-- 1. 学習内容を選ぶ -->
+      <section class="panel">
+        <h2 class="panel-title">1. 学習内容を選ぶ</h2>
+        <div id="unitGrid" class="unit-grid"></div>
+      </section>
 
-      <article class="item-card">
-        <div>
-          <div class="card-head">
-            <span class="card-icon">📜</span>
-            <div>
-              <h2 class="card-title">故事成語 意味チェック（3択）</h2>
-              <span class="card-tag">初級〜上級 全100問 / 由来解説付き</span>
-            </div>
-          </div>
-          <p class="card-desc">
-            『韓非子』『史記』『戦国策』などに由来する有名な故事成語の意味を3択で確認できます。読み仮名の切り替えや問題数設定・復習にも対応しています。
-          </p>
-        </div>
-        <a href="./koji-seigo.html" class="open-btn">故事成語の学習を開く →</a>
-      </article>
+      <!-- 2. レベル・出題形式・問題数を選ぶ -->
+      <section class="panel">
+        <h2 id="optionsPanelTitle" class="panel-title">2. レベル・出題形式・問題数を選ぶ</h2>
 
-      <article class="item-card">
-        <div>
-          <div class="card-head">
-            <span class="card-icon indigo">漢</span>
-            <div>
-              <h2 class="card-title">漢文ステップアップ演習（基礎〜高1初期）</h2>
-              <span class="card-tag">Level 1〜5 全150問 / 返り点・置き字・再読文字</span>
-            </div>
-          </div>
-          <p class="card-desc">
-            返り点（レ点・一二点・上下点）、書き下し文と置き字、再読文字（未・将・当・須・宜）や基本句形、有名漢詩・故事を段階的に学べます。
-          </p>
+        <div class="sub-group">
+          <span class="sub-label">レベル（段階）</span>
+          <div id="levelsWrap" class="choice-row choice-row-3"></div>
         </div>
-        <a href="./kanbun.html" class="open-btn indigo">漢文の学習を開く →</a>
-      </article>
 
-      <article class="item-card">
-        <div>
-          <div class="card-head">
-            <span class="card-icon">古</span>
-            <div>
-              <h2 class="card-title">古文ステップアップ・長文読解（基礎〜高1初期）</h2>
-              <span class="card-tag">基礎L1〜4＋助動詞完全理解80問＋長文20作（全300問）</span>
-            </div>
+        <div class="sub-group">
+          <span class="sub-label">出題元（問題ソース）</span>
+          <div class="choice-row choice-row-3">
+            <label class="option-card">
+              <input type="radio" name="questionSource" value="local" checked />
+              <div>
+                <strong>内蔵問題</strong>
+                <small id="sourceLocalDesc">収録された解説・問題で演習</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input id="sourceSavedRadio" type="radio" name="questionSource" value="saved" />
+              <div>
+                <strong>保存済みAI問題</strong>
+                <small id="sourceSavedDesc">保存されたAI問題から出題</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="questionSource" value="gemini" />
+              <div>
+                <strong>Gemini AI 新規作成・保存</strong>
+                <small>APIキーを使ってAIが新規出題＆自動保存</small>
+              </div>
+            </label>
           </div>
-          <p class="card-desc">
-            歴史的仮名遣い、重要古語、係り結びの法則、接続・活用・識別まで網羅した「助動詞完全理解（80問）」、さらに名作古文20作品の長文読解に挑戦できます。
-          </p>
-        </div>
-        <a href="./kobun.html" class="open-btn">古文の学習を開く →</a>
-      </article>
 
-      <article class="item-card">
-        <div>
-          <div class="card-head">
-            <span class="card-icon indigo">筆</span>
-            <div>
-              <h2 class="card-title">手書き漢字書き取り（漢検5級〜2級）</h2>
-              <span class="card-tag">Level 1〜8 全400問 / 手書き文字認識＆なぞり練習</span>
+          <div id="geminiBox" class="gemini-box hidden">
+            <label for="apiKeyInput" style="font-size:0.84rem;font-weight:700;color:#1e3a8a;">Gemini API キー（全教科共通・このブラウザに安全に保存可能）</label>
+            <div class="api-key-row">
+              <input id="apiKeyInput" class="text-input" type="password" placeholder="AIza... （無料枠のキーで全教科のAI出題が利用できます）" autocomplete="off" />
+              <button id="deleteApiKeyBtn" type="button" class="btn-danger-outline" disabled>キーを削除</button>
             </div>
+            <div id="apiKeyStatus" class="api-key-status">未設定（APIキーはこのデバイスに保存されていません）</div>
           </div>
-          <p class="card-desc">
-            大き目の枠にペン・マウス・指で直接書いて練習する漢字書き取りドリル。AI手書き認識・候補表示・お手本なぞり機能付きで5級〜2級を網羅しています。
-          </p>
         </div>
-        <a href="./kanji-write.html" class="open-btn indigo">手書き漢字ドリルを開く →</a>
-      </article>
+
+        <div class="sub-group">
+          <span class="sub-label">1セットの問題数</span>
+          <div id="countsWrap" class="choice-row choice-row-4"></div>
+        </div>
+
+        <div class="bank-bar">
+          <span id="bankSummaryText">💾 AI保存問題：読み込み中...</span>
+          <div class="bank-actions">
+            <button id="exportBankBtn" type="button" class="btn-mini">📤 保存問題を書き出す(JSON)</button>
+            <button id="importBankBtn" type="button" class="btn-mini">📥 JSONから読み込む</button>
+            <input id="importBankInput" type="file" accept=".json,application/json" class="hidden" />
+            <button id="clearUnitBankBtn" type="button" class="btn-mini">🗑 この単元のAI問題を削除</button>
+          </div>
+        </div>
+      </section>
+
+      <div id="deviceKeyBanner" class="device-key-banner hidden" role="status">
+        <span id="deviceKeyBannerText">🔑 このデバイスに Gemini API キーが保存されています。</span>
+        <button id="deleteDeviceApiKeyBtn" type="button" class="btn-danger-outline">この端末からAPIキーを削除</button>
+      </div>
+
+      <div class="launch-bar">
+        <button id="launchBtn" type="button" class="btn-launch">▶ この設定でスタートする</button>
+        <div id="directLinks" class="direct-links"></div>
+      </div>
     </main>
   </div>
+
+  <script src="../shared/ai-catalog.js"></script>
+  <script src="../shared/ai-bank.js"></script>
+  <script src="../shared/subject-portal.js"></script>
+  <script>window.initSubjectPortal("japanese");</script>
 </body>
 </html>

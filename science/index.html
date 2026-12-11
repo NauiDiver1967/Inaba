@@ -3,187 +3,106 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>理科メニュー｜学習する項目を選ぶ</title>
-  <style>
-    :root {
-      --bg: #f2f9f6;
-      --surface: #ffffff;
-      --border: #cde4da;
-      --text: #0f172a;
-      --text-muted: #475569;
-      --teal: #0f766e;
-      --teal-soft: #ccfbf1;
-      --radius-lg: 16px;
-      --radius-sm: 10px;
-      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      min-height: 100dvh;
-      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.6;
-    }
-    .shell {
-      max-width: 920px;
-      margin: 0 auto;
-      padding: 24px 16px 40px;
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-    }
-    .top-nav { display: flex; }
-    .back-link {
-      display: inline-flex;
-      align-items: center;
-      padding: 6px 14px;
-      border-radius: 999px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--teal);
-      font-size: 0.84rem;
-      font-weight: 700;
-      text-decoration: none;
-    }
-    .back-link:hover { background: var(--teal-soft); border-color: var(--teal); }
-    .page-header { text-align: center; }
-    .badge {
-      display: inline-block;
-      font-size: 0.76rem;
-      font-weight: 800;
-      padding: 3px 12px;
-      border-radius: 999px;
-      background: var(--teal-soft);
-      color: var(--teal);
-      margin-bottom: 6px;
-    }
-    .page-title { margin: 0 0 6px; font-size: 1.6rem; font-weight: 800; }
-    .page-sub { margin: 0; font-size: 0.92rem; color: var(--text-muted); }
-    .cards-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 16px;
-    }
-    .item-card {
-      background: var(--surface);
-      border: 1.5px solid var(--border);
-      border-radius: var(--radius-lg);
-      box-shadow: var(--shadow);
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 16px;
-      transition: transform 0.14s, border-color 0.14s;
-    }
-    .item-card:hover { transform: translateY(-2px); border-color: #5eead4; }
-    .item-card.is-planned {
-      border-style: dashed;
-      opacity: 0.88;
-    }
-    .item-card.is-planned:hover { transform: none; border-color: var(--border); }
-    .card-head { display: flex; align-items: center; gap: 12px; }
-    .card-icon {
-      width: 44px; height: 44px; border-radius: 12px;
-      display: grid; place-items: center; font-size: 1.35rem;
-      background: var(--teal-soft); flex-shrink: 0;
-    }
-    .card-title { margin: 0; font-size: 1.1rem; font-weight: 800; }
-    .card-tag { font-size: 0.76rem; color: var(--text-muted); font-weight: 600; }
-    .card-desc { margin: 10px 0 0; font-size: 0.88rem; color: var(--text-muted); }
-    .open-btn {
-      display: inline-flex; align-items: center; justify-content: center; width: 100%;
-      padding: 11px 16px; border-radius: var(--radius-sm);
-      background: var(--teal); color: #fff; font-size: 0.94rem; font-weight: 700;
-      text-decoration: none; transition: background-color 0.14s;
-    }
-    .open-btn:hover { background: #115e59; }
-    .planned-label {
-      display: inline-flex; align-items: center; justify-content: center; width: 100%;
-      padding: 10px 16px; border-radius: var(--radius-sm);
-      background: #f1f5f9; color: #64748b; font-size: 0.88rem; font-weight: 700;
-    }
-  </style>
+  <title>理科トレーニング｜稲葉学園</title>
+  <link rel="stylesheet" href="../shared/subject-portal.css" />
 </head>
 <body>
-  <div class="shell">
-    <nav class="top-nav">
-      <a href="../index.html" class="back-link">← トップポータルに戻る</a>
-    </nav>
-
-    <header class="page-header">
-      <span class="badge">Science / 理科</span>
-      <h1 class="page-title">理科 学習メニュー</h1>
-      <p class="page-sub">学習したい項目を選んでスタートしてください。</p>
+  <div class="top-shell">
+    <header class="top-header">
+      <div class="top-nav-row">
+        <a class="portal-back-link" href="../index.html">← トップポータルに戻る</a>
+        <a class="portal-back-link" href="./chemistry-index.html">🧪 化学特設ポータル</a>
+      </div>
+      <div class="top-brand">
+        <span class="brand-badge">理科トレーニング</span>
+        <h1 class="top-title">学習する内容・問題を選んでスタート</h1>
+      </div>
+      <p class="top-subtitle">物理・化学・生物・地学の各単元とレベル・出題形式（内蔵問題／保存AI問題／Gemini AI新規作成）を選んでスタートできます</p>
     </header>
 
-    <main class="cards-grid">
-      <article class="item-card">
-        <div>
-          <div class="card-head">
-            <span class="card-icon">⚗️</span>
-            <div>
-              <h2 class="card-title">化学（ステップアップ演習＋付録反応式）</h2>
-              <span class="card-tag">中学基礎〜高校・化学基礎（全180問＋付録60問）</span>
-            </div>
-          </div>
-          <p class="card-desc">
-            物質・化学反応式・イオン・原子構造・mol計算・pH・酸化還元を段階的に学ぶ180問＋インタラクティブ実験室と、【付録】反応式意味チェック60問を収録しています。
-          </p>
-        </div>
-        <a href="./chemistry-index.html" class="open-btn">化学ポータルを開く →</a>
-      </article>
+    <main class="top-main">
+      <!-- 1. 学習内容を選ぶ -->
+      <section class="panel">
+        <h2 class="panel-title">1. 学習内容を選ぶ</h2>
+        <div id="unitGrid" class="unit-grid"></div>
+      </section>
 
-      <article class="item-card">
-        <div>
-          <div class="card-head">
-            <span class="card-icon">⚡</span>
-            <div>
-              <h2 class="card-title">物理ステップアップ演習</h2>
-              <span class="card-tag">中学基礎 〜 高校・物理基礎初期（全180問）</span>
-            </div>
-          </div>
-          <p class="card-desc">
-            光・音・力・オームの法則・仕事とエネルギーから、高校の速度・加速度・v-tグラフ・力の分解・運動方程式・熱と波の入門まで、図解＆3種シミュレーターで段階的に学べます。
-          </p>
-        </div>
-        <a href="./physics.html" class="open-btn">物理の学習を開く →</a>
-      </article>
+      <!-- 2. レベル・出題形式・問題数を選ぶ -->
+      <section class="panel">
+        <h2 id="optionsPanelTitle" class="panel-title">2. レベル・出題形式・問題数を選ぶ</h2>
 
-      <article class="item-card">
-        <div>
-          <div class="card-head">
-            <span class="card-icon">🧬</span>
-            <div>
-              <h2 class="card-title">生物ステップアップ演習</h2>
-              <span class="card-tag">中学基礎 〜 高校・生物基礎初期（全180問）</span>
-            </div>
-          </div>
-          <p class="card-desc">
-            顕微鏡・植物・動物のからだ・メンデルの遺伝から、真核/原核細胞・ATP・酵素・DNA塩基計算・恒常性と免疫まで、図解＆3種シミュレーターで学べます。
-          </p>
+        <div class="sub-group">
+          <span class="sub-label">レベル（段階）</span>
+          <div id="levelsWrap" class="choice-row choice-row-3"></div>
         </div>
-        <a href="./biology.html" class="open-btn">生物の学習を開く →</a>
-      </article>
 
-      <article class="item-card">
-        <div>
-          <div class="card-head">
-            <span class="card-icon">🌏</span>
-            <div>
-              <h2 class="card-title">地学ステップアップ演習</h2>
-              <span class="card-tag">中学基礎 〜 高校・地学基礎初期（全180問）</span>
-            </div>
+        <div class="sub-group">
+          <span class="sub-label">出題元（問題ソース）</span>
+          <div class="choice-row choice-row-3">
+            <label class="option-card">
+              <input type="radio" name="questionSource" value="local" checked />
+              <div>
+                <strong>内蔵問題</strong>
+                <small id="sourceLocalDesc">収録された解説・問題で演習</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input id="sourceSavedRadio" type="radio" name="questionSource" value="saved" />
+              <div>
+                <strong>保存済みAI問題</strong>
+                <small id="sourceSavedDesc">保存されたAI問題から出題</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="questionSource" value="gemini" />
+              <div>
+                <strong>Gemini AI 新規作成・保存</strong>
+                <small>APIキーを使ってAIが新規出題＆自動保存</small>
+              </div>
+            </label>
           </div>
-          <p class="card-desc">
-            火山・地震・気象・天体から、地球内部・プレート・火成岩・地質年代・大気海洋循環・恒星と宇宙膨張まで、図解＆3種シミュレーターで学べます。
-          </p>
+
+          <div id="geminiBox" class="gemini-box hidden">
+            <label for="apiKeyInput" style="font-size:0.84rem;font-weight:700;color:#1e3a8a;">Gemini API キー（全教科共通・このブラウザに安全に保存可能）</label>
+            <div class="api-key-row">
+              <input id="apiKeyInput" class="text-input" type="password" placeholder="AIza... （無料枠のキーで全教科のAI出題が利用できます）" autocomplete="off" />
+              <button id="deleteApiKeyBtn" type="button" class="btn-danger-outline" disabled>キーを削除</button>
+            </div>
+            <div id="apiKeyStatus" class="api-key-status">未設定（APIキーはこのデバイスに保存されていません）</div>
+          </div>
         </div>
-        <a href="./earth-science.html" class="open-btn">地学の学習を開く →</a>
-      </article>
+
+        <div class="sub-group">
+          <span class="sub-label">1セットの問題数</span>
+          <div id="countsWrap" class="choice-row choice-row-4"></div>
+        </div>
+
+        <div class="bank-bar">
+          <span id="bankSummaryText">💾 AI保存問題：読み込み中...</span>
+          <div class="bank-actions">
+            <button id="exportBankBtn" type="button" class="btn-mini">📤 保存問題を書き出す(JSON)</button>
+            <button id="importBankBtn" type="button" class="btn-mini">📥 JSONから読み込む</button>
+            <input id="importBankInput" type="file" accept=".json,application/json" class="hidden" />
+            <button id="clearUnitBankBtn" type="button" class="btn-mini">🗑 この単元のAI問題を削除</button>
+          </div>
+        </div>
+      </section>
+
+      <div id="deviceKeyBanner" class="device-key-banner hidden" role="status">
+        <span id="deviceKeyBannerText">🔑 このデバイスに Gemini API キーが保存されています。</span>
+        <button id="deleteDeviceApiKeyBtn" type="button" class="btn-danger-outline">この端末からAPIキーを削除</button>
+      </div>
+
+      <div class="launch-bar">
+        <button id="launchBtn" type="button" class="btn-launch">▶ この設定でスタートする</button>
+        <div id="directLinks" class="direct-links"></div>
+      </div>
     </main>
   </div>
+
+  <script src="../shared/ai-catalog.js"></script>
+  <script src="../shared/ai-bank.js"></script>
+  <script src="../shared/subject-portal.js"></script>
+  <script>window.initSubjectPortal("science");</script>
 </body>
 </html>

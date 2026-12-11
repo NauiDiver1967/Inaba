@@ -2252,6 +2252,35 @@
 
       loadState();
       applyReadingPref();
+      const urlParams = new URLSearchParams(window.location.search);
+      const pLevel = urlParams.get("level");
+      if (pLevel) {
+        const lvMap = { "1": "beginner", "2": "intermediate", "3": "advanced", all: "all" };
+        const mappedLv = lvMap[pLevel] || pLevel;
+        const matchedTab = el.levelTabs.find((t) => t.dataset.level === mappedLv);
+        if (matchedTab) {
+          state.levelFilter = mappedLv;
+          el.levelTabs.forEach((t) => {
+            const sel = t === matchedTab;
+            t.classList.toggle("active", sel);
+            t.setAttribute("aria-selected", String(sel));
+          });
+        }
+      }
+      const pCount = urlParams.get("count");
+      if (pCount && el.selectQuestionLimit) {
+        if (pCount === "all") {
+          state.questionLimitMode = "all";
+          state.questionLimit = null;
+        } else {
+          const n = parseInt(pCount, 10);
+          if (n > 0) {
+            const hasOpt = Array.from(el.selectQuestionLimit.options).some((o) => o.value === pCount);
+            state.questionLimitMode = hasOpt ? pCount : "custom";
+            state.questionLimit = Math.min(100, n);
+          }
+        }
+      }
       syncQuestionLimitUi();
       updateStatsUi();
       bindEvents();

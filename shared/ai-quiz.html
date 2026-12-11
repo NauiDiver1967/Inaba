@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI問題生成＆保存問題演習｜稲葉学園 生徒学習用</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --subtle: #f8fafc;
+      --border: #dce3ee;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --rose: #dc2626;
+      --rose-soft: #fef2f2;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    .shell {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 18px 16px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .top-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .nav-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--primary);
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .nav-pill:hover { background: var(--primary-soft); border-color: var(--primary); }
+
+    .header-card, .quiz-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      padding: 18px 20px;
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+    .badge.green { background: var(--emerald-soft); color: var(--emerald); }
+
+    .page-title { margin: 0; font-size: 1.32rem; font-weight: 800; color: #0f172a; }
+    .page-sub { margin: 4px 0 0; font-size: 0.85rem; color: var(--muted); }
+
+    .control-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid transparent;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn:disabled { opacity: 0.48; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-emerald { background: var(--emerald); color: #fff; }
+    .btn-emerald:hover:not(:disabled) { background: #047857; }
+    .btn-outline { background: #fff; border-color: var(--border); color: #334155; }
+    .btn-outline:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
+    .btn-danger { background: #fff; border-color: #fecaca; color: #b91c1c; }
+    .btn-danger:hover:not(:disabled) { background: #fee2e2; }
+
+    .save-toast {
+      margin-top: 10px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--emerald-soft);
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+      font-size: 0.82rem;
+      font-weight: 700;
+      display: none;
+    }
+    .save-toast.show { display: block; }
+
+    .status-box {
+      text-align: center;
+      padding: 28px 16px;
+      display: none;
+    }
+    .status-box.show { display: block; }
+    .error-msg {
+      color: var(--rose);
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .q-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--emerald));
+      transition: width 0.22s;
+    }
+
+    .q-text {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin: 0 0 14px;
+      line-height: 1.75;
+    }
+
+    .choices-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 9px;
+    }
+
+    .choice-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border);
+      background: var(--subtle);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.96rem;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+    .choice-btn:hover:not(:disabled) { border-color: #93c5fd; background: var(--primary-soft); }
+    .choice-btn:disabled { cursor: default; }
+    .choice-btn.is-correct { background: var(--emerald-soft); border-color: var(--emerald); color: #064e3b; }
+    .choice-btn.is-wrong { background: var(--rose-soft); border-color: var(--rose); color: #7f1d1d; }
+
+    .choice-key {
+      display: inline-grid;
+      place-items: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      font-size: 0.82rem;
+      font-weight: 900;
+      color: #334155;
+      flex-shrink: 0;
+    }
+    .choice-btn.is-correct .choice-key { background: var(--emerald); border-color: var(--emerald); color: #fff; }
+    .choice-btn.is-wrong .choice-key { background: var(--rose); border-color: var(--rose); color: #fff; }
+
+    .hint-box {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--amber-soft);
+      border: 1px solid #fde68a;
+      color: #78350f;
+      font-size: 0.88rem;
+      font-weight: 700;
+      display: none;
+    }
+    .exp-box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--subtle);
+      border: 1.5px solid var(--border);
+      font-size: 0.9rem;
+      display: none;
+    }
+    .exp-box.correct { background: var(--emerald-soft); border-color: #6ee7b7; }
+    .exp-box.wrong { background: var(--rose-soft); border-color: #fca5a5; }
+    .exp-head { font-weight: 800; margin-bottom: 4px; }
+
+    /* 分数・累乗・ベクトルフォーマット */
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 3px;
+      font-size: 0.86em;
+      line-height: 1.05;
+    }
+    .frac-top { border-bottom: 1.5px solid currentColor; padding: 0 4px 2px; }
+    .frac-bot { padding: 2px 4px 0; }
+    .vec { display: inline-block; position: relative; padding-top: 0.2em; font-weight: 800; }
+    .vec::before { content: "→"; position: absolute; top: -0.42em; left: 50%; transform: translateX(-50%); font-size: 0.72em; }
+
+    .result-box {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 12px;
+      padding: 12px 0;
+    }
+    .result-box.show { display: flex; }
+    .result-score { font-size: 2rem; font-weight: 900; color: var(--primary); }
+
+    /* モーダル */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.58);
+      display: none;
+      place-items: center;
+      padding: 16px;
+      z-index: 40;
+    }
+    .modal-backdrop.show { display: grid; }
+    .modal-card {
+      background: #fff;
+      border-radius: var(--radius-lg);
+      max-width: 520px;
+      width: 100%;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; }
+    .modal-head h2 { margin: 0; font-size: 1.1rem; }
+    .field label { display: block; font-size: 0.8rem; font-weight: 800; margin-bottom: 4px; }
+    .field input, .field select {
+      width: 100%; padding: 8px 10px; border-radius: 8px;
+      border: 1.5px solid var(--border); font-family: inherit; font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <nav class="top-nav">
+      <div class="nav-group">
+        <a id="backToSubjectLink" href="../index.html" class="nav-pill">← 教科メニューへ戻る</a>
+        <a href="../index.html" class="nav-pill">🏠 トップポータルへ</a>
+      </div>
+      <div class="nav-group">
+        <a id="openBuiltinLink" href="../index.html" class="nav-pill">📘 元の単元ページを開く</a>
+        <button type="button" id="openSettingsBtn" class="nav-pill">⚙️ AI・保存問題設定</button>
+      </div>
+    </nav>
+
+    <header class="header-card">
+      <div class="header-top">
+        <div>
+          <span class="badge" id="subjectBadge">AI演習</span>
+          <h1 class="page-title" id="unitTitle">Gemini AI 出題＆保存問題演習</h1>
+          <p class="page-sub" id="levelSubtitle">設定を読み込んでいます…</p>
+        </div>
+        <span class="badge green" id="bankCountChip">AI保存問題：0問</span>
+      </div>
+
+      <div class="control-row">
+        <div class="btn-row">
+          <button type="button" id="btnGenNew" class="btn btn-primary">✨ Gemini AIで新しい問題を作成（＋自動保存）</button>
+          <button type="button" id="btnPlaySaved" class="btn btn-emerald">💾 保存済みAI問題で演習</button>
+        </div>
+        <div class="btn-row">
+          <button type="button" id="btnExportUnit" class="btn btn-outline">📥 JSON書出</button>
+          <button type="button" id="btnClearUnit" class="btn btn-danger">🗑️ この単元のAI保存を削除</button>
+        </div>
+      </div>
+
+      <div class="save-toast" id="saveToast"></div>
+    </header>
+
+    <main class="quiz-card">
+      <div class="status-box" id="loadingBox">
+        <div style="font-size:1.4rem; margin-bottom:8px;">🤖 Gemini AI が問題を作成しています…</div>
+        <div id="loadingSub" style="font-size:0.86rem; color:var(--muted);">作成した問題はブラウザに自動保存され、次回からオフラインでも演習できます。</div>
+      </div>
+
+      <div class="status-box" id="errorBox">
+        <div class="error-msg" id="errorMsg">エラーが発生しました。</div>
+        <div class="btn-row" style="justify-content:center;">
+          <button type="button" id="btnRetryApi" class="btn btn-primary">🔁 もう一度作成する</button>
+          <button type="button" id="btnOpenSettingsFromErr" class="btn btn-outline">⚙️ APIキーを設定する</button>
+          <button type="button" id="btnFallbackSaved" class="btn btn-emerald">💾 保存済みAI問題で遊ぶ</button>
+        </div>
+      </div>
+
+      <div id="quizBody" style="display:none;">
+        <div class="q-meta">
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <span class="badge" id="qSourceBadge">🤖 AI生成</span>
+            <span class="badge green" id="qTopicBadge">トピック</span>
+          </div>
+          <span id="qProgressText" style="font-size:0.84rem; font-weight:800; color:var(--muted);">1 / 10</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+
+        <p class="q-text" id="qText"></p>
+        <div class="choices-list" id="choicesList"></div>
+
+        <div class="btn-row" style="margin-top:14px;">
+          <button type="button" id="btnHint" class="btn btn-outline">💡 ヒント</button>
+          <button type="button" id="btnNext" class="btn btn-primary" style="display:none;">次の問題へ →</button>
+        </div>
+
+        <div class="hint-box" id="hintBox"></div>
+        <div class="exp-box" id="expBox">
+          <div class="exp-head" id="expHead"></div>
+          <div id="expText"></div>
+        </div>
+      </div>
+
+      <div class="result-box" id="resultBox">
+        <div class="result-score" id="resultScore">0 / 0</div>
+        <div id="resultMsg" style="font-weight:700; color:#334155;"></div>
+        <div class="btn-row" style="justify-content:center;">
+          <button type="button" id="btnRetrySet" class="btn btn-outline">🔁 このセットをもう一度</button>
+          <button type="button" id="btnRetryWrong" class="btn btn-outline" style="display:none;">📝 間違えた問題だけ復習</button>
+          <button type="button" id="btnGenMore" class="btn btn-primary">✨ 新しいAI問題をさらに追加作成</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- 設定モーダル -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>⚙️ Gemini AI・保存問題設定</h2>
+        <button type="button" id="closeModalBtn" class="btn btn-outline" style="padding:4px 10px;">×</button>
+      </div>
+      <div class="field">
+        <label for="modalApiKey">Gemini APIキー（全教科共通）</label>
+        <input type="password" id="modalApiKey" placeholder="AIza..." autocomplete="off" />
+      </div>
+      <div class="field">
+        <label for="modalModel">使用モデル</label>
+        <select id="modalModel">
+          <option value="gemini-2.5-flash">gemini-2.5-flash（標準・推奨）</option>
+          <option value="gemini-2.0-flash">gemini-2.0-flash（軽量・高速）</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="modalCount">1回の生成問題数</label>
+        <select id="modalCount">
+          <option value="5">5問</option>
+          <option value="10">10問（標準）</option>
+          <option value="15">15問</option>
+        </select>
+      </div>
+      <div class="btn-row">
+        <button type="button" id="btnSaveSettings" class="btn btn-primary">💾 設定を保存して閉じる</button>
+        <button type="button" id="btnDeleteKeyModal" class="btn btn-danger">🗑️ APIキーを削除</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./ai-catalog.js"></script>
+  <script src="./ai-bank.js"></script>
+  <script>
+    (() => {
+      const SUBJECT_PORTAL_PATHS = {
+        japanese: "../Japanese/index.html",
+        social: "../social/index.html",
+        math: "../math/index.html",
+        science: "../science/index.html",
+        english: "../English%20Edu/index.html"
+      };
+      const LETTERS = ["A", "B", "C", "D"];
+
+      const params = new URLSearchParams(window.location.search);
+      const subjectId = params.get("subject") || "math";
+      const catalog = (window.INABA_CATALOG && window.INABA_CATALOG[subjectId]) || window.INABA_CATALOG.math;
+      const unitId = params.get("unit") || catalog.units[0].id;
+      const unit = catalog.units.find(u => u.id === unitId) || catalog.units[0];
+      const levelVal = params.get("level") || (unit.levels && unit.levels[0].value) || "1";
+      const levelObj = (unit.levels || []).find(l => l.value === levelVal) || { value: levelVal, label: `Level ${levelVal}`, desc: "" };
+      let reqCount = Math.min(20, Math.max(3, parseInt(params.get("count"), 10) || 10));
+      const initialMode = params.get("mode") || "saved"; // ai | saved
+
+      const bank = window.INABA_AI_BANK;
+
+      const el = {
+        backToSubjectLink: document.getElementById("backToSubjectLink"),
+        openBuiltinLink: document.getElementById("openBuiltinLink"),
+        openSettingsBtn: document.getElementById("openSettingsBtn"),
+        subjectBadge: document.getElementById("subjectBadge"),
+        unitTitle: document.getElementById("unitTitle"),
+        levelSubtitle: document.getElementById("levelSubtitle"),
+        bankCountChip: document.getElementById("bankCountChip"),
+        btnGenNew: document.getElementById("btnGenNew"),
+        btnPlaySaved: document.getElementById("btnPlaySaved"),
+        btnExportUnit: document.getElementById("btnExportUnit"),
+        btnClearUnit: document.getElementById("btnClearUnit"),
+        saveToast: document.getElementById("saveToast"),
+        loadingBox: document.getElementById("loadingBox"),
+        errorBox: document.getElementById("errorBox"),
+        errorMsg: document.getElementById("errorMsg"),
+        btnRetryApi: document.getElementById("btnRetryApi"),
+        btnOpenSettingsFromErr: document.getElementById("btnOpenSettingsFromErr"),
+        btnFallbackSaved: document.getElementById("btnFallbackSaved"),
+        quizBody: document.getElementById("quizBody"),
+        qSourceBadge: document.getElementById("qSourceBadge"),
+        qTopicBadge: document.getElementById("qTopicBadge"),
+        qProgressText: document.getElementById("qProgressText"),
+        progressFill: document.getElementById("progressFill"),
+        qText: document.getElementById("qText"),
+        choicesList: document.getElementById("choicesList"),
+        btnHint: document.getElementById("btnHint"),
+        btnNext: document.getElementById("btnNext"),
+        hintBox: document.getElementById("hintBox"),
+        expBox: document.getElementById("expBox"),
+        expHead: document.getElementById("expHead"),
+        expText: document.getElementById("expText"),
+        resultBox: document.getElementById("resultBox"),
+        resultScore: document.getElementById("resultScore"),
+        resultMsg: document.getElementById("resultMsg"),
+        btnRetrySet: document.getElementById("btnRetrySet"),
+        btnRetryWrong: document.getElementById("btnRetryWrong"),
+        btnGenMore: document.getElementById("btnGenMore"),
+        settingsModal: document.getElementById("settingsModal"),
+        closeModalBtn: document.getElementById("closeModalBtn"),
+        modalApiKey: document.getElementById("modalApiKey"),
+        modalModel: document.getElementById("modalModel"),
+        modalCount: document.getElementById("modalCount"),
+        btnSaveSettings: document.getElementById("btnSaveSettings"),
+        btnDeleteKeyModal: document.getElementById("btnDeleteKeyModal")
+      };
+
+      let queue = [];
+      let idx = 0;
+      let correctCount = 0;
+      let wrongItems = [];
+      let answered = false;
+
+      function esc(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function fmtText(raw) {
+        let s = esc(raw);
+        s = s.replace(/\\vec\{([^}]+)\}/g, '<span class="vec">$1</span>');
+        s = s.replace(/_{([^}]+)}/g, "<sub>$1</sub>");
+        s = s.replace(/\^\{([^}]+)\}/g, "<sup>$1</sup>");
+        s = s.replace(/\[\[([^|\]]+)\|([^\]]+)\]\]/g, '<span class="frac"><span class="frac-top">$1</span><span class="frac-bot">$2</span></span>');
+        return s;
+      }
+
+      function shuffle(arr) {
+        const c = arr.slice();
+        for (let i = c.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [c[i], c[j]] = [c[j], c[i]];
+        }
+        return c;
+      }
+
+      function resolveHrefFromShared(portalDirHref, unitHref) {
+        if (!unitHref) return SUBJECT_PORTAL_PATHS[subjectId] || "../index.html";
+        if (unitHref.startsWith("../")) {
+          return unitHref;
+        }
+        const folderMap = {
+          japanese: "../Japanese/",
+          social: "../social/",
+          math: "../math/",
+          science: "../science/",
+          english: "../English%20Edu/"
+        };
+        const base = folderMap[subjectId] || "../";
+        return `${base}${unitHref.replace(/^\.\//, "")}`;
+      }
+
+      function updateBankUi() {
+        const list = bank.getUnitBank(subjectId, unit.id);
+        el.bankCountChip.textContent = `AI保存問題：${list.length}問`;
+        el.btnPlaySaved.disabled = list.length === 0;
+        el.btnExportUnit.disabled = list.length === 0;
+        el.btnClearUnit.disabled = list.length === 0;
+        el.btnFallbackSaved.disabled = list.length === 0;
+      }
+
+      function setView(viewName) {
+        el.loadingBox.classList.toggle("show", viewName === "loading");
+        el.errorBox.classList.toggle("show", viewName === "error");
+        el.quizBody.style.display = viewName === "quiz" ? "block" : "none";
+        el.resultBox.classList.toggle("show", viewName === "result");
+      }
+
+      function startSession(items, sourceLabel) {
+        queue = items.slice();
+        idx = 0;
+        correctCount = 0;
+        wrongItems = [];
+        el.qSourceBadge.textContent = sourceLabel;
+        setView("quiz");
+        renderQuestion();
+      }
+
+      function renderQuestion() {
+        const q = queue[idx];
+        if (!q) return;
+        answered = false;
+        el.qTopicBadge.textContent = q.topic || unit.name;
+        el.qProgressText.textContent = `${idx + 1} / ${queue.length}`;
+        el.progressFill.style.width = `${(idx / queue.length) * 100}%`;
+        el.qText.innerHTML = fmtText(q.question);
+
+        const choices = shuffle(q.choices);
+        el.choicesList.innerHTML = choices.map((c, ci) => `
+          <button type="button" class="choice-btn" data-val="${esc(c)}">
+            <span class="choice-key">${LETTERS[ci] || ci + 1}</span>
+            <span>${fmtText(c)}</span>
+          </button>
+        `).join("");
+
+        el.choicesList.querySelectorAll(".choice-btn").forEach(btn => {
+          btn.addEventListener("click", () => handleAnswer(btn.dataset.val));
+        });
+
+        el.hintBox.style.display = "none";
+        el.hintBox.innerHTML = `💡 ${fmtText(q.hint)}`;
+        el.expBox.style.display = "none";
+        el.expBox.className = "exp-box";
+        el.btnNext.style.display = "none";
+      }
+
+      function handleAnswer(chosen) {
+        if (answered) return;
+        answered = true;
+        const q = queue[idx];
+        const isCorrect = chosen === q.answer;
+        if (isCorrect) correctCount++;
+        else wrongItems.push(q);
+
+        el.choicesList.querySelectorAll(".choice-btn").forEach(btn => {
+          btn.disabled = true;
+          if (btn.dataset.val === q.answer) btn.classList.add("is-correct");
+          else if (btn.dataset.val === chosen && !isCorrect) btn.classList.add("is-wrong");
+        });
+
+        el.expBox.style.display = "block";
+        el.expBox.classList.add(isCorrect ? "correct" : "wrong");
+        el.expHead.textContent = isCorrect ? "⭕ 正解！" : `❌ 不正解（正解：${q.answer}）`;
+        el.expText.innerHTML = fmtText(q.exp);
+        el.btnNext.style.display = "inline-flex";
+      }
+
+      function showResult() {
+        setView("result");
+        const pct = queue.length > 0 ? Math.round((correctCount / queue.length) * 100) : 0;
+        el.resultScore.textContent = `${correctCount} / ${queue.length} 問正解（${pct}%）`;
+        el.resultMsg.textContent = pct === 100
+          ? "全問正解！お見事です！"
+          : (pct >= 70 ? "よくできました！間違えた問題を確認してさらに定着させましょう。" : "解説を見直してもう一度チャレンジしてみましょう！");
+        el.btnRetryWrong.style.display = wrongItems.length > 0 ? "inline-flex" : "none";
+      }
+
+      async function generateWithGemini() {
+        const apiKey = bank.getSharedApiKey();
+        if (!apiKey) {
+          el.errorMsg.textContent = "Gemini APIキーが未設定です。「⚙️ APIキーを設定する」から入力してください。";
+          setView("error");
+          return;
+        }
+        const model = bank.getPreferredModel();
+        setView("loading");
+        el.saveToast.classList.remove("show");
+
+        const prompt = [
+          `あなたは日本の私立高校（基礎〜標準レベル、中学の復習〜高校基礎を含む）のベテラン教科担当教員です。`,
+          `以下の単元・レベルにぴったり合う高品質な4択演習問題を【${reqCount}問】作成してください。`,
+          ``,
+          `【教科】${catalog.subjectName}`,
+          `【単元】${unit.name}（${unit.desc || ""}）`,
+          `【対象レベル】${levelObj.label}（${levelObj.desc || ""}）`,
+          ``,
+          `【厳守ルール】`,
+          `1. 必ず4つの異なる選択肢（choices配列）を作り、その中のちょうど1つと完全に一致する文字列を answer に入れてください。`,
+          `2. 選択肢の先頭に「1.」「A.」などの番号や記号を付けないでください。`,
+          `3. 問題文(question)、ヒント(hint)、詳しい解説(exp)、分野名(topic)を日本語でわかりやすく書いてください。`,
+          `4. 計算問題や化学式などは誤りのない正確な答えだけを出題してください。`
+        ].join("\n");
+
+        const schema = {
+          type: "ARRAY",
+          items: {
+            type: "OBJECT",
+            properties: {
+              topic: { type: "STRING" },
+              question: { type: "STRING" },
+              choices: { type: "ARRAY", items: { type: "STRING" } },
+              answer: { type: "STRING" },
+              hint: { type: "STRING" },
+              exp: { type: "STRING" }
+            },
+            required: ["topic", "question", "choices", "answer", "hint", "exp"]
+          }
+        };
+
+        try {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }],
+              generationConfig: {
+                temperature: 0.85,
+                responseMimeType: "application/json",
+                responseSchema: schema
+              }
+            })
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error((data.error && data.error.message) || `HTTP ${res.status}`);
+          const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!rawText) throw new Error("AIから問題テキストが返却されませんでした。");
+
+          const parsed = JSON.parse(rawText);
+          if (!Array.isArray(parsed)) throw new Error("AI応答の形式が不正です。");
+
+          const cleaned = parsed
+            .map(item => ({ ...item, level: levelVal }))
+            .filter(item => bank.isValidQuestion(item));
+
+          if (cleaned.length === 0) throw new Error("条件を満たす有効な問題が生成されませんでした。");
+
+          const savedInfo = bank.appendUnitBank(subjectId, unit.id, cleaned);
+          updateBankUi();
+
+          el.saveToast.textContent = `✅ Gemini AIが ${cleaned.length}問 を出題し、新規 ${savedInfo.added}問 を保存しました（この単元の保存合計：${savedInfo.total}問）。`;
+          el.saveToast.classList.add("show");
+          startSession(cleaned, "🤖 Gemini AI 新規作成");
+        } catch (err) {
+          el.errorMsg.textContent = `Gemini AI出題エラー：${err.message}`;
+          setView("error");
+        }
+      }
+
+      function playSavedQuestions() {
+        const allSaved = bank.getUnitBank(subjectId, unit.id);
+        if (allSaved.length === 0) {
+          el.errorMsg.textContent = "まだ保存済みのAI問題がありません。「✨ Gemini AIで新しい問題を作成」を押してください。";
+          setView("error");
+          return;
+        }
+        const matchingLevel = allSaved.filter(q => String(q.level) === String(levelVal));
+        const pool = matchingLevel.length > 0 ? matchingLevel : allSaved;
+        const picked = shuffle(pool).slice(0, Math.min(reqCount, pool.length));
+        startSession(picked, `💾 AI保存問題（${pool.length}問中）`);
+      }
+
+      // 初期化
+      el.backToSubjectLink.href = SUBJECT_PORTAL_PATHS[subjectId] || "../index.html";
+      el.backToSubjectLink.textContent = `← ${catalog.subjectName}メニューへ戻る`;
+      el.openBuiltinLink.href = resolveHrefFromShared(SUBJECT_PORTAL_PATHS[subjectId], unit.href);
+      el.subjectBadge.textContent = `${catalog.badge} ／ AI出題・保存モード`;
+      el.unitTitle.textContent = unit.name;
+      el.levelSubtitle.textContent = `対象：${levelObj.label}（${reqCount}問目安）`;
+      updateBankUi();
+
+      el.btnGenNew.addEventListener("click", generateWithGemini);
+      el.btnRetryApi.addEventListener("click", generateWithGemini);
+      el.btnGenMore.addEventListener("click", generateWithGemini);
+      el.btnPlaySaved.addEventListener("click", playSavedQuestions);
+      el.btnFallbackSaved.addEventListener("click", playSavedQuestions);
+
+      el.btnHint.addEventListener("click", () => { el.hintBox.style.display = "block"; });
+      el.btnNext.addEventListener("click", () => {
+        if (idx + 1 < queue.length) {
+          idx++;
+          renderQuestion();
+        } else {
+          showResult();
+        }
+      });
+      el.btnRetrySet.addEventListener("click", () => startSession(shuffle(queue), el.qSourceBadge.textContent));
+      el.btnRetryWrong.addEventListener("click", () => startSession(shuffle(wrongItems), "📝 間違い復習（AI問題）"));
+
+      el.btnExportUnit.addEventListener("click", () => {
+        const bundle = { version: 1, subject: subjectId, exportedAt: new Date().toISOString(), units: { [unit.id]: bank.getUnitBank(subjectId, unit.id) } };
+        const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `ai-questions-${subjectId}-${unit.id}.json`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+      });
+
+      el.btnClearUnit.addEventListener("click", () => {
+        if (confirm(`「${unit.name}」のAI保存問題をすべて削除しますか？`)) {
+          bank.clearUnitBank(subjectId, unit.id);
+          updateBankUi();
+          el.saveToast.classList.remove("show");
+        }
+      });
+
+      function openModal() {
+        el.modalApiKey.value = bank.getSharedApiKey();
+        el.modalModel.value = bank.getPreferredModel();
+        el.modalCount.value = String([5, 10, 15].includes(reqCount) ? reqCount : 10);
+        el.settingsModal.classList.add("show");
+      }
+      el.openSettingsBtn.addEventListener("click", openModal);
+      el.btnOpenSettingsFromErr.addEventListener("click", openModal);
+      el.closeModalBtn.addEventListener("click", () => el.settingsModal.classList.remove("show"));
+      el.btnSaveSettings.addEventListener("click", () => {
+        bank.setSharedApiKey(el.modalApiKey.value);
+        bank.setPreferredModel(el.modalModel.value);
+        reqCount = parseInt(el.modalCount.value, 10) || 10;
+        el.levelSubtitle.textContent = `対象：${levelObj.label}（${reqCount}問目安）`;
+        el.settingsModal.classList.remove("show");
+      });
+      el.btnDeleteKeyModal.addEventListener("click", () => {
+        bank.clearSharedApiKey();
+        el.modalApiKey.value = "";
+        alert("このデバイスからAPIキーを削除しました。");
+      });
+
+      if (initialMode === "ai") {
+        generateWithGemini();
+      } else {
+        playSavedQuestions();
+      }
+    })();
+  </script>
+</body>
+</html>

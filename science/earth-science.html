@@ -1467,6 +1467,24 @@
       });
 
       loadSavedState();
+      const urlParams = new URLSearchParams(window.location.search);
+      const pLevel = urlParams.get("level");
+      if (pLevel && ["1", "2", "3", "4", "5", "6"].includes(pLevel)) {
+        state.level = Number(pLevel);
+      }
+      const pCount = urlParams.get("count");
+      if (pCount && el.limitSelect) {
+        const hasOpt = Array.from(el.limitSelect.options).some((o) => o.value === pCount);
+        if (hasOpt) {
+          state.limitMode = pCount;
+        } else {
+          const n = parseInt(pCount, 10);
+          if (n > 0) {
+            state.limitMode = "custom";
+            state.customLimit = Math.min(180, n);
+          }
+        }
+      }
       buildDeck();
       renderQuestion();
     })();

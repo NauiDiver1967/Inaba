@@ -1655,5 +1655,10 @@
   // 初期化
   resizeCanvas();
   syncUI();
+  const urlParams = new URLSearchParams(window.location.search);
+  const pLevel = urlParams.get("level");
+  if (pLevel && ["inscribed", "cyclic", "tangent", "mixed", "unified"].includes(pLevel)) {
+    switchToQuiz(pLevel);
+  }
   requestAnimationFrame(tick);
 })();

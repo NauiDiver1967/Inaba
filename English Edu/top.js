@@ -8,6 +8,7 @@
   const PP_SETTINGS_KEY = "english_edu_pp_top_settings_v1";
   const PG_SETTINGS_KEY = "english_edu_pg_top_settings_v1";
   const PV_SETTINGS_KEY = "english_edu_pv_top_settings_v1";
+  const EXTRA_SOURCE_KEY = "english_edu_extra_source_v1";
   const SHARED_KEY_STORAGE = "english_edu_shared_api_key_v1";
   const TOP_UNIT_KEY = "english_edu_last_unit_v1";
 
@@ -42,6 +43,19 @@
     gvReorderLevelGroup: document.getElementById("gvReorderLevelGroup"),
     gvThirdLevelGroup: document.getElementById("gvThirdLevelGroup"),
     gvTenseLevelGroup: document.getElementById("gvTenseLevelGroup"),
+    englishExtraAiPanel: document.getElementById("englishExtraAiPanel"),
+    extraSourceLocalDesc: document.getElementById("extraSourceLocalDesc"),
+    extraSourceSavedDesc: document.getElementById("extraSourceSavedDesc"),
+    extraSourceSavedRadio: document.getElementById("extraSourceSavedRadio"),
+    extraGeminiBox: document.getElementById("extraGeminiBox"),
+    extraApiKeyInput: document.getElementById("extraApiKeyInput"),
+    deleteExtraApiKeyBtn: document.getElementById("deleteExtraApiKeyBtn"),
+    extraApiKeyStatus: document.getElementById("extraApiKeyStatus"),
+    extraBankSummary: document.getElementById("extraBankSummary"),
+    extraExportBankBtn: document.getElementById("extraExportBankBtn"),
+    extraImportBankBtn: document.getElementById("extraImportBankBtn"),
+    extraImportBankInput: document.getElementById("extraImportBankInput"),
+    extraClearBankBtn: document.getElementById("extraClearBankBtn"),
     deviceKeyBanner: document.getElementById("deviceKeyBanner"),
     deviceKeyBannerText: document.getElementById("deviceKeyBannerText"),
     deleteDeviceApiKeyBtn: document.getElementById("deleteDeviceApiKeyBtn"),
@@ -130,16 +144,22 @@
 
     el.topApiKeyInput.value = "";
     el.topBeApiKeyInput.value = "";
+    if (el.extraApiKeyInput) el.extraApiKeyInput.value = "";
     syncApiKeyStatus("cleared");
   }
 
   function syncApiKeyStatus(mode = "normal") {
     const hasSaved = hasStoredApiKey();
-    const hasInput = Boolean(el.topApiKeyInput.value.trim() || el.topBeApiKeyInput.value.trim());
+    const hasInput = Boolean(
+      el.topApiKeyInput.value.trim() ||
+      el.topBeApiKeyInput.value.trim() ||
+      (el.extraApiKeyInput && el.extraApiKeyInput.value.trim())
+    );
     const canDelete = hasSaved || hasInput;
 
     el.deletePronounApiKeyBtn.disabled = !canDelete;
     el.deleteBeApiKeyBtn.disabled = !canDelete;
+    if (el.deleteExtraApiKeyBtn) el.deleteExtraApiKeyBtn.disabled = !canDelete;
 
     let statusText = "未設定（APIキーはこのデバイスに保存されていません）";
     if (mode === "cleared") {
@@ -150,7 +170,7 @@
       statusText = "📝 未保存のAPIキーが入力されています（スタート時に保存されます）。";
     }
 
-    [el.pronounApiKeyStatus, el.beApiKeyStatus].forEach((statusEl) => {
+    [el.pronounApiKeyStatus, el.beApiKeyStatus, el.extraApiKeyStatus].filter(Boolean).forEach((statusEl) => {
       statusEl.textContent = statusText;
       statusEl.classList.toggle("is-cleared", mode === "cleared");
     });
@@ -319,6 +339,15 @@
     const pvCountRadio = document.querySelector(`input[name="pvCount"][value="${pvCnt}"]`);
     if (pvCountRadio) pvCountRadio.checked = true;
 
+    if (el.extraApiKeyInput) el.extraApiKeyInput.value = sharedKey;
+    let savedExtraSrc = "local";
+    try {
+      const s = localStorage.getItem(EXTRA_SOURCE_KEY);
+      if (["local", "saved", "gemini"].includes(s)) savedExtraSrc = s;
+    } catch (_) { /* ignore */ }
+    const extraSrcRadio = document.querySelector(`input[name="extraSource"][value="${savedExtraSrc}"]`);
+    if (extraSrcRadio) extraSrcRadio.checked = true;
+
     syncPanels();
     syncApiKeyStatus("normal");
   }
@@ -362,21 +391,45 @@
     const pgLv = document.querySelector('input[name="pgLevel"]:checked')?.value || "1";
     const pvLv = document.querySelector('input[name="pvLevel"]:checked')?.value || "1";
 
+    const isExtraAiUnit = ["generalVerb", "presentPerfect", "progressive", "passive"].includes(unit);
+    if (el.englishExtraAiPanel) {
+      el.englishExtraAiPanel.classList.toggle("hidden", !isExtraAiUnit);
+    }
+    let extraSource = document.querySelector('input[name="extraSource"]:checked')?.value || "local";
+    if (isExtraAiUnit && window.INABA_AI_BANK) {
+      const savedCnt = window.INABA_AI_BANK.getUnitBank("english", unit).length;
+      const summary = window.INABA_AI_BANK.getSubjectSummary("english");
+      el.extraSourceSavedDesc.textContent = savedCnt > 0
+        ? `この単元に保存されたAI問題 ${savedCnt}問 から出題`
+        : "まだAI問題が保存されていません（Gemini AIで出題すると自動保存されます）";
+      if (extraSource === "saved" && savedCnt === 0) {
+        extraSource = "local";
+        const locR = document.querySelector('input[name="extraSource"][value="local"]');
+        if (locR) locR.checked = true;
+      }
+      el.extraSourceSavedRadio.disabled = savedCnt === 0;
+      el.extraGeminiBox.classList.toggle("hidden", extraSource !== "gemini");
+      el.extraBankSummary.innerHTML = `💾 <strong>英語AI保存問題（4単元計）：${summary.total}問</strong>（この単元：${savedCnt}問）`;
+      el.extraClearBankBtn.disabled = savedCnt === 0;
+    }
+
+    const aiSuffix = extraSource === "gemini" ? "（AI新規生成）" : extraSource === "saved" ? "（保存AI問題）" : "";
+
     if (unit === "pronoun") {
       el.launchBtn.textContent = "▶ 代名詞トレーニングをスタート";
     } else if (unit === "generalVerb") {
       el.launchBtn.textContent =
         gvStep === "thirdPerson"
-          ? `▶ 一般動詞（3単現 Level ${gvThirdLv}）をスタート`
+          ? `▶ 一般動詞（3単現 Level ${gvThirdLv}）をスタート${aiSuffix}`
           : gvStep === "tense"
-          ? `▶ 一般動詞（時制 Level ${gvTenseLv}）をスタート`
-          : `▶ 一般動詞（並べ替え Level ${gvReorderLv}）をスタート`;
+          ? `▶ 一般動詞（時制 Level ${gvTenseLv}）をスタート${aiSuffix}`
+          : `▶ 一般動詞（並べ替え Level ${gvReorderLv}）をスタート${aiSuffix}`;
     } else if (unit === "presentPerfect") {
-      el.launchBtn.textContent = `▶ 現在完了形 Level ${ppLv} をスタート`;
+      el.launchBtn.textContent = `▶ 現在完了形 Level ${ppLv} をスタート${aiSuffix}`;
     } else if (unit === "progressive") {
-      el.launchBtn.textContent = `▶ 進行形 Level ${pgLv} をスタート`;
+      el.launchBtn.textContent = `▶ 進行形 Level ${pgLv} をスタート${aiSuffix}`;
     } else if (unit === "passive") {
-      el.launchBtn.textContent = `▶ 受動態 Level ${pvLv} をスタート`;
+      el.launchBtn.textContent = `▶ 受動態 Level ${pvLv} をスタート${aiSuffix}`;
     } else {
       el.launchBtn.textContent = `▶ Be動詞 Level ${bLevel} をスタート`;
     }
@@ -423,6 +476,48 @@
       });
       window.location.href = `./代名詞/index.html?${params.toString()}`;
       return;
+    }
+
+    if (unit === "generalVerb" || unit === "presentPerfect" || unit === "progressive" || unit === "passive") {
+      const extraSource = document.querySelector('input[name="extraSource"]:checked')?.value || "local";
+      const extraKey = el.extraApiKeyInput ? el.extraApiKeyInput.value.trim() : "";
+      if (extraKey) persistSharedApiKey(extraKey, "__sharedApiKey");
+      try { localStorage.setItem(EXTRA_SOURCE_KEY, extraSource); } catch (_) { /* ignore */ }
+
+      if (extraSource === "gemini" || extraSource === "saved") {
+        const activeKey = extraKey || getSharedApiKey(readJson(PRONOUN_SETTINGS_KEY, {}), readJson(BE_SETTINGS_KEY, {}));
+        if (extraSource === "gemini" && !activeKey) {
+          alert("Gemini AI で問題を作成するには API キーを入力してください（保存済み問題や内蔵問題はキー不要です）。");
+          el.extraGeminiBox.classList.remove("hidden");
+          el.extraApiKeyInput.focus();
+          return;
+        }
+        let lv = "1";
+        let cnt = "10";
+        if (unit === "generalVerb") {
+          const gvStep = document.querySelector('input[name="gvStep"]:checked')?.value || "reorder";
+          lv = gvStep;
+          cnt = document.querySelector('input[name="gvCount"]:checked')?.value || "10";
+        } else if (unit === "presentPerfect") {
+          lv = document.querySelector('input[name="ppLevel"]:checked')?.value || "1";
+          cnt = document.querySelector('input[name="ppCount"]:checked')?.value || "10";
+        } else if (unit === "progressive") {
+          lv = document.querySelector('input[name="pgLevel"]:checked')?.value || "1";
+          cnt = document.querySelector('input[name="pgCount"]:checked')?.value || "10";
+        } else if (unit === "passive") {
+          lv = document.querySelector('input[name="pvLevel"]:checked')?.value || "1";
+          cnt = document.querySelector('input[name="pvCount"]:checked')?.value || "10";
+        }
+        const aiParams = new URLSearchParams({
+          subject: "english",
+          unit,
+          level: lv,
+          count: cnt === "all" ? "10" : cnt,
+          mode: extraSource === "gemini" ? "ai" : "saved"
+        });
+        window.location.href = `../shared/ai-quiz.html?${aiParams.toString()}`;
+        return;
+      }
     }
 
     if (unit === "generalVerb") {
@@ -553,18 +648,71 @@
     document.querySelectorAll('input[name="ppLevel"], input[name="pgLevel"], input[name="pvLevel"]').forEach((r) => {
       r.addEventListener("change", syncPanels);
     });
+    document.querySelectorAll('input[name="extraSource"]').forEach((r) => {
+      r.addEventListener("change", () => {
+        try { localStorage.setItem(EXTRA_SOURCE_KEY, r.value); } catch (_) { /* ignore */ }
+        syncPanels();
+      });
+    });
 
-    // 代名詞とBe動詞のAPIキー入力欄をリアルタイム同期し、状態表示を更新
+    // 代名詞とBe動詞と追加単元のAPIキー入力欄をリアルタイム同期し、状態表示を更新
     el.topApiKeyInput.addEventListener("input", () => {
       el.topBeApiKeyInput.value = el.topApiKeyInput.value;
+      if (el.extraApiKeyInput) el.extraApiKeyInput.value = el.topApiKeyInput.value;
       syncApiKeyStatus("normal");
     });
     el.topBeApiKeyInput.addEventListener("input", () => {
       el.topApiKeyInput.value = el.topBeApiKeyInput.value;
+      if (el.extraApiKeyInput) el.extraApiKeyInput.value = el.topBeApiKeyInput.value;
       syncApiKeyStatus("normal");
     });
+    if (el.extraApiKeyInput) {
+      el.extraApiKeyInput.addEventListener("input", () => {
+        el.topApiKeyInput.value = el.extraApiKeyInput.value;
+        el.topBeApiKeyInput.value = el.extraApiKeyInput.value;
+        syncApiKeyStatus("normal");
+      });
+    }
 
-    [el.deletePronounApiKeyBtn, el.deleteBeApiKeyBtn, el.deleteDeviceApiKeyBtn].forEach((btn) => {
+    if (el.extraExportBankBtn && window.INABA_AI_BANK) {
+      el.extraExportBankBtn.addEventListener("click", () => {
+        const bundle = window.INABA_AI_BANK.exportSubjectBundle("english");
+        const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "ai-questions-english.json";
+        a.click();
+        URL.revokeObjectURL(a.href);
+      });
+      el.extraImportBankBtn.addEventListener("click", () => {
+        el.extraImportBankInput.value = "";
+        el.extraImportBankInput.click();
+      });
+      el.extraImportBankInput.addEventListener("change", async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        try {
+          const text = await file.text();
+          const added = window.INABA_AI_BANK.importSubjectBundle("english", JSON.parse(text));
+          alert(`✅ ${added}問の英語AI問題を読み込み・保存しました！`);
+          syncPanels();
+        } catch (err) {
+          alert(`読み込みに失敗しました：${err.message}`);
+        }
+      });
+      el.extraClearBankBtn.addEventListener("click", () => {
+        const unit = document.querySelector('input[name="studyUnit"]:checked')?.value || "";
+        if (!unit) return;
+        if (confirm("この単元に保存されているAI問題をすべて削除しますか？")) {
+          window.INABA_AI_BANK.clearUnitBank("english", unit);
+          const locR = document.querySelector('input[name="extraSource"][value="local"]');
+          if (locR) locR.checked = true;
+          syncPanels();
+        }
+      });
+    }
+
+    [el.deletePronounApiKeyBtn, el.deleteBeApiKeyBtn, el.deleteExtraApiKeyBtn, el.deleteDeviceApiKeyBtn].filter(Boolean).forEach((btn) => {
       btn.addEventListener("click", clearStoredApiKey);
     });
 
