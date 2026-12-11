@@ -11,6 +11,7 @@
     <header class="top-header">
       <div class="top-nav-row">
         <a href="../index.html" class="portal-back-link">← トップポータルに戻る</a>
+        <button type="button" id="audioToggleBtn" class="audio-toggle-pill" aria-pressed="true">🔊 解答後の自動音声：ON</button>
       </div>
       <div class="top-brand">
         <span class="brand-badge">English Grammar</span>
@@ -104,6 +105,20 @@
               </div>
               <p class="unit-desc">
                 するvsされるの視点変換、時制・助動詞、by以外の前置詞（interested in等）、第4文型、進行受動・完了受動まで完全網羅。
+              </p>
+            </div>
+          </label>
+
+          <label class="unit-card">
+            <input type="radio" name="studyUnit" value="postModifier" />
+            <div class="unit-card-body">
+              <div class="unit-card-head">
+                <span class="unit-icon">🏷️</span>
+                <strong>後置修飾</strong>
+                <span class="unit-tag">分詞・関係代名詞・関係副詞（全150問）</span>
+              </div>
+              <p class="unit-desc">
+                「後ろから名詞を飾る」語順ルールから、現在・過去分詞(-ing/p.p.)、関係代名詞(who/which/that/省略/whose/what)、関係副詞入門まで5段階で習得。
               </p>
             </div>
           </label>
@@ -746,7 +761,87 @@
         </div>
       </section>
 
-      <!-- 2G. 一般動詞・現在完了形・進行形・受動態 共通 AI出題・保存設定 -->
+      <!-- 2G. 後置修飾の設定パネル -->
+      <section id="postModifierOptionsPanel" class="panel hidden" aria-label="後置修飾の設定">
+        <h2 class="panel-title">2. 後置修飾のレベル・出題数を選ぶ</h2>
+
+        <div class="sub-group">
+          <span class="sub-label">学習レベル（5段階ステップアップ）</span>
+          <div class="choice-row choice-row-3">
+            <label class="option-card">
+              <input type="radio" name="pmLevel" value="1" checked />
+              <div>
+                <strong>Level 1：現在分詞(-ing)</strong>
+                <small>〜している（後ろ修飾の語順）（30問）</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="pmLevel" value="2" />
+              <div>
+                <strong>Level 2：過去分詞(p.p.)</strong>
+                <small>〜された・ingとの見分け（30問）</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="pmLevel" value="3" />
+              <div>
+                <strong>Level 3：関係代名詞（主格）</strong>
+                <small>who/which/that・不定詞整理（30問）</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="pmLevel" value="4" />
+              <div>
+                <strong>Level 4：目的格省略・what</strong>
+                <small>名詞＋S＋V・whose・what（30問）</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="pmLevel" value="5" />
+              <div>
+                <strong>Level 5：関係副詞入門＆総合</strong>
+                <small>where/when/why(控えめ)・総合（30問）</small>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="sub-group">
+          <span class="sub-label">1回の出題数</span>
+          <div class="choice-row choice-row-4">
+            <label class="option-card">
+              <input type="radio" name="pmCount" value="10" checked />
+              <div>
+                <strong>10問（標準）</strong>
+                <small>バランスよく演習</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="pmCount" value="5" />
+              <div>
+                <strong>5問</strong>
+                <small>サクッと短時間練習</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="pmCount" value="15" />
+              <div>
+                <strong>15問</strong>
+                <small>しっかり集中演習</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="pmCount" value="all" />
+              <div>
+                <strong>全問（30問）</strong>
+                <small>収録問題をすべて練習</small>
+              </div>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2H. 一般動詞・現在完了形・進行形・受動態・後置修飾 共通 AI出題・保存設定 -->
       <section id="englishExtraAiPanel" class="panel hidden" aria-label="AI出題と保存設定">
         <h2 class="panel-title">3. 出題元・AI出題と保存管理（共通）</h2>
 
@@ -825,6 +920,8 @@
           <a href="./進行形/index.html">進行形フォルダ</a>
           <span>／</span>
           <a href="./受動態/index.html">受動態フォルダ</a>
+          <span>／</span>
+          <a href="./後置修飾/index.html">後置修飾フォルダ</a>
         </div>
       </div>
     </main>
@@ -832,6 +929,7 @@
 
   <script defer src="../shared/ai-catalog.js?v=20261211"></script>
   <script defer src="../shared/ai-bank.js?v=20261211"></script>
-  <script defer src="top.js?v=20261211"></script>
+  <script defer src="audio-pref.js?v=20261212"></script>
+  <script defer src="top.js?v=20261212"></script>
 </body>
 </html>

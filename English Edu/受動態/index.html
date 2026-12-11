@@ -407,6 +407,19 @@
       cursor: not-allowed;
     }
 
+    .speak-controls {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .speak-btn.is-muted {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+      color: #475569;
+    }
+
     .q-prompt {
       font-size: 1.24rem;
       font-weight: 800;
@@ -812,7 +825,10 @@
             <span class="topic-badge" id="topicBadge">視点判定</span>
             <span class="rule-badge" id="ruleBadge">する側 vs される側</span>
           </div>
-          <button type="button" class="speak-btn" id="speakBtn">🔊 英文を聞く</button>
+          <div class="speak-controls">
+            <button type="button" class="speak-btn" id="autoSpeakBtn" aria-pressed="true">🔊 自動音声：ON</button>
+            <button type="button" class="speak-btn" id="speakBtn">🔊 英文を聞く</button>
+          </div>
         </div>
 
         <div class="q-prompt" id="qPrompt" style="margin-top: 10px;"></div>
@@ -861,6 +877,7 @@
     </main>
   </div>
 
+  <script src="../audio-pref.js?v=20261212"></script>
   <script src="./questions.js?v=20261210c"></script>
   <script>
     (() => {
@@ -898,6 +915,7 @@
         progressLabel: document.getElementById("progressLabel"),
         topicBadge: document.getElementById("topicBadge"),
         ruleBadge: document.getElementById("ruleBadge"),
+        autoSpeakBtn: document.getElementById("autoSpeakBtn"),
         speakBtn: document.getElementById("speakBtn"),
         qPrompt: document.getElementById("qPrompt"),
         jpBox: document.getElementById("jpBox"),
@@ -1164,7 +1182,7 @@
         el.nextBtn.textContent = state.index + 1 >= state.deck.length ? "結果を見る →" : "次の問題へ →";
         el.nextBtn.classList.remove("hidden");
 
-        if (q.speak) {
+        if (q.speak && (!window.INABA_ENGLISH_AUDIO || window.INABA_ENGLISH_AUDIO.isAutoSpeakEnabled())) {
           speakText(q.speak);
         }
       }
@@ -1288,6 +1306,9 @@
         }
       });
 
+      if (window.INABA_ENGLISH_AUDIO) {
+        window.INABA_ENGLISH_AUDIO.bindToggleButton(el.autoSpeakBtn);
+      }
       loadSavedState();
       applyQueryParams();
       buildDeck();

@@ -48,8 +48,37 @@ body {
 
 .top-nav-row {
   display: flex;
-  justify-content: flex-start;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
   margin-bottom: 6px;
+}
+
+.audio-toggle-pill {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #1e40af;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  border: 1.5px solid #bfdbfe;
+  cursor: pointer;
+}
+
+.audio-toggle-pill:hover {
+  border-color: var(--primary);
+}
+
+.audio-toggle-pill.is-muted {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+  color: #475569;
 }
 
 .portal-back-link {

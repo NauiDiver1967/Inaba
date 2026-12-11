@@ -8,6 +8,7 @@
   const PP_SETTINGS_KEY = "english_edu_pp_top_settings_v1";
   const PG_SETTINGS_KEY = "english_edu_pg_top_settings_v1";
   const PV_SETTINGS_KEY = "english_edu_pv_top_settings_v1";
+  const PM_SETTINGS_KEY = "english_edu_pm_top_settings_v1";
   const EXTRA_SOURCE_KEY = "english_edu_extra_source_v1";
   const SHARED_KEY_STORAGE = "english_edu_shared_api_key_v1";
   const TOP_UNIT_KEY = "english_edu_last_unit_v1";
@@ -25,6 +26,7 @@
     presentPerfectOptionsPanel: document.getElementById("presentPerfectOptionsPanel"),
     progressiveOptionsPanel: document.getElementById("progressiveOptionsPanel"),
     passiveOptionsPanel: document.getElementById("passiveOptionsPanel"),
+    postModifierOptionsPanel: document.getElementById("postModifierOptionsPanel"),
     pronounLocalSummary: document.getElementById("pronounLocalSummary"),
     topGeminiBox: document.getElementById("topGeminiBox"),
     topApiKeyInput: document.getElementById("topApiKeyInput"),
@@ -59,6 +61,7 @@
     deviceKeyBanner: document.getElementById("deviceKeyBanner"),
     deviceKeyBannerText: document.getElementById("deviceKeyBannerText"),
     deleteDeviceApiKeyBtn: document.getElementById("deleteDeviceApiKeyBtn"),
+    audioToggleBtn: document.getElementById("audioToggleBtn"),
     launchBtn: document.getElementById("launchBtn")
   };
 
@@ -204,7 +207,8 @@
       lastUnit === "generalVerb" ||
       lastUnit === "presentPerfect" ||
       lastUnit === "progressive" ||
-      lastUnit === "passive"
+      lastUnit === "passive" ||
+      lastUnit === "postModifier"
     ) {
       const unitRadio = document.querySelector(`input[name="studyUnit"][value="${lastUnit}"]`);
       if (unitRadio) unitRadio.checked = true;
@@ -339,6 +343,20 @@
     const pvCountRadio = document.querySelector(`input[name="pvCount"][value="${pvCnt}"]`);
     if (pvCountRadio) pvCountRadio.checked = true;
 
+    // 後置修飾の復元
+    const pmSettings = readJson(PM_SETTINGS_KEY, {});
+    const pmLv = ["1", "2", "3", "4", "5"].includes(String(pmSettings.level))
+      ? String(pmSettings.level)
+      : "1";
+    const pmLevelRadio = document.querySelector(`input[name="pmLevel"][value="${pmLv}"]`);
+    if (pmLevelRadio) pmLevelRadio.checked = true;
+
+    const pmCnt = ["5", "10", "15", "all"].includes(String(pmSettings.count))
+      ? String(pmSettings.count)
+      : "10";
+    const pmCountRadio = document.querySelector(`input[name="pmCount"][value="${pmCnt}"]`);
+    if (pmCountRadio) pmCountRadio.checked = true;
+
     if (el.extraApiKeyInput) el.extraApiKeyInput.value = sharedKey;
     let savedExtraSrc = "local";
     try {
@@ -361,6 +379,9 @@
     el.presentPerfectOptionsPanel.classList.toggle("hidden", unit !== "presentPerfect");
     el.progressiveOptionsPanel.classList.toggle("hidden", unit !== "progressive");
     el.passiveOptionsPanel.classList.toggle("hidden", unit !== "passive");
+    if (el.postModifierOptionsPanel) {
+      el.postModifierOptionsPanel.classList.toggle("hidden", unit !== "postModifier");
+    }
 
     const pSource = document.querySelector('input[name="pronounSource"]:checked')?.value || "local";
     el.topGeminiBox.classList.toggle("hidden", pSource !== "gemini");
@@ -390,8 +411,9 @@
     const ppLv = document.querySelector('input[name="ppLevel"]:checked')?.value || "1";
     const pgLv = document.querySelector('input[name="pgLevel"]:checked')?.value || "1";
     const pvLv = document.querySelector('input[name="pvLevel"]:checked')?.value || "1";
+    const pmLv = document.querySelector('input[name="pmLevel"]:checked')?.value || "1";
 
-    const isExtraAiUnit = ["generalVerb", "presentPerfect", "progressive", "passive"].includes(unit);
+    const isExtraAiUnit = ["generalVerb", "presentPerfect", "progressive", "passive", "postModifier"].includes(unit);
     if (el.englishExtraAiPanel) {
       el.englishExtraAiPanel.classList.toggle("hidden", !isExtraAiUnit);
     }
@@ -409,7 +431,7 @@
       }
       el.extraSourceSavedRadio.disabled = savedCnt === 0;
       el.extraGeminiBox.classList.toggle("hidden", extraSource !== "gemini");
-      el.extraBankSummary.innerHTML = `💾 <strong>英語AI保存問題（4単元計）：${summary.total}問</strong>（この単元：${savedCnt}問）`;
+      el.extraBankSummary.innerHTML = `💾 <strong>英語AI保存問題（追加単元計）：${summary.total}問</strong>（この単元：${savedCnt}問）`;
       el.extraClearBankBtn.disabled = savedCnt === 0;
     }
 
@@ -430,6 +452,8 @@
       el.launchBtn.textContent = `▶ 進行形 Level ${pgLv} をスタート${aiSuffix}`;
     } else if (unit === "passive") {
       el.launchBtn.textContent = `▶ 受動態 Level ${pvLv} をスタート${aiSuffix}`;
+    } else if (unit === "postModifier") {
+      el.launchBtn.textContent = `▶ 後置修飾 Level ${pmLv} をスタート${aiSuffix}`;
     } else {
       el.launchBtn.textContent = `▶ Be動詞 Level ${bLevel} をスタート`;
     }
@@ -478,7 +502,7 @@
       return;
     }
 
-    if (unit === "generalVerb" || unit === "presentPerfect" || unit === "progressive" || unit === "passive") {
+    if (unit === "generalVerb" || unit === "presentPerfect" || unit === "progressive" || unit === "passive" || unit === "postModifier") {
       const extraSource = document.querySelector('input[name="extraSource"]:checked')?.value || "local";
       const extraKey = el.extraApiKeyInput ? el.extraApiKeyInput.value.trim() : "";
       if (extraKey) persistSharedApiKey(extraKey, "__sharedApiKey");
@@ -507,6 +531,9 @@
         } else if (unit === "passive") {
           lv = document.querySelector('input[name="pvLevel"]:checked')?.value || "1";
           cnt = document.querySelector('input[name="pvCount"]:checked')?.value || "10";
+        } else if (unit === "postModifier") {
+          lv = document.querySelector('input[name="pmLevel"]:checked')?.value || "1";
+          cnt = document.querySelector('input[name="pmCount"]:checked')?.value || "10";
         }
         const aiParams = new URLSearchParams({
           subject: "english",
@@ -600,6 +627,21 @@
       return;
     }
 
+    if (unit === "postModifier") {
+      const pmLevel = document.querySelector('input[name="pmLevel"]:checked')?.value || "1";
+      const pmCount = document.querySelector('input[name="pmCount"]:checked')?.value || "10";
+      writeJson(PM_SETTINGS_KEY, {
+        level: pmLevel,
+        count: pmCount
+      });
+      const params = new URLSearchParams({
+        level: pmLevel,
+        count: pmCount
+      });
+      window.location.href = `./後置修飾/index.html?${params.toString()}`;
+      return;
+    }
+
     // Be動詞
     const level = document.querySelector('input[name="beLevel"]:checked')?.value || "1";
     const source = document.querySelector('input[name="beSource"]:checked')?.value || "local";
@@ -645,7 +687,7 @@
     document.querySelectorAll('input[name="gvStep"], input[name="gvReorderLevel"], input[name="gvThirdLevel"], input[name="gvTenseLevel"]').forEach((r) => {
       r.addEventListener("change", syncPanels);
     });
-    document.querySelectorAll('input[name="ppLevel"], input[name="pgLevel"], input[name="pvLevel"]').forEach((r) => {
+    document.querySelectorAll('input[name="ppLevel"], input[name="pgLevel"], input[name="pvLevel"], input[name="pmLevel"]').forEach((r) => {
       r.addEventListener("change", syncPanels);
     });
     document.querySelectorAll('input[name="extraSource"]').forEach((r) => {
@@ -721,4 +763,10 @@
 
   restoreSelections();
   bindEvents();
+  if (el.audioToggleBtn && window.INABA_ENGLISH_AUDIO) {
+    window.INABA_ENGLISH_AUDIO.bindToggleButton(el.audioToggleBtn, {
+      onText: "🔊 解答後の自動音声：ON",
+      offText: "🔇 解答後の自動音声：OFF"
+    });
+  }
 })();

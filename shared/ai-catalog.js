@@ -543,6 +543,18 @@
             { value: "4", label: "Level 4：by以外＆第4文型", desc: "interested in / SVOO受動" },
             { value: "5", label: "Level 5：総仕上げ＆高校準備", desc: "進行受動・完了受動・群動詞" }
           ]
+        },
+        {
+          id: "postModifier",
+          name: "後置修飾（分詞・関係代名詞・関係副詞）",
+          icon: "🏷️",
+          levels: [
+            { value: "1", label: "Level 1：現在分詞(-ing)", desc: "〜している（後ろ修飾の語順）" },
+            { value: "2", label: "Level 2：過去分詞(p.p.)", desc: "〜された・ingとの見分け" },
+            { value: "3", label: "Level 3：関係代名詞（主格）", desc: "who/which/that・不定詞整理" },
+            { value: "4", label: "Level 4：目的格省略・what", desc: "名詞＋S＋V・whose・what" },
+            { value: "5", label: "Level 5：関係副詞入門＆総合", desc: "where/when/why(控えめ)・総合" }
+          ]
         }
       ]
     }
