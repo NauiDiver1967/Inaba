@@ -107,6 +107,12 @@
     return (rad * 180) / Math.PI;
   }
 
+  // 整数ならそのまま、.5 などの小数は小数第1位まで表示する
+  function fmtDeg(deg) {
+    const r = Math.round(deg * 10) / 10;
+    return Number.isInteger(r) ? String(r) : r.toFixed(1);
+  }
+
   function normAngle(rad) {
     const twoPi = Math.PI * 2;
     return ((rad % twoPi) + twoPi) % twoPi;
@@ -338,14 +344,34 @@
     const arcSweep = arcOnAB ? sweepAB : Math.PI * 2 - sweepAB;
 
     const pArc = getInnerAngleArc(P, A, B);
-    const inscribedDeg = Math.round(radToDeg(pArc.angle));
     const centralDeg = Math.round(radToDeg(arcSweep));
+    // 大きい角（中心角）が奇数の場合、半分になる円周角は小数（.5°）で表す
+    const inscribedDeg = centralDeg / 2;
 
     // POを基準とした向き付き角（内/外判定用）
     const pToO = vecAngle(P, O);
     const dirA = normSigned(vecAngle(P, A) - pToO);
     const dirB = normSigned(vecAngle(P, B) - pToO);
     const centerInside = dirA * dirB <= 0;
+
+    let alphaDeg;
+    let betaDeg;
+    let subtractFlipped = false;
+    if (centerInside) {
+      alphaDeg = Math.min(Math.floor(inscribedDeg), Math.round(radToDeg(Math.abs(dirA))));
+      betaDeg = Math.round((inscribedDeg - alphaDeg) * 10) / 10;
+    } else {
+      const rawA = radToDeg(Math.abs(dirA));
+      const rawB = radToDeg(Math.abs(dirB));
+      if (rawA >= rawB) {
+        betaDeg = Math.round(rawB);
+        alphaDeg = Math.round((betaDeg + inscribedDeg) * 10) / 10;
+      } else {
+        subtractFlipped = true;
+        alphaDeg = Math.round(rawA);
+        betaDeg = Math.round((alphaDeg + inscribedDeg) * 10) / 10;
+      }
+    }
 
     return {
       O, A, B, P, Q,
@@ -354,6 +380,9 @@
       pArc,
       inscribedDeg,
       centralDeg,
+      alphaDeg,
+      betaDeg,
+      subtractFlipped,
       dirA,
       dirB,
       centerInside
@@ -391,8 +420,11 @@
     const aStart = aIsOnDB ? angD : angB;
     const aSweep = aIsOnDB ? sweepDB : Math.PI * 2 - sweepDB; // ∠Cに対応する中心角（A側を通る弧）
 
-    const degA = Math.round(radToDeg(arcA.angle));
-    const degC = 180 - degA; // 厳密補角（丸め誤差防止）
+    const centralA = Math.round(radToDeg(cSweep));
+    const centralC = 360 - centralA;
+    // 中心角が奇数の場合、半分になる内角・外角は小数（.5°）で表す
+    const degA = centralA / 2;
+    const degC = centralC / 2;
     const degExt = degA;
 
     return {
@@ -401,6 +433,7 @@
       arcA, arcC, arcExt,
       cStart, cSweep,
       aStart, aSweep,
+      centralA, centralC,
       degA, degC, degExt
     };
   }
@@ -484,8 +517,9 @@
     };
     const tanArc = getInnerAngleArc(A, B, TanR);
 
-    const thetaDeg = Math.round(radToDeg(pArc.angle));
     const centralDeg = Math.round(radToDeg(centralSweep));
+    // 大きい角（中心角）が奇数の場合、半分になる円周角・外角・接弦角は小数（.5°）で表す
+    const thetaDeg = centralDeg / 2;
     const oppDeg = 180 - thetaDeg;
 
     return {
@@ -526,36 +560,39 @@
   function getTheoremContent() {
     if (state.theorem === "unified") {
       const g = computeUnifiedGeometry();
+      const tStr = fmtDeg(g.thetaDeg);
+      const cStr = fmtDeg(g.centralDeg);
+      const oStr = fmtDeg(g.oppDeg);
       const steps = [
         {
           title: "3つの定理はすべて1つのストーリーでつながる！",
           desc: "円周角の定理、内接する四角形と外角、そして接弦定理は、実はすべて「同じ大きさの角 θ」を生み出す親戚のような定理です。1つの円の上で順番に変形させて確かめましょう！",
-          math: `共通の角度 θ = ${g.thetaDeg}° （中心角 2θ = ${g.centralDeg}°）`
+          math: `共通の角度 θ = ${tStr}° （中心角 2θ = ${cStr}°）`
         },
         {
           title: "① 円周角の定理：中心角の半分が円周角 (θ)",
           desc: "まず、下の弧 AB に対する中心角 ∠AOB（2θ）と、上側の円周角 ∠APB（θ）を確認します。どんな場所でも円周角は中心角のちょうど半分です。",
-          math: `∠AOB = ${g.centralDeg}°  →  円周角 ∠APB = ${g.thetaDeg}°`
+          math: `∠AOB = ${cStr}°  →  円周角 ∠APB = ${tStr}°`
         },
         {
           title: "② 内接四角形：反対側の点 C と合わせて 180°",
           desc: "下の弧 AB 上に点 C をとって内接四角形 APBC を作ります。2つの中心角を合わせると 360° なので、向かい合う角（∠P と ∠C）の和は 180° になります。",
-          math: `∠P (${g.thetaDeg}°) + ∠C (${g.oppDeg}°) = 180°`
+          math: `∠P (${tStr}°) + ∠C (${oStr}°) = 180°`
         },
         {
           title: "③ 内接四角形の外角 ＝ 向かいの角 ∠P (θ)",
           desc: "辺 AC を点 C の先へ延長（E）すると一直線は 180° なので、外角 ∠BCE も「180° − ∠C」となり、向かいの内角 ∠P（θ）とピタリと一致します！",
-          math: `外角 ∠BCE = 180° − ${g.oppDeg}° = ${g.thetaDeg}° = ∠APB`
+          math: `外角 ∠BCE = 180° − ${oStr}° = ${tStr}° = ∠APB`
         },
         {
           title: "④ 極限の変身！点 C を A へ近づけると…接弦定理！",
           desc: "点 C を円周に沿って点 A にどんどん近づけ、ついに A に重ねます。すると割線 ACE は接点 A での「接線」に、辺 CB は「弦 AB」になり、外角 ∠BCE がそのまま「接弦角 ∠BAT」に変身します！",
-          math: `点 C → A のとき：外角 ∠BCE (${g.thetaDeg}°)  ⇒  接弦角 ∠BAT (${g.thetaDeg}°)`
+          math: `点 C → A のとき：外角 ∠BCE (${tStr}°)  ⇒  接弦角 ∠BAT (${tStr}°)`
         },
         {
           title: "まとめ：3つの定理はぜんぶ同じ角度 θ だった！",
           desc: "「円周角の定理」→「内接四角形の対角と外角」→「点 C を A に重ねた極限としての接弦定理」。すべて 1 本の線でつながっています！「🔄 点を動かすデモ」で連続変化も見てみましょう。",
-          math: `円周角 (${g.thetaDeg}°) ＝ 外角 (${g.thetaDeg}°) ＝ 接弦角 (${g.thetaDeg}°)`
+          math: `円周角 (${tStr}°) ＝ 外角 (${tStr}°) ＝ 接弦角 (${tStr}°)`
         }
       ];
 
@@ -563,33 +600,42 @@
         heading: "★ 3つの定理のつながり（統合解説）",
         subtitle: "円周角 → 内接四角形の外角 → 点CをAに重ねて接弦定理へ！すべてが連続してつながる様子をアニメーションで解説します。",
         dragHint: "💡 A, B, P, C をドラッグ可能（点Cを点Aにドラッグして重ねることもできます）",
-        formula: `中心角 2θ (${g.centralDeg}°) → 円周角・外角・接弦角 すべて θ (${g.thetaDeg}°)`,
+        formula: `中心角 2θ (${cStr}°) → 円周角・外角・接弦角 すべて θ (${tStr}°)`,
         metrics: [
-          { label: "円周角 ∠APB (θ)", value: `${g.thetaDeg}°`, color: COLORS.primary },
-          { label: "中心角 ∠AOB (2θ)", value: `${g.centralDeg}°`, color: COLORS.danger },
-          { label: "内角 ∠C (180°−θ)", value: `${g.oppDeg}°`, color: COLORS.purple },
-          { label: "外角 / 接弦角", value: `${g.thetaDeg}°`, color: COLORS.amber }
+          { label: "円周角 ∠APB (θ)", value: `${tStr}°`, color: COLORS.primary },
+          { label: "中心角 ∠AOB (2θ)", value: `${cStr}°`, color: COLORS.danger },
+          { label: "内角 ∠C (180°−θ)", value: `${oStr}°`, color: COLORS.purple },
+          { label: "外角 / 接弦角", value: `${tStr}°`, color: COLORS.amber }
         ],
         steps,
         presets: [
-          { label: "標準 (θ ≈ 55°)", apply: () => { state.points.unified = { A: degToRad(90), B: degToRad(-20), P: degToRad(-125), C: degToRad(45) }; } },
-          { label: "小さめの角 (θ ≈ 35°)", apply: () => { state.points.unified = { A: degToRad(90), B: degToRad(20), P: degToRad(-110), C: degToRad(58) }; } },
-          { label: "大きめの角 (θ ≈ 75°)", apply: () => { state.points.unified = { A: degToRad(105), B: degToRad(-45), P: degToRad(-140), C: degToRad(40) }; } }
+          { label: "標準 (55°)", apply: () => { state.points.unified = { A: degToRad(90), B: degToRad(-20), P: degToRad(-125), C: degToRad(45) }; } },
+          { label: "奇数の中心角 (θ = 55.5°)", apply: () => { state.points.unified = { A: degToRad(91), B: degToRad(-20), P: degToRad(-125), C: degToRad(45) }; } },
+          { label: "小さめの角 (35°)", apply: () => { state.points.unified = { A: degToRad(90), B: degToRad(20), P: degToRad(-110), C: degToRad(58) }; } },
+          { label: "大きめの角 (75°)", apply: () => { state.points.unified = { A: degToRad(105), B: degToRad(-45), P: degToRad(-140), C: degToRad(40) }; } }
         ]
       };
     }
 
     if (state.theorem === "inscribed") {
       const g = computeInscribedGeometry();
-      const alpha = Math.round(radToDeg(Math.abs(g.dirA)));
-      const beta = g.centerInside ? g.inscribedDeg - alpha : Math.abs(g.inscribedDeg - alpha);
-      const opSign = g.centerInside ? "+" : "−";
+      const alpha = g.alphaDeg;
+      const beta = g.betaDeg;
+      const insStr = fmtDeg(g.inscribedDeg);
+      const cenStr = fmtDeg(g.centralDeg);
+      const aStr = fmtDeg(alpha);
+      const bStr = fmtDeg(beta);
+      const a2Str = fmtDeg(2 * alpha);
+      const b2Str = fmtDeg(2 * beta);
+      const diffExpr = g.centerInside
+        ? `${aStr}° + ${bStr}°`
+        : (g.subtractFlipped ? `${bStr}° − ${aStr}°` : `${aStr}° − ${bStr}°`);
 
       const steps = [
         {
           title: "1つの弧に対する円周角と中心角",
-          desc: "同じ弧 AB に対する円周角（∠APB）は、中心角（∠AOB）のちょうど半分になります。まずは青い点を動かして関係を確認してみましょう。",
-          math: `円周角 ∠APB = ${g.inscribedDeg}° ／ 中心角 ∠AOB = ${g.centralDeg}°`
+          desc: "同じ弧 AB に対する円周角（∠APB）は、中心角（∠AOB）のちょうど半分になります。中心角が奇数のときは、半分になる円周角が .5° の小数になります。",
+          math: `円周角 ∠APB = ${insStr}° ／ 中心角 ∠AOB = ${cenStr}°`
         },
         {
           title: "補助線：P から中心 O を通る直径を引く",
@@ -598,20 +644,20 @@
         },
         {
           title: "二等辺三角形 △OAP と外角の性質",
-          desc: "OA と OP はどちらも円の半径なので長さは同じです。よって △OAP は二等辺三角形となり、2つの底角（緑）は等しくなります（α = " + alpha + "°）。外角の性質より、中心側の角は 2α になります。",
-          math: `∠OPA = ∠OAP = ${alpha}°  →  外角 ∠AOQ = 2 × ${alpha}° = ${2 * alpha}°`
+          desc: `OA と OP はどちらも円の半径なので長さは同じです。よって △OAP は二等辺三角形となり、2つの底角（緑）は等しくなります（α = ${aStr}°）。外角の性質より、中心側の角は 2α になります。`,
+          math: `∠OPA = ∠OAP = ${aStr}°  →  外角 ∠AOQ = 2 × ${aStr}° = ${a2Str}°`
         },
         {
           title: "もう片方の △OBP でも同じことが起きる",
-          desc: "同じく OB = OP（半径）なので △OBP も二等辺三角形です。底角（紫）を β とすると、中心側の外角は 2β になります。",
-          math: `∠OPB = ∠OBP = ${beta}°  →  外角 ∠BOQ = 2 × ${beta}° = ${2 * beta}°`
+          desc: `同じく OB = OP（半径）なので △OBP も二等辺三角形です。底角（紫）を β とすると、中心側の外角は 2β になります。`,
+          math: `∠OPB = ∠OBP = ${bStr}°  →  外角 ∠BOQ = 2 × ${bStr}° = ${b2Str}°`
         },
         {
           title: "まとめ：中心角はいつも円周角の2倍！",
           desc: g.centerInside
             ? "2つの結果を足し合わせると、中心角は 2α + 2β = 2(α + β) となり、円周角 (α + β) のちょうど2倍になります！点 P を同じ弧の上で動かしても角度は変わりません。"
-            : "中心 O が外側にある場合も、引き算 2α − 2β = 2(α − β) となり、やはり円周角のちょうど2倍になります！",
-          math: `∠AOB = 2(${alpha}° ${opSign} ${beta}°) = 2 × ${g.inscribedDeg}° = ${g.centralDeg}°`
+            : "中心 O が外側にある場合も、引き算でやはり円周角のちょうど2倍になります！",
+          math: `∠AOB = 2(${diffExpr}) = 2 × ${insStr}° = ${cenStr}°`
         }
       ];
 
@@ -619,14 +665,14 @@
         heading: "1. 円周角の定理",
         subtitle: "1つの弧に対する円周角の大きさは、その弧に対する中心角の半分に等しい。",
         dragHint: "💡 円周上の点 A, B, P をドラッグして自由に変形できます",
-        formula: `∠AOB (${g.centralDeg}°) = 2 × ∠APB (${g.inscribedDeg}°)`,
+        formula: `∠AOB (${cenStr}°) = 2 × ∠APB (${insStr}°)`,
         metrics: [
-          { label: "円周角 ∠APB", value: `${g.inscribedDeg}°`, color: COLORS.primary },
-          { label: "中心角 ∠AOB", value: `${g.centralDeg}°`, color: COLORS.danger }
+          { label: "円周角 ∠APB", value: `${insStr}°`, color: COLORS.primary },
+          { label: "中心角 ∠AOB", value: `${cenStr}°`, color: COLORS.danger }
         ],
         steps,
         presets: [
-          { label: "標準 (約52°)", apply: () => { state.points.inscribed = { A: degToRad(140), B: degToRad(35), P: degToRad(-105) }; } },
+          { label: "標準 (52.5° / 105°)", apply: () => { state.points.inscribed = { A: degToRad(140), B: degToRad(35), P: degToRad(-105) }; } },
           { label: "直径なら直角 (90°)", apply: () => { state.points.inscribed = { A: degToRad(180), B: degToRad(0), P: degToRad(-115) }; } },
           { label: "中心が外にある形", apply: () => { state.points.inscribed = { A: degToRad(135), B: degToRad(60), P: degToRad(-20) }; } },
           { label: "鈍角 (>90°)", apply: () => { state.points.inscribed = { A: degToRad(170), B: degToRad(10), P: degToRad(115) }; } }
@@ -636,31 +682,36 @@
 
     if (state.theorem === "cyclic") {
       const g = computeCyclicGeometry();
+      const aStr = fmtDeg(g.degA);
+      const cStr = fmtDeg(g.degC);
+      const extStr = fmtDeg(g.degExt);
+      const caStr = fmtDeg(g.centralA);
+      const ccStr = fmtDeg(g.centralC);
       const steps = [
         {
           title: "円に内接する四角形と外角",
           desc: "4つの頂点 A, B, C, D がすべて円周上にある四角形では、「向かい合う角の和が 180°」になり、さらに「外角（∠DCE）は向かいの内角（∠A）と等しい」という重要な性質があります。",
-          math: `∠A = ${g.degA}° ／ ∠C = ${g.degC}° ／ 外角 ∠DCE = ${g.degExt}°`
+          math: `∠A = ${aStr}° ／ ∠C = ${cStr}° ／ 外角 ∠DCE = ${extStr}°`
         },
         {
           title: "中心 O と頂点 B, D を結ぶ",
           desc: "円周角の定理を使うために、中心 O と B, D を半径で結びます。∠A に対する中心角（青）は 2∠A、向かいの ∠C に対する反対側の中心角（赤）は 2∠C です。",
-          math: `青の中心角 = 2 × ${g.degA}° = ${2 * g.degA}° ／ 赤の中心角 = 2 × ${g.degC}° = ${2 * g.degC}°`
+          math: `青の中心角 = 2 × ${aStr}° = ${caStr}° ／ 赤の中心角 = 2 × ${cStr}° = ${ccStr}°`
         },
         {
           title: "中心をぐるっと1周 (360°) → 対角の和は 180°",
           desc: "2つの中心角を合わせると、ちょうど円の中心を1周（360°）します。両辺を 2 で割ると、向かい合う角の合計が 180° になることが分かります！",
-          math: `2∠A + 2∠C = 360°  →  ∠A + ∠C = ${g.degA}° + ${g.degC}° = 180°`
+          math: `2∠A + 2∠C = 360°  →  ∠A + ∠C = ${aStr}° + ${cStr}° = 180°`
         },
         {
           title: "一直線の角 (180°) と外角 ∠DCE",
           desc: "辺 BC を C の先へ延長すると、一直線 BCE は 180° です。つまり、内角 ∠C とその隣の外角 ∠DCE の合計も 180° になります。",
-          math: `∠C + 外角∠DCE = 180°  →  外角∠DCE = 180° − ${g.degC}°`
+          math: `∠C + 外角∠DCE = 180°  →  外角∠DCE = 180° − ${cStr}°`
         },
         {
           title: "結論：外角 ∠DCE は向かいの内角 ∠A に等しい！",
           desc: "∠A も 外角∠DCE も、どちらも「180° − ∠C」なので同じ大きさになります！青い角度ピース（∠A）がそのまま外角 ∠DCE に重なる様子を見てみましょう。",
-          math: `∠DCE = ∠A = ${g.degA}° （対角の和: ${g.degA}° + ${g.degC}° = 180°）`
+          math: `∠DCE = ∠A = ${aStr}° （対角の和: ${aStr}° + ${cStr}° = 180°）`
         }
       ];
 
@@ -668,17 +719,17 @@
         heading: "2. 円に内接する四角形と外角",
         subtitle: "対角の和は 180° になり、1つの外角はその隣の内角に向かい合う角（内対角）に等しい。",
         dragHint: "💡 4つの頂点 A, B, C, D をドラッグして四角形を自由に変形できます",
-        formula: `∠A + ∠C = 180° ／ 外角 ∠DCE (${g.degExt}°) = ∠A (${g.degA}°)`,
+        formula: `∠A + ∠C = 180° ／ 外角 ∠DCE (${extStr}°) = ∠A (${aStr}°)`,
         metrics: [
-          { label: "内角 ∠A", value: `${g.degA}°`, color: COLORS.primary },
-          { label: "向かいの角 ∠C", value: `${g.degC}°`, color: COLORS.danger },
-          { label: "外角 ∠DCE", value: `${g.degExt}°`, color: COLORS.success }
+          { label: "内角 ∠A", value: `${aStr}°`, color: COLORS.primary },
+          { label: "向かいの角 ∠C", value: `${cStr}°`, color: COLORS.danger },
+          { label: "外角 ∠DCE", value: `${extStr}°`, color: COLORS.success }
         ],
         steps,
         presets: [
           { label: "標準の四角形", apply: () => { state.points.cyclic = { A: degToRad(-130), B: degToRad(160), C: degToRad(50), D: degToRad(-30) }; } },
+          { label: "奇数の中心角 (67.5° / 112.5°)", apply: () => { state.points.cyclic = { A: degToRad(-130), B: degToRad(165), C: degToRad(50), D: degToRad(30) }; } },
           { label: "長方形 (すべて90°)", apply: () => { state.points.cyclic = { A: degToRad(-135), B: degToRad(135), C: degToRad(45), D: degToRad(-45) }; } },
-          { label: "∠A が鋭角 (約65°)", apply: () => { state.points.cyclic = { A: degToRad(-115), B: degToRad(170), C: degToRad(55), D: degToRad(10) }; } },
           { label: "∠A が鈍角 (約115°)", apply: () => { state.points.cyclic = { A: degToRad(-110), B: degToRad(120), C: degToRad(40), D: degToRad(-70) }; } }
         ]
       };
@@ -789,15 +840,15 @@
     // 中心角と円周角の基本扇形
     if (step === 0 || step === 1 || step === 4) {
       const fade = step === 4 ? t : 1;
-      drawSector(g.O, g.arcStart, g.arcSweep, 36, COLORS.dangerFill, COLORS.danger, `${g.centralDeg}°`, COLORS.danger, fade);
-      drawSector(g.P, g.pArc.start, g.pArc.sweep, 38, COLORS.primaryFill, COLORS.primary, `${g.inscribedDeg}°`, COLORS.primary, fade);
+      drawSector(g.O, g.arcStart, g.arcSweep, 36, COLORS.dangerFill, COLORS.danger, `${fmtDeg(g.centralDeg)}°`, COLORS.danger, fade);
+      drawSector(g.P, g.pArc.start, g.pArc.sweep, 38, COLORS.primaryFill, COLORS.primary, `${fmtDeg(g.inscribedDeg)}°`, COLORS.primary, fade);
     }
 
     // Step 2以降: △OAP の底角と外角へのスライド合体
     if (step >= 2) {
       const s2 = step === 2 ? t : 1;
       const alphaRad = Math.abs(g.dirA);
-      const alphaDeg = Math.round(radToDeg(alphaRad));
+      const alphaDeg = g.alphaDeg;
 
       // 等辺マーク (OA = OP)
       drawTickMark(g.O, g.A, COLORS.success, 1, s2);
@@ -806,8 +857,8 @@
       // PとAの底角
       const arcOPA = getInnerAngleArc(g.P, g.O, g.A);
       const arcOAP = getInnerAngleArc(g.A, g.O, g.P);
-      drawSector(g.P, arcOPA.start, arcOPA.sweep, 34, COLORS.successFill, COLORS.success, step === 2 ? `${alphaDeg}°` : "", COLORS.success, s2);
-      drawSector(g.A, arcOAP.start, arcOAP.sweep, 32, COLORS.successFill, COLORS.success, step === 2 ? `${alphaDeg}°` : "", COLORS.success, s2);
+      drawSector(g.P, arcOPA.start, arcOPA.sweep, 34, COLORS.successFill, COLORS.success, step === 2 ? `${fmtDeg(alphaDeg)}°` : "", COLORS.success, s2);
+      drawSector(g.A, arcOAP.start, arcOAP.sweep, 32, COLORS.successFill, COLORS.success, step === 2 ? `${fmtDeg(alphaDeg)}°` : "", COLORS.success, s2);
 
       // Oでの外角 ∠AOQ (2α) と、Step2後半のスライドピース
       const arcAOQ = getInnerAngleArc(g.O, g.A, g.Q);
@@ -818,7 +869,7 @@
           drawSlidingAnglePiece(g.A, arcOAP.start, arcOAP.sweep, g.O, arcAOQ.start + alphaRad, 34, COLORS.successFill, COLORS.success, slideT);
         }
         if (t > 0.85) {
-          drawSector(g.O, arcAOQ.start, arcAOQ.sweep, 36, COLORS.successFill, COLORS.success, `2α (${2 * alphaDeg}°)`, COLORS.success, (t - 0.85) / 0.15);
+          drawSector(g.O, arcAOQ.start, arcAOQ.sweep, 36, COLORS.successFill, COLORS.success, `2α (${fmtDeg(2 * alphaDeg)}°)`, COLORS.success, (t - 0.85) / 0.15);
         }
       } else if (step === 3) {
         drawSector(g.O, arcAOQ.start, arcAOQ.sweep, 36, COLORS.successFill, COLORS.success, `2α`, COLORS.success, 0.7);
@@ -829,15 +880,15 @@
     if (step >= 3) {
       const s3 = step === 3 ? t : 1;
       const betaRad = Math.abs(g.dirB);
-      const betaDeg = Math.round(radToDeg(betaRad));
+      const betaDeg = g.betaDeg;
 
       drawTickMark(g.O, g.B, COLORS.purple, 2, s3);
       if (step === 3) drawTickMark(g.O, g.P, COLORS.purple, 2, s3);
 
       const arcOPB = getInnerAngleArc(g.P, g.O, g.B);
       const arcOBP = getInnerAngleArc(g.B, g.O, g.P);
-      drawSector(g.P, arcOPB.start, arcOPB.sweep, 42, COLORS.purpleFill, COLORS.purple, step === 3 ? `${betaDeg}°` : "", COLORS.purple, s3);
-      drawSector(g.B, arcOBP.start, arcOBP.sweep, 32, COLORS.purpleFill, COLORS.purple, step === 3 ? `${betaDeg}°` : "", COLORS.purple, s3);
+      drawSector(g.P, arcOPB.start, arcOPB.sweep, 42, COLORS.purpleFill, COLORS.purple, step === 3 ? `${fmtDeg(betaDeg)}°` : "", COLORS.purple, s3);
+      drawSector(g.B, arcOBP.start, arcOBP.sweep, 32, COLORS.purpleFill, COLORS.purple, step === 3 ? `${fmtDeg(betaDeg)}°` : "", COLORS.purple, s3);
 
       const arcBOQ = getInnerAngleArc(g.O, g.B, g.Q);
       if (step === 3) {
@@ -847,7 +898,7 @@
           drawSlidingAnglePiece(g.B, arcOBP.start, arcOBP.sweep, g.O, arcBOQ.start + betaRad, 40, COLORS.purpleFill, COLORS.purple, slideT);
         }
         if (t > 0.85) {
-          drawSector(g.O, arcBOQ.start, arcBOQ.sweep, 42, COLORS.purpleFill, COLORS.purple, `2β (${2 * betaDeg}°)`, COLORS.purple, (t - 0.85) / 0.15);
+          drawSector(g.O, arcBOQ.start, arcBOQ.sweep, 42, COLORS.purpleFill, COLORS.purple, `2β (${fmtDeg(2 * betaDeg)}°)`, COLORS.purple, (t - 0.85) / 0.15);
         }
       }
     }
@@ -899,24 +950,24 @@
 
       // 中心角 2∠A と 2∠C
       const centerAlpha = (step === 1 ? Math.max(0, (t - 0.3) / 0.7) : 1) * fadeOut;
-      drawSector(g.O, g.cStart, g.cSweep, 34, COLORS.primaryFill, COLORS.primary, step <= 2 ? `2∠A (${2 * g.degA}°)` : "", COLORS.primary, centerAlpha);
-      drawSector(g.O, g.aStart, g.aSweep, 28, COLORS.dangerFill, COLORS.danger, step <= 2 ? `2∠C (${2 * g.degC}°)` : "", COLORS.danger, centerAlpha);
+      drawSector(g.O, g.cStart, g.cSweep, 34, COLORS.primaryFill, COLORS.primary, step <= 2 ? `2∠A (${fmtDeg(g.centralA)}°)` : "", COLORS.primary, centerAlpha);
+      drawSector(g.O, g.aStart, g.aSweep, 28, COLORS.dangerFill, COLORS.danger, step <= 2 ? `2∠C (${fmtDeg(g.centralC)}°)` : "", COLORS.danger, centerAlpha);
     }
 
     // 内角 ∠A, ∠C と外角 ∠DCE の表示
-    drawSector(g.A, g.arcA.start, g.arcA.sweep, 34, COLORS.primaryFill, COLORS.primary, `${g.degA}°`, COLORS.primary);
-    drawSector(g.C, g.arcC.start, g.arcC.sweep, 32, COLORS.dangerFill, COLORS.danger, `${g.degC}°`, COLORS.danger);
+    drawSector(g.A, g.arcA.start, g.arcA.sweep, 34, COLORS.primaryFill, COLORS.primary, `${fmtDeg(g.degA)}°`, COLORS.primary);
+    drawSector(g.C, g.arcC.start, g.arcC.sweep, 32, COLORS.dangerFill, COLORS.danger, `${fmtDeg(g.degC)}°`, COLORS.danger);
 
     if (step === 0) {
-      drawSector(g.C, g.arcExt.start, g.arcExt.sweep, 34, COLORS.successFill, COLORS.success, `${g.degExt}°`, COLORS.success, 0.8);
+      drawSector(g.C, g.arcExt.start, g.arcExt.sweep, 34, COLORS.successFill, COLORS.success, `${fmtDeg(g.degExt)}°`, COLORS.success, 0.8);
     } else if (step === 3) {
       // 一直線 BCE = 180° を半円弧で示す
       const straightArc = getInnerAngleArc(g.C, g.B, g.E);
       drawSector(g.C, straightArc.start, Math.PI, 44, "rgba(100, 116, 139, 0.12)", COLORS.guide, "", null, t);
-      drawSector(g.C, g.arcExt.start, g.arcExt.sweep, 34, COLORS.successFill, COLORS.success, `${g.degExt}°`, COLORS.success, t);
+      drawSector(g.C, g.arcExt.start, g.arcExt.sweep, 34, COLORS.successFill, COLORS.success, `${fmtDeg(g.degExt)}°`, COLORS.success, t);
     } else if (step === 4) {
       // ∠A の角度ピースが外角 ∠DCE の位置へスライドして重なる！
-      drawSector(g.C, g.arcExt.start, g.arcExt.sweep, 34, COLORS.successFill, COLORS.success, `${g.degExt}°`, COLORS.success, 0.35 + 0.65 * t);
+      drawSector(g.C, g.arcExt.start, g.arcExt.sweep, 34, COLORS.successFill, COLORS.success, `${fmtDeg(g.degExt)}°`, COLORS.success, 0.35 + 0.65 * t);
       drawSlidingAnglePiece(g.A, g.arcA.start, g.arcA.sweep, g.C, g.arcExt.start, 34, COLORS.primaryFill, COLORS.primary, t);
     }
 
@@ -1048,7 +1099,7 @@
     // 接点 A の接線（Step 0 ではくっきり、Step 1〜3 では目標ガイドとして薄く表示）
     if (step === 0) {
       drawSegment(g.TanL, g.TanR, COLORS.amber, 2.6);
-      drawSector(g.A, g.tanArc.start, g.tanArc.sweep, 46, COLORS.amberFill, COLORS.amber, `${g.thetaDeg}°`, COLORS.amber);
+      drawSector(g.A, g.tanArc.start, g.tanArc.sweep, 46, COLORS.amberFill, COLORS.amber, `${fmtDeg(g.thetaDeg)}°`, COLORS.amber);
       if (state.showLabels) {
         ctx.save();
         ctx.font = "800 14px 'Segoe UI', sans-serif";
@@ -1073,12 +1124,12 @@
     if (showCenter) {
       drawSegment(g.O, g.A, COLORS.danger, 2, false, 1, centerAlpha);
       drawSegment(g.O, g.B, COLORS.danger, 2, false, 1, centerAlpha);
-      drawSector(g.O, g.centralStart, g.centralSweep, 34, COLORS.dangerFill, COLORS.danger, `${g.centralDeg}°`, COLORS.danger, centerAlpha);
+      drawSector(g.O, g.centralStart, g.centralSweep, 34, COLORS.dangerFill, COLORS.danger, `${fmtDeg(g.centralDeg)}°`, COLORS.danger, centerAlpha);
     }
 
     drawSegment(g.P, g.A, COLORS.primary, 2.5);
     drawSegment(g.P, g.B, COLORS.primary, 2.5);
-    drawSector(g.P, g.pArc.start, g.pArc.sweep, 38, COLORS.primaryFill, COLORS.primary, `${g.thetaDeg}°`, COLORS.primary);
+    drawSector(g.P, g.pArc.start, g.pArc.sweep, 38, COLORS.primaryFill, COLORS.primary, `${fmtDeg(g.thetaDeg)}°`, COLORS.primary);
 
     // Step 0: 3定理の全体像（内接四角形の点Cとその内角・外角＋接弦角を同時に表示）
     if (step === 0) {
@@ -1087,8 +1138,8 @@
         drawSegment(g.A, sec0.curC, COLORS.purple, 2.2);
         drawSegment(g.B, sec0.curC, COLORS.purple, 2.2);
         drawSegment(sec0.curC, sec0.E, COLORS.success, 2.2, true);
-        drawSector(sec0.curC, g.cArc.start, g.cArc.sweep, 26, COLORS.purpleFill, COLORS.purple, `${g.oppDeg}°`, COLORS.purple);
-        drawSector(sec0.curC, sec0.extArc.start, sec0.extArc.sweep, 40, COLORS.successFill, COLORS.success, `${g.thetaDeg}°`, COLORS.success);
+        drawSector(sec0.curC, g.cArc.start, g.cArc.sweep, 26, COLORS.purpleFill, COLORS.purple, `${fmtDeg(g.oppDeg)}°`, COLORS.purple);
+        drawSector(sec0.curC, sec0.extArc.start, sec0.extArc.sweep, 40, COLORS.successFill, COLORS.success, `${fmtDeg(g.thetaDeg)}°`, COLORS.success);
         drawPoint(sec0.E, "E", false, false, COLORS.success, 0.75);
       }
     }
@@ -1096,17 +1147,17 @@
     // Step 2: 点 C が現れて内接四角形 APBC を作る（対角の和 = 180°）
     if (step === 2) {
       const sec2 = getUnifiedSecant(g, g.angC);
-      drawSector(g.O, g.otherStart, g.otherSweep, 26, COLORS.purpleFill, COLORS.purple, `${360 - g.centralDeg}°`, COLORS.purple, t * 0.8);
+      drawSector(g.O, g.otherStart, g.otherSweep, 26, COLORS.purpleFill, COLORS.purple, `${fmtDeg(360 - g.centralDeg)}°`, COLORS.purple, t * 0.8);
       if (!sec2.isAtLimit) {
         drawSegment(g.A, sec2.curC, COLORS.purple, 2.3, false, t);
         drawSegment(g.B, sec2.curC, COLORS.purple, 2.3, false, t);
         if (t > 0.3) {
           const aC = (t - 0.3) / 0.7;
-          drawSector(sec2.curC, g.cArc.start, g.cArc.sweep, 32, COLORS.purpleFill, COLORS.purple, `${g.oppDeg}°`, COLORS.purple, aC);
+          drawSector(sec2.curC, g.cArc.start, g.cArc.sweep, 32, COLORS.purpleFill, COLORS.purple, `${fmtDeg(g.oppDeg)}°`, COLORS.purple, aC);
         }
       } else {
         // 手動で C が A に重ねられている場合
-        drawSector(g.A, g.tanArc.start, g.tanArc.sweep, 44, COLORS.amberFill, COLORS.amber, `${g.thetaDeg}°`, COLORS.amber, t);
+        drawSector(g.A, g.tanArc.start, g.tanArc.sweep, 44, COLORS.amberFill, COLORS.amber, `${fmtDeg(g.thetaDeg)}°`, COLORS.amber, t);
       }
     }
 
@@ -1117,14 +1168,14 @@
         drawSegment(g.A, sec.curC, COLORS.purple, 2.3);
         drawSegment(g.B, sec.curC, COLORS.purple, 2.3);
         drawSegment(sec.curC, sec.E, COLORS.success, 2.6, false, Math.min(1, t * 1.4));
-        drawSector(sec.curC, g.cArc.start, g.cArc.sweep, 26, COLORS.purpleFill, COLORS.purple, `${g.oppDeg}°`, COLORS.purple, 0.85);
-        drawSector(sec.curC, sec.extArc.start, sec.extArc.sweep, 42, COLORS.successFill, COLORS.success, `${g.thetaDeg}°`, COLORS.success, t);
+        drawSector(sec.curC, g.cArc.start, g.cArc.sweep, 26, COLORS.purpleFill, COLORS.purple, `${fmtDeg(g.oppDeg)}°`, COLORS.purple, 0.85);
+        drawSector(sec.curC, sec.extArc.start, sec.extArc.sweep, 42, COLORS.successFill, COLORS.success, `${fmtDeg(g.thetaDeg)}°`, COLORS.success, t);
         drawSlidingAnglePiece(g.P, g.pArc.start, g.pArc.sweep, sec.curC, sec.extArc.start, 40, COLORS.primaryFill, COLORS.primary, t);
         if (t > 0.7) drawPoint(sec.E, "E", false, false, COLORS.success, (t - 0.7) / 0.3);
       } else {
         // C が A に重ねられている場合は接弦角へ直接一致
         drawSegment(g.TanL, g.TanR, COLORS.amber, 2.8);
-        drawSector(g.A, g.tanArc.start, g.tanArc.sweep, 44, COLORS.amberFill, COLORS.amber, `${g.thetaDeg}°`, COLORS.amber, t);
+        drawSector(g.A, g.tanArc.start, g.tanArc.sweep, 44, COLORS.amberFill, COLORS.amber, `${fmtDeg(g.thetaDeg)}°`, COLORS.amber, t);
         drawSlidingAnglePiece(g.P, g.pArc.start, g.pArc.sweep, g.A, g.tanArc.start, 42, COLORS.primaryFill, COLORS.primary, t);
       }
     }
@@ -1163,7 +1214,7 @@
       if (!sec.isAtLimit) {
         drawSegment(g.A, sec.curC, COLORS.purple, 2.2);
         drawSegment(g.B, sec.curC, COLORS.purple, 2.4);
-        drawSector(sec.curC, sec.innerCArc.start, sec.innerCArc.sweep, 24, COLORS.purpleFill, COLORS.purple, `${g.oppDeg}°`, COLORS.purple, 0.8);
+        drawSector(sec.curC, sec.innerCArc.start, sec.innerCArc.sweep, 24, COLORS.purpleFill, COLORS.purple, `${fmtDeg(g.oppDeg)}°`, COLORS.purple, 0.8);
       }
       drawSegment(sec.curC, sec.E, lineColor, 2.8);
       if (limitRatio > 0.2 || sec.isAtLimit) {
@@ -1174,7 +1225,7 @@
       // 外角 → 接弦角への角の描画
       const fillC = sec.isAtLimit ? COLORS.amberFill : COLORS.successFill;
       const strokeC = sec.isAtLimit ? COLORS.amber : COLORS.success;
-      drawSector(sec.curC, sec.extArc.start, sec.extArc.sweep, 42, fillC, strokeC, `${g.thetaDeg}°`, strokeC);
+      drawSector(sec.curC, sec.extArc.start, sec.extArc.sweep, 42, fillC, strokeC, `${fmtDeg(g.thetaDeg)}°`, strokeC);
 
       if (!sec.isAtLimit) {
         drawPoint(sec.curC, "C", state.isDemoSweeping, state.isDemoSweeping && state.hoverKey === "C", COLORS.purple);
