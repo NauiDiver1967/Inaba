@@ -496,6 +496,46 @@
     .diag-item.error { background: var(--rose-soft); color: #991b1b; }
     .diag-item.info { background: var(--primary-soft); color: #1e40af; }
 
+    /* 書けないときのAIお手本ボックス */
+    .btn-amber {
+      background: #d97706;
+      color: #fff;
+      border-color: #d97706;
+    }
+    .btn-amber:hover:not(:disabled) {
+      background: #b45309;
+      border-color: #b45309;
+    }
+    .model-box {
+      margin-top: 12px;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid #fcd34d;
+      background: #fffbeb;
+      display: none;
+    }
+    .model-box.show { display: block; }
+    .model-box-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .model-box-title {
+      margin: 0;
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: #92400e;
+    }
+    .model-box-desc {
+      margin: 0 0 10px;
+      font-size: 0.83rem;
+      color: #78350f;
+      line-height: 1.55;
+    }
+
     /* AI添削パネル */
     .ai-grid {
       display: grid;
@@ -866,11 +906,61 @@
 
       <div class="btn-row">
         <button type="button" id="btnLocalCheck" class="btn btn-emerald">🔎 文章をセルフチェック（文体・話し言葉・構成診断）</button>
+        <button type="button" id="btnToggleModelBox" class="btn btn-amber">💡 書けないとき：AIのお手本を見る</button>
+        <button type="button" id="btnInsertScaffold" class="btn btn-outline">📝 4段落メモを下書きに挿入</button>
         <button type="button" id="btnDownloadTxt" class="btn btn-outline">💾 .txtファイルで保存</button>
         <button type="button" id="btnClearEssay" class="btn btn-outline">🗑️ 下書きを消す</button>
       </div>
 
       <div class="diag-box" id="diagBox"></div>
+
+      <!-- どうしても書けないときの AIお手本パネル -->
+      <div class="model-box" id="modelEssayBox" aria-live="polite">
+        <div class="model-box-head">
+          <h3 class="model-box-title">💡 どうしても書けないときの「AIお手本（書き出し・構成・模範文）」</h3>
+          <button type="button" id="btnCloseModelBox" class="mini-btn">閉じる ✕</button>
+        </div>
+        <p class="model-box-desc">
+          いま表示中の<strong>志望先・課題・目標文字数</strong>に合わせた「書き出しフレーズ3選」「段落ごとの穴埋めヒント」「合格レベルの模範文」をAIに作らせます。まずは真似して自分の体験に置き換えてみましょう！
+        </p>
+
+        <div class="btn-row" style="margin-top:0; align-items:center;">
+          <select id="modelAiSelect" aria-label="お手本作成に使うAI" style="padding:9px 10px; border-radius:var(--radius-sm); border:1.5px solid #f59e0b; font-family:inherit; font-size:0.84rem; font-weight:700; background:#fff; color:#0f172a;">
+            <option value="chatgpt" selected>ChatGPT（自動引き継ぎ◎）</option>
+            <option value="perplexity">Perplexity（自動引き継ぎ◎）</option>
+            <option value="claude">Claude（自動引き継ぎ○）</option>
+            <option value="copilot">Copilot（自動引き継ぎ○）</option>
+            <option value="gemini">Google Gemini（コピー＆貼付）</option>
+          </select>
+          <button type="button" id="btnOpenModelAi" class="btn btn-amber">🤖 AIにお手本を作らせる（APIキー不要）</button>
+          <button type="button" id="btnPreviewModelPrompt" class="btn btn-outline">📋 お手本プロンプト確認／コピー</button>
+        </div>
+
+        <div class="toast-banner" id="modelToast"></div>
+        <pre class="prompt-preview" id="modelPromptPreview"></pre>
+
+        <details class="api-box" style="background:#fff; border-color:#fcd34d;">
+          <summary>🔑 APIキーを使って、この画面内に直接「お手本」を表示する（任意） ▾</summary>
+          <div class="form-grid" style="margin-top:8px;">
+            <div class="field">
+              <label for="modelApiEngineSelect">使用するAIエンジン</label>
+              <select id="modelApiEngineSelect">
+                <option value="gemini">Google Gemini API (gemini-2.5-flash)</option>
+                <option value="openai">OpenAI API (gpt-4o-mini)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="modelApiKeyInput">APIキー（下のSTEP 3と連動）</label>
+              <input type="password" id="modelApiKeyInput" placeholder="AIza... または sk-..." autocomplete="off" />
+            </div>
+          </div>
+          <div class="btn-row">
+            <button type="button" id="btnRunModelApi" class="btn btn-primary">⚡ この画面でお手本を生成する</button>
+            <button type="button" id="btnCopyModelResult" class="btn btn-outline" style="display:none;">📋 生成されたお手本をコピー</button>
+          </div>
+          <div class="api-result" id="modelResultBox" style="border-color:#f59e0b;"></div>
+        </details>
+      </div>
 
       <!-- 手書き作文・原稿用紙の写真を撮ってAI添削 -->
       <div class="photo-section" id="photoSection">
@@ -1059,9 +1149,23 @@
         charProgressFill: document.getElementById("charProgressFill"),
         btnIndent: document.getElementById("btnIndent"),
         btnLocalCheck: document.getElementById("btnLocalCheck"),
+        btnToggleModelBox: document.getElementById("btnToggleModelBox"),
+        btnInsertScaffold: document.getElementById("btnInsertScaffold"),
         btnDownloadTxt: document.getElementById("btnDownloadTxt"),
         btnClearEssay: document.getElementById("btnClearEssay"),
         diagBox: document.getElementById("diagBox"),
+        modelEssayBox: document.getElementById("modelEssayBox"),
+        btnCloseModelBox: document.getElementById("btnCloseModelBox"),
+        modelAiSelect: document.getElementById("modelAiSelect"),
+        btnOpenModelAi: document.getElementById("btnOpenModelAi"),
+        btnPreviewModelPrompt: document.getElementById("btnPreviewModelPrompt"),
+        modelToast: document.getElementById("modelToast"),
+        modelPromptPreview: document.getElementById("modelPromptPreview"),
+        modelApiEngineSelect: document.getElementById("modelApiEngineSelect"),
+        modelApiKeyInput: document.getElementById("modelApiKeyInput"),
+        btnRunModelApi: document.getElementById("btnRunModelApi"),
+        btnCopyModelResult: document.getElementById("btnCopyModelResult"),
+        modelResultBox: document.getElementById("modelResultBox"),
         aiGrid: document.getElementById("aiGrid"),
         chkStrict: document.getElementById("chkStrict"),
         chkGrammar: document.getElementById("chkGrammar"),
@@ -1132,6 +1236,8 @@
         el.btnRunDirectApi.disabled = !isOnline;
         el.btnPolicyGoogle.disabled = !isOnline;
         el.btnPolicyAi.disabled = !isOnline;
+        el.btnOpenModelAi.disabled = !isOnline;
+        el.btnRunModelApi.disabled = !isOnline;
       }
 
       function updateLabelsForMode() {
@@ -1326,6 +1432,52 @@
         };
       }
 
+      function buildAiModelEssayPrompt() {
+        const modeLabel = state.mode === "selfrec" ? "自己推薦文・志望理由書" : (state.mode === "job" ? "就職作文・公務員作文" : "大学入試 小論文");
+        const school = el.schoolInput.value.trim();
+        const faculty = el.facultyInput.value.trim();
+        const dept = el.deptInput.value.trim();
+        const chars = el.charsSelect.value || state.chars || "800";
+        const target = [school, faculty, dept].filter(Boolean).join(" ") || "指定なし";
+        const qText = el.promptText.textContent.trim();
+        const policyMemo = el.policyMemoInput.value.trim();
+        const domain = window.CareerEngine.detectDomain(school, faculty, dept, state.mode);
+        const policyKws = (domain.admissionPolicy && domain.admissionPolicy.keywords) ? domain.admissionPolicy.keywords.join("・") : "";
+        const styleRule = state.mode === "essay" ? "常体（「だ・である」調）" : "本番に適した文体（敬体「です・ます」調 または 常体で統一）";
+
+        return [
+          `あなたは日本の大学入試・専門学校入試・高校生の就職試験を指導するやさしい進路指導の先生です。`,
+          `生徒が「何から書けばいいかわからず手が止まっている」ため、参考にできる【合格レベルのお手本】を作成してください。`,
+          ``,
+          `【対策区分】${modeLabel}`,
+          `【志望先】${target}`,
+          policyMemo ? `【志望先のアドミッション・ポリシーメモ】\n${policyMemo}` : (policyKws ? `【志望分野の重要キーワード】${policyKws}` : ""),
+          `【設問・課題】`,
+          qText,
+          `【目標文字数】${chars}字程度`,
+          `【文体】${styleRule}`,
+          ``,
+          `【わかりやすく教えてほしい4つの項目】`,
+          `1. すぐ真似できる「書き出しフレーズ例」（3パターン）`,
+          `2. 4段落構成の穴埋めメモ（第1段落〜第4段落に何を書けばよいか、高校生向けにやさしく解説）`,
+          `3. 目標文字数（${chars}字程度）に沿った「合格レベルの模範解答例（お手本）」※各段落の役割コメントも添えてください`,
+          `4. このお手本の中で特に真似すべき「つなぎ言葉（接続詞）や説得力を高める工夫」`
+        ].filter(Boolean).join("\n");
+      }
+
+      function buildDraftScaffold() {
+        const lines = Array.from(el.outlineList.querySelectorAll("li")).map(li => li.textContent.trim());
+        const header = lines.length
+          ? lines.map((item, idx) => `　【第${idx + 1}段落メモ：${item}】\n　`).join("\n\n")
+          : [
+              "　【第1段落：結論・自分の考え（まず答えをはっきり書く）】\n　私は〜と考える。",
+              "　【第2段落：理由①・背景（なぜそう言えるか）】\n　その理由の第一は、〜であるからだ。",
+              "　【第3段落：具体例・自分の経験や対策（説得力を高める）】\n　具体的には、〜という取り組み（経験）がある。",
+              "　【第4段落：結論・まとめと志望先での目標】\n　以上のことから、貴学（貴社）で〜を学び、〜に貢献したい。"
+            ].join("\n\n");
+        return header;
+      }
+
       async function copyText(str) {
         if (navigator.clipboard && navigator.clipboard.writeText) {
           try {
@@ -1471,6 +1623,47 @@
         el.webcamStatus.textContent = "";
       }
 
+      // 共通 AI API 呼び出しヘルパー（添削・お手本生成で共用）
+      async function callDirectAiApi({ engine, key, prompt, photos = [] }) {
+        if (engine === "gemini") {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`;
+          const parts = [{ text: prompt }];
+          photos.forEach(p => {
+            parts.push({ inline_data: { mime_type: p.mimeType, data: p.base64 } });
+          });
+          const res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ contents: [{ parts }] })
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error((data.error && data.error.message) || `HTTP ${res.status}`);
+          return data.candidates?.[0]?.content?.parts?.[0]?.text || "応答テキストを取得できませんでした。";
+        }
+
+        const content = photos.length > 0
+          ? [
+              { type: "text", text: prompt },
+              ...photos.map(p => ({ type: "image_url", image_url: { url: p.dataUrl } }))
+            ]
+          : prompt;
+        const res = await fetch("https://api.openai.com/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${key}`
+          },
+          body: JSON.stringify({
+            model: "gpt-4o-mini",
+            messages: [{ role: "user", content }],
+            temperature: 0.4
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error((data.error && data.error.message) || `HTTP ${res.status}`);
+        return data.choices?.[0]?.message?.content || "応答テキストを取得できませんでした。";
+      }
+
       async function runDirectApi() {
         const key = el.apiKeyInput.value.trim();
         const engine = el.apiEngineSelect.value;
@@ -1487,47 +1680,35 @@
         el.apiResultBox.classList.add("show");
 
         try {
-          let replyText = "";
-          if (engine === "gemini") {
-            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`;
-            const parts = [{ text: prompt }];
-            attachedPhotos.forEach(p => {
-              parts.push({ inline_data: { mime_type: p.mimeType, data: p.base64 } });
-            });
-            const res = await fetch(url, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ contents: [{ parts }] })
-            });
-            const data = await res.json();
-            if (!res.ok) throw new Error((data.error && data.error.message) || `HTTP ${res.status}`);
-            replyText = data.candidates?.[0]?.content?.parts?.[0]?.text || "応答テキストを取得できませんでした。";
-          } else {
-            const content = attachedPhotos.length > 0
-              ? [
-                  { type: "text", text: prompt },
-                  ...attachedPhotos.map(p => ({ type: "image_url", image_url: { url: p.dataUrl } }))
-                ]
-              : prompt;
-            const res = await fetch("https://api.openai.com/v1/chat/completions", {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-                "Authorization": `Bearer ${key}`
-              },
-              body: JSON.stringify({
-                model: "gpt-4o-mini",
-                messages: [{ role: "user", content }],
-                temperature: 0.4
-              })
-            });
-            const data = await res.json();
-            if (!res.ok) throw new Error((data.error && data.error.message) || `HTTP ${res.status}`);
-            replyText = data.choices?.[0]?.message?.content || "応答テキストを取得できませんでした。";
-          }
+          const replyText = await callDirectAiApi({ engine, key, prompt, photos: attachedPhotos });
           el.apiResultBox.textContent = replyText;
         } catch (err) {
           el.apiResultBox.textContent = `AI API 呼び出しでエラーが発生しました：${err.message}\n（※キーの入力ミス・利用上限・ネットワーク環境をご確認ください）`;
+        } finally {
+          updateNetworkUi();
+        }
+      }
+
+      async function runDirectModelEssayApi() {
+        const key = el.modelApiKeyInput.value.trim() || el.apiKeyInput.value.trim();
+        const engine = el.modelApiEngineSelect.value;
+        const prompt = buildAiModelEssayPrompt();
+        if (!key) {
+          el.modelResultBox.textContent = "APIキーを入力してください（お持ちでない場合は上の「🤖 AIにお手本を作らせる（APIキー不要）」ボタンから無料でAI画面を開けます）。";
+          el.modelResultBox.classList.add("show");
+          return;
+        }
+        el.btnRunModelApi.disabled = true;
+        el.btnCopyModelResult.style.display = "none";
+        el.modelResultBox.textContent = "AIがお手本（書き出し例・構成メモ・模範解答例）を作成中です…数秒お待ちください。";
+        el.modelResultBox.classList.add("show");
+
+        try {
+          const replyText = await callDirectAiApi({ engine, key, prompt });
+          el.modelResultBox.textContent = replyText;
+          el.btnCopyModelResult.style.display = "inline-flex";
+        } catch (err) {
+          el.modelResultBox.textContent = `AI API 呼び出しでエラーが発生しました：${err.message}\n（※キーの入力ミス・利用上限・ネットワーク環境をご確認ください）`;
         } finally {
           updateNetworkUi();
         }
@@ -1856,6 +2037,76 @@
       });
 
       el.btnRunDirectApi.addEventListener("click", runDirectApi);
+
+      // 書けないときのAIお手本・下書き構成補助
+      el.btnToggleModelBox.addEventListener("click", () => {
+        el.modelEssayBox.classList.toggle("show");
+      });
+      el.btnCloseModelBox.addEventListener("click", () => {
+        el.modelEssayBox.classList.remove("show");
+      });
+      el.btnInsertScaffold.addEventListener("click", () => {
+        const scaffold = buildDraftScaffold();
+        const cur = el.essayInput.value;
+        if (cur.trim().length > 0 && !confirm("現在の入力内容の下に「4段落の構成メモ」を追記しますか？（キャンセルすると追加しません）")) {
+          return;
+        }
+        el.essayInput.value = cur.trim().length > 0 ? `${cur.trimEnd()}\n\n${scaffold}` : scaffold;
+        state.essay = el.essayInput.value;
+        updateMeters();
+        saveDraft();
+        el.essayInput.focus();
+      });
+      el.btnOpenModelAi.addEventListener("click", async () => {
+        const ai = el.modelAiSelect.value || "chatgpt";
+        const prompt = buildAiModelEssayPrompt();
+        const copied = await copyText(prompt);
+        const targetUrl = buildAiTargetUrl(ai, prompt);
+        const usedUrlAutofill = URL_AUTOFILL_AIS.has(ai) && targetUrl.includes("?q=");
+        window.open(targetUrl, "_blank", "noopener");
+        el.modelToast.textContent = usedUrlAutofill
+          ? `✅ お手本作成プロンプトをURLパラメータで引き継いで「${AI_NAMES[ai]}」を開きました！（コピーも完了しています）`
+          : (copied
+            ? `📋 お手本作成プロンプトをクリップボードにコピーし、「${AI_NAMES[ai]}」を開きました！そのまま貼り付け（Ctrl+V）して送信してください。`
+            : `⚠️ 下の黒い枠からプロンプトをコピーして ${AI_NAMES[ai]} に貼り付けてください。`);
+        el.modelToast.classList.add("show");
+        if (!copied) {
+          el.modelPromptPreview.textContent = prompt;
+          el.modelPromptPreview.classList.add("show");
+        }
+      });
+      el.btnPreviewModelPrompt.addEventListener("click", async () => {
+        const prompt = buildAiModelEssayPrompt();
+        el.modelPromptPreview.textContent = prompt;
+        el.modelPromptPreview.classList.toggle("show");
+        if (el.modelPromptPreview.classList.contains("show")) {
+          const ok = await copyText(prompt);
+          if (ok) {
+            el.modelToast.textContent = "📋 お手本作成プロンプトをコピーしました（下にもプレビュー表示しています）。";
+            el.modelToast.classList.add("show");
+          }
+        }
+      });
+      el.modelApiKeyInput.addEventListener("input", () => {
+        el.apiKeyInput.value = el.modelApiKeyInput.value;
+      });
+      el.apiKeyInput.addEventListener("input", () => {
+        el.modelApiKeyInput.value = el.apiKeyInput.value;
+      });
+      el.modelApiEngineSelect.addEventListener("change", () => {
+        el.apiEngineSelect.value = el.modelApiEngineSelect.value;
+      });
+      el.apiEngineSelect.addEventListener("change", () => {
+        el.modelApiEngineSelect.value = el.apiEngineSelect.value;
+      });
+      el.btnRunModelApi.addEventListener("click", runDirectModelEssayApi);
+      el.btnCopyModelResult.addEventListener("click", async () => {
+        const ok = await copyText(el.modelResultBox.textContent);
+        if (ok) {
+          el.modelToast.textContent = "📋 生成されたお手本をコピーしました！";
+          el.modelToast.classList.add("show");
+        }
+      });
     })();
   </script>
 </body>
