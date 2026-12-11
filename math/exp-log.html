@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>指数・対数の基礎からステップアップ演習（図解＆シミュレーター付き）｜数学トレーニング</title>
+  <link rel="stylesheet" href="./topic-common.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-badge">aˣ</div>
+        <div>
+          <h1 class="brand-title">指数・対数の基礎からステップアップ演習（全120問）</h1>
+          <p class="brand-sub">拡張指数法則・指数関数グラフ・logの定義と変換公式・対数不等式・常用対数（桁数）まで</p>
+        </div>
+      </div>
+      <nav class="header-links" aria-label="ナビゲーション">
+        <a href="./index.html" class="nav-pill">← 数学メニューへ</a>
+        <a href="../index.html" class="nav-pill">🏠 トップポータルへ</a>
+      </nav>
+    </header>
+
+    <section class="control-bar" aria-label="レベルと出題設定">
+      <div class="level-tabs" id="levelTabs">
+        <button type="button" class="level-tab active" data-level="1"><strong>Lv.1 指数法則の拡張</strong><span>0乗・負・分数指数（20問）</span></button>
+        <button type="button" class="level-tab" data-level="2"><strong>Lv.2 指数関数・不等式</strong><span>グラフと置換（20問）</span></button>
+        <button type="button" class="level-tab" data-level="3"><strong>Lv.3 対数 log の定義</strong><span>基本値と真数条件（20問）</span></button>
+        <button type="button" class="level-tab adv-tab" data-level="4"><strong>Lv.4 対数の性質・変換</strong><span>積和・底の変換（20問）</span></button>
+        <button type="button" class="level-tab adv-tab" data-level="5"><strong>Lv.5 対数関数・不等式</strong><span>真数＞0と底の反転（20問）</span></button>
+        <button type="button" class="level-tab adv-tab" data-level="6"><strong>Lv.6 常用対数（桁数）</strong><span>桁数・小数首位・応用（20問）</span></button>
+        <button type="button" class="level-tab review-tab" data-level="wrong"><strong>復習リスト</strong><span id="wrongTabCount">ミス 0問</span></button>
+      </div>
+
+      <div class="control-subrow">
+        <div class="limit-wrap">
+          <label for="countSelect">出題数:</label>
+          <select id="countSelect" class="limit-select">
+            <option value="10">10問（サクッと）</option>
+            <option value="15">15問（標準）</option>
+            <option value="all" selected>全問（このレベルすべて）</option>
+            <option value="custom">自分で指定</option>
+          </select>
+          <input type="number" id="customCount" class="limit-input" min="1" max="120" value="12" style="display:none;" aria-label="カスタム問題数" />
+          <button type="button" id="btnRestart" class="btn-secondary">最初から / シャッフル</button>
+        </div>
+        <div class="score-chips">
+          <span class="chip">正解: <b id="statCorrect">0</b> / <b id="statAnswered">0</b></span>
+          <span class="chip">連続正解: <b id="statStreak">0</b></span>
+          <span class="chip">クリア済: <b id="statSolvedTotal">0</b> / 120</span>
+        </div>
+      </div>
+    </section>
+
+    <details class="story-drawer" id="storyDrawer" open>
+      <summary class="story-summary">
+        <span id="storyTitle">📖 Level 1 のポイント解説＆指数・対数シミュレーター</span>
+        <span>クリックで開閉 ▾</span>
+      </summary>
+      <div class="story-body">
+        <div class="story-catch" id="storyCatch"></div>
+        <p class="story-text" id="storyText"></p>
+        <div class="flow-row" id="storyFlow"></div>
+        <div class="kw-grid" id="storyKeywords"></div>
+
+        <div class="sim-box">
+          <div class="sim-head">
+            <span class="sim-title" id="simTitle">📈 指数・対数ビジュアルシミュレーター</span>
+            <div class="sim-mode-pills">
+              <button type="button" class="sim-mode-btn" data-sim="logDef">🔄 指数 ⇔ 対数変換</button>
+              <button type="button" class="sim-mode-btn" data-sim="graph">📈 対称グラフ (y=x)</button>
+              <button type="button" class="sim-mode-btn" data-sim="digits">🔢 常用対数と桁数</button>
+            </div>
+          </div>
+          <div class="sim-content">
+            <div class="sim-svg-wrap" id="simSvgWrap"></div>
+            <div class="sim-controls" id="simControls"></div>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <main class="quiz-card" id="quizCard">
+      <div id="quizBody">
+        <div class="q-meta">
+          <div class="q-badges">
+            <span class="badge" id="qLevelBadge">Level 1</span>
+            <span class="badge rule" id="qTopicBadge">トピック</span>
+            <span class="badge rule" id="qRuleBadge">ルール</span>
+          </div>
+          <span class="q-num" id="qProgressText">1 / 20</span>
+        </div>
+        <div class="progress-track" style="margin-top:8px;"><div class="progress-fill" id="progressFill"></div></div>
+        <p class="q-text" id="qText" style="margin-top:14px;"></p>
+        <div class="q-diagram" id="qDiagram" style="display:none; margin-top:10px;"></div>
+        <div class="choices-list" id="choicesList" style="margin-top:14px;"></div>
+        <div class="action-row" style="margin-top:12px;">
+          <button type="button" class="btn-secondary" id="btnHint">💡 ヒントを見る (H)</button>
+          <button type="button" class="btn-primary" id="btnNext" style="display:none;">次の問題へ → (Enter)</button>
+        </div>
+        <div class="hint-box" id="hintBox" style="margin-top:10px;"></div>
+        <div class="exp-box" id="expBox" style="margin-top:10px;">
+          <div class="exp-head" id="expHead"></div>
+          <div id="expText"></div>
+        </div>
+      </div>
+
+      <div class="empty-box" id="emptyBox">復習リストにたまっている問題はありません！完璧です🎉<br />上のタブから他のレベルを選んでチャレンジしてみましょう。</div>
+      <div class="result-box" id="resultBox">
+        <div class="result-score" id="resultScore">0 / 0</div>
+        <div class="result-msg" id="resultMsg"></div>
+        <div class="result-actions">
+          <button type="button" class="btn-primary" id="btnRetrySet">もう1回同じ条件で挑戦</button>
+          <button type="button" class="btn-secondary" id="btnNextLevel">次のレベルへ進む →</button>
+        </div>
+      </div>
+    </main>
+    <div class="kbd-hint">ショートカット：[A][B][C][D] または [1][2][3][4] で解答 ／ [H] でヒント ／ [Enter] で次の問題</div>
+  </div>
+
+  <script src="./exp-log-questions.js"></script>
+  <script src="./topic-engine.js"></script>
+  <script>
+    (() => {
+      let defState = { a: 2, p: 3 };
+      let graphState = { base: 2 };
+      let digitN = 30;
+
+      function buildExpLogGraphSvg(base) {
+        const ox = 160, oy = 115, scale = 22;
+        const mapX = x => ox + x * scale;
+        const mapY = y => oy - y * scale;
+
+        let expPts = [];
+        for (let x = -3.2; x <= 3.2; x += 0.15) {
+          const y = Math.pow(base, x);
+          if (y <= 4.5 && y >= -0.2) expPts.push(`${mapX(x).toFixed(1)},${mapY(y).toFixed(1)}`);
+        }
+        let logPts = [];
+        for (let x = 0.08; x <= 6.2; x += 0.15) {
+          const y = Math.log(x) / Math.log(base);
+          if (y <= 4.3 && y >= -4.2) logPts.push(`${mapX(x).toFixed(1)},${mapY(y).toFixed(1)}`);
+        }
+
+        return `
+          <svg viewBox="0 0 360 205" width="350" height="198" role="img" aria-label="指数と対数のグラフ">
+            <line x1="20" y1="${oy}" x2="340" y2="${oy}" stroke="#94a3b8" stroke-width="1.5"/>
+            <line x1="${ox}" y1="15" x2="${ox}" y2="195" stroke="#94a3b8" stroke-width="1.5"/>
+            <line x1="${mapX(-3.5)}" y1="${mapY(-3.5)}" x2="${mapX(4.2)}" y2="${mapY(4.2)}" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4,3"/>
+            <polyline points="${expPts.join(" ")}" fill="none" stroke="#2563eb" stroke-width="2.6"/>
+            <polyline points="${logPts.join(" ")}" fill="none" stroke="#059669" stroke-width="2.6"/>
+            <circle cx="${mapX(0)}" cy="${mapY(1)}" r="4" fill="#2563eb"/>
+            <text x="${mapX(0) - 24}" y="${mapY(1) - 6}" font-size="10.5" font-weight="900" fill="#1d4ed8">(0,1)</text>
+            <circle cx="${mapX(1)}" cy="${mapY(0)}" r="4" fill="#059669"/>
+            <text x="${mapX(1) + 6}" y="${mapY(0) + 14}" font-size="10.5" font-weight="900" fill="#047857">(1,0)</text>
+            <text x="270" y="34" font-size="11.5" font-weight="900" fill="#2563eb">y = (${base === 0.5 ? "1/2" : base})ˣ</text>
+            <text x="270" y="54" font-size="11.5" font-weight="900" fill="#059669">y = log(${base === 0.5 ? "1/2" : base}) x</text>
+            <text x="260" y="185" font-size="10.5" font-weight="800" fill="#64748b">y = x に関して対称</text>
+          </svg>
+        `;
+      }
+
+      function buildDigitsBarSvg(n) {
+        const logVal = n * 0.3010;
+        const intPart = Math.floor(logVal);
+        const fracPart = logVal - intPart;
+        const digits = intPart + 1;
+        return `
+          <svg viewBox="0 0 360 120" width="350" height="114" role="img" aria-label="常用対数による桁数判定">
+            <text x="180" y="24" text-anchor="middle" font-size="13" font-weight="900" fill="#1e3a8a">log₁₀(2^${n}) ＝ ${n} × 0.3010 ＝ ${logVal.toFixed(3)}</text>
+            <rect x="40" y="44" width="280" height="24" rx="8" fill="#eff6ff" stroke="#93c5fd"/>
+            <rect x="40" y="44" width="${Math.max(20, Math.round(fracPart * 280))}" height="24" rx="8" fill="#2563eb"/>
+            <text x="180" y="96" text-anchor="middle" font-size="13" font-weight="900" fill="#059669">${intPart} ≦ ${logVal.toFixed(3)} ＜ ${intPart + 1} → 整数部分 ${intPart} ＋ 1 ＝ ${digits} 桁！</text>
+          </svg>
+        `;
+      }
+
+      function renderDiagramSvg(d) {
+        if (!d || !d.type) return "";
+        if (d.type === "expLogGraph") return buildExpLogGraphSvg(d.base);
+        if (d.type === "digitsBar") return buildDigitsBarSvg(d.n);
+        return "";
+      }
+
+      function renderSimulator(mode, ctx) {
+        if (mode === "logDef") {
+          ctx.simTitle.textContent = "🔄 指数 a^{p} = M ⇔ 対数 log_{a} M = p 変換ボード";
+          const { a, p } = defState;
+          const mVal = p >= 0 ? String(Math.pow(a, p)) : `1/${Math.pow(a, -p)}`;
+          ctx.simSvgWrap.innerHTML = `
+            <svg viewBox="0 0 360 140" width="350" height="134">
+              <rect x="18" y="22" width="142" height="94" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+              <text x="89" y="52" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1d4ed8">指数の書き方</text>
+              <text x="89" y="88" text-anchor="middle" font-size="20" font-weight="900" fill="#0f172a">${a}^(${p}) ＝ ${mVal}</text>
+              <text x="180" y="74" text-anchor="middle" font-size="20" font-weight="900" fill="#059669">⇔</text>
+              <rect x="200" y="22" width="142" height="94" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+              <text x="271" y="52" text-anchor="middle" font-size="11.5" font-weight="800" fill="#047857">対数の書き方</text>
+              <text x="271" y="88" text-anchor="middle" font-size="17" font-weight="900" fill="#0f172a">log_${a}(${mVal}) ＝ ${p}</text>
+            </svg>
+          `;
+          ctx.simControls.innerHTML = `
+            <div class="sim-btn-row">
+              ${[2, 3, 5, 10].map(av => `<button type="button" class="sim-choice-btn ${a === av ? "active" : ""}" data-a="${av}">底 a = ${av}</button>`).join("")}
+            </div>
+            <div class="sim-slider-row"><label>指数 p = ${p}</label><input type="range" id="slDefP" min="-2" max="4" value="${p}"></div>
+            <div class="sim-readout">
+              「底 ${a} を <strong>${p}乗</strong> すると ${mVal} になる」<br/>
+              つまり <strong>log<sub>${a}</sub>(${mVal}) ＝ ${p}</strong>（log は指数そのもの！）
+            </div>
+          `;
+          ctx.simControls.querySelectorAll("[data-a]").forEach(b => {
+            b.addEventListener("click", () => { defState.a = parseInt(b.dataset.a, 10); ctx.rerender(); });
+          });
+          document.getElementById("slDefP").addEventListener("input", e => { defState.p = parseInt(e.target.value, 10); ctx.rerender(); });
+        } else if (mode === "graph") {
+          ctx.simTitle.textContent = "📈 y = aˣ と y = log_a(x) の対称グラフ（底の大きさと増減）";
+          ctx.simSvgWrap.innerHTML = buildExpLogGraphSvg(graphState.base);
+          const isUp = graphState.base > 1;
+          ctx.simControls.innerHTML = `
+            <div class="sim-btn-row">
+              <button type="button" class="sim-choice-btn ${graphState.base === 2 ? "active" : ""}" data-b="2">底 a = 2 (＞1)</button>
+              <button type="button" class="sim-choice-btn ${graphState.base === 3 ? "active" : ""}" data-b="3">底 a = 3 (＞1)</button>
+              <button type="button" class="sim-choice-btn ${graphState.base === 0.5 ? "active" : ""}" data-b="0.5">底 a = 1/2 (＜1)</button>
+            </div>
+            <div class="sim-readout">
+              現在の向き：<strong>${isUp ? "右上がり（単調増加）" : "右下がり（単調減少）"}</strong><br/>
+              不等式を解くとき：${isUp ? "不等号の向きは <strong>そのまま</strong>！" : "<span style='color:#b91c1c;'>0 ＜ a ＜ 1 なので不等号が <strong>逆転</strong> します！</span>"}
+            </div>
+          `;
+          ctx.simControls.querySelectorAll("[data-b]").forEach(b => {
+            b.addEventListener("click", () => { graphState.base = parseFloat(b.dataset.b); ctx.rerender(); });
+          });
+        } else {
+          ctx.simTitle.textContent = "🔢 常用対数による桁数シミュレーター（2ⁿ の桁数）";
+          ctx.simSvgWrap.innerHTML = buildDigitsBarSvg(digitN);
+          const lv = digitN * 0.3010;
+          const dig = Math.floor(lv) + 1;
+          ctx.simControls.innerHTML = `
+            <div class="sim-slider-row"><label>乗数 n = ${digitN}（2^{${digitN}} を調べる）</label><input type="range" id="slDigN" min="5" max="40" value="${digitN}"></div>
+            <div class="sim-readout">
+              log<sub>10</sub>(2<sup>${digitN}</sup>) ＝ ${digitN} × 0.3010 ＝ <strong>${lv.toFixed(4)}</strong><br/>
+              整数部分 ${Math.floor(lv)} ＋ 1 ＝ <strong>${dig} 桁</strong>の整数になります！
+            </div>
+          `;
+          document.getElementById("slDigN").addEventListener("input", e => { digitN = parseInt(e.target.value, 10); ctx.rerender(); });
+        }
+      }
+
+      window.initMathTopicApp({
+        storageKey: "math_explog_state_v1",
+        guides: window.EXPLOG_GUIDES,
+        questions: window.EXPLOG_QUESTIONS,
+        defaultSimMode: "logDef",
+        renderDiagramSvg,
+        renderSimulator
+      });
+    })();
+  </script>
+</body>
+</html>

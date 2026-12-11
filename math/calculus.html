@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>微分・積分の基礎からステップアップ演習（図解＆シミュレーター付き）｜数学トレーニング</title>
+  <link rel="stylesheet" href="./topic-common.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-badge">∫</div>
+        <div>
+          <h1 class="brand-title">微分・積分の基礎からステップアップ演習（全120問）</h1>
+          <p class="brand-sub">極限と微分係数・導関数と接線・増減表と極値・不定積分・定積分・面積(1/6公式)まで</p>
+        </div>
+      </div>
+      <nav class="header-links" aria-label="ナビゲーション">
+        <a href="./index.html" class="nav-pill">← 数学メニューへ</a>
+        <a href="../index.html" class="nav-pill">🏠 トップポータルへ</a>
+      </nav>
+    </header>
+
+    <section class="control-bar" aria-label="レベルと出題設定">
+      <div class="level-tabs" id="levelTabs">
+        <button type="button" class="level-tab active" data-level="1"><strong>Lv.1 極限・微分係数</strong><span>平均変化率・接線の傾き（20問）</span></button>
+        <button type="button" class="level-tab" data-level="2"><strong>Lv.2 導関数と接線</strong><span>xⁿ の微分・接線方程式（20問）</span></button>
+        <button type="button" class="level-tab" data-level="3"><strong>Lv.3 増減表・極大極小</strong><span>3次関数の最大最小（20問）</span></button>
+        <button type="button" class="level-tab adv-tab" data-level="4"><strong>Lv.4 不定積分 ∫</strong><span>微分の逆・積分定数 C（20問）</span></button>
+        <button type="button" class="level-tab adv-tab" data-level="5"><strong>Lv.5 定積分の計算</strong><span>偶奇関数・絶対値（20問）</span></button>
+        <button type="button" class="level-tab adv-tab" data-level="6"><strong>Lv.6 定積分と面積</strong><span>上−下・1/6公式（20問）</span></button>
+        <button type="button" class="level-tab review-tab" data-level="wrong"><strong>復習リスト</strong><span id="wrongTabCount">ミス 0問</span></button>
+      </div>
+
+      <div class="control-subrow">
+        <div class="limit-wrap">
+          <label for="countSelect">出題数:</label>
+          <select id="countSelect" class="limit-select">
+            <option value="10">10問（サクッと）</option>
+            <option value="15">15問（標準）</option>
+            <option value="all" selected>全問（このレベルすべて）</option>
+            <option value="custom">自分で指定</option>
+          </select>
+          <input type="number" id="customCount" class="limit-input" min="1" max="120" value="12" style="display:none;" aria-label="カスタム問題数" />
+          <button type="button" id="btnRestart" class="btn-secondary">最初から / シャッフル</button>
+        </div>
+        <div class="score-chips">
+          <span class="chip">正解: <b id="statCorrect">0</b> / <b id="statAnswered">0</b></span>
+          <span class="chip">連続正解: <b id="statStreak">0</b></span>
+          <span class="chip">クリア済: <b id="statSolvedTotal">0</b> / 120</span>
+        </div>
+      </div>
+    </section>
+
+    <details class="story-drawer" id="storyDrawer" open>
+      <summary class="story-summary">
+        <span id="storyTitle">📖 Level 1 のポイント解説＆微分積分シミュレーター</span>
+        <span>クリックで開閉 ▾</span>
+      </summary>
+      <div class="story-body">
+        <div class="story-catch" id="storyCatch"></div>
+        <p class="story-text" id="storyText"></p>
+        <div class="flow-row" id="storyFlow"></div>
+        <div class="kw-grid" id="storyKeywords"></div>
+
+        <div class="sim-box">
+          <div class="sim-head">
+            <span class="sim-title" id="simTitle">📐 微分・積分ビジュアルシミュレーター</span>
+            <div class="sim-mode-pills">
+              <button type="button" class="sim-mode-btn" data-sim="tangent">📉 接線の傾き f'(a)</button>
+              <button type="button" class="sim-mode-btn" data-sim="cubic">〰️ 3次関数の増減</button>
+              <button type="button" class="sim-mode-btn" data-sim="integral">🟩 定積分＝面積</button>
+            </div>
+          </div>
+          <div class="sim-content">
+            <div class="sim-svg-wrap" id="simSvgWrap"></div>
+            <div class="sim-controls" id="simControls"></div>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <main class="quiz-card" id="quizCard">
+      <div id="quizBody">
+        <div class="q-meta">
+          <div class="q-badges">
+            <span class="badge" id="qLevelBadge">Level 1</span>
+            <span class="badge rule" id="qTopicBadge">トピック</span>
+            <span class="badge rule" id="qRuleBadge">ルール</span>
+          </div>
+          <span class="q-num" id="qProgressText">1 / 20</span>
+        </div>
+        <div class="progress-track" style="margin-top:8px;"><div class="progress-fill" id="progressFill"></div></div>
+        <p class="q-text" id="qText" style="margin-top:14px;"></p>
+        <div class="q-diagram" id="qDiagram" style="display:none; margin-top:10px;"></div>
+        <div class="choices-list" id="choicesList" style="margin-top:14px;"></div>
+        <div class="action-row" style="margin-top:12px;">
+          <button type="button" class="btn-secondary" id="btnHint">💡 ヒントを見る (H)</button>
+          <button type="button" class="btn-primary" id="btnNext" style="display:none;">次の問題へ → (Enter)</button>
+        </div>
+        <div class="hint-box" id="hintBox" style="margin-top:10px;"></div>
+        <div class="exp-box" id="expBox" style="margin-top:10px;">
+          <div class="exp-head" id="expHead"></div>
+          <div id="expText"></div>
+        </div>
+      </div>
+
+      <div class="empty-box" id="emptyBox">復習リストにたまっている問題はありません！完璧です🎉<br />上のタブから他のレベルを選んでチャレンジしてみましょう。</div>
+      <div class="result-box" id="resultBox">
+        <div class="result-score" id="resultScore">0 / 0</div>
+        <div class="result-msg" id="resultMsg"></div>
+        <div class="result-actions">
+          <button type="button" class="btn-primary" id="btnRetrySet">もう1回同じ条件で挑戦</button>
+          <button type="button" class="btn-secondary" id="btnNextLevel">次のレベルへ進む →</button>
+        </div>
+      </div>
+    </main>
+    <div class="kbd-hint">ショートカット：[A][B][C][D] または [1][2][3][4] で解答 ／ [H] でヒント ／ [Enter] で次の問題</div>
+  </div>
+
+  <script src="./calculus-questions.js"></script>
+  <script src="./topic-engine.js"></script>
+  <script>
+    (() => {
+      let tanX = 1.0;
+      let cubicA = 1;
+      let intRange = { a: 0, b: 2 };
+
+      function buildTangentSvg(aVal) {
+        const ox = 180, oy = 148, sx = 45, sy = 24;
+        const mapX = x => ox + x * sx;
+        const mapY = y => oy - y * sy;
+        let pts = [];
+        for (let x = -2.6; x <= 2.6; x += 0.15) {
+          pts.push(`${mapX(x).toFixed(1)},${mapY(x * x).toFixed(1)}`);
+        }
+        const y0 = aVal * aVal;
+        const slope = 2 * aVal;
+        const x1 = aVal - 1.2, y1 = y0 + slope * (x1 - aVal);
+        const x2 = aVal + 1.2, y2 = y0 + slope * (x2 - aVal);
+        return `
+          <svg viewBox="0 0 360 190" width="350" height="184" role="img" aria-label="放物線と接線の傾き">
+            <line x1="20" y1="${oy}" x2="340" y2="${oy}" stroke="#94a3b8" stroke-width="1.5"/>
+            <line x1="${ox}" y1="12" x2="${ox}" y2="178" stroke="#94a3b8" stroke-width="1.5"/>
+            <polyline points="${pts.join(" ")}" fill="none" stroke="#2563eb" stroke-width="2.4"/>
+            <line x1="${mapX(x1).toFixed(1)}" y1="${mapY(y1).toFixed(1)}" x2="${mapX(x2).toFixed(1)}" y2="${mapY(y2).toFixed(1)}" stroke="#dc2626" stroke-width="2.4"/>
+            <circle cx="${mapX(aVal).toFixed(1)}" cy="${mapY(y0).toFixed(1)}" r="5" fill="#dc2626"/>
+            <text x="180" y="22" text-anchor="middle" font-size="12" font-weight="900" fill="#dc2626">f(x) = x² ／ x=${aVal} での接線の傾き f'(${aVal}) = ${slope}</text>
+          </svg>
+        `;
+      }
+
+      function buildCubicSvg(aParam) {
+        const ox = 180, oy = 98, sx = 42, sy = 14;
+        const mapX = x => ox + x * sx;
+        const mapY = y => oy - y * sy;
+        const fn = x => x * x * x - 3 * aParam * aParam * x;
+        let pts = [];
+        for (let x = -2.4; x <= 2.4; x += 0.1) {
+          const y = fn(x);
+          if (Math.abs(y) <= 6) pts.push(`${mapX(x).toFixed(1)},${mapY(y).toFixed(1)}`);
+        }
+        const exY = fn(-aParam);
+        return `
+          <svg viewBox="0 0 360 185" width="350" height="178" role="img" aria-label="3次関数の増減と極値">
+            <line x1="20" y1="${oy}" x2="340" y2="${oy}" stroke="#94a3b8" stroke-width="1.5"/>
+            <line x1="${ox}" y1="12" x2="${ox}" y2="172" stroke="#94a3b8" stroke-width="1.5"/>
+            <polyline points="${pts.join(" ")}" fill="none" stroke="#6d28d9" stroke-width="2.5"/>
+            <circle cx="${mapX(-aParam).toFixed(1)}" cy="${mapY(exY).toFixed(1)}" r="5" fill="#dc2626"/>
+            <circle cx="${mapX(aParam).toFixed(1)}" cy="${mapY(-exY).toFixed(1)}" r="5" fill="#059669"/>
+            <text x="${mapX(-aParam).toFixed(1)}" y="${mapY(exY) - 8}" text-anchor="middle" font-size="11" font-weight="900" fill="#dc2626">極大(${-aParam}, ${exY})</text>
+            <text x="${mapX(aParam).toFixed(1)}" y="${mapY(-exY) + 16}" text-anchor="middle" font-size="11" font-weight="900" fill="#059669">極小(${aParam}, ${-exY})</text>
+          </svg>
+        `;
+      }
+
+      function buildIntegralSvg(a, b) {
+        const ox = 85, oy = 152, sx = 64, sy = 14;
+        const mapX = x => ox + x * sx;
+        const mapY = y => oy - y * sy;
+        const fn = x => x * x + 1;
+        let areaPts = [`${mapX(a).toFixed(1)},${oy}`];
+        for (let x = a; x <= b + 0.001; x += 0.1) {
+          areaPts.push(`${mapX(x).toFixed(1)},${mapY(fn(x)).toFixed(1)}`);
+        }
+        areaPts.push(`${mapX(b).toFixed(1)},${oy}`);
+
+        let curvePts = [];
+        for (let x = -0.6; x <= 3.1; x += 0.1) {
+          curvePts.push(`${mapX(x).toFixed(1)},${mapY(fn(x)).toFixed(1)}`);
+        }
+        const areaVal = ((Math.pow(b, 3) / 3 + b) - (Math.pow(a, 3) / 3 + a)).toFixed(2);
+        return `
+          <svg viewBox="0 0 360 185" width="350" height="178" role="img" aria-label="定積分と面積図">
+            <polygon points="${areaPts.join(" ")}" fill="rgba(5,150,105,0.28)" stroke="none"/>
+            <line x1="20" y1="${oy}" x2="340" y2="${oy}" stroke="#64748b" stroke-width="1.5"/>
+            <line x1="${ox}" y1="12" x2="${ox}" y2="170" stroke="#64748b" stroke-width="1.5"/>
+            <polyline points="${curvePts.join(" ")}" fill="none" stroke="#2563eb" stroke-width="2.5"/>
+            <text x="195" y="24" text-anchor="middle" font-size="12" font-weight="900" fill="#047857">y = x² + 1 の [${a}, ${b}] の面積 ≒ ${areaVal}</text>
+            <text x="${mapX(a)}" y="${oy + 14}" text-anchor="middle" font-size="11" font-weight="800">${a}</text>
+            <text x="${mapX(b)}" y="${oy + 14}" text-anchor="middle" font-size="11" font-weight="800">${b}</text>
+          </svg>
+        `;
+      }
+
+      function buildAreaParabolaLineSvg() {
+        return `
+          <svg viewBox="0 0 360 175" width="350" height="168" role="img" aria-label="放物線と直線の面積 1/6公式">
+            <path d="M 90 120 Q 175 185 260 55 L 90 120 Z" fill="rgba(37,99,235,0.24)" stroke="none"/>
+            <path d="M 65 80 Q 175 215 285 25" fill="none" stroke="#2563eb" stroke-width="2.4"/>
+            <line x1="65" y1="129" x2="295" y2="42" stroke="#dc2626" stroke-width="2.2"/>
+            <circle cx="90" cy="120" r="4.5" fill="#0f172a"/><text x="82" y="138" font-size="11" font-weight="900">α</text>
+            <circle cx="260" cy="55" r="4.5" fill="#0f172a"/><text x="268" y="68" font-size="11" font-weight="900">β</text>
+            <text x="180" y="24" text-anchor="middle" font-size="12" font-weight="900" fill="#1e3a8a">2つの交点 α, β の間なら 1/6 公式：|a|/6 (β − α)³</text>
+          </svg>
+        `;
+      }
+
+      function renderDiagramSvg(d) {
+        if (!d || !d.type) return "";
+        if (d.type === "tangentSvg") return buildTangentSvg(d.a);
+        if (d.type === "cubicSvg") return buildCubicSvg(d.a);
+        if (d.type === "integralSvg") return buildIntegralSvg(d.a, d.b);
+        if (d.type === "areaSvg") return buildAreaParabolaLineSvg();
+        return "";
+      }
+
+      function renderSimulator(mode, ctx) {
+        if (mode === "tangent") {
+          ctx.simTitle.textContent = "📉 接線の傾き f'(a) シミュレーター（y = x²）";
+          ctx.simSvgWrap.innerHTML = buildTangentSvg(tanX);
+          const slope = (2 * tanX).toFixed(1);
+          ctx.simControls.innerHTML = `
+            <div class="sim-slider-row"><label>接点の x 座標 a = ${tanX}</label><input type="range" id="slTanX" min="-2" max="2" step="0.5" value="${tanX}"></div>
+            <div class="sim-readout">
+              導関数：f'(x) ＝ <strong>2x</strong><br/>
+              x ＝ ${tanX} における接線の傾き f'(${tanX}) ＝ <strong>${slope}</strong><br/>
+              ${tanX === 0 ? "<span style='color:#059669;'>傾き 0（水平！）が極小値・頂点です！</span>" : (tanX > 0 ? "傾き ＋ → 右上がり" : "傾き − → 右下がり")}
+            </div>
+          `;
+          document.getElementById("slTanX").addEventListener("input", e => { tanX = parseFloat(e.target.value); ctx.rerender(); });
+        } else if (mode === "cubic") {
+          ctx.simTitle.textContent = "〰️ 3次関数 y = x³ − 3a²x の増減と極値";
+          ctx.simSvgWrap.innerHTML = buildCubicSvg(cubicA);
+          const exY = 2 * Math.pow(cubicA, 3);
+          ctx.simControls.innerHTML = `
+            <div class="sim-btn-row">
+              <button type="button" class="sim-choice-btn ${cubicA === 1 ? "active" : ""}" data-ca="1">y = x³ − 3x (極値 ±1)</button>
+              <button type="button" class="sim-choice-btn ${cubicA === 2 ? "active" : ""}" data-ca="2">y = x³ − 12x (極値 ±2)</button>
+            </div>
+            <div class="sim-readout">
+              f'(x) ＝ 3(x ＋ ${cubicA})(x − ${cubicA}) ＝ 0<br/>
+              <strong>x ＝ −${cubicA}</strong> で ↗→↘（極大値 <strong>${exY}</strong>）<br/>
+              <strong>x ＝ ${cubicA}</strong> で ↘→↗（極小値 <strong>−${exY}</strong>）
+            </div>
+          `;
+          ctx.simControls.querySelectorAll("[data-ca]").forEach(b => {
+            b.addEventListener("click", () => { cubicA = parseInt(b.dataset.ca, 10); ctx.rerender(); });
+          });
+        } else {
+          ctx.simTitle.textContent = "🟩 定積分 ＝ グラフの面積シミュレーター";
+          intRange.b = Math.max(intRange.a + 1, intRange.b);
+          ctx.simSvgWrap.innerHTML = buildIntegralSvg(intRange.a, intRange.b);
+          const fA = Math.pow(intRange.a, 3) / 3 + intRange.a;
+          const fB = Math.pow(intRange.b, 3) / 3 + intRange.b;
+          ctx.simControls.innerHTML = `
+            <div class="sim-slider-row"><label>積分の下端 a = ${intRange.a}</label><input type="range" id="slIntA" min="0" max="2" value="${intRange.a}"></div>
+            <div class="sim-slider-row"><label>積分の上端 b = ${intRange.b}</label><input type="range" id="slIntB" min="1" max="3" value="${intRange.b}"></div>
+            <div class="sim-readout">
+              F(x) ＝ 1/3 x³ ＋ x<br/>
+              面積 ＝ F(${intRange.b}) − F(${intRange.a}) ＝ <strong>${(fB - fA).toFixed(2)}</strong>
+            </div>
+          `;
+          document.getElementById("slIntA").addEventListener("input", e => { intRange.a = parseInt(e.target.value, 10); ctx.rerender(); });
+          document.getElementById("slIntB").addEventListener("input", e => { intRange.b = parseInt(e.target.value, 10); ctx.rerender(); });
+        }
+      }
+
+      window.initMathTopicApp({
+        storageKey: "math_calculus_state_v1",
+        guides: window.CALC_GUIDES,
+        questions: window.CALC_QUESTIONS,
+        defaultSimMode: "tangent",
+        renderDiagramSvg,
+        renderSimulator
+      });
+    })();
+  </script>
+</body>
+</html>

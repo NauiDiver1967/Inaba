@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>場合の数と確率の基礎からステップアップ演習（図解＆シミュレーター付き）｜数学トレーニング</title>
+  <link rel="stylesheet" href="./topic-common.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-badge">🎲</div>
+        <div>
+          <h1 class="brand-title">場合の数と確率の基礎からステップアップ演習（全120問）</h1>
+          <p class="brand-sub">和の法則・積の法則・PとC・同じものを含む順列・確率・余事象・反復試行・条件付き確率</p>
+        </div>
+      </div>
+      <nav class="header-links" aria-label="ナビゲーション">
+        <a href="./index.html" class="nav-pill">← 数学メニューへ</a>
+        <a href="../index.html" class="nav-pill">🏠 トップポータルへ</a>
+      </nav>
+    </header>
+
+    <section class="control-bar" aria-label="レベルと出題設定">
+      <div class="level-tabs" id="levelTabs">
+        <button type="button" class="level-tab active" data-level="1"><strong>Lv.1 和・積の法則</strong><span>樹形図・倍数・約数（20問）</span></button>
+        <button type="button" class="level-tab" data-level="2"><strong>Lv.2 順列 P・円順列</strong><span>並べる・隣り合う（20問）</span></button>
+        <button type="button" class="level-tab" data-level="3"><strong>Lv.3 組合せ C・組分け</strong><span>選ぶ・最短経路（20問）</span></button>
+        <button type="button" class="level-tab adv-tab" data-level="4"><strong>Lv.4 確率のきほん</strong><span>サイコロ・玉・くじ（20問）</span></button>
+        <button type="button" class="level-tab adv-tab" data-level="5"><strong>Lv.5 余事象・反復試行</strong><span>独立・少なくとも〜（20問）</span></button>
+        <button type="button" class="level-tab adv-tab" data-level="6"><strong>Lv.6 条件付き確率・期待値</strong><span>乗法定理・平均値（20問）</span></button>
+        <button type="button" class="level-tab review-tab" data-level="wrong"><strong>復習リスト</strong><span id="wrongTabCount">ミス 0問</span></button>
+      </div>
+
+      <div class="control-subrow">
+        <div class="limit-wrap">
+          <label for="countSelect">出題数:</label>
+          <select id="countSelect" class="limit-select">
+            <option value="10">10問（サクッと）</option>
+            <option value="15">15問（標準）</option>
+            <option value="all" selected>全問（このレベルすべて）</option>
+            <option value="custom">自分で指定</option>
+          </select>
+          <input type="number" id="customCount" class="limit-input" min="1" max="120" value="12" style="display:none;" aria-label="カスタム問題数" />
+          <button type="button" id="btnRestart" class="btn-secondary">最初から / シャッフル</button>
+        </div>
+        <div class="score-chips">
+          <span class="chip">正解: <b id="statCorrect">0</b> / <b id="statAnswered">0</b></span>
+          <span class="chip">連続正解: <b id="statStreak">0</b></span>
+          <span class="chip">クリア済: <b id="statSolvedTotal">0</b> / 120</span>
+        </div>
+      </div>
+    </section>
+
+    <details class="story-drawer" id="storyDrawer" open>
+      <summary class="story-summary">
+        <span id="storyTitle">📖 Level 1 のポイント解説＆確率シミュレーター</span>
+        <span>クリックで開閉 ▾</span>
+      </summary>
+      <div class="story-body">
+        <div class="story-catch" id="storyCatch"></div>
+        <p class="story-text" id="storyText"></p>
+        <div class="flow-row" id="storyFlow"></div>
+        <div class="kw-grid" id="storyKeywords"></div>
+
+        <div class="sim-box">
+          <div class="sim-head">
+            <span class="sim-title" id="simTitle">🎲 場合の数・確率ビジュアルシミュレーター</span>
+            <div class="sim-mode-pills">
+              <button type="button" class="sim-mode-btn" data-sim="dice">🎲 サイコロ2個 36通り</button>
+              <button type="button" class="sim-mode-btn" data-sim="permComb">🔀 順列P vs 組合せC</button>
+              <button type="button" class="sim-mode-btn" data-sim="binomial">📊 反復試行グラフ</button>
+            </div>
+          </div>
+          <div class="sim-content">
+            <div class="sim-svg-wrap" id="simSvgWrap"></div>
+            <div class="sim-controls" id="simControls"></div>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <main class="quiz-card" id="quizCard">
+      <div id="quizBody">
+        <div class="q-meta">
+          <div class="q-badges">
+            <span class="badge" id="qLevelBadge">Level 1</span>
+            <span class="badge rule" id="qTopicBadge">トピック</span>
+            <span class="badge rule" id="qRuleBadge">ルール</span>
+          </div>
+          <span class="q-num" id="qProgressText">1 / 20</span>
+        </div>
+        <div class="progress-track" style="margin-top:8px;"><div class="progress-fill" id="progressFill"></div></div>
+        <p class="q-text" id="qText" style="margin-top:14px;"></p>
+        <div class="q-diagram" id="qDiagram" style="display:none; margin-top:10px;"></div>
+        <div class="choices-list" id="choicesList" style="margin-top:14px;"></div>
+        <div class="action-row" style="margin-top:12px;">
+          <button type="button" class="btn-secondary" id="btnHint">💡 ヒントを見る (H)</button>
+          <button type="button" class="btn-primary" id="btnNext" style="display:none;">次の問題へ → (Enter)</button>
+        </div>
+        <div class="hint-box" id="hintBox" style="margin-top:10px;"></div>
+        <div class="exp-box" id="expBox" style="margin-top:10px;">
+          <div class="exp-head" id="expHead"></div>
+          <div id="expText"></div>
+        </div>
+      </div>
+
+      <div class="empty-box" id="emptyBox">復習リストにたまっている問題はありません！完璧です🎉<br />上のタブから他のレベルを選んでチャレンジしてみましょう。</div>
+      <div class="result-box" id="resultBox">
+        <div class="result-score" id="resultScore">0 / 0</div>
+        <div class="result-msg" id="resultMsg"></div>
+        <div class="result-actions">
+          <button type="button" class="btn-primary" id="btnRetrySet">もう1回同じ条件で挑戦</button>
+          <button type="button" class="btn-secondary" id="btnNextLevel">次のレベルへ進む →</button>
+        </div>
+      </div>
+    </main>
+    <div class="kbd-hint">ショートカット：[A][B][C][D] または [1][2][3][4] で解答 ／ [H] でヒント ／ [Enter] で次の問題</div>
+  </div>
+
+  <script src="./probability-questions.js"></script>
+  <script src="./topic-engine.js"></script>
+  <script>
+    (() => {
+      let diceTargetSum = 7;
+      let pcState = { n: 5, r: 2, mode: "P" };
+      let binState = { n: 4, pNum: 1, pDen: 2, targetK: 2 };
+
+      function comb(n, r) {
+        if (r < 0 || r > n) return 0;
+        let res = 1;
+        for (let i = 1; i <= r; i++) res = (res * (n - i + 1)) / i;
+        return Math.round(res);
+      }
+
+      function perm(n, r) {
+        let res = 1;
+        for (let i = 0; i < r; i++) res *= (n - i);
+        return res;
+      }
+
+      function gcd(a, b) {
+        return b === 0 ? a : gcd(b, a % b);
+      }
+
+      function buildDiceGridSvg(sum) {
+        let cells = "";
+        let hitCount = 0;
+        for (let r = 1; r <= 6; r++) {
+          for (let c = 1; c <= 6; c++) {
+            const ok = (sum >= 10) ? (r + c >= 10) : (r + c === sum);
+            if (ok) hitCount++;
+            const x = 44 + (c - 1) * 44;
+            const y = 26 + (r - 1) * 24;
+            cells += `<rect x="${x}" y="${y}" width="40" height="21" rx="4" fill="${ok ? "#2563eb" : "#f1f5f9"}" stroke="${ok ? "#1d4ed8" : "#cbd5e1"}"/>`;
+            cells += `<text x="${x + 20}" y="${y + 14.5}" text-anchor="middle" font-size="11" font-weight="800" fill="${ok ? "#ffffff" : "#475569"}">${r + c}</text>`;
+          }
+        }
+        return {
+          hitCount,
+          svg: `
+            <svg viewBox="0 0 330 185" width="320" height="178" role="img" aria-label="サイコロ2個の目の和表">
+              <text x="175" y="16" text-anchor="middle" font-size="11.5" font-weight="900" fill="#1e3a8a">小（横: 1〜6）× 大（縦: 1〜6）＝ 全36通り中 ${hitCount}通り</text>
+              ${[1,2,3,4,5,6].map(i => `<text x="26" y="${40 + (i - 1) * 24}" text-anchor="middle" font-size="11" font-weight="900" fill="#334155">${i}</text>`).join("")}
+              ${cells}
+            </svg>
+          `
+        };
+      }
+
+      function buildPermCombSvg(n, r, mode) {
+        const pVal = perm(n, r);
+        const cVal = comb(n, r);
+        const items = Array.from({ length: n }, (_, i) => String.fromCharCode(65 + i));
+        const circles = items.map((ch, idx) => {
+          const x = 42 + idx * 46;
+          const sel = idx < r;
+          return `<circle cx="${x}" cy="52" r="16" fill="${sel ? (mode === "P" ? "#2563eb" : "#059669") : "#f1f5f9"}" stroke="${sel ? "#0f172a" : "#94a3b8"}" stroke-width="1.8"/><text x="${x}" y="57" text-anchor="middle" font-size="13" font-weight="900" fill="${sel ? "#ffffff" : "#475569"}">${ch}</text>`;
+        }).join("");
+        return `
+          <svg viewBox="0 0 360 155" width="350" height="150" role="img" aria-label="順列と組合せの比較図">
+            ${circles}
+            <rect x="24" y="88" width="148" height="52" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="${mode === "P" ? 2.4 : 1.2}"/>
+            <text x="98" y="108" text-anchor="middle" font-size="11.5" font-weight="900" fill="#1d4ed8">並べる（順列 P）</text>
+            <text x="98" y="128" text-anchor="middle" font-size="14" font-weight="900" fill="#0f172a">${n}P${r} ＝ ${pVal}通り</text>
+            <rect x="188" y="88" width="148" height="52" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="${mode === "C" ? 2.4 : 1.2}"/>
+            <text x="262" y="108" text-anchor="middle" font-size="11.5" font-weight="900" fill="#047857">選ぶだけ（組合せ C）</text>
+            <text x="262" y="128" text-anchor="middle" font-size="14" font-weight="900" fill="#0f172a">${n}C${r} ＝ ${cVal}通り</text>
+          </svg>
+        `;
+      }
+
+      function buildBinomialSvg(n, pNum, pDen, targetK) {
+        const p = pNum / pDen;
+        const probs = [];
+        for (let k = 0; k <= n; k++) {
+          probs.push(comb(n, k) * Math.pow(p, k) * Math.pow(1 - p, n - k));
+        }
+        const maxP = Math.max(...probs, 0.01);
+        const colW = Math.min(44, Math.floor(300 / (n + 1)));
+        const startX = 180 - ((n + 1) * (colW + 8)) / 2;
+        const bars = probs.map((pr, k) => {
+          const x = startX + k * (colW + 8);
+          const h = Math.max(8, Math.round((pr / maxP) * 92));
+          const isT = k === targetK;
+          return `
+            <rect x="${x}" y="${132 - h}" width="${colW}" height="${h}" rx="4" fill="${isT ? "#d97706" : "#2563eb"}"/>
+            <text x="${x + colW / 2}" y="${126 - h}" text-anchor="middle" font-size="10" font-weight="800" fill="#0f172a">${Math.round(pr * 100)}%</text>
+            <text x="${x + colW / 2}" y="148" text-anchor="middle" font-size="10.5" font-weight="800" fill="#334155">k=${k}</text>
+          `;
+        }).join("");
+        return `
+          <svg viewBox="0 0 360 164" width="350" height="158" role="img" aria-label="反復試行の確率分布">
+            <text x="180" y="18" text-anchor="middle" font-size="11.5" font-weight="900" fill="#1e3a8a">${n}回中 k回成功する確率（1回の確率 ${pNum}/${pDen}）</text>
+            ${bars}
+          </svg>
+        `;
+      }
+
+      function renderDiagramSvg(d) {
+        if (!d || !d.type) return "";
+        if (d.type === "diceGrid") return buildDiceGridSvg(d.targetSum).svg;
+        if (d.type === "permCombDiagram") return buildPermCombSvg(d.n, d.r, d.mode);
+        if (d.type === "binomial") return buildBinomialSvg(d.n, d.pNum, d.pDen, d.targetK);
+        return "";
+      }
+
+      function renderSimulator(mode, ctx) {
+        if (mode === "dice") {
+          ctx.simTitle.textContent = "🎲 サイコロ2個の和（36通りマス目シミュレーター）";
+          const res = buildDiceGridSvg(diceTargetSum);
+          const g = gcd(res.hitCount, 36);
+          ctx.simSvgWrap.innerHTML = res.svg;
+          ctx.simControls.innerHTML = `
+            <div class="sim-slider-row"><label>狙う目の和 = ${diceTargetSum === 10 ? "10以上" : diceTargetSum}</label><input type="range" id="slDiceSum" min="2" max="12" value="${diceTargetSum}"></div>
+            <div class="sim-readout">
+              該当する通り数：<strong>${res.hitCount} 通り</strong> ／ 全 36 通り<br/>
+              確率：${ctx.fmt(`[[${res.hitCount}|36]] ＝ <strong>[[${res.hitCount / g}|${36 / g}]]</strong>`)}
+            </div>
+          `;
+          document.getElementById("slDiceSum").addEventListener("input", e => { diceTargetSum = parseInt(e.target.value, 10); ctx.rerender(); });
+        } else if (mode === "permComb") {
+          ctx.simTitle.textContent = "🔀 順列（P：並べる）vs 組合せ（C：選ぶ）シミュレーター";
+          pcState.r = Math.min(pcState.r, pcState.n);
+          ctx.simSvgWrap.innerHTML = buildPermCombSvg(pcState.n, pcState.r, pcState.mode);
+          const pVal = perm(pcState.n, pcState.r);
+          const cVal = comb(pcState.n, pcState.r);
+          const rFact = perm(pcState.r, pcState.r);
+          ctx.simControls.innerHTML = `
+            <div class="sim-slider-row"><label>全体の数 n = ${pcState.n}</label><input type="range" id="slPcN" min="3" max="7" value="${pcState.n}"></div>
+            <div class="sim-slider-row"><label>選ぶ数 r = ${pcState.r}</label><input type="range" id="slPcR" min="1" max="4" value="${pcState.r}"></div>
+            <div class="sim-readout">
+              並べる（P）：<sub>${pcState.n}</sub>P<sub>${pcState.r}</sub> ＝ <strong>${pVal} 通り</strong><br/>
+              選ぶだけ（C）：同じ ${pcState.r}人の並べ方 ${pcState.r}!＝${rFact} で割って <strong>${cVal} 通り</strong>
+            </div>
+          `;
+          document.getElementById("slPcN").addEventListener("input", e => { pcState.n = parseInt(e.target.value, 10); ctx.rerender(); });
+          document.getElementById("slPcR").addEventListener("input", e => { pcState.r = parseInt(e.target.value, 10); ctx.rerender(); });
+        } else {
+          ctx.simTitle.textContent = "📊 反復試行の確率（n回中 k回成功）";
+          binState.targetK = Math.min(binState.targetK, binState.n);
+          ctx.simSvgWrap.innerHTML = buildBinomialSvg(binState.n, binState.pNum, binState.pDen, binState.targetK);
+          const p = binState.pNum / binState.pDen;
+          const exactProb = comb(binState.n, binState.targetK) * Math.pow(p, binState.targetK) * Math.pow(1 - p, binState.n - binState.targetK);
+          ctx.simControls.innerHTML = `
+            <div class="sim-btn-row">
+              <button type="button" class="sim-choice-btn ${binState.pDen === 2 ? "active" : ""}" data-p="1/2">コイン (1/2)</button>
+              <button type="button" class="sim-choice-btn ${binState.pDen === 3 ? "active" : ""}" data-p="1/3">5以上 (1/3)</button>
+              <button type="button" class="sim-choice-btn ${binState.pDen === 6 ? "active" : ""}" data-p="1/6">1の目 (1/6)</button>
+            </div>
+            <div class="sim-slider-row"><label>試行回数 n = ${binState.n}</label><input type="range" id="slBinN" min="2" max="6" value="${binState.n}"></div>
+            <div class="sim-slider-row"><label>狙う成功回数 k = ${binState.targetK}</label><input type="range" id="slBinK" min="0" max="${binState.n}" value="${binState.targetK}"></div>
+            <div class="sim-readout">
+              <sub>${binState.n}</sub>C<sub>${binState.targetK}</sub> × (${binState.pNum}/${binState.pDen})<sup>${binState.targetK}</sup> × (${binState.pDen - binState.pNum}/${binState.pDen})<sup>${binState.n - binState.targetK}</sup><br/>
+              確率 ≒ <strong>${(exactProb * 100).toFixed(1)}%</strong>
+            </div>
+          `;
+          ctx.simControls.querySelectorAll("[data-p]").forEach(b => {
+            b.addEventListener("click", () => {
+              const [pn, pd] = b.dataset.p.split("/").map(Number);
+              binState.pNum = pn; binState.pDen = pd; ctx.rerender();
+            });
+          });
+          document.getElementById("slBinN").addEventListener("input", e => { binState.n = parseInt(e.target.value, 10); ctx.rerender(); });
+          document.getElementById("slBinK").addEventListener("input", e => { binState.targetK = parseInt(e.target.value, 10); ctx.rerender(); });
+        }
+      }
+
+      window.initMathTopicApp({
+        storageKey: "math_probability_state_v1",
+        guides: window.PROB_GUIDES,
+        questions: window.PROB_QUESTIONS,
+        defaultSimMode: "dice",
+        renderDiagramSvg,
+        renderSimulator
+      });
+    })();
+  </script>
+</body>
+</html>

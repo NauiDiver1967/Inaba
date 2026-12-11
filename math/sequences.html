@@ -1,0 +1,1389 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>数列の基礎からステップアップ演習（図解＆シミュレーター付き）｜数学トレーニング</title>
+  <style>
+    :root {
+      --bg: #f3f7fb;
+      --surface: #ffffff;
+      --surface-subtle: #f7faff;
+      --border: #d4dfee;
+      --border-strong: #aabdd6;
+      --text: #1b2430;
+      --text-muted: #566477;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --primary-border: #93c5fd;
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --emerald-border: #6ee7b7;
+      --purple: #6d28d9;
+      --purple-soft: #f3e8ff;
+      --purple-border: #c4b5fd;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --amber-border: #fcd34d;
+      --correct: #15803d;
+      --correct-soft: #dcfce7;
+      --wrong: #b91c1c;
+      --wrong-soft: #fee2e2;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 9px;
+      --shadow-sm: 0 2px 8px rgba(27, 36, 48, 0.05);
+      --shadow-md: 0 8px 24px rgba(27, 36, 48, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif;
+      background-color: var(--bg);
+      background-image: radial-gradient(rgba(37, 99, 235, 0.07) 1px, transparent 0);
+      background-size: 24px 24px;
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    .app-shell {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 18px 14px 52px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* ===== 分数・添え字・べき乗 ===== */
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 3px;
+      line-height: 1.1;
+      font-size: 0.92em;
+    }
+    .frac-top { padding: 0 4px 2px; border-bottom: 1.5px solid currentColor; font-weight: 800; }
+    .frac-bot { padding: 2px 4px 0; font-weight: 800; }
+    sup { font-size: 0.72em; line-height: 0; vertical-align: super; }
+    sub { font-size: 0.72em; line-height: 0; vertical-align: sub; }
+    .emph { color: var(--primary-hover); font-weight: 900; }
+
+    /* ===== ヘッダー ===== */
+    .app-header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+
+    .brand-badge {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #2563eb, #6d28d9);
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 1.35rem;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title { margin: 0; font-size: 1.15rem; font-weight: 800; }
+    .brand-sub { margin: 2px 0 0; font-size: 0.79rem; color: var(--text-muted); }
+
+    .header-links { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--primary);
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: background-color 0.14s, border-color 0.14s;
+    }
+    .nav-pill:hover { background: var(--primary-soft); border-color: var(--primary); }
+
+    /* ===== コントロールバー ===== */
+    .control-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .level-tabs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 7px;
+    }
+
+    .level-tab {
+      appearance: none;
+      border: 1.5px solid var(--border);
+      background: var(--surface-subtle);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      font-family: inherit;
+    }
+
+    .level-tab strong { display: block; font-size: 0.8rem; color: var(--text); }
+    .level-tab span { display: block; font-size: 0.7rem; color: var(--text-muted); margin-top: 2px; }
+
+    .level-tab:hover { border-color: var(--primary); background: var(--primary-soft); }
+    .level-tab.active { border-color: var(--primary); background: var(--primary); color: #ffffff; }
+    .level-tab.active strong, .level-tab.active span { color: #ffffff; }
+    .level-tab.adv-tab.active { border-color: var(--purple); background: var(--purple); }
+    .level-tab.review-tab.active { border-color: #475569; background: #475569; }
+
+    .control-subrow {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .limit-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .limit-select, .limit-input {
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border-strong);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text);
+      background: #ffffff;
+    }
+    .limit-input { width: 72px; text-align: center; }
+
+    .score-chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .chip {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-size: 0.79rem;
+      font-weight: 700;
+    }
+    .chip b { color: var(--primary); }
+
+    /* ===== 解説＋シミュレーターパネル ===== */
+    .story-drawer {
+      background: var(--surface);
+      border: 1.5px solid var(--primary-border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .story-summary {
+      list-style: none;
+      padding: 11px 16px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--primary-hover);
+      background: var(--primary-soft);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      user-select: none;
+    }
+    .story-summary::-webkit-details-marker { display: none; }
+
+    .story-body {
+      padding: 14px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .story-catch { font-size: 0.98rem; font-weight: 900; color: var(--primary-hover); }
+    .story-text { margin: 0; font-size: 0.87rem; color: var(--text); line-height: 1.7; }
+
+    .flow-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 12px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    .flow-step {
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: #ffffff;
+      border: 1.5px solid var(--primary-border);
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .flow-arrow { font-weight: 900; color: var(--primary); font-size: 0.9rem; }
+
+    .kw-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 7px;
+    }
+
+    .kw-pill {
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      color: #78350f;
+      font-size: 0.79rem;
+      font-weight: 700;
+      line-height: 1.45;
+    }
+
+    /* ===== ビジュアルシミュレーター ===== */
+    .sim-box {
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      background: #fafcff;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sim-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .sim-title { font-size: 0.88rem; font-weight: 900; color: var(--primary-hover); }
+    .sim-mode-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .sim-mode-btn {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .sim-mode-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .sim-content {
+      display: grid;
+      grid-template-columns: 1.18fr 1fr;
+      gap: 12px;
+      align-items: center;
+    }
+    @media (max-width: 720px) {
+      .sim-content { grid-template-columns: 1fr; }
+    }
+
+    .sim-svg-wrap {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 205px;
+    }
+
+    .sim-controls { display: flex; flex-direction: column; gap: 8px; }
+    .sim-btn-row { display: flex; flex-wrap: wrap; gap: 5px; }
+
+    .sim-choice-btn {
+      padding: 4px 9px;
+      border-radius: 7px;
+      border: 1.5px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .sim-choice-btn.active { background: var(--purple); border-color: var(--purple); color: #ffffff; }
+
+    .sim-slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+    .sim-slider-row input[type="range"] { width: 100%; accent-color: var(--primary); cursor: pointer; }
+
+    .sim-readout {
+      padding: 9px 11px;
+      border-radius: 8px;
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      color: #1e3a8a;
+      font-size: 0.82rem;
+      font-weight: 800;
+      line-height: 1.55;
+    }
+
+    /* ===== 問題カード ===== */
+    .quiz-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .q-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .q-badges { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+    .badge {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      background: var(--primary-soft);
+      color: var(--primary-hover);
+      border: 1px solid var(--primary-border);
+    }
+    .badge.adv { background: var(--purple-soft); color: var(--purple); border-color: var(--purple-border); }
+    .badge.rule { background: #f1f5f9; color: #334155; border-color: #cbd5e1; }
+    .q-num { font-size: 0.84rem; font-weight: 800; color: var(--text-muted); }
+
+    .progress-track {
+      height: 7px;
+      background: var(--surface-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #2563eb, #6d28d9);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    .q-text {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.7;
+      margin: 0;
+      white-space: pre-line;
+    }
+
+    .q-diagram {
+      background: #fafcff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow-x: auto;
+    }
+
+    .choices-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 560px) {
+      .choices-list { grid-template-columns: 1fr; }
+    }
+
+    .choice-btn {
+      appearance: none;
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 800;
+      line-height: 1.5;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: transform 0.1s, border-color 0.14s, background-color 0.14s;
+    }
+    .choice-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      transform: translateY(-1px);
+    }
+
+    /* 数字の誤読を防ぐ丸型 A/B/C/D バッジ */
+    .choice-key {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      border: 1.5px solid var(--primary-border);
+      display: grid;
+      place-items: center;
+      font-size: 0.82rem;
+      font-weight: 900;
+      color: var(--primary-hover);
+      flex-shrink: 0;
+    }
+
+    .choice-btn.correct { border-color: var(--correct); background: var(--correct-soft); color: #14532d; }
+    .choice-btn.correct .choice-key { background: var(--correct); border-color: var(--correct); color: #ffffff; }
+    .choice-btn.wrong { border-color: var(--wrong); background: var(--wrong-soft); color: #7f1d1d; }
+    .choice-btn.wrong .choice-key { background: var(--wrong); border-color: var(--wrong); color: #ffffff; }
+    .choice-btn:disabled { cursor: default; }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .btn-secondary {
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-secondary:hover { background: var(--surface-subtle); border-color: var(--primary); }
+
+    .btn-primary {
+      padding: 10px 20px;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: var(--primary);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .hint-box {
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      color: #78350f;
+      font-size: 0.86rem;
+      font-weight: 700;
+      display: none;
+    }
+
+    .exp-box {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border);
+      font-size: 0.89rem;
+      line-height: 1.65;
+      display: none;
+    }
+    .exp-box.is-correct { background: var(--correct-soft); border-color: #86efac; color: #14532d; }
+    .exp-box.is-wrong { background: var(--wrong-soft); border-color: #fca5a5; color: #7f1d1d; }
+    .exp-head { font-weight: 900; font-size: 0.96rem; margin-bottom: 4px; }
+
+    .result-box {
+      text-align: center;
+      padding: 20px 10px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .result-score { font-size: 2.1rem; font-weight: 900; color: var(--primary); }
+    .result-msg { font-size: 0.96rem; font-weight: 700; color: var(--text-muted); max-width: 560px; }
+    .result-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 6px; }
+
+    .empty-box {
+      text-align: center;
+      padding: 28px 14px;
+      color: var(--text-muted);
+      font-weight: 700;
+      display: none;
+    }
+
+    .kbd-hint { text-align: center; font-size: 0.75rem; color: var(--text-muted); margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-badge">Σ</div>
+        <div>
+          <h1 class="brand-title">数列の基礎からステップアップ演習（全150問）</h1>
+          <p class="brand-sub">等差・等比・Σ記号・階差・部分分数分解・漸化式＆数学的帰納法まで段階的に習得</p>
+        </div>
+      </div>
+      <nav class="header-links" aria-label="ナビゲーション">
+        <a href="./index.html" class="nav-pill">← 数学メニューへ</a>
+        <a href="../index.html" class="nav-pill">🏠 トップポータルへ</a>
+      </nav>
+    </header>
+
+    <section class="control-bar" aria-label="レベルと出題設定">
+      <div class="level-tabs" id="levelTabs">
+        <button type="button" class="level-tab active" data-level="1">
+          <strong>Lv.1 規則発見・等差数列</strong>
+          <span>きほん・一般項（25問）</span>
+        </button>
+        <button type="button" class="level-tab" data-level="2">
+          <strong>Lv.2 等差の和・等比数列</strong>
+          <span>ガウスの和・公比（25問）</span>
+        </button>
+        <button type="button" class="level-tab" data-level="3">
+          <strong>Lv.3 等比の和・Σ記号</strong>
+          <span>シグマ公式入門（25問）</span>
+        </button>
+        <button type="button" class="level-tab adv-tab" data-level="4">
+          <strong>Lv.4 階差数列・S_{n}→a_{n}</strong>
+          <span>差のルール・検算（25問）</span>
+        </button>
+        <button type="button" class="level-tab adv-tab" data-level="5">
+          <strong>Lv.5 部分分数・群数列</strong>
+          <span>いろいろな数列の和（25問）</span>
+        </button>
+        <button type="button" class="level-tab adv-tab" data-level="6">
+          <strong>Lv.6 漸化式・数学的帰納法</strong>
+          <span>特性方程式・証明（25問）</span>
+        </button>
+        <button type="button" class="level-tab review-tab" data-level="wrong">
+          <strong>復習リスト</strong>
+          <span id="wrongTabCount">ミス 0問</span>
+        </button>
+      </div>
+
+      <div class="control-subrow">
+        <div class="limit-wrap">
+          <label for="countSelect">出題数:</label>
+          <select id="countSelect" class="limit-select">
+            <option value="10">10問（サクッと）</option>
+            <option value="15">15問（標準）</option>
+            <option value="all" selected>全問（このレベルすべて）</option>
+            <option value="custom">自分で指定</option>
+          </select>
+          <input type="number" id="customCount" class="limit-input" min="1" max="150" value="12" style="display:none;" aria-label="カスタム問題数" />
+          <button type="button" id="btnRestart" class="btn-secondary">最初から / シャッフル</button>
+        </div>
+
+        <div class="score-chips">
+          <span class="chip">正解: <b id="statCorrect">0</b> / <b id="statAnswered">0</b></span>
+          <span class="chip">連続正解: <b id="statStreak">0</b></span>
+          <span class="chip">クリア済: <b id="statSolvedTotal">0</b> / 150</span>
+        </div>
+      </div>
+    </section>
+
+    <details class="story-drawer" id="storyDrawer" open>
+      <summary class="story-summary">
+        <span id="storyTitle">📖 Level 1 のポイント解説＆インタラクティブ数列ラボ</span>
+        <span>クリックで開閉 ▾</span>
+      </summary>
+      <div class="story-body">
+        <div class="story-catch" id="storyCatch"></div>
+        <p class="story-text" id="storyText"></p>
+        <div class="flow-row" id="storyFlow"></div>
+        <div class="kw-grid" id="storyKeywords"></div>
+
+        <div class="sim-box">
+          <div class="sim-head">
+            <span class="sim-title" id="simTitle">📊 数列ビジュアルシミュレーター</span>
+            <div class="sim-mode-pills">
+              <button type="button" class="sim-mode-btn" data-sim="arith">📏 等差・ガウス和</button>
+              <button type="button" class="sim-mode-btn" data-sim="geo">📈 等比数列</button>
+              <button type="button" class="sim-mode-btn" data-sim="sigma">🧱 Σブロック図</button>
+              <button type="button" class="sim-mode-btn" data-sim="recur">🔁 漸化式・特性方程式</button>
+            </div>
+          </div>
+          <div class="sim-content">
+            <div class="sim-svg-wrap" id="simSvgWrap"></div>
+            <div class="sim-controls" id="simControls"></div>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <main class="quiz-card" id="quizCard">
+      <div id="quizBody">
+        <div class="q-meta">
+          <div class="q-badges">
+            <span class="badge" id="qLevelBadge">Level 1</span>
+            <span class="badge rule" id="qTopicBadge">トピック</span>
+            <span class="badge rule" id="qRuleBadge">ルール</span>
+          </div>
+          <span class="q-num" id="qProgressText">1 / 25</span>
+        </div>
+
+        <div class="progress-track" style="margin-top:8px;">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <p class="q-text" id="qText" style="margin-top:14px;"></p>
+        <div class="q-diagram" id="qDiagram" style="display:none; margin-top:10px;"></div>
+        <div class="choices-list" id="choicesList" style="margin-top:14px;"></div>
+
+        <div class="action-row" style="margin-top:12px;">
+          <button type="button" class="btn-secondary" id="btnHint">💡 ヒントを見る (H)</button>
+          <button type="button" class="btn-primary" id="btnNext" style="display:none;">次の問題へ → (Enter)</button>
+        </div>
+
+        <div class="hint-box" id="hintBox" style="margin-top:10px;"></div>
+        <div class="exp-box" id="expBox" style="margin-top:10px;">
+          <div class="exp-head" id="expHead"></div>
+          <div id="expText"></div>
+        </div>
+      </div>
+
+      <div class="empty-box" id="emptyBox">
+        復習リストにたまっている問題はありません！完璧です🎉<br />
+        上のタブから他のレベルを選んでチャレンジしてみましょう。
+      </div>
+
+      <div class="result-box" id="resultBox">
+        <div class="result-score" id="resultScore">0 / 0</div>
+        <div class="result-msg" id="resultMsg"></div>
+        <div class="result-actions">
+          <button type="button" class="btn-primary" id="btnRetrySet">もう1回同じ条件で挑戦</button>
+          <button type="button" class="btn-secondary" id="btnNextLevel">次のレベルへ進む →</button>
+        </div>
+      </div>
+    </main>
+
+    <div class="kbd-hint">ショートカット：[A][B][C][D] または [1][2][3][4] で解答 ／ [H] でヒント ／ [Enter] で次の問題</div>
+  </div>
+
+  <script src="./sequences-questions.js"></script>
+  <script>
+    (() => {
+      const STORAGE_KEY = "math_sequences_state_v1";
+      const GUIDES = window.SEQ_GUIDES || {};
+      const ALL_QUESTIONS = window.SEQ_QUESTIONS || [];
+
+      let saved = loadSavedState();
+      let currentLevel = "1";
+      let simMode = "arith";
+
+      // シミュレーター状態
+      let simArith = { a: 2, d: 3, n: 6 };
+      let simGeo = { a: 2, r: 2, n: 5 };
+      let simSigma = { kind: "k", n: 5 };
+      let simRecur = { a1: 5, p: 3, q: -4 };
+
+      let quizQueue = [];
+      let quizIdx = 0;
+      let answeredCount = 0;
+      let correctCount = 0;
+      let streak = 0;
+      let hasAnswered = false;
+      let currentChoices = [];
+
+      // DOM参照
+      const levelTabs = document.getElementById("levelTabs");
+      const wrongTabCount = document.getElementById("wrongTabCount");
+      const countSelect = document.getElementById("countSelect");
+      const customCount = document.getElementById("customCount");
+      const btnRestart = document.getElementById("btnRestart");
+      const statCorrect = document.getElementById("statCorrect");
+      const statAnswered = document.getElementById("statAnswered");
+      const statStreak = document.getElementById("statStreak");
+      const statSolvedTotal = document.getElementById("statSolvedTotal");
+
+      const storyTitle = document.getElementById("storyTitle");
+      const storyCatch = document.getElementById("storyCatch");
+      const storyText = document.getElementById("storyText");
+      const storyFlow = document.getElementById("storyFlow");
+      const storyKeywords = document.getElementById("storyKeywords");
+
+      const simTitle = document.getElementById("simTitle");
+      const simSvgWrap = document.getElementById("simSvgWrap");
+      const simControls = document.getElementById("simControls");
+      const simModeBtns = document.querySelectorAll(".sim-mode-btn");
+
+      const quizBody = document.getElementById("quizBody");
+      const emptyBox = document.getElementById("emptyBox");
+      const resultBox = document.getElementById("resultBox");
+      const qLevelBadge = document.getElementById("qLevelBadge");
+      const qTopicBadge = document.getElementById("qTopicBadge");
+      const qRuleBadge = document.getElementById("qRuleBadge");
+      const qProgressText = document.getElementById("qProgressText");
+      const progressFill = document.getElementById("progressFill");
+      const qText = document.getElementById("qText");
+      const qDiagram = document.getElementById("qDiagram");
+      const choicesList = document.getElementById("choicesList");
+      const btnHint = document.getElementById("btnHint");
+      const btnNext = document.getElementById("btnNext");
+      const hintBox = document.getElementById("hintBox");
+      const expBox = document.getElementById("expBox");
+      const expHead = document.getElementById("expHead");
+      const expText = document.getElementById("expText");
+      const resultScore = document.getElementById("resultScore");
+      const resultMsg = document.getElementById("resultMsg");
+      const btnRetrySet = document.getElementById("btnRetrySet");
+      const btnNextLevel = document.getElementById("btnNextLevel");
+
+      function loadSavedState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const p = JSON.parse(raw);
+            return {
+              solvedIds: Array.isArray(p.solvedIds) ? p.solvedIds : [],
+              wrongIds: Array.isArray(p.wrongIds) ? p.wrongIds : []
+            };
+          }
+        } catch (e) { /* ignore */ }
+        return { solvedIds: [], wrongIds: [] };
+      }
+
+      function persistState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+        } catch (e) { /* ignore */ }
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function formatMathHtml(rawText) {
+        let s = escapeHtml(rawText || "");
+        s = s.replace(/_{([^}]+)}/g, "<sub>$1</sub>");
+        s = s.replace(/\^\{([^}]+)\}/g, "<sup>$1</sup>");
+        s = s.replace(/\[\[([^|\]]+)\|([^\]]+)\]\]/g, (_, top, bot) => {
+          return `<span class="frac"><span class="frac-top">${top}</span><span class="frac-bot">${bot}</span></span>`;
+        });
+        s = s.replace(/【([^】]+)】/g, '<strong class="emph">【$1】</strong>');
+        return s;
+      }
+
+      function shuffleArray(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      // ===== 問題用 SVG図解ビルダー =====
+      function buildStaircaseSvg(terms, diffLabel) {
+        const boxes = terms.map((t, i) => {
+          const x = 18 + i * 58;
+          const isQ = t === "?";
+          return `
+            <rect x="${x}" y="46" width="44" height="36" rx="8" fill="${isQ ? "#fef3c7" : "#eff6ff"}" stroke="${isQ ? "#d97706" : "#2563eb"}" stroke-width="2"/>
+            <text x="${x + 22}" y="69" text-anchor="middle" font-size="13" font-weight="900" fill="${isQ ? "#b45309" : "#1e3a8a"}">${String(t).replace(/_{([^}]+)}/g, "$1")}</text>
+            ${i < terms.length - 1 ? `<path d="M${x + 24} 42 Q${x + 51} 18 ${x + 78} 42" fill="none" stroke="#059669" stroke-width="1.8"/><text x="${x + 51}" y="22" text-anchor="middle" font-size="11" font-weight="900" fill="#059669">${diffLabel}</text>` : ""}
+          `;
+        }).join("");
+        return `<svg viewBox="0 0 380 105" width="365" height="100" role="img" aria-label="等差数列の規則図">${boxes}</svg>`;
+      }
+
+      function buildRatioBarsSvg(terms, ratioLabel) {
+        const maxVal = Math.max(...terms.map(v => Math.abs(v)), 1);
+        const items = terms.map((v, i) => {
+          const x = 28 + i * 82;
+          const h = Math.max(12, Math.round((Math.abs(v) / maxVal) * 76));
+          const y = 100 - h;
+          return `
+            <rect x="${x}" y="${y}" width="38" height="${h}" rx="5" fill="#2563eb"/>
+            <text x="${x + 19}" y="${y - 6}" text-anchor="middle" font-size="12" font-weight="900" fill="#1e3a8a">${v}</text>
+            ${i < terms.length - 1 ? `<text x="${x + 59}" y="65" text-anchor="middle" font-size="12" font-weight="900" fill="#d97706">${ratioLabel}</text>` : ""}
+          `;
+        }).join("");
+        return `<svg viewBox="0 0 360 116" width="350" height="112" role="img" aria-label="等比数列の棒グラフ">${items}</svg>`;
+      }
+
+      function buildGaussPairSvg(a, l, n) {
+        const sumPair = a + l;
+        return `
+          <svg viewBox="0 0 380 125" width="365" height="120" role="img" aria-label="ガウスの逆さ足し算図">
+            <rect x="20" y="14" width="340" height="32" rx="8" fill="#eff6ff" stroke="#93c5fd"/>
+            <text x="190" y="34" text-anchor="middle" font-size="13" font-weight="900" fill="#1e3a8a">元の順： ${a} ＋ ${a + 1} ＋ … ＋ ${l - 1} ＋ ${l}</text>
+            <rect x="20" y="54" width="340" height="32" rx="8" fill="#f3e8ff" stroke="#c4b5fd"/>
+            <text x="190" y="74" text-anchor="middle" font-size="13" font-weight="900" fill="#5b21b6">逆の順： ${l} ＋ ${l - 1} ＋ … ＋ ${a + 1} ＋ ${a}</text>
+            <text x="190" y="110" text-anchor="middle" font-size="13" font-weight="900" fill="#059669">どの縦ペアも合計 ${sumPair} ！ それが ${n} 組 ÷ 2</text>
+          </svg>
+        `;
+      }
+
+      function buildSigmaBlocksSvg(n, kind) {
+        let blocks = "";
+        const size = 18;
+        for (let k = 1; k <= n; k++) {
+          const count = kind === "k2" ? k * k : k;
+          const label = kind === "k2" ? `${k}²` : `${k}`;
+          const x = 35 + (k - 1) * 58;
+          const h = kind === "k2" ? Math.min(82, k * 14) : k * 14;
+          blocks += `<rect x="${x}" y="${100 - h}" width="38" height="${h}" rx="4" fill="${kind === "k2" ? "#7c3aed" : "#2563eb"}"/>`;
+          blocks += `<text x="${x + 19}" y="116" text-anchor="middle" font-size="11" font-weight="800" fill="#334155">k=${k}</text>`;
+          blocks += `<text x="${x + 19}" y="${95 - h}" text-anchor="middle" font-size="12" font-weight="900" fill="#0f172a">${label}</text>`;
+        }
+        return `<svg viewBox="0 0 360 128" width="350" height="122" role="img" aria-label="シグマ和のイメージ">${blocks}</svg>`;
+      }
+
+      function buildDiffTreeSvg(terms, diffs) {
+        const topRow = terms.map((t, i) => {
+          const x = 22 + i * 62;
+          return `
+            <rect x="${x}" y="14" width="42" height="32" rx="7" fill="${t === "?" ? "#fef3c7" : "#eff6ff"}" stroke="${t === "?" ? "#d97706" : "#2563eb"}" stroke-width="1.8"/>
+            <text x="${x + 21}" y="35" text-anchor="middle" font-size="12" font-weight="900" fill="#0f172a">${String(t).replace(/_{([^}]+)}/g, "$1")}</text>
+          `;
+        }).join("");
+        const botRow = diffs.map((d, i) => {
+          const x = 52 + i * 62;
+          return `
+            <path d="M${x - 8} 48 L${x + 12} 66 L${x + 32} 48" fill="none" stroke="#059669" stroke-width="1.6"/>
+            <rect x="${x - 8}" y="70" width="40" height="24" rx="6" fill="#ecfdf5" stroke="#6ee7b7"/>
+            <text x="${x + 12}" y="86" text-anchor="middle" font-size="11" font-weight="900" fill="#047857">${String(d).replace(/_{([^}]+)}/g, "$1")}</text>
+          `;
+        }).join("");
+        return `<svg viewBox="0 0 380 106" width="365" height="102" role="img" aria-label="階差数列ツリー">${topRow}${botRow}</svg>`;
+      }
+
+      function buildTelescopingSvg(kMax) {
+        return `
+          <svg viewBox="0 0 380 105" width="365" height="100" role="img" aria-label="部分分数分解で消える図">
+            <text x="190" y="26" text-anchor="middle" font-size="12.5" font-weight="900" fill="#1e3a8a">(1/1 − 1/2) ＋ (1/2 − 1/3) ＋ … ＋ (1/${kMax} − 1/${kMax + 1})</text>
+            <line x1="88" y1="14" x2="148" y2="32" stroke="#dc2626" stroke-width="2"/>
+            <line x1="176" y1="14" x2="230" y2="32" stroke="#dc2626" stroke-width="2"/>
+            <line x1="258" y1="14" x2="310" y2="32" stroke="#dc2626" stroke-width="2"/>
+            <rect x="55" y="48" width="270" height="40" rx="8" fill="#ecfdf5" stroke="#6ee7b7"/>
+            <text x="190" y="73" text-anchor="middle" font-size="13" font-weight="900" fill="#047857">隣どうしが打ち消し合い「最初 − 最後」だけ残る！</text>
+          </svg>
+        `;
+      }
+
+      function buildGroupGridSvg() {
+        return `
+          <svg viewBox="0 0 380 118" width="365" height="112" role="img" aria-label="群数列の並び図">
+            <rect x="18" y="16" width="52" height="58" rx="8" fill="#eff6ff" stroke="#93c5fd"/><text x="44" y="34" text-anchor="middle" font-size="10" font-weight="800" fill="#1d4ed8">第1群(1)</text><text x="44" y="58" text-anchor="middle" font-size="13" font-weight="900">1</text>
+            <rect x="80" y="16" width="76" height="58" rx="8" fill="#f3e8ff" stroke="#c4b5fd"/><text x="118" y="34" text-anchor="middle" font-size="10" font-weight="800" fill="#6d28d9">第2群(2個)</text><text x="118" y="58" text-anchor="middle" font-size="13" font-weight="900">2, 3</text>
+            <rect x="166" y="16" width="94" height="58" rx="8" fill="#ecfdf5" stroke="#6ee7b7"/><text x="213" y="34" text-anchor="middle" font-size="10" font-weight="800" fill="#047857">第3群(3個)</text><text x="213" y="58" text-anchor="middle" font-size="13" font-weight="900">4, 5, 6</text>
+            <rect x="270" y="16" width="94" height="58" rx="8" fill="#fffbeb" stroke="#fcd34d"/><text x="317" y="34" text-anchor="middle" font-size="10" font-weight="800" fill="#b45309">第4群(4個)</text><text x="317" y="58" text-anchor="middle" font-size="12" font-weight="900">7, 8, 9, 10</text>
+            <text x="190" y="102" text-anchor="middle" font-size="12" font-weight="800" fill="#334155">第k群までの合計個数 ＝ 1＋2＋…＋k ＝ k(k+1)/2</text>
+          </svg>
+        `;
+      }
+
+      function buildRecurrenceFlowSvg(a1, p, q) {
+        const a2 = p * a1 + q;
+        const a3 = p * a2 + q;
+        const rule = `×${p}${q >= 0 ? "+" + q : q}`;
+        return `
+          <svg viewBox="0 0 380 100" width="365" height="95" role="img" aria-label="漸化式の流れ図">
+            <rect x="24" y="30" width="64" height="40" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+            <text x="56" y="55" text-anchor="middle" font-size="13" font-weight="900" fill="#1e3a8a">a₁ = ${a1}</text>
+            <path d="M92 50 L144 50" stroke="#059669" stroke-width="2"/><text x="118" y="42" text-anchor="middle" font-size="11" font-weight="900" fill="#059669">${rule}</text>
+            <rect x="148" y="30" width="68" height="40" rx="8" fill="#f3e8ff" stroke="#6d28d9" stroke-width="2"/>
+            <text x="182" y="55" text-anchor="middle" font-size="13" font-weight="900" fill="#5b21b6">a₂ = ${a2}</text>
+            <path d="M220 50 L272 50" stroke="#059669" stroke-width="2"/><text x="246" y="42" text-anchor="middle" font-size="11" font-weight="900" fill="#059669">${rule}</text>
+            <rect x="276" y="30" width="76" height="40" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+            <text x="314" y="55" text-anchor="middle" font-size="13" font-weight="900" fill="#92400e">a₃ = ${a3}</text>
+          </svg>
+        `;
+      }
+
+      function renderDiagramSvg(d) {
+        if (!d || !d.type) return "";
+        switch (d.type) {
+          case "staircase": return buildStaircaseSvg(d.terms, d.diff);
+          case "ratioBars": return buildRatioBarsSvg(d.terms, d.ratio);
+          case "gaussPair": return buildGaussPairSvg(d.a, d.l, d.n);
+          case "sigmaBlocks": return buildSigmaBlocksSvg(d.n, d.kind);
+          case "diffTree": return buildDiffTreeSvg(d.terms, d.diffs);
+          case "telescoping": return buildTelescopingSvg(d.k);
+          case "groupGrid": return buildGroupGridSvg();
+          case "recurrenceFlow": return buildRecurrenceFlowSvg(d.a1, d.p, d.q);
+          default: return "";
+        }
+      }
+
+      // ===== シミュレーター描画 =====
+      function renderSimulator() {
+        simModeBtns.forEach(btn => btn.classList.toggle("active", btn.dataset.sim === simMode));
+
+        if (simMode === "arith") {
+          simTitle.textContent = "📏 等差数列 ＆ ガウスの和シミュレーター";
+          const { a, d, n } = simArith;
+          const terms = Array.from({ length: n }, (_, i) => a + i * d);
+          const last = terms[n - 1];
+          const sum = (n * (a + last)) / 2;
+          const maxAbs = Math.max(...terms.map(v => Math.abs(v)), 1);
+
+          const bars = terms.map((v, i) => {
+            const x = 22 + i * 44;
+            const h = Math.max(10, Math.round((Math.abs(v) / maxAbs) * 95));
+            const y = v >= 0 ? 125 - h : 125;
+            return `
+              <rect x="${x}" y="${y}" width="28" height="${h}" rx="4" fill="${v >= 0 ? "#2563eb" : "#dc2626"}"/>
+              <text x="${x + 14}" y="${v >= 0 ? y - 5 : y + h + 13}" text-anchor="middle" font-size="11" font-weight="900" fill="#0f172a">${v}</text>
+              <text x="${x + 14}" y="172" text-anchor="middle" font-size="10" font-weight="700" fill="#64748b">a${i + 1}</text>
+            `;
+          }).join("");
+
+          simSvgWrap.innerHTML = `
+            <svg viewBox="0 0 380 185" width="365" height="178">
+              <line x1="12" y1="125" x2="368" y2="125" stroke="#94a3b8" stroke-width="1.5"/>
+              ${bars}
+              <text x="190" y="18" text-anchor="middle" font-size="12" font-weight="900" fill="#059669">毎回 ${d >= 0 ? "+" + d : d} ずつ変化 ／ 第${n}項 = ${last}</text>
+            </svg>
+          `;
+
+          const constTerm = a - d;
+          const genStr = `${d}n ${constTerm >= 0 ? "+ " + constTerm : "- " + Math.abs(constTerm)}`;
+          simControls.innerHTML = `
+            <div class="sim-slider-row"><label>初項 a = ${a}</label><input type="range" id="slArithA" min="-5" max="10" value="${a}"></div>
+            <div class="sim-slider-row"><label>公差 d = ${d}</label><input type="range" id="slArithD" min="-4" max="6" value="${d}"></div>
+            <div class="sim-slider-row"><label>項数 n = ${n}</label><input type="range" id="slArithN" min="3" max="8" value="${n}"></div>
+            <div class="sim-readout">
+              一般項：a<sub>n</sub> ＝ ${a} ＋ (n−1)×(${d}) ＝ <strong>${genStr}</strong><br/>
+              第${n}項（末項）：<strong>${last}</strong> ／ ジャンプ回数：${n}−1 ＝ <strong>${n - 1}回</strong><br/>
+              和 S<sub>${n}</sub> ＝ ${formatMathHtml(`[[${n} × (${a} ＋ ${last})|2]]`)} ＝ <strong>${sum}</strong>
+            </div>
+          `;
+          document.getElementById("slArithA").addEventListener("input", e => { simArith.a = parseInt(e.target.value, 10); renderSimulator(); });
+          document.getElementById("slArithD").addEventListener("input", e => { simArith.d = parseInt(e.target.value, 10); renderSimulator(); });
+          document.getElementById("slArithN").addEventListener("input", e => { simArith.n = parseInt(e.target.value, 10); renderSimulator(); });
+        } else if (simMode === "geo") {
+          simTitle.textContent = "📈 等比数列シミュレーター（指数的な増加・交互符号）";
+          const { a, r, n } = simGeo;
+          const terms = Array.from({ length: n }, (_, i) => Number((a * Math.pow(r, i)).toFixed(3)));
+          const maxAbs = Math.max(...terms.map(v => Math.abs(v)), 1);
+          const sum = r === 1 ? a * n : Number((a * (Math.pow(r, n) - 1) / (r - 1)).toFixed(3));
+
+          const bars = terms.map((v, i) => {
+            const x = 22 + i * 48;
+            const h = Math.max(8, Math.round((Math.abs(v) / maxAbs) * 95));
+            const y = v >= 0 ? 128 - h : 128;
+            return `
+              <rect x="${x}" y="${y}" width="32" height="${h}" rx="4" fill="${v >= 0 ? "#6d28d9" : "#dc2626"}"/>
+              <text x="${x + 16}" y="${v >= 0 ? y - 5 : y + h + 13}" text-anchor="middle" font-size="10.5" font-weight="900" fill="#0f172a">${v}</text>
+              <text x="${x + 16}" y="172" text-anchor="middle" font-size="10" font-weight="700" fill="#64748b">a${i + 1}</text>
+            `;
+          }).join("");
+
+          simSvgWrap.innerHTML = `
+            <svg viewBox="0 0 380 185" width="365" height="178">
+              <line x1="12" y1="128" x2="368" y2="128" stroke="#94a3b8" stroke-width="1.5"/>
+              ${bars}
+              <text x="190" y="18" text-anchor="middle" font-size="12" font-weight="900" fill="#6d28d9">毎回 ×(${r}) 倍で進む！</text>
+            </svg>
+          `;
+
+          const ratios = [0.5, 1, 2, 3, -2];
+          simControls.innerHTML = `
+            <div class="sim-btn-row">
+              ${ratios.map(rv => `<button type="button" class="sim-choice-btn ${r === rv ? "active" : ""}" data-r="${rv}">公比 r = ${rv === 0.5 ? "1/2" : rv}</button>`).join("")}
+            </div>
+            <div class="sim-slider-row"><label>初項 a = ${a}</label><input type="range" id="slGeoA" min="1" max="5" value="${a}"></div>
+            <div class="sim-slider-row"><label>項数 n = ${n}</label><input type="range" id="slGeoN" min="3" max="7" value="${n}"></div>
+            <div class="sim-readout">
+              一般項：a<sub>n</sub> ＝ <strong>${a}・(${r === 0.5 ? "1/2" : r})<sup>n−1</sup></strong><br/>
+              第${n}項：<strong>${terms[n - 1]}</strong> ／ 初項〜第${n}項の和 S<sub>${n}</sub> ＝ <strong>${sum}</strong>
+            </div>
+          `;
+          simControls.querySelectorAll("[data-r]").forEach(b => {
+            b.addEventListener("click", () => { simGeo.r = parseFloat(b.dataset.r); renderSimulator(); });
+          });
+          document.getElementById("slGeoA").addEventListener("input", e => { simGeo.a = parseInt(e.target.value, 10); renderSimulator(); });
+          document.getElementById("slGeoN").addEventListener("input", e => { simGeo.n = parseInt(e.target.value, 10); renderSimulator(); });
+        } else if (simMode === "sigma") {
+          simTitle.textContent = "🧱 Σ（シグマ）和の視覚化シミュレーター";
+          const { kind, n } = simSigma;
+          let sumVal = 0;
+          let formulaHtml = "";
+          if (kind === "k") {
+            sumVal = (n * (n + 1)) / 2;
+            formulaHtml = formatMathHtml(`Σ_{k=1}^{${n}} k ＝ [[${n}(${n}+1)|2]] ＝ ${sumVal}`);
+          } else if (kind === "k2") {
+            sumVal = (n * (n + 1) * (2 * n + 1)) / 6;
+            formulaHtml = formatMathHtml(`Σ_{k=1}^{${n}} k^{2} ＝ [[${n}(${n}+1)(2×${n}+1)|6]] ＝ ${sumVal}`);
+          } else {
+            sumVal = Math.pow(2, n) - 1;
+            formulaHtml = formatMathHtml(`Σ_{k=1}^{${n}} 2^{k-1} ＝ 2^{${n}} − 1 ＝ ${sumVal}`);
+          }
+
+          let svgInner = "";
+          for (let k = 1; k <= n; k++) {
+            const val = kind === "k" ? k : (kind === "k2" ? k * k : Math.pow(2, k - 1));
+            const maxV = kind === "k" ? n : (kind === "k2" ? n * n : Math.pow(2, n - 1));
+            const h = Math.max(10, Math.round((val / maxV) * 110));
+            const x = 22 + (k - 1) * 46;
+            svgInner += `
+              <rect x="${x}" y="${142 - h}" width="32" height="${h}" rx="4" fill="#2563eb"/>
+              <text x="${x + 16}" y="${136 - h}" text-anchor="middle" font-size="11" font-weight="900" fill="#1e3a8a">${val}</text>
+              <text x="${x + 16}" y="160" text-anchor="middle" font-size="10" font-weight="700" fill="#475569">k=${k}</text>
+            `;
+          }
+
+          simSvgWrap.innerHTML = `
+            <svg viewBox="0 0 370 175" width="355" height="168">
+              ${svgInner}
+              <text x="185" y="18" text-anchor="middle" font-size="12" font-weight="900" fill="#059669">合計（棒の面積の総和）＝ ${sumVal}</text>
+            </svg>
+          `;
+
+          simControls.innerHTML = `
+            <div class="sim-btn-row">
+              <button type="button" class="sim-choice-btn ${kind === "k" ? "active" : ""}" data-sk="k">Σ k（1乗）</button>
+              <button type="button" class="sim-choice-btn ${kind === "k2" ? "active" : ""}" data-sk="k2">Σ k²（2乗）</button>
+              <button type="button" class="sim-choice-btn ${kind === "pow2" ? "active" : ""}" data-sk="pow2">Σ 2^(k-1)（等比）</button>
+            </div>
+            <div class="sim-slider-row"><label>上端 n = ${n}（k = 1 から ${n} まで足す）</label><input type="range" id="slSigN" min="2" max="7" value="${n}"></div>
+            <div class="sim-readout">${formulaHtml}</div>
+          `;
+          simControls.querySelectorAll("[data-sk]").forEach(b => {
+            b.addEventListener("click", () => { simSigma.kind = b.dataset.sk; renderSimulator(); });
+          });
+          document.getElementById("slSigN").addEventListener("input", e => { simSigma.n = parseInt(e.target.value, 10); renderSimulator(); });
+        } else {
+          simTitle.textContent = "🔁 漸化式（a_{n+1} = p a_{n} + q）特性方程式シミュレーター";
+          const { a1, p, q } = simRecur;
+          const alpha = Number((q / (1 - p)).toFixed(2));
+          const seq = [a1];
+          for (let i = 0; i < 4; i++) seq.push(p * seq[i] + q);
+
+          const boxes = seq.map((val, idx) => {
+            const x = 14 + idx * 72;
+            return `
+              <rect x="${x}" y="54" width="54" height="36" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+              <text x="${x + 27}" y="77" text-anchor="middle" font-size="12" font-weight="900" fill="#1e3a8a">${val}</text>
+              <text x="${x + 27}" y="106" text-anchor="middle" font-size="10" font-weight="800" fill="#475569">a${idx + 1}</text>
+              ${idx < 4 ? `<text x="${x + 63}" y="76" text-anchor="middle" font-size="11" font-weight="900" fill="#059669">→</text>` : ""}
+            `;
+          }).join("");
+
+          simSvgWrap.innerHTML = `
+            <svg viewBox="0 0 380 140" width="365" height="134">
+              <text x="190" y="24" text-anchor="middle" font-size="12.5" font-weight="900" fill="#6d28d9">漸化式：aₙ₊₁ ＝ ${p} aₙ ${q >= 0 ? "＋ " + q : "− " + Math.abs(q)}</text>
+              ${boxes}
+              <text x="190" y="130" text-anchor="middle" font-size="11.5" font-weight="800" fill="#b45309">特性方程式 α ＝ ${p}α ${q >= 0 ? "+ " + q : "- " + Math.abs(q)} より α ＝ ${alpha}</text>
+            </svg>
+          `;
+
+          simControls.innerHTML = `
+            <div class="sim-slider-row"><label>初項 a₁ = ${a1}</label><input type="range" id="slRecA1" min="-2" max="6" value="${a1}"></div>
+            <div class="sim-slider-row"><label>係数 p = ${p}</label><input type="range" id="slRecP" min="2" max="4" value="${p}"></div>
+            <div class="sim-slider-row"><label>定数 q = ${q}</label><input type="range" id="slRecQ" min="-6" max="6" value="${q}"></div>
+            <div class="sim-readout">
+              特性解 α ＝ <strong>${alpha}</strong> を使って変形：<br/>
+              a<sub>n+1</sub> − (${alpha}) ＝ <strong>${p}</strong>(a<sub>n</sub> − (${alpha}))<br/>
+              つまり数列 (a<sub>n</sub> − ${alpha}) は公比 <strong>${p}</strong> の等比数列！
+            </div>
+          `;
+          document.getElementById("slRecA1").addEventListener("input", e => { simRecur.a1 = parseInt(e.target.value, 10); renderSimulator(); });
+          document.getElementById("slRecP").addEventListener("input", e => { simRecur.p = parseInt(e.target.value, 10); renderSimulator(); });
+          document.getElementById("slRecQ").addEventListener("input", e => { simRecur.q = parseInt(e.target.value, 10); renderSimulator(); });
+        }
+      }
+
+      simModeBtns.forEach(btn => {
+        btn.addEventListener("click", () => {
+          simMode = btn.dataset.sim;
+          renderSimulator();
+        });
+      });
+
+      // ===== ガイド更新 =====
+      function renderStoryGuide() {
+        const g = GUIDES[currentLevel] || GUIDES[1];
+        storyTitle.innerHTML = `📖 ${formatMathHtml(g.badge)} のポイント解説＆シミュレーター`;
+        storyCatch.innerHTML = formatMathHtml(g.catchcopy);
+        storyText.innerHTML = formatMathHtml(g.story);
+        storyFlow.innerHTML = g.flow
+          .map((item, idx) => `${idx > 0 ? '<span class="flow-arrow">→</span>' : ""}<span class="flow-step">${formatMathHtml(item)}</span>`)
+          .join("");
+        storyKeywords.innerHTML = g.keywords
+          .map(k => `<div class="kw-pill">🔑 ${formatMathHtml(k)}</div>`)
+          .join("");
+
+        if (currentLevel !== "wrong" && g.simMode) simMode = g.simMode;
+        renderSimulator();
+      }
+
+      // ===== クイズ制御 =====
+      function updateStatsUi() {
+        statCorrect.textContent = String(correctCount);
+        statAnswered.textContent = String(answeredCount);
+        statStreak.textContent = String(streak);
+        statSolvedTotal.textContent = String(saved.solvedIds.length);
+        wrongTabCount.textContent = `ミス ${saved.wrongIds.length}問`;
+      }
+
+      function getTargetCount(totalAvailable) {
+        const sel = countSelect.value;
+        if (sel === "all") return totalAvailable;
+        if (sel === "custom") {
+          const val = parseInt(customCount.value, 10);
+          return Number.isFinite(val) && val > 0 ? Math.min(val, totalAvailable) : totalAvailable;
+        }
+        return Math.min(parseInt(sel, 10), totalAvailable);
+      }
+
+      function buildQuizSession() {
+        let pool = [];
+        if (currentLevel === "wrong") {
+          pool = ALL_QUESTIONS.filter(q => saved.wrongIds.includes(q.id));
+        } else {
+          const lv = parseInt(currentLevel, 10);
+          pool = ALL_QUESTIONS.filter(q => q.level === lv);
+        }
+
+        const shuffled = shuffleArray(pool);
+        quizQueue = shuffled.slice(0, getTargetCount(shuffled.length));
+        quizIdx = 0;
+        answeredCount = 0;
+        correctCount = 0;
+        streak = 0;
+        hasAnswered = false;
+
+        updateStatsUi();
+        renderStoryGuide();
+
+        if (quizQueue.length === 0) {
+          quizBody.style.display = "none";
+          resultBox.style.display = "none";
+          emptyBox.style.display = "block";
+        } else {
+          emptyBox.style.display = "none";
+          resultBox.style.display = "none";
+          quizBody.style.display = "block";
+          renderQuestion();
+        }
+      }
+
+      function renderQuestion() {
+        const q = quizQueue[quizIdx];
+        hasAnswered = false;
+
+        qLevelBadge.textContent = `Level ${q.level}`;
+        qLevelBadge.className = q.level >= 4 ? "badge adv" : "badge";
+        qTopicBadge.textContent = q.topic;
+        qRuleBadge.innerHTML = formatMathHtml(q.ruleTag);
+        qProgressText.textContent = `${quizIdx + 1} / ${quizQueue.length}`;
+        progressFill.style.width = `${Math.round((quizIdx / quizQueue.length) * 100)}%`;
+
+        qText.innerHTML = formatMathHtml(q.question);
+
+        const svgHtml = renderDiagramSvg(q.diagram);
+        if (svgHtml) {
+          qDiagram.innerHTML = svgHtml;
+          qDiagram.style.display = "flex";
+        } else {
+          qDiagram.innerHTML = "";
+          qDiagram.style.display = "none";
+        }
+
+        const labels = ["A", "B", "C", "D"];
+        currentChoices = shuffleArray(q.choices);
+        choicesList.innerHTML = "";
+        currentChoices.forEach((choiceText, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "choice-btn";
+          btn.innerHTML = `<span class="choice-key">${labels[idx] || idx + 1}</span><span>${formatMathHtml(choiceText)}</span>`;
+          btn.addEventListener("click", () => handleAnswer(choiceText, btn));
+          choicesList.appendChild(btn);
+        });
+
+        hintBox.style.display = "none";
+        hintBox.innerHTML = `💡 ヒント：${formatMathHtml(q.hint)}`;
+        expBox.style.display = "none";
+        expBox.className = "exp-box";
+        btnNext.style.display = "none";
+      }
+
+      function handleAnswer(selectedText, clickedBtn) {
+        if (hasAnswered) return;
+        hasAnswered = true;
+
+        const q = quizQueue[quizIdx];
+        const isCorrect = selectedText === q.answer;
+        answeredCount += 1;
+
+        if (isCorrect) {
+          correctCount += 1;
+          streak += 1;
+          if (!saved.solvedIds.includes(q.id)) saved.solvedIds.push(q.id);
+          saved.wrongIds = saved.wrongIds.filter(id => id !== q.id);
+        } else {
+          streak = 0;
+          if (!saved.wrongIds.includes(q.id)) saved.wrongIds.push(q.id);
+        }
+        persistState();
+        updateStatsUi();
+
+        choicesList.querySelectorAll(".choice-btn").forEach((b, i) => {
+          b.disabled = true;
+          if (currentChoices[i] === q.answer) b.classList.add("correct");
+          else if (b === clickedBtn && !isCorrect) b.classList.add("wrong");
+        });
+
+        expBox.className = `exp-box ${isCorrect ? "is-correct" : "is-wrong"}`;
+        expHead.textContent = isCorrect ? "⭕ 正解！" : "❌ 惜しい！解説を確認しよう";
+        expText.innerHTML = formatMathHtml(q.exp);
+        expBox.style.display = "block";
+        btnNext.textContent = quizIdx + 1 < quizQueue.length ? "次の問題へ → (Enter)" : "結果を見る → (Enter)";
+        btnNext.style.display = "inline-flex";
+      }
+
+      function showResult() {
+        quizBody.style.display = "none";
+        resultBox.style.display = "flex";
+        progressFill.style.width = "100%";
+
+        const total = quizQueue.length;
+        const pct = total > 0 ? Math.round((correctCount / total) * 100) : 0;
+        resultScore.textContent = `${correctCount} / ${total} 問正解（${pct}%）`;
+
+        if (pct === 100) {
+          resultMsg.textContent = "全問正解！このレベルの数列はバッチリ使いこなせています！";
+        } else if (pct >= 70) {
+          resultMsg.textContent = "よくできました！間違えた問題は「復習リスト」で定着させましょう。";
+        } else {
+          resultMsg.textContent = "上の「ポイント解説＆シミュレーター」で規則や公式の仕組みを確認してからもう一度挑戦してみよう！";
+        }
+
+        const lvNum = parseInt(currentLevel, 10);
+        btnNextLevel.style.display = (lvNum >= 1 && lvNum < 6) ? "inline-flex" : "none";
+      }
+
+      // ===== イベント =====
+      levelTabs.addEventListener("click", (e) => {
+        const tab = e.target.closest(".level-tab");
+        if (!tab) return;
+        levelTabs.querySelectorAll(".level-tab").forEach(t => t.classList.remove("active"));
+        tab.classList.add("active");
+        currentLevel = tab.dataset.level;
+        buildQuizSession();
+      });
+
+      countSelect.addEventListener("change", () => {
+        customCount.style.display = countSelect.value === "custom" ? "inline-block" : "none";
+        buildQuizSession();
+      });
+
+      customCount.addEventListener("change", buildQuizSession);
+      btnRestart.addEventListener("click", buildQuizSession);
+      btnRetrySet.addEventListener("click", buildQuizSession);
+
+      btnNextLevel.addEventListener("click", () => {
+        const nextLv = Math.min(6, (parseInt(currentLevel, 10) || 1) + 1);
+        const targetTab = levelTabs.querySelector(`[data-level="${nextLv}"]`);
+        if (targetTab) targetTab.click();
+      });
+
+      btnHint.addEventListener("click", () => { hintBox.style.display = "block"; });
+
+      btnNext.addEventListener("click", () => {
+        if (quizIdx + 1 < quizQueue.length) {
+          quizIdx += 1;
+          renderQuestion();
+        } else {
+          showResult();
+        }
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
+        if (quizBody.style.display === "none") return;
+
+        const keyMap = { "1": 0, "2": 1, "3": 2, "4": 3, "a": 0, "A": 0, "b": 1, "B": 1, "c": 2, "C": 2, "d": 3, "D": 3 };
+        if (!hasAnswered && Object.prototype.hasOwnProperty.call(keyMap, e.key)) {
+          const btn = choicesList.querySelectorAll(".choice-btn")[keyMap[e.key]];
+          if (btn) btn.click();
+        } else if (e.key === "h" || e.key === "H") {
+          hintBox.style.display = "block";
+        } else if (hasAnswered && (e.key === "Enter" || e.key === " ")) {
+          e.preventDefault();
+          btnNext.click();
+        }
+      });
+
+      buildQuizSession();
+    })();
+  </script>
+</body>
+</html>

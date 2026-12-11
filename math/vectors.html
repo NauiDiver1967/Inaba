@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ベクトルの基礎からステップアップ演習（図解＆シミュレーター付き）｜数学トレーニング</title>
+  <link rel="stylesheet" href="./topic-common.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-badge">→</div>
+        <div>
+          <h1 class="brand-title">ベクトルの基礎からステップアップ演習（全120問）</h1>
+          <p class="brand-sub">矢印の加減・成分と大きさ・内積と垂直条件・内分点と共線・面積・空間ベクトルまで</p>
+        </div>
+      </div>
+      <nav class="header-links" aria-label="ナビゲーション">
+        <a href="./index.html" class="nav-pill">← 数学メニューへ</a>
+        <a href="../index.html" class="nav-pill">🏠 トップポータルへ</a>
+      </nav>
+    </header>
+
+    <section class="control-bar" aria-label="レベルと出題設定">
+      <div class="level-tabs" id="levelTabs">
+        <button type="button" class="level-tab active" data-level="1"><strong>Lv.1 矢印の基本と和・差</strong><span>しりとり・後ろ引く前（20問）</span></button>
+        <button type="button" class="level-tab" data-level="2"><strong>Lv.2 成分表示・大きさ</strong><span>平行条件・単位ベクトル（20問）</span></button>
+        <button type="button" class="level-tab" data-level="3"><strong>Lv.3 内積・垂直条件</strong><span>なす角 cosθ・2乗計算（20問）</span></button>
+        <button type="button" class="level-tab adv-tab" data-level="4"><strong>Lv.4 位置ベクトル・内分</strong><span>重心・交点・存在範囲（20問）</span></button>
+        <button type="button" class="level-tab adv-tab" data-level="5"><strong>Lv.5 面積・ベクトル方程式</strong><span>直線・円の方程式（20問）</span></button>
+        <button type="button" class="level-tab adv-tab" data-level="6"><strong>Lv.6 空間ベクトル入門</strong><span>3成分・球面・共面条件（20問）</span></button>
+        <button type="button" class="level-tab review-tab" data-level="wrong"><strong>復習リスト</strong><span id="wrongTabCount">ミス 0問</span></button>
+      </div>
+
+      <div class="control-subrow">
+        <div class="limit-wrap">
+          <label for="countSelect">出題数:</label>
+          <select id="countSelect" class="limit-select">
+            <option value="10">10問（サクッと）</option>
+            <option value="15">15問（標準）</option>
+            <option value="all" selected>全問（このレベルすべて）</option>
+            <option value="custom">自分で指定</option>
+          </select>
+          <input type="number" id="customCount" class="limit-input" min="1" max="120" value="12" style="display:none;" aria-label="カスタム問題数" />
+          <button type="button" id="btnRestart" class="btn-secondary">最初から / シャッフル</button>
+        </div>
+        <div class="score-chips">
+          <span class="chip">正解: <b id="statCorrect">0</b> / <b id="statAnswered">0</b></span>
+          <span class="chip">連続正解: <b id="statStreak">0</b></span>
+          <span class="chip">クリア済: <b id="statSolvedTotal">0</b> / 120</span>
+        </div>
+      </div>
+    </section>
+
+    <details class="story-drawer" id="storyDrawer" open>
+      <summary class="story-summary">
+        <span id="storyTitle">📖 Level 1 のポイント解説＆ベクトル座標シミュレーター</span>
+        <span>クリックで開閉 ▾</span>
+      </summary>
+      <div class="story-body">
+        <div class="story-catch" id="storyCatch"></div>
+        <p class="story-text" id="storyText"></p>
+        <div class="flow-row" id="storyFlow"></div>
+        <div class="kw-grid" id="storyKeywords"></div>
+
+        <div class="sim-box">
+          <div class="sim-head">
+            <span class="sim-title" id="simTitle">➡️ ベクトルビジュアルシミュレーター</span>
+            <div class="sim-mode-pills">
+              <button type="button" class="sim-mode-btn" data-sim="addSub">➕ 矢印の足し算・成分</button>
+              <button type="button" class="sim-mode-btn" data-sim="dot">📐 内積となす角 θ</button>
+              <button type="button" class="sim-mode-btn" data-sim="ratio">⚖️ 内分点クロス掛け</button>
+            </div>
+          </div>
+          <div class="sim-content">
+            <div class="sim-svg-wrap" id="simSvgWrap"></div>
+            <div class="sim-controls" id="simControls"></div>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <main class="quiz-card" id="quizCard">
+      <div id="quizBody">
+        <div class="q-meta">
+          <div class="q-badges">
+            <span class="badge" id="qLevelBadge">Level 1</span>
+            <span class="badge rule" id="qTopicBadge">トピック</span>
+            <span class="badge rule" id="qRuleBadge">ルール</span>
+          </div>
+          <span class="q-num" id="qProgressText">1 / 20</span>
+        </div>
+        <div class="progress-track" style="margin-top:8px;"><div class="progress-fill" id="progressFill"></div></div>
+        <p class="q-text" id="qText" style="margin-top:14px;"></p>
+        <div class="q-diagram" id="qDiagram" style="display:none; margin-top:10px;"></div>
+        <div class="choices-list" id="choicesList" style="margin-top:14px;"></div>
+        <div class="action-row" style="margin-top:12px;">
+          <button type="button" class="btn-secondary" id="btnHint">💡 ヒントを見る (H)</button>
+          <button type="button" class="btn-primary" id="btnNext" style="display:none;">次の問題へ → (Enter)</button>
+        </div>
+        <div class="hint-box" id="hintBox" style="margin-top:10px;"></div>
+        <div class="exp-box" id="expBox" style="margin-top:10px;">
+          <div class="exp-head" id="expHead"></div>
+          <div id="expText"></div>
+        </div>
+      </div>
+
+      <div class="empty-box" id="emptyBox">復習リストにたまっている問題はありません！完璧です🎉<br />上のタブから他のレベルを選んでチャレンジしてみましょう。</div>
+      <div class="result-box" id="resultBox">
+        <div class="result-score" id="resultScore">0 / 0</div>
+        <div class="result-msg" id="resultMsg"></div>
+        <div class="result-actions">
+          <button type="button" class="btn-primary" id="btnRetrySet">もう1回同じ条件で挑戦</button>
+          <button type="button" class="btn-secondary" id="btnNextLevel">次のレベルへ進む →</button>
+        </div>
+      </div>
+    </main>
+    <div class="kbd-hint">ショートカット：[A][B][C][D] または [1][2][3][4] で解答 ／ [H] でヒント ／ [Enter] で次の問題</div>
+  </div>
+
+  <script src="./vectors-questions.js"></script>
+  <script src="./topic-engine.js"></script>
+  <script>
+    (() => {
+      let addState = { ax: 3, ay: 1, bx: 1, by: 3 };
+      let dotState = { lenA: 3, lenB: 4, deg: 60 };
+      let ratioState = { m: 2, n: 3 };
+
+      function drawArrow(x1, y1, x2, y2, color, label, dashed = false) {
+        const ang = Math.atan2(y2 - y1, x2 - x1);
+        const head = 8;
+        const hx1 = x2 - head * Math.cos(ang - Math.PI / 6);
+        const hy1 = y2 - head * Math.sin(ang - Math.PI / 6);
+        const hx2 = x2 - head * Math.cos(ang + Math.PI / 6);
+        const hy2 = y2 - head * Math.sin(ang + Math.PI / 6);
+        return `
+          <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="2.6" ${dashed ? 'stroke-dasharray="4,3"' : ""}/>
+          <polygon points="${x2},${y2} ${hx1.toFixed(1)},${hy1.toFixed(1)} ${hx2.toFixed(1)},${hy2.toFixed(1)}" fill="${color}"/>
+          ${label ? `<text x="${((x1 + x2) / 2 + 8).toFixed(1)}" y="${((y1 + y2) / 2 - 6).toFixed(1)}" font-size="11.5" font-weight="900" fill="${color}" style="paint-order:stroke; stroke:#ffffff; stroke-width:3px;">${label}</text>` : ""}
+        `;
+      }
+
+      function buildAddSubSvg(ax, ay, bx, by) {
+        const ox = 150, oy = 140, sc = 22;
+        const sx = ax + bx, sy = ay + by;
+        const pax = ox + ax * sc, pay = oy - ay * sc;
+        const pbx = ox + bx * sc, pby = oy - by * sc;
+        const psx = ox + sx * sc, psy = oy - sy * sc;
+        return `
+          <svg viewBox="0 0 360 190" width="350" height="184" role="img" aria-label="ベクトルの足し算図">
+            <line x1="20" y1="${oy}" x2="340" y2="${oy}" stroke="#cbd5e1" stroke-width="1.5"/>
+            <line x1="${ox}" y1="12" x2="${ox}" y2="178" stroke="#cbd5e1" stroke-width="1.5"/>
+            ${drawArrow(ox, oy, pax, pay, "#2563eb", `a(${ax},${ay})`)}
+            ${(bx !== 0 || by !== 0) ? `
+              ${drawArrow(ox, oy, pbx, pby, "#059669", `b(${bx},${by})`)}
+              ${drawArrow(pax, pay, psx, psy, "#059669", "", true)}
+              ${drawArrow(ox, oy, psx, psy, "#7c3aed", `a+b(${sx},${sy})`)}
+            ` : ""}
+          </svg>
+        `;
+      }
+
+      function buildDotSvg(lenA, lenB, deg) {
+        const ox = 120, oy = 135, sc = 28;
+        const rad = (deg * Math.PI) / 180;
+        const ax = ox + lenA * sc, ay = oy;
+        const bx = ox + lenB * sc * Math.cos(rad);
+        const by = oy - lenB * sc * Math.sin(rad);
+        const dotVal = (lenA * lenB * Math.cos(rad)).toFixed(2);
+        return `
+          <svg viewBox="0 0 360 175" width="350" height="168" role="img" aria-label="内積となす角図">
+            ${drawArrow(ox, oy, ax, ay, "#2563eb", `|a|=${lenA}`)}
+            ${drawArrow(ox, oy, bx, by, "#059669", `|b|=${lenB}`)}
+            <text x="180" y="24" text-anchor="middle" font-size="12.5" font-weight="900" fill="#1e3a8a">なす角 θ = ${deg}° ／ 内積 a・b = ${Math.abs(dotVal) < 0.01 ? "0 (垂直!)" : dotVal}</text>
+          </svg>
+        `;
+      }
+
+      function buildRatioSvg(m, n) {
+        const ax = 50, bx = 310, y = 95;
+        const px = ax + ((bx - ax) * m) / (m + n);
+        return `
+          <svg viewBox="0 0 360 160" width="350" height="154" role="img" aria-label="内分点のクロス掛け図">
+            <line x1="${ax}" y1="${y}" x2="${bx}" y2="${y}" stroke="#334155" stroke-width="3"/>
+            <circle cx="${ax}" cy="${y}" r="6" fill="#2563eb"/><text x="${ax}" y="${y - 14}" text-anchor="middle" font-size="13" font-weight="900" fill="#1d4ed8">A (a)</text>
+            <circle cx="${bx}" cy="${y}" r="6" fill="#059669"/><text x="${bx}" y="${y - 14}" text-anchor="middle" font-size="13" font-weight="900" fill="#047857">B (b)</text>
+            <circle cx="${px}" cy="${y}" r="7" fill="#dc2626"/><text x="${px}" y="${y - 16}" text-anchor="middle" font-size="13" font-weight="900" fill="#dc2626">P (内分点)</text>
+            <text x="${(ax + px) / 2}" y="${y + 22}" text-anchor="middle" font-size="12" font-weight="900" fill="#0f172a">${m}</text>
+            <text x="${(px + bx) / 2}" y="${y + 22}" text-anchor="middle" font-size="12" font-weight="900" fill="#0f172a">${n}</text>
+            <text x="180" y="144" text-anchor="middle" font-size="12.5" font-weight="900" fill="#6d28d9">p = (${n}a ＋ ${m}b) / (${m + n}) ← クロス掛け！</text>
+          </svg>
+        `;
+      }
+
+      function renderDiagramSvg(d) {
+        if (!d || !d.type) return "";
+        if (d.type === "addSubSvg") return buildAddSubSvg(d.ax, d.ay, d.bx, d.by);
+        if (d.type === "dotSvg") return buildDotSvg(d.lenA, d.lenB, d.deg);
+        if (d.type === "ratioSvg") return buildRatioSvg(d.m, d.n);
+        return "";
+      }
+
+      function renderSimulator(mode, ctx) {
+        if (mode === "addSub") {
+          ctx.simTitle.textContent = "➕ ベクトルの足し算・大きさシミュレーター";
+          const { ax, ay, bx, by } = addState;
+          const sx = ax + bx, sy = ay + by;
+          const lenA = Math.sqrt(ax * ax + ay * ay).toFixed(2);
+          ctx.simSvgWrap.innerHTML = buildAddSubSvg(ax, ay, bx, by);
+          ctx.simControls.innerHTML = `
+            <div class="sim-slider-row"><label>a = (${ax}, ${ay}) ／ x=${ax}, y=${ay}</label><input type="range" id="slAx" min="-2" max="4" value="${ax}"><input type="range" id="slAy" min="-2" max="4" value="${ay}"></div>
+            <div class="sim-slider-row"><label>b = (${bx}, ${by}) ／ x=${bx}, y=${by}</label><input type="range" id="slBx" min="-2" max="4" value="${bx}"><input type="range" id="slBy" min="-2" max="4" value="${by}"></div>
+            <div class="sim-readout">
+              和 a ＋ b ＝ <strong>(${sx}, ${sy})</strong> ／ |a| ＝ <strong>${lenA}</strong><br/>
+              成分の内積 a・b ＝ (${ax})(${bx})＋(${ay})(${by}) ＝ <strong>${ax * bx + ay * by}</strong>
+            </div>
+          `;
+          document.getElementById("slAx").addEventListener("input", e => { addState.ax = parseInt(e.target.value, 10); ctx.rerender(); });
+          document.getElementById("slAy").addEventListener("input", e => { addState.ay = parseInt(e.target.value, 10); ctx.rerender(); });
+          document.getElementById("slBx").addEventListener("input", e => { addState.bx = parseInt(e.target.value, 10); ctx.rerender(); });
+          document.getElementById("slBy").addEventListener("input", e => { addState.by = parseInt(e.target.value, 10); ctx.rerender(); });
+        } else if (mode === "dot") {
+          ctx.simTitle.textContent = "📐 内積 a・b ＝ |a||b|cosθ シミュレーター（90°で 0！）";
+          ctx.simSvgWrap.innerHTML = buildDotSvg(dotState.lenA, dotState.lenB, dotState.deg);
+          const cosV = Math.cos((dotState.deg * Math.PI) / 180);
+          const dotV = (dotState.lenA * dotState.lenB * cosV).toFixed(2);
+          ctx.simControls.innerHTML = `
+            <div class="sim-slider-row"><label>なす角 θ = ${dotState.deg}°</label><input type="range" id="slDeg" min="0" max="180" step="15" value="${dotState.deg}"></div>
+            <div class="sim-slider-row"><label>|a| = ${dotState.lenA}, |b| = ${dotState.lenB}</label><input type="range" id="slLa" min="1" max="4" value="${dotState.lenA}"></div>
+            <div class="sim-readout">
+              内積 ＝ ${dotState.lenA} × ${dotState.lenB} × cos(${dotState.deg}°) ＝ <strong>${Math.abs(dotV) < 0.01 ? "0（垂直！）" : dotV}</strong><br/>
+              ${dotState.deg === 90 ? "<span style='color:#059669;'>直角(90°) なので内積は必ず 0！</span>" : (dotState.deg < 90 ? "鋭角なので内積はプラス(＋)" : "鈍角なので内積はマイナス(−)")}
+            </div>
+          `;
+          document.getElementById("slDeg").addEventListener("input", e => { dotState.deg = parseInt(e.target.value, 10); ctx.rerender(); });
+          document.getElementById("slLa").addEventListener("input", e => { dotState.lenA = parseInt(e.target.value, 10); ctx.rerender(); });
+        } else {
+          ctx.simTitle.textContent = "⚖️ 内分点の位置ベクトル（m : n クロス掛け）";
+          ctx.simSvgWrap.innerHTML = buildRatioSvg(ratioState.m, ratioState.n);
+          ctx.simControls.innerHTML = `
+            <div class="sim-slider-row"><label>AP の比 m = ${ratioState.m}</label><input type="range" id="slRm" min="1" max="5" value="${ratioState.m}"></div>
+            <div class="sim-slider-row"><label>PB の比 n = ${ratioState.n}</label><input type="range" id="slRn" min="1" max="5" value="${ratioState.n}"></div>
+            <div class="sim-readout">${ctx.fmt(`AB を ${ratioState.m} : ${ratioState.n} に内分：<br/>p ＝ [[${ratioState.n}a ＋ ${ratioState.m}b|${ratioState.m + ratioState.n}]]`)}</div>
+          `;
+          document.getElementById("slRm").addEventListener("input", e => { ratioState.m = parseInt(e.target.value, 10); ctx.rerender(); });
+          document.getElementById("slRn").addEventListener("input", e => { ratioState.n = parseInt(e.target.value, 10); ctx.rerender(); });
+        }
+      }
+
+      window.initMathTopicApp({
+        storageKey: "math_vectors_state_v1",
+        guides: window.VEC_GUIDES,
+        questions: window.VEC_QUESTIONS,
+        defaultSimMode: "addSub",
+        renderDiagramSvg,
+        renderSimulator
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>集合と命題の基礎からステップアップ演習（図解＆シミュレーター付き）｜数学トレーニング</title>
+  <link rel="stylesheet" href="./topic-common.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-badge">∩</div>
+        <div>
+          <h1 class="brand-title">集合と命題の基礎からステップアップ演習（全120問）</h1>
+          <p class="brand-sub">ベン図・ド・モルガンの法則・要素の個数・真偽と反例・必要十分条件・対偶と背理法</p>
+        </div>
+      </div>
+      <nav class="header-links" aria-label="ナビゲーション">
+        <a href="./index.html" class="nav-pill">← 数学メニューへ</a>
+        <a href="../index.html" class="nav-pill">🏠 トップポータルへ</a>
+      </nav>
+    </header>
+
+    <section class="control-bar" aria-label="レベルと出題設定">
+      <div class="level-tabs" id="levelTabs">
+        <button type="button" class="level-tab active" data-level="1"><strong>Lv.1 集合のきほん</strong><span>∈・⊂・∩・∪（20問）</span></button>
+        <button type="button" class="level-tab" data-level="2"><strong>Lv.2 補集合・ド・モルガン</strong><span>外側とバー反転（20問）</span></button>
+        <button type="button" class="level-tab" data-level="3"><strong>Lv.3 要素の個数</strong><span>ベン図・倍数（20問）</span></button>
+        <button type="button" class="level-tab adv-tab" data-level="4"><strong>Lv.4 命題の真偽・否定</strong><span>反例・すべて/ある（20問）</span></button>
+        <button type="button" class="level-tab adv-tab" data-level="5"><strong>Lv.5 必要・十分条件</strong><span>矢印の出入り判定（20問）</span></button>
+        <button type="button" class="level-tab adv-tab" data-level="6"><strong>Lv.6 逆・裏・対偶・背理法</strong><span>証明の王道（20問）</span></button>
+        <button type="button" class="level-tab review-tab" data-level="wrong"><strong>復習リスト</strong><span id="wrongTabCount">ミス 0問</span></button>
+      </div>
+
+      <div class="control-subrow">
+        <div class="limit-wrap">
+          <label for="countSelect">出題数:</label>
+          <select id="countSelect" class="limit-select">
+            <option value="10">10問（サクッと）</option>
+            <option value="15">15問（標準）</option>
+            <option value="all" selected>全問（このレベルすべて）</option>
+            <option value="custom">自分で指定</option>
+          </select>
+          <input type="number" id="customCount" class="limit-input" min="1" max="120" value="12" style="display:none;" aria-label="カスタム問題数" />
+          <button type="button" id="btnRestart" class="btn-secondary">最初から / シャッフル</button>
+        </div>
+        <div class="score-chips">
+          <span class="chip">正解: <b id="statCorrect">0</b> / <b id="statAnswered">0</b></span>
+          <span class="chip">連続正解: <b id="statStreak">0</b></span>
+          <span class="chip">クリア済: <b id="statSolvedTotal">0</b> / 120</span>
+        </div>
+      </div>
+    </section>
+
+    <details class="story-drawer" id="storyDrawer" open>
+      <summary class="story-summary">
+        <span id="storyTitle">📖 Level 1 のポイント解説＆インタラクティブベン図</span>
+        <span>クリックで開閉 ▾</span>
+      </summary>
+      <div class="story-body">
+        <div class="story-catch" id="storyCatch"></div>
+        <p class="story-text" id="storyText"></p>
+        <div class="flow-row" id="storyFlow"></div>
+        <div class="kw-grid" id="storyKeywords"></div>
+
+        <div class="sim-box">
+          <div class="sim-head">
+            <span class="sim-title" id="simTitle">⭕ 集合・命題ビジュアルシミュレーター</span>
+            <div class="sim-mode-pills">
+              <button type="button" class="sim-mode-btn" data-sim="venn2">⭕ 2集合ベン図</button>
+              <button type="button" class="sim-mode-btn" data-sim="count2">🔢 要素の個数</button>
+              <button type="button" class="sim-mode-btn" data-sim="logic">➡️ 必要・十分チェッカー</button>
+            </div>
+          </div>
+          <div class="sim-content">
+            <div class="sim-svg-wrap" id="simSvgWrap"></div>
+            <div class="sim-controls" id="simControls"></div>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <main class="quiz-card" id="quizCard">
+      <div id="quizBody">
+        <div class="q-meta">
+          <div class="q-badges">
+            <span class="badge" id="qLevelBadge">Level 1</span>
+            <span class="badge rule" id="qTopicBadge">トピック</span>
+            <span class="badge rule" id="qRuleBadge">ルール</span>
+          </div>
+          <span class="q-num" id="qProgressText">1 / 20</span>
+        </div>
+        <div class="progress-track" style="margin-top:8px;"><div class="progress-fill" id="progressFill"></div></div>
+        <p class="q-text" id="qText" style="margin-top:14px;"></p>
+        <div class="q-diagram" id="qDiagram" style="display:none; margin-top:10px;"></div>
+        <div class="choices-list" id="choicesList" style="margin-top:14px;"></div>
+        <div class="action-row" style="margin-top:12px;">
+          <button type="button" class="btn-secondary" id="btnHint">💡 ヒントを見る (H)</button>
+          <button type="button" class="btn-primary" id="btnNext" style="display:none;">次の問題へ → (Enter)</button>
+        </div>
+        <div class="hint-box" id="hintBox" style="margin-top:10px;"></div>
+        <div class="exp-box" id="expBox" style="margin-top:10px;">
+          <div class="exp-head" id="expHead"></div>
+          <div id="expText"></div>
+        </div>
+      </div>
+
+      <div class="empty-box" id="emptyBox">復習リストにたまっている問題はありません！完璧です🎉<br />上のタブから他のレベルを選んでチャレンジしてみましょう。</div>
+      <div class="result-box" id="resultBox">
+        <div class="result-score" id="resultScore">0 / 0</div>
+        <div class="result-msg" id="resultMsg"></div>
+        <div class="result-actions">
+          <button type="button" class="btn-primary" id="btnRetrySet">もう1回同じ条件で挑戦</button>
+          <button type="button" class="btn-secondary" id="btnNextLevel">次のレベルへ進む →</button>
+        </div>
+      </div>
+    </main>
+    <div class="kbd-hint">ショートカット：[A][B][C][D] または [1][2][3][4] で解答 ／ [H] でヒント ／ [Enter] で次の問題</div>
+  </div>
+
+  <script src="./sets-questions.js"></script>
+  <script src="./topic-engine.js"></script>
+  <script>
+    (() => {
+      let vennOp = "cap";
+      let cntState = { u: 40, a: 24, b: 18, ab: 8 };
+      let logicIdx = 0;
+
+      const VENN_OPS = [
+        { id: "cap", label: "A ∩ B（かつ）", desc: "A と B の両方に重なる真ん中。要素例：{2, 4}" },
+        { id: "cup", label: "A ∪ B（または）", desc: "A と B を合わせた全体。どちらかに入っていればOK。" },
+        { id: "aOnly", label: "A ∩ B̄（Aだけ）", desc: "A の内側で B の外側（三日月部分）。" },
+        { id: "notA", label: "Ā（Aの補集合）", desc: "全体 U の中で A の外側すべて。" },
+        { id: "neither", label: "(A∪B)̄ = Ā∩B̄", desc: "ド・モルガンの法則！A でも B でもない外側。" }
+      ];
+
+      const LOGIC_SAMPLES = [
+        { p: "x = 2", q: "x² = 4", pq: true, qp: false, res: "十分条件（必要条件ではない）", note: "2 ⇒ 4 は真！しかし x = −2 という反例があるため 4 ⇒ 2 は偽。" },
+        { p: "x > 1", q: "x > 4", pq: false, qp: true, res: "必要条件（十分条件ではない）", note: "x=2 で p⇒q は偽。x>4 なら必ず x>1 なので q⇒p（主語に刺さる）が真！" },
+        { p: "2x − 6 = 0", q: "x = 3", pq: true, qp: true, res: "必要十分条件（同値）", note: "両向きの矢印がどちらも真！" },
+        { p: "2の倍数", q: "3の倍数", pq: false, qp: false, res: "どちらでもない", note: "n=2 で p⇒q が偽、n=3 で q⇒p が偽。" }
+      ];
+
+      function buildVenn2Svg(mode, aLab = "Aのみ", abLab = "A∩B", bLab = "Bのみ", outLab = "外側") {
+        // 4領域をクリップパスで綺麗に塗り分ける
+        const fillOut = (mode === "notA" || mode === "neither") ? "#93c5fd" : "#f8fafc";
+        const fillA = (mode === "cup" || mode === "aOnly") ? "#60a5fa" : "#ffffff";
+        const fillB = (mode === "cup" || mode === "notA") ? "#60a5fa" : "#ffffff";
+        const fillAB = (mode === "cap" || mode === "cup") ? "#2563eb" : "#ffffff";
+        const abTextCol = (mode === "cap" || mode === "cup") ? "#ffffff" : "#1e3a8a";
+
+        return `
+          <svg viewBox="0 0 360 190" width="350" height="184" role="img" aria-label="2集合ベン図">
+            <defs>
+              <clipPath id="clipA"><circle cx="140" cy="98" r="62"/></clipPath>
+              <clipPath id="clipB"><circle cx="220" cy="98" r="62"/></clipPath>
+            </defs>
+            <rect x="14" y="14" width="332" height="162" rx="12" fill="${fillOut}" stroke="#64748b" stroke-width="2"/>
+            <text x="26" y="34" font-size="13" font-weight="900" fill="#334155">U</text>
+            <circle cx="140" cy="98" r="62" fill="${fillA}" stroke="#2563eb" stroke-width="2.2"/>
+            <circle cx="220" cy="98" r="62" fill="${fillB}" stroke="#059669" stroke-width="2.2"/>
+            <circle cx="140" cy="98" r="62" fill="${fillA}" opacity="0.95" clip-path="url(#clipA)"/>
+            <circle cx="220" cy="98" r="62" fill="${fillAB}" clip-path="url(#clipA)"/>
+            <circle cx="140" cy="98" r="62" fill="none" stroke="#2563eb" stroke-width="2.2"/>
+            <circle cx="220" cy="98" r="62" fill="none" stroke="#059669" stroke-width="2.2"/>
+            <text x="108" y="54" font-size="13" font-weight="900" fill="#1d4ed8">A</text>
+            <text x="246" y="54" font-size="13" font-weight="900" fill="#047857">B</text>
+            <text x="110" y="102" text-anchor="middle" font-size="11.5" font-weight="900" fill="#0f172a">${aLab}</text>
+            <text x="180" y="102" text-anchor="middle" font-size="11.5" font-weight="900" fill="${abTextCol}">${abLab}</text>
+            <text x="250" y="102" text-anchor="middle" font-size="11.5" font-weight="900" fill="#0f172a">${bLab}</text>
+            <text x="315" y="164" text-anchor="end" font-size="11" font-weight="800" fill="#475569">${outLab}</text>
+          </svg>
+        `;
+      }
+
+      function buildNumberLineSvg(d) {
+        const mapX = v => 40 + ((v + 4) / 13) * 280;
+        const [a1, a2, a1C, a2C] = d.a;
+        const [b1, b2, b1C, b2C] = d.b;
+        const xa1 = mapX(a1), xa2 = mapX(a2), xb1 = mapX(b1), xb2 = mapX(b2);
+        const hi1 = d.mode === "cap" ? Math.max(xa1, xb1) : Math.min(xa1, xb1);
+        const hi2 = d.mode === "cap" ? Math.min(xa2, xb2) : Math.max(xa2, xb2);
+        return `
+          <svg viewBox="0 0 360 120" width="350" height="116" role="img" aria-label="数直線上の集合">
+            <rect x="${hi1}" y="26" width="${Math.max(0, hi2 - hi1)}" height="66" fill="rgba(37,99,235,0.14)"/>
+            <line x1="20" y1="92" x2="340" y2="92" stroke="#334155" stroke-width="2"/>
+            <polyline points="${xa1},92 ${xa1},56 ${xa2},56 ${xa2},92" fill="none" stroke="#2563eb" stroke-width="2.2"/>
+            <polyline points="${xb1},92 ${xb1},36 ${xb2},36 ${xb2},92" fill="none" stroke="#059669" stroke-width="2.2"/>
+            <circle cx="${xa1}" cy="56" r="4" fill="${a1C ? "#2563eb" : "#ffffff"}" stroke="#2563eb" stroke-width="2"/>
+            <circle cx="${xa2}" cy="56" r="4" fill="${a2C ? "#2563eb" : "#ffffff"}" stroke="#2563eb" stroke-width="2"/>
+            <circle cx="${xb1}" cy="36" r="4" fill="${b1C ? "#059669" : "#ffffff"}" stroke="#059669" stroke-width="2"/>
+            <circle cx="${xb2}" cy="36" r="4" fill="${b2C ? "#059669" : "#ffffff"}" stroke="#059669" stroke-width="2"/>
+            <text x="${xa1}" y="109" text-anchor="middle" font-size="11" font-weight="800">${a1}</text>
+            <text x="${xa2}" y="109" text-anchor="middle" font-size="11" font-weight="800">${a2}</text>
+            <text x="${xb1}" y="109" text-anchor="middle" font-size="11" font-weight="800">${b1}</text>
+            <text x="${xb2}" y="109" text-anchor="middle" font-size="11" font-weight="800">${b2}</text>
+          </svg>
+        `;
+      }
+
+      function buildLogicSvg(p, q, pq, qp) {
+        return `
+          <svg viewBox="0 0 360 120" width="350" height="114" role="img" aria-label="命題の矢印図">
+            <rect x="20" y="34" width="110" height="50" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+            <text x="75" y="64" text-anchor="middle" font-size="13" font-weight="900" fill="#1e3a8a">${p}</text>
+            <rect x="230" y="34" width="110" height="50" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+            <text x="285" y="64" text-anchor="middle" font-size="13" font-weight="900" fill="#047857">${q}</text>
+            <line x1="136" y1="48" x2="222" y2="48" stroke="${pq ? "#15803d" : "#dc2626"}" stroke-width="2.5"/>
+            <text x="179" y="40" text-anchor="middle" font-size="11" font-weight="900" fill="${pq ? "#15803d" : "#dc2626"}">⇒ ${pq ? "真 (十分)" : "偽 (✕)"}</text>
+            <line x1="136" y1="74" x2="222" y2="74" stroke="${qp ? "#15803d" : "#dc2626"}" stroke-width="2.5"/>
+            <text x="179" y="92" text-anchor="middle" font-size="11" font-weight="900" fill="${qp ? "#15803d" : "#dc2626"}">⇐ ${qp ? "真 (必要)" : "偽 (✕)"}</text>
+          </svg>
+        `;
+      }
+
+      function renderDiagramSvg(d) {
+        if (!d || !d.type) return "";
+        if (d.type === "venn2") return buildVenn2Svg(d.mode, d.aLabel || "Aのみ", d.abLabel || "A∩B", d.bLabel || "Bのみ");
+        if (d.type === "numberLine") return buildNumberLineSvg(d);
+        if (d.type === "logic") return buildLogicSvg(d.p, d.q, d.pq, d.qp);
+        return "";
+      }
+
+      function renderSimulator(mode, ctx) {
+        if (mode === "venn2") {
+          ctx.simTitle.textContent = "⭕ 2集合ベン図・ド・モルガン視覚化";
+          const op = VENN_OPS.find(x => x.id === vennOp) || VENN_OPS[0];
+          ctx.simSvgWrap.innerHTML = buildVenn2Svg(vennOp);
+          ctx.simControls.innerHTML = `
+            <div class="sim-btn-row">
+              ${VENN_OPS.map(o => `<button type="button" class="sim-choice-btn ${o.id === vennOp ? "active" : ""}" data-op="${o.id}">${o.label}</button>`).join("")}
+            </div>
+            <div class="sim-readout"><strong>${op.label}</strong><br/>${op.desc}</div>
+          `;
+          ctx.simControls.querySelectorAll("[data-op]").forEach(b => {
+            b.addEventListener("click", () => { vennOp = b.dataset.op; ctx.rerender(); });
+          });
+        } else if (mode === "count2") {
+          ctx.simTitle.textContent = "🔢 要素の個数 n(A∪B) ＝ n(A)＋n(B)−n(A∩B)";
+          const maxAb = Math.min(cntState.a, cntState.b);
+          const minAb = Math.max(0, cntState.a + cntState.b - cntState.u);
+          cntState.ab = Math.max(minAb, Math.min(maxAb, cntState.ab));
+          const aOnly = cntState.a - cntState.ab;
+          const bOnly = cntState.b - cntState.ab;
+          const cup = cntState.a + cntState.b - cntState.ab;
+          const out = cntState.u - cup;
+
+          ctx.simSvgWrap.innerHTML = buildVenn2Svg("cup", `${aOnly}人`, `${cntState.ab}人`, `${bOnly}人`, `外:${out}人`);
+          ctx.simControls.innerHTML = `
+            <div class="sim-slider-row"><label>全体 n(U) = ${cntState.u}</label><input type="range" id="slU" min="25" max="60" value="${cntState.u}"></div>
+            <div class="sim-slider-row"><label>n(A) = ${cntState.a}</label><input type="range" id="slA" min="5" max="30" value="${cntState.a}"></div>
+            <div class="sim-slider-row"><label>n(B) = ${cntState.b}</label><input type="range" id="slB" min="5" max="30" value="${cntState.b}"></div>
+            <div class="sim-slider-row"><label>重なり n(A∩B) = ${cntState.ab} (範囲 ${minAb}〜${maxAb})</label><input type="range" id="slAB" min="${minAb}" max="${maxAb}" value="${cntState.ab}"></div>
+            <div class="sim-readout">n(A∪B) ＝ ${cntState.a} ＋ ${cntState.b} − ${cntState.ab} ＝ <strong>${cup}人</strong> ／ 外側 ＝ <strong>${out}人</strong></div>
+          `;
+          document.getElementById("slU").addEventListener("input", e => { cntState.u = parseInt(e.target.value, 10); ctx.rerender(); });
+          document.getElementById("slA").addEventListener("input", e => { cntState.a = parseInt(e.target.value, 10); ctx.rerender(); });
+          document.getElementById("slB").addEventListener("input", e => { cntState.b = parseInt(e.target.value, 10); ctx.rerender(); });
+          document.getElementById("slAB").addEventListener("input", e => { cntState.ab = parseInt(e.target.value, 10); ctx.rerender(); });
+        } else {
+          ctx.simTitle.textContent = "➡️ 必要条件・十分条件 矢印チェッカー";
+          const item = LOGIC_SAMPLES[logicIdx] || LOGIC_SAMPLES[0];
+          ctx.simSvgWrap.innerHTML = buildLogicSvg(item.p, item.q, item.pq, item.qp);
+          ctx.simControls.innerHTML = `
+            <div class="sim-btn-row">
+              ${LOGIC_SAMPLES.map((s, i) => `<button type="button" class="sim-choice-btn ${i === logicIdx ? "active" : ""}" data-li="${i}">${s.p} / ${s.q}</button>`).join("")}
+            </div>
+            <div class="sim-readout"><strong>${item.p}</strong> は <strong>${item.q}</strong> であるための：<br/><strong style="color:#059669;">${item.res}</strong><br/>${item.note}</div>
+          `;
+          ctx.simControls.querySelectorAll("[data-li]").forEach(b => {
+            b.addEventListener("click", () => { logicIdx = parseInt(b.dataset.li, 10); ctx.rerender(); });
+          });
+        }
+      }
+
+      window.initMathTopicApp({
+        storageKey: "math_sets_state_v1",
+        guides: window.SETS_GUIDES,
+        questions: window.SETS_QUESTIONS,
+        defaultSimMode: "venn2",
+        renderDiagramSvg,
+        renderSimulator
+      });
+    })();
+  </script>
+</body>
+</html>
