@@ -946,6 +946,7 @@
       <div class="opt-checks">
         <label><input type="checkbox" id="chkStrict" checked /> 入試/採用本番の厳しめ基準で100点採点する</label>
         <label><input type="checkbox" id="chkGrammar" checked /> 誤字脱字・話し言葉・常体/敬体の不統一を指摘する</label>
+        <label><input type="checkbox" id="chkBeforeAfter" checked /> 直した方がよい箇所の抜粋（元の文 → 改善文例＋理由）を3〜5か所リスト表示する</label>
         <label><input type="checkbox" id="chkRewrite" checked /> 合格レベルの改善リライト例文も書いてもらう</label>
       </div>
 
@@ -1064,6 +1065,7 @@
         aiGrid: document.getElementById("aiGrid"),
         chkStrict: document.getElementById("chkStrict"),
         chkGrammar: document.getElementById("chkGrammar"),
+        chkBeforeAfter: document.getElementById("chkBeforeAfter"),
         chkRewrite: document.getElementById("chkRewrite"),
         btnCopyAndOpenAi: document.getElementById("btnCopyAndOpenAi"),
         btnTogglePreview: document.getElementById("btnTogglePreview"),
@@ -1263,6 +1265,7 @@
         }
         if (el.chkStrict.checked) criteria.push("・志望先のアドミッションポリシー・試験本番基準で100点満点で採点し、合格ラインとの差を教えてください。");
         if (el.chkGrammar.checked) criteria.push("・誤字脱字、話し言葉、ら抜き言葉、「だ・である」と「です・ます」の混在、主述のねじれを箇所ごとに指摘してください。");
+        if (el.chkBeforeAfter.checked) criteria.push("・直した方がよい箇所を本文から3〜5か所抜粋し、「【元の文】→【改善文例】＋【直す理由】」の形式で必ず箇条書きリストにしてください。");
         if (el.chkRewrite.checked) criteria.push("・改善ポイントを反映した「合格レベルの改善例文（目標文字数に沿った模範リライト）」も提示してください。");
 
         const bodySection = hasPhotos
