@@ -107,7 +107,7 @@
       el.unitGrid.innerHTML = catalog.units.map(u => {
         const aiCnt = summary.byUnit[u.id] || 0;
         const tagClass = u.tagStyle === "green" ? "unit-tag unit-tag-green" : "unit-tag";
-        const aiBadge = aiCnt > 0 ? `<span class="unit-tag unit-tag-green">AI保存 ${aiCnt}問</span>` : "";
+        const aiBadge = (!u.hideSource && aiCnt > 0) ? `<span class="unit-tag unit-tag-green">AI保存 ${aiCnt}問</span>` : "";
         return `
           <label class="unit-card">
             <input type="radio" name="studyUnit" value="${esc(u.id)}" ${u.id === selectedUnitId ? "checked" : ""} />
@@ -140,8 +140,26 @@
       const unit = getUnit(selectedUnitId);
       const savedCnt = bank.getUnitBank(subjectId, unit.id).length;
       const summary = bank.getSubjectSummary(subjectId);
+      const hideSource = Boolean(unit.hideSource);
+      const hideCount = Boolean(unit.hideCount);
 
-      el.optionsPanelTitle.textContent = `2. 「${unit.name}」のレベル・出題形式・問題数を選ぶ`;
+      const sourceGroup = el.geminiBox ? el.geminiBox.closest(".sub-group") : null;
+      const countGroup = el.countsWrap ? el.countsWrap.closest(".sub-group") : null;
+      const bankBar = el.bankSummaryText ? el.bankSummaryText.closest(".bank-bar") : null;
+
+      if (sourceGroup) sourceGroup.classList.toggle("hidden", hideSource);
+      if (countGroup) countGroup.classList.toggle("hidden", hideCount);
+      if (bankBar) bankBar.classList.toggle("hidden", hideSource);
+
+      if (hideSource && hideCount) {
+        el.optionsPanelTitle.textContent = `2. 「${unit.name}」のモードを選ぶ`;
+      } else if (hideCount) {
+        el.optionsPanelTitle.textContent = `2. 「${unit.name}」のレベル・出題形式を選ぶ`;
+      } else if (hideSource) {
+        el.optionsPanelTitle.textContent = `2. 「${unit.name}」のレベル・問題数を選ぶ`;
+      } else {
+        el.optionsPanelTitle.textContent = `2. 「${unit.name}」のレベル・出題形式・問題数を選ぶ`;
+      }
 
       // レベル描画
       const levels = unit.levels || [{ value: "1", label: "標準", desc: "全問対象" }];
@@ -178,10 +196,13 @@
       if (selectedSource === "saved" && savedCnt === 0) {
         selectedSource = "local";
       }
-      el.sourceSavedRadio.disabled = savedCnt === 0;
+      el.sourceSavedRadio.disabled = savedCnt === 0 || hideSource;
+      document.querySelectorAll('input[name="questionSource"]').forEach(r => {
+        if (r !== el.sourceSavedRadio) r.disabled = hideSource;
+      });
       const srcRadio = document.querySelector(`input[name="questionSource"][value="${selectedSource}"]`);
       if (srcRadio) srcRadio.checked = true;
-      el.geminiBox.classList.toggle("hidden", selectedSource !== "gemini");
+      el.geminiBox.classList.toggle("hidden", hideSource || selectedSource !== "gemini");
 
       // 問題数
       const counts = unit.counts || ["10", "15", "20", "all"];
@@ -286,7 +307,7 @@
       if (typedKey) bank.setSharedApiKey(typedKey);
       persistSel();
 
-      if (selectedSource === "gemini" || selectedSource === "saved") {
+      if (!unit.hideSource && (selectedSource === "gemini" || selectedSource === "saved")) {
         if (selectedSource === "gemini" && !bank.getSharedApiKey()) {
           alert("Gemini AI で問題を作成するには API キーを入力してください（保存済み問題や内蔵問題はキー不要です）。");
           el.geminiBox.classList.remove("hidden");
@@ -307,7 +328,9 @@
       // 内蔵モード：既存の単元ページへ設定を引き継いで遷移
       const params = new URLSearchParams();
       params.set(unit.paramNameLevel || "level", lv);
-      params.set("count", cnt);
+      if (!unit.hideCount) {
+        params.set("count", cnt);
+      }
       if (unit.id === "mapQuiz" && lv === "hard18") {
         params.set("mode", "capital");
         params.set("diff", "1");

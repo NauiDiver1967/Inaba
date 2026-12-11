@@ -108,17 +108,19 @@
           id: "mapQuiz",
           name: "日本地図・都道府県クイズ",
           icon: "🗾",
-          tag: "47都道府県・難関18自治体＋AI",
+          tag: "47都道府県・難関18自治体",
           tagStyle: "",
-          desc: "地図をクリックして都道府県名・県庁所在地を回答（2回ミスでフラッシュ）。AI生成＆保存での知識問題も可。",
+          desc: "地図をクリックして都道府県名・県庁所在地を回答（2回ミスでフラッシュ）。モードを選んでそのまま挑戦できます。",
           href: "../Geography/map-quiz.html",
+          hideSource: true,
+          hideCount: true,
           levels: [
             { value: "prefecture", label: "都道府県名", desc: "全47都道府県を地図から選ぶ" },
             { value: "capital", label: "県庁所在地", desc: "都道府県名と異なる庁所在地も" },
             { value: "hard18", label: "難関18自治体", desc: "県名と庁所在地が異なる18件" }
           ],
           paramNameLevel: "mode",
-          counts: ["10", "15", "20", "all"]
+          counts: ["all"]
         },
         {
           id: "japanGeo",
