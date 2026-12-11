@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>文字式の基礎からステップアップ演習（図解＆シミュレーター付き）｜数学トレーニング</title>
+  <link rel="stylesheet" href="./topic-common.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-badge">x</div>
+        <div>
+          <h1 class="brand-title">文字式の基礎からステップアップ演習（全120問）</h1>
+          <p class="brand-sub">文字式のルール・代入と1次式・1次方程式と等式変形・連立方程式・展開と因数分解・文字式の証明</p>
+        </div>
+      </div>
+      <nav class="header-links" aria-label="ナビゲーション">
+        <a href="./index.html" class="nav-pill">← 数学メニューへ</a>
+        <a href="../index.html" class="nav-pill">🏠 トップポータルへ</a>
+      </nav>
+    </header>
+
+    <section class="control-bar" aria-label="レベルと出題設定">
+      <div class="level-tabs" id="levelTabs">
+        <button type="button" class="level-tab active" data-level="1"><strong>Lv.1 文字式のきほん</strong><span>×÷の省略・数量表現（20問）</span></button>
+        <button type="button" class="level-tab" data-level="2"><strong>Lv.2 代入・1次式計算</strong><span>負の代入・同類項・通分（20問）</span></button>
+        <button type="button" class="level-tab" data-level="3"><strong>Lv.3 方程式・等式変形</strong><span>移項・分数・公式変形（20問）</span></button>
+        <button type="button" class="level-tab adv-tab" data-level="4"><strong>Lv.4 多項式と連立</strong><span>単項式乗除・加減法（20問）</span></button>
+        <button type="button" class="level-tab adv-tab" data-level="5"><strong>Lv.5 展開と因数分解</strong><span>乗法公式・たすき掛け（20問）</span></button>
+        <button type="button" class="level-tab adv-tab" data-level="6"><strong>Lv.6 証明・対称式・√</strong><span>2nの証明・有理化（20問）</span></button>
+        <button type="button" class="level-tab review-tab" data-level="wrong"><strong>復習リスト</strong><span id="wrongTabCount">ミス 0問</span></button>
+      </div>
+
+      <div class="control-subrow">
+        <div class="limit-wrap">
+          <label for="countSelect">出題数:</label>
+          <select id="countSelect" class="limit-select">
+            <option value="10">10問（サクッと）</option>
+            <option value="15">15問（標準）</option>
+            <option value="all" selected>全問（このレベルすべて）</option>
+            <option value="custom">自分で指定</option>
+          </select>
+          <input type="number" id="customCount" class="limit-input" min="1" max="120" value="12" style="display:none;" aria-label="カスタム問題数" />
+          <button type="button" id="btnRestart" class="btn-secondary">最初から / シャッフル</button>
+        </div>
+        <div class="score-chips">
+          <span class="chip">正解: <b id="statCorrect">0</b> / <b id="statAnswered">0</b></span>
+          <span class="chip">連続正解: <b id="statStreak">0</b></span>
+          <span class="chip">クリア済: <b id="statSolvedTotal">0</b> / 120</span>
+        </div>
+      </div>
+    </section>
+
+    <details class="story-drawer" id="storyDrawer" open>
+      <summary class="story-summary">
+        <span id="storyTitle">📖 Level 1 のポイント解説＆インタラクティブ図解</span>
+        <span>クリックで開閉 ▾</span>
+      </summary>
+      <div class="story-body">
+        <div class="story-catch" id="storyCatch"></div>
+        <p class="story-text" id="storyText"></p>
+        <div class="flow-row" id="storyFlow"></div>
+        <div class="kw-grid" id="storyKeywords"></div>
+
+        <div class="sim-box">
+          <div class="sim-head">
+            <span class="sim-title" id="simTitle">🧮 文字式ビジュアルシミュレーター</span>
+            <div class="sim-mode-pills">
+              <button type="button" class="sim-mode-btn" data-sim="ruleSign">✍️ ルール＆符号</button>
+              <button type="button" class="sim-mode-btn" data-sim="balance">⚖️ 移項の天秤</button>
+              <button type="button" class="sim-mode-btn" data-sim="expand">🟦 展開の面積図</button>
+            </div>
+          </div>
+          <div class="sim-content">
+            <div class="sim-svg-wrap" id="simSvgWrap"></div>
+            <div class="sim-controls" id="simControls"></div>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <main class="quiz-card" id="quizCard">
+      <div id="quizBody">
+        <div class="q-meta">
+          <div class="q-badges">
+            <span class="badge" id="qLevelBadge">Level 1</span>
+            <span class="badge rule" id="qTopicBadge">トピック</span>
+            <span class="badge rule" id="qRuleBadge">ルール</span>
+          </div>
+          <span class="q-num" id="qProgressText">1 / 20</span>
+        </div>
+        <div class="progress-track" style="margin-top:8px;"><div class="progress-fill" id="progressFill"></div></div>
+        <p class="q-text" id="qText" style="margin-top:14px;"></p>
+        <div class="q-diagram" id="qDiagram" style="display:none; margin-top:10px;"></div>
+        <div class="choices-list" id="choicesList" style="margin-top:14px;"></div>
+        <div class="action-row" style="margin-top:12px;">
+          <button type="button" class="btn-secondary" id="btnHint">💡 ヒントを見る (H)</button>
+          <button type="button" class="btn-primary" id="btnNext" style="display:none;">次の問題へ → (Enter)</button>
+        </div>
+        <div class="hint-box" id="hintBox" style="margin-top:10px;"></div>
+        <div class="exp-box" id="expBox" style="margin-top:10px;">
+          <div class="exp-head" id="expHead"></div>
+          <div id="expText"></div>
+        </div>
+      </div>
+
+      <div class="empty-box" id="emptyBox">復習リストにたまっている問題はありません！完璧です🎉<br />上のタブから他のレベルを選んでチャレンジしてみましょう。</div>
+      <div class="result-box" id="resultBox">
+        <div class="result-score" id="resultScore">0 / 0</div>
+        <div class="result-msg" id="resultMsg"></div>
+        <div class="result-actions">
+          <button type="button" class="btn-primary" id="btnRetrySet">もう1回同じ条件で挑戦</button>
+          <button type="button" class="btn-secondary" id="btnNextLevel">次のレベルへ進む →</button>
+        </div>
+      </div>
+    </main>
+    <div class="kbd-hint">ショートカット：[A][B][C][D] または [1][2][3][4] で解答 ／ [H] でヒント ／ [Enter] で次の問題</div>
+  </div>
+
+  <script src="./algebra-questions.js"></script>
+  <script src="./topic-engine.js"></script>
+  <script>
+    (() => {
+      let ruleIdx = 0;
+      let balState = { a: 5, b: -8, c: 2, d: 7 };
+      let expState = { a: 2, b: 3 };
+
+      const RULE_SAMPLES = [
+        { title: "かけ算の省略", before: "b × (−3) × a", after: "−3ab", tip: "数字が先頭、文字はアルファベット順に詰めて書きます。" },
+        { title: "1 の省略", before: "x × (−1) ＋ 1 × y", after: "−x ＋ y", tip: "文字の前の 1 と −1 の「1」は書かずに省略します。" },
+        { title: "割り算は分数", before: "(a ＋ b) ÷ 4", after: "(a ＋ b) / 4", tip: "割り算の後ろが分母（下）へ。分子全体が分数に乗るのでカッコは不要。" },
+        { title: "負の数の2乗", before: "x = −3 の x² と −x²", after: "9 と −9", tip: "x² ＝ (−3)² ＝ 9、−x² ＝ −(−3)² ＝ −9！カッコの有無が大違い！" },
+        { title: "カッコの前の −", before: "−(2x − 5)", after: "−2x ＋ 5", tip: "後ろの −5 にもマイナスが掛かって ＋5 に反転します。" }
+      ];
+
+      function buildBalanceSvg(leftStr, rightStr) {
+        return `
+          <svg viewBox="0 0 360 155" width="350" height="148" role="img" aria-label="等式の天秤図">
+            <polygon points="180,96 164,136 196,136" fill="#64748b"/>
+            <rect x="130" y="136" width="100" height="8" rx="4" fill="#334155"/>
+            <line x1="65" y1="90" x2="295" y2="90" stroke="#2563eb" stroke-width="4" stroke-linecap="round"/>
+            <rect x="26" y="42" width="128" height="42" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+            <text x="90" y="68" text-anchor="middle" font-size="15" font-weight="900" fill="#1e3a8a">${leftStr}</text>
+            <circle cx="180" cy="64" r="16" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+            <text x="180" y="70" text-anchor="middle" font-size="16" font-weight="900" fill="#047857">＝</text>
+            <rect x="206" y="42" width="128" height="42" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+            <text x="270" y="68" text-anchor="middle" font-size="15" font-weight="900" fill="#047857">${rightStr}</text>
+          </svg>
+        `;
+      }
+
+      function buildAreaRectSvg(d) {
+        if (d.isTri) {
+          return `
+            <svg viewBox="0 0 360 150" width="350" height="144" role="img" aria-label="三角形の面積図">
+              <polygon points="75,118 285,118 195,34" fill="#dbeafe" stroke="#2563eb" stroke-width="2.5"/>
+              <line x1="195" y1="34" x2="195" y2="118" stroke="#dc2626" stroke-width="2" stroke-dasharray="4 4"/>
+              <text x="180" y="138" text-anchor="middle" font-size="13" font-weight="900" fill="#1e3a8a">底辺 ${d.w} cm</text>
+              <text x="206" y="84" font-size="13" font-weight="900" fill="#dc2626">高さ ${d.h} cm</text>
+            </svg>
+          `;
+        }
+        const a = d.a, b = d.b;
+        const aStr = a >= 0 ? `+ ${a}` : `− ${Math.abs(a)}`;
+        const bStr = b >= 0 ? `+ ${b}` : `− ${Math.abs(b)}`;
+        return `
+          <svg viewBox="0 0 360 175" width="350" height="168" role="img" aria-label="展開の面積図">
+            <text x="145" y="24" text-anchor="middle" font-size="13" font-weight="900" fill="#1e3a8a">x</text>
+            <text x="255" y="24" text-anchor="middle" font-size="13" font-weight="900" fill="#047857">${bStr}</text>
+            <text x="48" y="66" text-anchor="middle" font-size="13" font-weight="900" fill="#1e3a8a">x</text>
+            <text x="48" y="126" text-anchor="middle" font-size="13" font-weight="900" fill="#b45309">${aStr}</text>
+            <rect x="74" y="34" width="142" height="58" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+            <text x="145" y="69" text-anchor="middle" font-size="15" font-weight="900" fill="#1e3a8a">x²</text>
+            <rect x="216" y="34" width="84" height="58" fill="#d1fae5" stroke="#059669" stroke-width="2"/>
+            <text x="258" y="69" text-anchor="middle" font-size="14" font-weight="900" fill="#047857">${b}x</text>
+            <rect x="74" y="92" width="142" height="58" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+            <text x="145" y="127" text-anchor="middle" font-size="14" font-weight="900" fill="#b45309">${a}x</text>
+            <rect x="216" y="92" width="84" height="58" fill="#ede9fe" stroke="#6d28d9" stroke-width="2"/>
+            <text x="258" y="127" text-anchor="middle" font-size="14" font-weight="900" fill="#6d28d9">${a * b}</text>
+          </svg>
+        `;
+      }
+
+      function renderDiagramSvg(d) {
+        if (!d || !d.type) return "";
+        if (d.type === "balance") return buildBalanceSvg(d.left, d.right);
+        if (d.type === "areaRect") return buildAreaRectSvg(d);
+        return "";
+      }
+
+      function renderSimulator(mode, ctx) {
+        if (mode === "ruleSign") {
+          ctx.simTitle.textContent = "✍️ 文字式のルール＆符号チェッカー";
+          const s = RULE_SAMPLES[ruleIdx] || RULE_SAMPLES[0];
+          ctx.simSvgWrap.innerHTML = `
+            <svg viewBox="0 0 360 140" width="350" height="134">
+              <rect x="16" y="24" width="146" height="90" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+              <text x="89" y="50" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1d4ed8">変換前</text>
+              <text x="89" y="84" text-anchor="middle" font-size="14" font-weight="900" fill="#0f172a">${s.before}</text>
+              <text x="180" y="74" text-anchor="middle" font-size="22" font-weight="900" fill="#059669">→</text>
+              <rect x="198" y="24" width="146" height="90" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+              <text x="271" y="50" text-anchor="middle" font-size="11.5" font-weight="800" fill="#047857">文字式の正しい姿</text>
+              <text x="271" y="84" text-anchor="middle" font-size="16" font-weight="900" fill="#0f172a">${s.after}</text>
+            </svg>
+          `;
+          ctx.simControls.innerHTML = `
+            <div class="sim-btn-row">
+              ${RULE_SAMPLES.map((r, i) => `<button type="button" class="sim-choice-btn ${i === ruleIdx ? "active" : ""}" data-ri="${i}">${r.title}</button>`).join("")}
+            </div>
+            <div class="sim-readout"><strong>${s.title}</strong>：${s.tip}</div>
+          `;
+          ctx.simControls.querySelectorAll("[data-ri]").forEach(b => {
+            b.addEventListener("click", () => { ruleIdx = parseInt(b.dataset.ri, 10); ctx.rerender(); });
+          });
+        } else if (mode === "balance") {
+          ctx.simTitle.textContent = "⚖️ 移項と方程式バランスシミュレーター";
+          const { a, b, c, d } = balState;
+          const bStr = b >= 0 ? `＋ ${b}` : `− ${Math.abs(b)}`;
+          const dStr = d >= 0 ? `＋ ${d}` : `− ${Math.abs(d)}`;
+          const leftExpr = `${a}x ${bStr}`;
+          const rightExpr = `${c}x ${dStr}`;
+          const coeff = a - c;
+          const rhs = d - b;
+          const solStr = coeff === 0 ? (rhs === 0 ? "すべての数（恒等式）" : "解なし") : (rhs % coeff === 0 ? `x ＝ ${rhs / coeff}` : `x ＝ ${rhs} / ${coeff}`);
+          ctx.simSvgWrap.innerHTML = buildBalanceSvg(leftExpr, rightExpr);
+          ctx.simControls.innerHTML = `
+            <div class="sim-slider-row"><label>左辺: ${a}x ${bStr} (a=${a}, b=${b})</label><input type="range" id="slBa" min="1" max="8" value="${a}"><input type="range" id="slBb" min="-10" max="10" value="${b}"></div>
+            <div class="sim-slider-row"><label>右辺: ${c}x ${dStr} (c=${c}, d=${d})</label><input type="range" id="slBc" min="-2" max="5" value="${c}"><input type="range" id="slBd" min="-10" max="10" value="${d}"></div>
+            <div class="sim-readout">
+              移項後：(${a} − ${c})x ＝ ${d} − (${b})<br/>
+              整理すると <strong>${coeff}x ＝ ${rhs}</strong> → <strong>${solStr}</strong>
+            </div>
+          `;
+          document.getElementById("slBa").addEventListener("input", e => { balState.a = parseInt(e.target.value, 10); ctx.rerender(); });
+          document.getElementById("slBb").addEventListener("input", e => { balState.b = parseInt(e.target.value, 10); ctx.rerender(); });
+          document.getElementById("slBc").addEventListener("input", e => { balState.c = parseInt(e.target.value, 10); ctx.rerender(); });
+          document.getElementById("slBd").addEventListener("input", e => { balState.d = parseInt(e.target.value, 10); ctx.rerender(); });
+        } else {
+          ctx.simTitle.textContent = "🟦 (x + a)(x + b) 展開・面積図シミュレーター";
+          const { a, b } = expState;
+          ctx.simSvgWrap.innerHTML = buildAreaRectSvg({ a, b });
+          const sum = a + b;
+          const prod = a * b;
+          const midStr = sum === 0 ? "" : (sum > 0 ? ` ＋ ${sum === 1 ? "" : sum}x` : ` − ${Math.abs(sum) === 1 ? "" : Math.abs(sum)}x`);
+          const endStr = prod === 0 ? "" : (prod > 0 ? ` ＋ ${prod}` : ` − ${Math.abs(prod)}`);
+          ctx.simControls.innerHTML = `
+            <div class="sim-slider-row"><label>a = ${a}</label><input type="range" id="slEa" min="-6" max="6" value="${a}"></div>
+            <div class="sim-slider-row"><label>b = ${b}</label><input type="range" id="slEb" min="-6" max="6" value="${b}"></div>
+            <div class="sim-readout">
+              (x ${a >= 0 ? "＋ " + a : "− " + Math.abs(a)})(x ${b >= 0 ? "＋ " + b : "− " + Math.abs(b)})<br/>
+              ＝ <strong>x²${midStr}${endStr}</strong>（和: ${sum}, 積: ${prod}）
+            </div>
+          `;
+          document.getElementById("slEa").addEventListener("input", e => { expState.a = parseInt(e.target.value, 10); ctx.rerender(); });
+          document.getElementById("slEb").addEventListener("input", e => { expState.b = parseInt(e.target.value, 10); ctx.rerender(); });
+        }
+      }
+
+      window.initMathTopicApp({
+        storageKey: "math_algebra_state_v1",
+        guides: window.ALGEBRA_GUIDES,
+        questions: window.ALGEBRA_QUESTIONS,
+        defaultSimMode: "ruleSign",
+        renderDiagramSvg,
+        renderSimulator
+      });
+    })();
+  </script>
+</body>
+</html>

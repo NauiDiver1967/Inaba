@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1次関数・2次関数の基礎からステップアップ演習（図解＆シミュレーター付き）｜数学トレーニング</title>
+  <link rel="stylesheet" href="./topic-common.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-badge">f</div>
+        <div>
+          <h1 class="brand-title">1次関数・2次関数の基礎からステップアップ演習（全120問）</h1>
+          <p class="brand-sub">座標と比例・1次関数の傾きと切片・交点と応用・放物線 y＝ax²・平方完成と頂点・最大最小と2次不等式</p>
+        </div>
+      </div>
+      <nav class="header-links" aria-label="ナビゲーション">
+        <a href="./index.html" class="nav-pill">← 数学メニューへ</a>
+        <a href="../index.html" class="nav-pill">🏠 トップポータルへ</a>
+      </nav>
+    </header>
+
+    <section class="control-bar" aria-label="レベルと出題設定">
+      <div class="level-tabs" id="levelTabs">
+        <button type="button" class="level-tab active" data-level="1"><strong>Lv.1 比例〜1次関数</strong><span>座標・傾き・切片（20問）</span></button>
+        <button type="button" class="level-tab" data-level="2"><strong>Lv.2 直線の式・変域</strong><span>2点決定・平行・垂直（20問）</span></button>
+        <button type="button" class="level-tab" data-level="3"><strong>Lv.3 交点と関数応用</strong><span>面積・動点・速さ（20問）</span></button>
+        <button type="button" class="level-tab adv-tab" data-level="4"><strong>Lv.4 2次関数 y＝ax²</strong><span>変化割合・0またぐ変域（20問）</span></button>
+        <button type="button" class="level-tab adv-tab" data-level="5"><strong>Lv.5 平方完成と頂点</strong><span>高校2次・平行移動（20問）</span></button>
+        <button type="button" class="level-tab adv-tab" data-level="6"><strong>Lv.6 最大最小・D・不等式</strong><span>定義域・判別式（20問）</span></button>
+        <button type="button" class="level-tab review-tab" data-level="wrong"><strong>復習リスト</strong><span id="wrongTabCount">ミス 0問</span></button>
+      </div>
+
+      <div class="control-subrow">
+        <div class="limit-wrap">
+          <label for="countSelect">出題数:</label>
+          <select id="countSelect" class="limit-select">
+            <option value="10">10問（サクッと）</option>
+            <option value="15">15問（標準）</option>
+            <option value="all" selected>全問（このレベルすべて）</option>
+            <option value="custom">自分で指定</option>
+          </select>
+          <input type="number" id="customCount" class="limit-input" min="1" max="120" value="12" style="display:none;" aria-label="カスタム問題数" />
+          <button type="button" id="btnRestart" class="btn-secondary">最初から / シャッフル</button>
+        </div>
+        <div class="score-chips">
+          <span class="chip">正解: <b id="statCorrect">0</b> / <b id="statAnswered">0</b></span>
+          <span class="chip">連続正解: <b id="statStreak">0</b></span>
+          <span class="chip">クリア済: <b id="statSolvedTotal">0</b> / 120</span>
+        </div>
+      </div>
+    </section>
+
+    <details class="story-drawer" id="storyDrawer" open>
+      <summary class="story-summary">
+        <span id="storyTitle">📖 Level 1 のポイント解説＆インタラクティブグラフ</span>
+        <span>クリックで開閉 ▾</span>
+      </summary>
+      <div class="story-body">
+        <div class="story-catch" id="storyCatch"></div>
+        <p class="story-text" id="storyText"></p>
+        <div class="flow-row" id="storyFlow"></div>
+        <div class="kw-grid" id="storyKeywords"></div>
+
+        <div class="sim-box">
+          <div class="sim-head">
+            <span class="sim-title" id="simTitle">📈 1次関数・2次関数グラフシミュレーター</span>
+            <div class="sim-mode-pills">
+              <button type="button" class="sim-mode-btn" data-sim="linear">📏 1次関数 y=ax+b</button>
+              <button type="button" class="sim-mode-btn" data-sim="parabola">〰️ 放物線 頂点(p,q)</button>
+              <button type="button" class="sim-mode-btn" data-sim="quadRange">🎯 変域・2次不等式</button>
+            </div>
+          </div>
+          <div class="sim-content">
+            <div class="sim-svg-wrap" id="simSvgWrap"></div>
+            <div class="sim-controls" id="simControls"></div>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <main class="quiz-card" id="quizCard">
+      <div id="quizBody">
+        <div class="q-meta">
+          <div class="q-badges">
+            <span class="badge" id="qLevelBadge">Level 1</span>
+            <span class="badge rule" id="qTopicBadge">トピック</span>
+            <span class="badge rule" id="qRuleBadge">ルール</span>
+          </div>
+          <span class="q-num" id="qProgressText">1 / 20</span>
+        </div>
+        <div class="progress-track" style="margin-top:8px;"><div class="progress-fill" id="progressFill"></div></div>
+        <p class="q-text" id="qText" style="margin-top:14px;"></p>
+        <div class="q-diagram" id="qDiagram" style="display:none; margin-top:10px;"></div>
+        <div class="choices-list" id="choicesList" style="margin-top:14px;"></div>
+        <div class="action-row" style="margin-top:12px;">
+          <button type="button" class="btn-secondary" id="btnHint">💡 ヒントを見る (H)</button>
+          <button type="button" class="btn-primary" id="btnNext" style="display:none;">次の問題へ → (Enter)</button>
+        </div>
+        <div class="hint-box" id="hintBox" style="margin-top:10px;"></div>
+        <div class="exp-box" id="expBox" style="margin-top:10px;">
+          <div class="exp-head" id="expHead"></div>
+          <div id="expText"></div>
+        </div>
+      </div>
+
+      <div class="empty-box" id="emptyBox">復習リストにたまっている問題はありません！完璧です🎉<br />上のタブから他のレベルを選んでチャレンジしてみましょう。</div>
+      <div class="result-box" id="resultBox">
+        <div class="result-score" id="resultScore">0 / 0</div>
+        <div class="result-msg" id="resultMsg"></div>
+        <div class="result-actions">
+          <button type="button" class="btn-primary" id="btnRetrySet">もう1回同じ条件で挑戦</button>
+          <button type="button" class="btn-secondary" id="btnNextLevel">次のレベルへ進む →</button>
+        </div>
+      </div>
+    </main>
+    <div class="kbd-hint">ショートカット：[A][B][C][D] または [1][2][3][4] で解答 ／ [H] でヒント ／ [Enter] で次の問題</div>
+  </div>
+
+  <script src="./functions-questions.js"></script>
+  <script src="./topic-engine.js"></script>
+  <script>
+    (() => {
+      let linState = { a: 2, b: -1 };
+      let parState = { a: 1, p: 1, q: -2 };
+      let rngState = { xMin: -1, xMax: 3, ineqInside: true };
+
+      function buildLineSvg(aNum, aDen, b) {
+        const a = aNum / aDen;
+        const ox = 180, oy = 100, sx = 24, sy = 14;
+        const mapX = x => ox + x * sx;
+        const mapY = y => oy - y * sy;
+        const x1 = -6, x2 = 6;
+        const y1 = a * x1 + b, y2 = a * x2 + b;
+        return `
+          <svg viewBox="0 0 360 200" width="350" height="194" role="img" aria-label="1次関数の直線グラフ">
+            <line x1="20" y1="${oy}" x2="340" y2="${oy}" stroke="#94a3b8" stroke-width="1.5"/>
+            <line x1="${ox}" y1="12" x2="${ox}" y2="188" stroke="#94a3b8" stroke-width="1.5"/>
+            <text x="334" y="${oy - 6}" font-size="11" font-weight="800" fill="#64748b">x</text>
+            <text x="${ox + 6}" y="22" font-size="11" font-weight="800" fill="#64748b">y</text>
+            <line x1="${mapX(x1)}" y1="${mapY(y1)}" x2="${mapX(x2)}" y2="${mapY(y2)}" stroke="#2563eb" stroke-width="2.8"/>
+            <circle cx="${ox}" cy="${mapY(b)}" r="5" fill="#dc2626"/>
+            <text x="${ox + 10}" y="${mapY(b) + 4}" font-size="11.5" font-weight="900" fill="#dc2626">切片(0, ${b})</text>
+          </svg>
+        `;
+      }
+
+      function buildTwoLinesSvg() {
+        const ox = 170, oy = 125, s = 22;
+        const mapX = x => ox + x * s;
+        const mapY = y => oy - y * s;
+        return `
+          <svg viewBox="0 0 360 185" width="350" height="178" role="img" aria-label="2直線の交点図">
+            <line x1="20" y1="${oy}" x2="340" y2="${oy}" stroke="#94a3b8" stroke-width="1.5"/>
+            <line x1="${ox}" y1="12" x2="${ox}" y2="174" stroke="#94a3b8" stroke-width="1.5"/>
+            <line x1="${mapX(-2)}" y1="${mapY(-5)}" x2="${mapX(4)}" y2="${mapY(7)}" stroke="#2563eb" stroke-width="2.4"/>
+            <line x1="${mapX(-1)}" y1="${mapY(6)}" x2="${mapX(5)}" y2="${mapY(0)}" stroke="#059669" stroke-width="2.4"/>
+            <circle cx="${mapX(2)}" cy="${mapY(3)}" r="5.5" fill="#dc2626"/>
+            <text x="${mapX(2) + 10}" y="${mapY(3) - 6}" font-size="12" font-weight="900" fill="#dc2626">交点＝連立の解</text>
+          </svg>
+        `;
+      }
+
+      function buildParabolaSvg(a, p, q, highlightRange) {
+        const ox = 180, oy = 115, sx = 24, sy = 15;
+        const mapX = x => ox + x * sx;
+        const mapY = y => oy - y * sy;
+        const pts = [];
+        for (let x = -5; x <= 5.01; x += 0.2) {
+          const y = a * (x - p) * (x - p) + q;
+          if (y >= -6.5 && y <= 7.5) pts.push(`${mapX(x).toFixed(1)},${mapY(y).toFixed(1)}`);
+        }
+        let rangeSvg = "";
+        if (highlightRange) {
+          const rPts = [];
+          for (let x = highlightRange.xMin; x <= highlightRange.xMax + 0.001; x += 0.1) {
+            const y = a * (x - p) * (x - p) + q;
+            rPts.push(`${mapX(x).toFixed(1)},${mapY(y).toFixed(1)}`);
+          }
+          rangeSvg = `<polyline points="${rPts.join(" ")}" fill="none" stroke="#d97706" stroke-width="5" stroke-linecap="round"/>`;
+        }
+        return `
+          <svg viewBox="0 0 360 200" width="350" height="194" role="img" aria-label="放物線グラフ">
+            <line x1="20" y1="${oy}" x2="340" y2="${oy}" stroke="#94a3b8" stroke-width="1.5"/>
+            <line x1="${ox}" y1="12" x2="${ox}" y2="188" stroke="#94a3b8" stroke-width="1.5"/>
+            <line x1="${mapX(p)}" y1="14" x2="${mapX(p)}" y2="184" stroke="#6d28d9" stroke-width="1.4" stroke-dasharray="4 4"/>
+            <polyline points="${pts.join(" ")}" fill="none" stroke="#2563eb" stroke-width="2.5"/>
+            ${rangeSvg}
+            <circle cx="${mapX(p)}" cy="${mapY(q)}" r="5" fill="#dc2626"/>
+            <text x="${mapX(p) + 8}" y="${mapY(q) + (a > 0 ? 16 : -10)}" font-size="11.5" font-weight="900" fill="#dc2626">頂点(${p}, ${q})</text>
+          </svg>
+        `;
+      }
+
+      function buildIneqSvg(r1, r2, inside) {
+        const ox = 175, oy = 120, sx = 28;
+        const mapX = x => ox + x * sx;
+        const xL = mapX(r1), xR = mapX(r2);
+        const hiSvg = inside
+          ? `<line x1="${xL}" y1="${oy}" x2="${xR}" y2="${oy}" stroke="#059669" stroke-width="6"/>`
+          : `<line x1="25" y1="${oy}" x2="${xL}" y2="${oy}" stroke="#059669" stroke-width="6"/><line x1="${xR}" y1="${oy}" x2="335" y2="${oy}" stroke="#059669" stroke-width="6"/>`;
+        return `
+          <svg viewBox="0 0 360 175" width="350" height="168" role="img" aria-label="2次不等式のグラフ解法">
+            <line x1="20" y1="${oy}" x2="340" y2="${oy}" stroke="#64748b" stroke-width="1.8"/>
+            <path d="M ${mapX(r1 - 1.5)} 30 Q ${(xL + xR) / 2} 210 ${mapX(r2 + 1.5)} 30" fill="none" stroke="#2563eb" stroke-width="2.5"/>
+            ${hiSvg}
+            <circle cx="${xL}" cy="${oy}" r="5" fill="#ffffff" stroke="#059669" stroke-width="2.5"/>
+            <circle cx="${xR}" cy="${oy}" r="5" fill="#ffffff" stroke="#059669" stroke-width="2.5"/>
+            <text x="${xL}" y="${oy + 20}" text-anchor="middle" font-size="12" font-weight="900" fill="#0f172a">${r1}</text>
+            <text x="${xR}" y="${oy + 20}" text-anchor="middle" font-size="12" font-weight="900" fill="#0f172a">${r2}</text>
+            <text x="180" y="24" text-anchor="middle" font-size="12" font-weight="900" fill="#047857">${inside ? "＜ 0（x軸より下＝内側）" : "＞ 0（x軸より上＝外側）"}</text>
+          </svg>
+        `;
+      }
+
+      function renderDiagramSvg(d) {
+        if (!d || !d.type) return "";
+        if (d.type === "lineSvg") return buildLineSvg(d.aNum, d.aDen, d.b);
+        if (d.type === "twoLinesSvg") return buildTwoLinesSvg();
+        if (d.type === "parabolaSvg") return buildParabolaSvg(d.a, 0, 0, null);
+        if (d.type === "vertexSvg") return buildParabolaSvg(1, d.p, d.q, null);
+        if (d.type === "rangeQuadSvg") return buildParabolaSvg(1, d.p, d.q, { xMin: d.xMin, xMax: d.xMax });
+        if (d.type === "ineqSvg") return buildIneqSvg(d.r1, d.r2, d.inside);
+        return "";
+      }
+
+      function renderSimulator(mode, ctx) {
+        if (mode === "linear") {
+          ctx.simTitle.textContent = "📏 1次関数 y = ax + b（傾きと切片）シミュレーター";
+          ctx.simSvgWrap.innerHTML = buildLineSvg(linState.a, 1, linState.b);
+          const bStr = linState.b >= 0 ? `＋ ${linState.b}` : `− ${Math.abs(linState.b)}`;
+          ctx.simControls.innerHTML = `
+            <div class="sim-slider-row"><label>傾き a = ${linState.a}</label><input type="range" id="slLa" min="-3" max="3" value="${linState.a}"></div>
+            <div class="sim-slider-row"><label>切片 b = ${linState.b}</label><input type="range" id="slLb" min="-4" max="4" value="${linState.b}"></div>
+            <div class="sim-readout">
+              式：<strong>y ＝ ${linState.a}x ${bStr}</strong><br/>
+              向き：<strong>${linState.a > 0 ? "右上がり" : (linState.a < 0 ? "右下がり" : "真横（傾き 0）")}</strong> ／ y軸との交点 (0, ${linState.b})
+            </div>
+          `;
+          document.getElementById("slLa").addEventListener("input", e => { linState.a = parseInt(e.target.value, 10); ctx.rerender(); });
+          document.getElementById("slLb").addEventListener("input", e => { linState.b = parseInt(e.target.value, 10); ctx.rerender(); });
+        } else if (mode === "parabola") {
+          ctx.simTitle.textContent = "〰️ 放物線 y = a(x − p)² + q 頂点・軸シミュレーター";
+          ctx.simSvgWrap.innerHTML = buildParabolaSvg(parState.a, parState.p, parState.q, null);
+          const pPart = parState.p === 0 ? "x²" : (parState.p > 0 ? `(x − ${parState.p})²` : `(x ＋ ${Math.abs(parState.p)})²`);
+          const qPart = parState.q === 0 ? "" : (parState.q > 0 ? ` ＋ ${parState.q}` : ` − ${Math.abs(parState.q)}`);
+          ctx.simControls.innerHTML = `
+            <div class="sim-btn-row">
+              <button type="button" class="sim-choice-btn ${parState.a === 1 ? "active" : ""}" data-pa="1">a = +1（下に凸）</button>
+              <button type="button" class="sim-choice-btn ${parState.a === -1 ? "active" : ""}" data-pa="-1">a = −1（上に凸）</button>
+            </div>
+            <div class="sim-slider-row"><label>頂点の x座標 p = ${parState.p}</label><input type="range" id="slPp" min="-3" max="3" value="${parState.p}"></div>
+            <div class="sim-slider-row"><label>頂点の y座標 q = ${parState.q}</label><input type="range" id="slPq" min="-3" max="3" value="${parState.q}"></div>
+            <div class="sim-readout">
+              標準形：<strong>y ＝ ${parState.a === -1 ? "−" : ""}${pPart}${qPart}</strong><br/>
+              頂点 <strong>(${parState.p}, ${parState.q})</strong> ／ 軸 <strong>x ＝ ${parState.p}</strong>（p の符号反転に注目！）
+            </div>
+          `;
+          ctx.simControls.querySelectorAll("[data-pa]").forEach(b => {
+            b.addEventListener("click", () => { parState.a = parseInt(b.dataset.pa, 10); ctx.rerender(); });
+          });
+          document.getElementById("slPp").addEventListener("input", e => { parState.p = parseInt(e.target.value, 10); ctx.rerender(); });
+          document.getElementById("slPq").addEventListener("input", e => { parState.q = parseInt(e.target.value, 10); ctx.rerender(); });
+        } else {
+          ctx.simTitle.textContent = "🎯 変域つきの最大・最小＆2次不等式ビューア";
+          const y1 = Math.pow(rngState.xMin - 1, 2) - 2;
+          const y2 = Math.pow(rngState.xMax - 1, 2) - 2;
+          const hasAxis = rngState.xMin <= 1 && 1 <= rngState.xMax;
+          const minV = hasAxis ? -2 : Math.min(y1, y2);
+          const maxV = Math.max(y1, y2);
+          ctx.simSvgWrap.innerHTML = buildParabolaSvg(1, 1, -2, { xMin: rngState.xMin, xMax: rngState.xMax });
+          ctx.simControls.innerHTML = `
+            <div class="sim-slider-row"><label>左端 xMin = ${rngState.xMin}</label><input type="range" id="slRmin" min="-2" max="2" value="${rngState.xMin}"></div>
+            <div class="sim-slider-row"><label>右端 xMax = ${rngState.xMax}</label><input type="range" id="slRmax" min="0" max="4" value="${rngState.xMax}"></div>
+            <div class="sim-readout">
+              対象：y ＝ (x − 1)² − 2（軸 x ＝ 1）<br/>
+              軸は範囲内？：<strong>${hasAxis ? "はい（最小値は頂点 −2！）" : "いいえ（端どうしを比較）"}</strong><br/>
+              値域：<strong>${minV} ≦ y ≦ ${maxV}</strong>
+            </div>
+          `;
+          document.getElementById("slRmin").addEventListener("input", e => {
+            rngState.xMin = parseInt(e.target.value, 10);
+            if (rngState.xMin >= rngState.xMax) rngState.xMax = rngState.xMin + 1;
+            ctx.rerender();
+          });
+          document.getElementById("slRmax").addEventListener("input", e => {
+            rngState.xMax = parseInt(e.target.value, 10);
+            if (rngState.xMax <= rngState.xMin) rngState.xMin = rngState.xMax - 1;
+            ctx.rerender();
+          });
+        }
+      }
+
+      window.initMathTopicApp({
+        storageKey: "math_functions_state_v1",
+        guides: window.FUNC_GUIDES,
+        questions: window.FUNC_QUESTIONS,
+        defaultSimMode: "linear",
+        renderDiagramSvg,
+        renderSimulator
+      });
+    })();
+  </script>
+</body>
+</html>
