@@ -9,6 +9,7 @@
   const PG_SETTINGS_KEY = "english_edu_pg_top_settings_v1";
   const PV_SETTINGS_KEY = "english_edu_pv_top_settings_v1";
   const PM_SETTINGS_KEY = "english_edu_pm_top_settings_v1";
+  const SP_SETTINGS_KEY = "english_edu_sp_top_settings_v1";
   const EXTRA_SOURCE_KEY = "english_edu_extra_source_v1";
   const SHARED_KEY_STORAGE = "english_edu_shared_api_key_v1";
   const TOP_UNIT_KEY = "english_edu_last_unit_v1";
@@ -27,6 +28,7 @@
     progressiveOptionsPanel: document.getElementById("progressiveOptionsPanel"),
     passiveOptionsPanel: document.getElementById("passiveOptionsPanel"),
     postModifierOptionsPanel: document.getElementById("postModifierOptionsPanel"),
+    fivePatternsOptionsPanel: document.getElementById("fivePatternsOptionsPanel"),
     pronounLocalSummary: document.getElementById("pronounLocalSummary"),
     topGeminiBox: document.getElementById("topGeminiBox"),
     topApiKeyInput: document.getElementById("topApiKeyInput"),
@@ -208,7 +210,8 @@
       lastUnit === "presentPerfect" ||
       lastUnit === "progressive" ||
       lastUnit === "passive" ||
-      lastUnit === "postModifier"
+      lastUnit === "postModifier" ||
+      lastUnit === "fivePatterns"
     ) {
       const unitRadio = document.querySelector(`input[name="studyUnit"][value="${lastUnit}"]`);
       if (unitRadio) unitRadio.checked = true;
@@ -357,6 +360,20 @@
     const pmCountRadio = document.querySelector(`input[name="pmCount"][value="${pmCnt}"]`);
     if (pmCountRadio) pmCountRadio.checked = true;
 
+    // 5文型の復元
+    const spSettings = readJson(SP_SETTINGS_KEY, {});
+    const spLv = ["1", "2", "3", "4", "5"].includes(String(spSettings.level))
+      ? String(spSettings.level)
+      : "1";
+    const spLevelRadio = document.querySelector(`input[name="spLevel"][value="${spLv}"]`);
+    if (spLevelRadio) spLevelRadio.checked = true;
+
+    const spCnt = ["5", "10", "15", "all"].includes(String(spSettings.count))
+      ? String(spSettings.count)
+      : "10";
+    const spCountRadio = document.querySelector(`input[name="spCount"][value="${spCnt}"]`);
+    if (spCountRadio) spCountRadio.checked = true;
+
     if (el.extraApiKeyInput) el.extraApiKeyInput.value = sharedKey;
     let savedExtraSrc = "local";
     try {
@@ -381,6 +398,9 @@
     el.passiveOptionsPanel.classList.toggle("hidden", unit !== "passive");
     if (el.postModifierOptionsPanel) {
       el.postModifierOptionsPanel.classList.toggle("hidden", unit !== "postModifier");
+    }
+    if (el.fivePatternsOptionsPanel) {
+      el.fivePatternsOptionsPanel.classList.toggle("hidden", unit !== "fivePatterns");
     }
 
     const pSource = document.querySelector('input[name="pronounSource"]:checked')?.value || "local";
@@ -412,8 +432,9 @@
     const pgLv = document.querySelector('input[name="pgLevel"]:checked')?.value || "1";
     const pvLv = document.querySelector('input[name="pvLevel"]:checked')?.value || "1";
     const pmLv = document.querySelector('input[name="pmLevel"]:checked')?.value || "1";
+    const spLv = document.querySelector('input[name="spLevel"]:checked')?.value || "1";
 
-    const isExtraAiUnit = ["generalVerb", "presentPerfect", "progressive", "passive", "postModifier"].includes(unit);
+    const isExtraAiUnit = ["generalVerb", "presentPerfect", "progressive", "passive", "postModifier", "fivePatterns"].includes(unit);
     if (el.englishExtraAiPanel) {
       el.englishExtraAiPanel.classList.toggle("hidden", !isExtraAiUnit);
     }
@@ -454,6 +475,8 @@
       el.launchBtn.textContent = `▶ 受動態 Level ${pvLv} をスタート${aiSuffix}`;
     } else if (unit === "postModifier") {
       el.launchBtn.textContent = `▶ 後置修飾 Level ${pmLv} をスタート${aiSuffix}`;
+    } else if (unit === "fivePatterns") {
+      el.launchBtn.textContent = `▶ 5文型 Level ${spLv} をスタート${aiSuffix}`;
     } else {
       el.launchBtn.textContent = `▶ Be動詞 Level ${bLevel} をスタート`;
     }
@@ -502,7 +525,7 @@
       return;
     }
 
-    if (unit === "generalVerb" || unit === "presentPerfect" || unit === "progressive" || unit === "passive" || unit === "postModifier") {
+    if (unit === "generalVerb" || unit === "presentPerfect" || unit === "progressive" || unit === "passive" || unit === "postModifier" || unit === "fivePatterns") {
       const extraSource = document.querySelector('input[name="extraSource"]:checked')?.value || "local";
       const extraKey = el.extraApiKeyInput ? el.extraApiKeyInput.value.trim() : "";
       if (extraKey) persistSharedApiKey(extraKey, "__sharedApiKey");
@@ -534,6 +557,9 @@
         } else if (unit === "postModifier") {
           lv = document.querySelector('input[name="pmLevel"]:checked')?.value || "1";
           cnt = document.querySelector('input[name="pmCount"]:checked')?.value || "10";
+        } else if (unit === "fivePatterns") {
+          lv = document.querySelector('input[name="spLevel"]:checked')?.value || "1";
+          cnt = document.querySelector('input[name="spCount"]:checked')?.value || "10";
         }
         const aiParams = new URLSearchParams({
           subject: "english",
@@ -642,6 +668,21 @@
       return;
     }
 
+    if (unit === "fivePatterns") {
+      const spLevel = document.querySelector('input[name="spLevel"]:checked')?.value || "1";
+      const spCount = document.querySelector('input[name="spCount"]:checked')?.value || "10";
+      writeJson(SP_SETTINGS_KEY, {
+        level: spLevel,
+        count: spCount
+      });
+      const params = new URLSearchParams({
+        level: spLevel,
+        count: spCount
+      });
+      window.location.href = `./5文型/index.html?${params.toString()}`;
+      return;
+    }
+
     // Be動詞
     const level = document.querySelector('input[name="beLevel"]:checked')?.value || "1";
     const source = document.querySelector('input[name="beSource"]:checked')?.value || "local";
@@ -687,7 +728,7 @@
     document.querySelectorAll('input[name="gvStep"], input[name="gvReorderLevel"], input[name="gvThirdLevel"], input[name="gvTenseLevel"]').forEach((r) => {
       r.addEventListener("change", syncPanels);
     });
-    document.querySelectorAll('input[name="ppLevel"], input[name="pgLevel"], input[name="pvLevel"], input[name="pmLevel"]').forEach((r) => {
+    document.querySelectorAll('input[name="ppLevel"], input[name="pgLevel"], input[name="pvLevel"], input[name="pmLevel"], input[name="spLevel"]').forEach((r) => {
       r.addEventListener("change", syncPanels);
     });
     document.querySelectorAll('input[name="extraSource"]').forEach((r) => {

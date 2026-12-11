@@ -555,6 +555,18 @@
             { value: "4", label: "Level 4：目的格省略・what", desc: "名詞＋S＋V・whose・what" },
             { value: "5", label: "Level 5：関係副詞入門＆総合", desc: "where/when/why(控えめ)・総合" }
           ]
+        },
+        {
+          id: "fivePatterns",
+          name: "5文型（SV・SVC・SVO・SVOO・SVOC）",
+          icon: "📐",
+          levels: [
+            { value: "1", label: "Level 1：部品と飾り(M)", desc: "S・V・O・C と Mを外す" },
+            { value: "2", label: "Level 2：SV / SVC / SVO", desc: "＝テスト・look/become" },
+            { value: "3", label: "Level 3：第4文型 SVOO", desc: "人＋モノ・to/for書き換え" },
+            { value: "4", label: "Level 4：第5文型 SVOC", desc: "O＝C・SVOOとの見分け" },
+            { value: "5", label: "Level 5：使役知覚＆総合", desc: "make/let/see・総合判定" }
+          ]
         }
       ]
     }

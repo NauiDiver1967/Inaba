@@ -122,6 +122,20 @@
               </p>
             </div>
           </label>
+
+          <label class="unit-card">
+            <input type="radio" name="studyUnit" value="fivePatterns" />
+            <div class="unit-card-body">
+              <div class="unit-card-head">
+                <span class="unit-icon">📐</span>
+                <strong>5文型</strong>
+                <span class="unit-tag">SV・SVC・SVO・SVOO・SVOC（全150問）</span>
+              </div>
+              <p class="unit-desc">
+                飾り(M)を外す基礎から、S＝Cの＝テスト、第4文型to/for書き換え、第5文型SVOCとSVOOの見分け、使役・知覚動詞の基本まで5段階で習得。
+              </p>
+            </div>
+          </label>
         </div>
       </section>
 
@@ -841,7 +855,87 @@
         </div>
       </section>
 
-      <!-- 2H. 一般動詞・現在完了形・進行形・受動態・後置修飾 共通 AI出題・保存設定 -->
+      <!-- 2H. 5文型の設定パネル -->
+      <section id="fivePatternsOptionsPanel" class="panel hidden" aria-label="5文型の設定">
+        <h2 class="panel-title">2. 5文型のレベル・出題数を選ぶ</h2>
+
+        <div class="sub-group">
+          <span class="sub-label">学習レベル（5段階ステップアップ）</span>
+          <div class="choice-row choice-row-3">
+            <label class="option-card">
+              <input type="radio" name="spLevel" value="1" checked />
+              <div>
+                <strong>Level 1：部品と飾り(M)</strong>
+                <small>S・V・O・C と Mを外す（30問）</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="spLevel" value="2" />
+              <div>
+                <strong>Level 2：SV / SVC / SVO</strong>
+                <small>＝テスト・look/become（30問）</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="spLevel" value="3" />
+              <div>
+                <strong>Level 3：第4文型 SVOO</strong>
+                <small>人＋モノ・to/for書き換え（30問）</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="spLevel" value="4" />
+              <div>
+                <strong>Level 4：第5文型 SVOC</strong>
+                <small>O＝C・SVOOとの見分け（30問）</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="spLevel" value="5" />
+              <div>
+                <strong>Level 5：使役知覚＆総合</strong>
+                <small>make/let/see・総合判定（30問）</small>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="sub-group">
+          <span class="sub-label">1回の出題数</span>
+          <div class="choice-row choice-row-4">
+            <label class="option-card">
+              <input type="radio" name="spCount" value="10" checked />
+              <div>
+                <strong>10問（標準）</strong>
+                <small>バランスよく演習</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="spCount" value="5" />
+              <div>
+                <strong>5問</strong>
+                <small>サクッと短時間練習</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="spCount" value="15" />
+              <div>
+                <strong>15問</strong>
+                <small>しっかり集中演習</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="spCount" value="all" />
+              <div>
+                <strong>全問（30問）</strong>
+                <small>収録問題をすべて練習</small>
+              </div>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2I. 一般動詞・現在完了形・進行形・受動態・後置修飾・5文型 共通 AI出題・保存設定 -->
       <section id="englishExtraAiPanel" class="panel hidden" aria-label="AI出題と保存設定">
         <h2 class="panel-title">3. 出題元・AI出題と保存管理（共通）</h2>
 
@@ -922,6 +1016,8 @@
           <a href="./受動態/index.html">受動態フォルダ</a>
           <span>／</span>
           <a href="./後置修飾/index.html">後置修飾フォルダ</a>
+          <span>／</span>
+          <a href="./5文型/index.html">5文型フォルダ</a>
         </div>
       </div>
     </main>
