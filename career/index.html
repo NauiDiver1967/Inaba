@@ -683,10 +683,23 @@
         </div>
       </div>
 
-      <div class="btn-row">
+      <div class="btn-row" style="align-items:center;">
         <button type="button" id="btnGenerate" class="btn btn-primary">🔍 過去問傾向から関連練習問題を作成する</button>
-        <button type="button" id="btnAiNewPrompt" class="btn btn-outline">✨ ネット上のAIに実在の過去問傾向から新作問題を作らせる</button>
+        <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+          <select id="step1AiSelect" aria-label="過去問検索・新作問題作成に使うAI" style="padding:9px 10px; border-radius:var(--radius-sm); border:1.5px solid var(--border); font-family:inherit; font-size:0.84rem; font-weight:700; background:#fff; color:var(--text);">
+            <option value="perplexity" selected>Perplexity（過去問検索＆自動入力◎）</option>
+            <option value="chatgpt">ChatGPT（プロンプト自動引き継ぎ◎）</option>
+            <option value="claude">Claude（プロンプト自動引き継ぎ○）</option>
+            <option value="copilot">Copilot（プロンプト自動引き継ぎ○）</option>
+            <option value="google">Google検索（過去問・AI概要検索◎）</option>
+            <option value="gemini">Google Gemini（コピー＆Ctrl+V貼付）</option>
+          </select>
+          <button type="button" id="btnAiNewPrompt" class="btn btn-violet">✨ 選んだAIに過去問傾向から問題を作らせる</button>
+        </div>
       </div>
+
+      <div class="toast-banner" id="step1AiFeedback"></div>
+      <pre class="prompt-preview" id="step1PromptPreview"></pre>
 
       <div class="question-stage" id="questionStage">
         <div class="trend-bar" id="trendBar">志望先を入力して「練習問題を作成する」を押すと、学部・学科に合った過去の頻出テーマから練習問題が出題されます。</div>
@@ -858,15 +871,33 @@
         chatgpt: "https://chatgpt.com/",
         claude: "https://claude.ai/new",
         copilot: "https://copilot.microsoft.com/",
-        perplexity: "https://www.perplexity.ai/"
+        perplexity: "https://www.perplexity.ai/search",
+        google: "https://www.google.com/search"
       };
       const AI_NAMES = {
         gemini: "Google Gemini",
         chatgpt: "ChatGPT",
         claude: "Claude",
         copilot: "Microsoft Copilot",
-        perplexity: "Perplexity"
+        perplexity: "Perplexity",
+        google: "Google検索"
       };
+      const URL_AUTOFILL_AIS = new Set(["chatgpt", "perplexity", "claude", "copilot", "google"]);
+
+      function buildAiTargetUrl(ai, prompt, googleShortQuery) {
+        if (ai === "google") {
+          const q = googleShortQuery || prompt;
+          return `https://www.google.com/search?q=${encodeURIComponent(q)}`;
+        }
+        if (URL_AUTOFILL_AIS.has(ai)) {
+          const encoded = encodeURIComponent(prompt);
+          if (encoded.length <= 3500) {
+            const base = ai === "perplexity" ? "https://www.perplexity.ai/search" : AI_URLS[ai];
+            return `${base}?q=${encoded}`;
+          }
+        }
+        return AI_URLS[ai] || AI_URLS.chatgpt;
+      }
 
       const el = {
         netBadge: document.getElementById("netBadge"),
@@ -879,7 +910,10 @@
         lblFaculty: document.getElementById("lblFaculty"),
         lblDept: document.getElementById("lblDept"),
         btnGenerate: document.getElementById("btnGenerate"),
+        step1AiSelect: document.getElementById("step1AiSelect"),
         btnAiNewPrompt: document.getElementById("btnAiNewPrompt"),
+        step1AiFeedback: document.getElementById("step1AiFeedback"),
+        step1PromptPreview: document.getElementById("step1PromptPreview"),
         trendBar: document.getElementById("trendBar"),
         promptTabs: document.getElementById("promptTabs"),
         promptTitle: document.getElementById("promptTitle"),
@@ -1053,7 +1087,11 @@
 
       function buildAiCorrectionPrompt() {
         const modeLabel = state.mode === "selfrec" ? "自己推薦文・志望理由書" : (state.mode === "job" ? "就職作文・公務員作文" : "大学入試 小論文");
-        const target = [state.school, state.faculty, state.dept].filter(Boolean).join(" ") || "指定なし";
+        const school = el.schoolInput.value.trim();
+        const faculty = el.facultyInput.value.trim();
+        const dept = el.deptInput.value.trim();
+        const chars = el.charsSelect.value || state.chars || "800";
+        const target = [school, faculty, dept].filter(Boolean).join(" ") || "指定なし";
         const qText = el.promptText.textContent.trim();
         const essay = el.essayInput.value.trim();
         const actualCount = essay.replace(/\r?\n/g, "").length;
@@ -1101,20 +1139,28 @@
       }
 
       function buildAiNewQuestionPrompt() {
-        const target = [state.school, state.faculty, state.dept].filter(Boolean).join(" ") || "志望校未指定";
+        const school = el.schoolInput.value.trim();
+        const faculty = el.facultyInput.value.trim();
+        const dept = el.deptInput.value.trim();
+        const chars = el.charsSelect.value || state.chars || "800";
+        const target = [school, faculty, dept].filter(Boolean).join(" ") || "志望校未指定";
         const modeLabel = state.mode === "selfrec" ? "自己推薦文・志望理由書" : (state.mode === "job" ? "就職作文・採用試験作文" : "総合型選抜・推薦・一般入試の小論文");
-        return [
-          `あなたは日本の進路指導・入試分析の専門家です。`,
-          `以下の志望先について、実際の過去の出題傾向・求める学生像（アドミッションポリシーや業界課題）を踏まえ、「${modeLabel}」のオリジナル練習問題を2問作成してください。`,
-          ``,
-          `【志望先】${target}`,
-          `【文字数目安】${state.chars}字程度`,
-          ``,
-          `各問題について以下を含めて出力してください：`,
-          `・実際の過去問・近年の出題傾向のポイント`,
-          `・練習問題文（本番形式）`,
-          `・高得点を取るための構成メモ（序論・本論・結論）と注意点`
-        ].join("\n");
+        const searchKeywords = [school, faculty, dept, modeLabel, "過去問", "出題傾向"].filter(Boolean).join(" ");
+        return {
+          target,
+          searchKeywords,
+          prompt: [
+            `日本の大学入試・進路指導の専門家として、以下の志望先の実際の過去問や出題傾向を踏まえ、「${modeLabel}」の練習問題を2問作成してください。`,
+            ``,
+            `【志望先】${target}`,
+            `【文字数目安】${chars}字程度`,
+            ``,
+            `出力に含めてほしい内容：`,
+            `1. 近年の過去問・出題傾向のポイント（${target}）`,
+            `2. 本番形式の練習問題文（2問）`,
+            `3. 高得点を取るための構成メモ（序論・本論・結論）`
+          ].join("\n")
+        };
       }
 
       async function copyText(str) {
@@ -1392,17 +1438,42 @@
         saveDraft();
       });
 
+      el.step1AiSelect.addEventListener("change", () => {
+        const val = el.step1AiSelect.value;
+        const radio = el.aiGrid.querySelector(`input[value="${val}"]`);
+        if (radio) {
+          radio.checked = true;
+          el.aiGrid.querySelectorAll(".ai-option").forEach(lbl => {
+            lbl.classList.toggle("selected", lbl.querySelector("input").checked);
+          });
+        }
+      });
+
       el.btnAiNewPrompt.addEventListener("click", async () => {
-        const ai = getSelectedAi();
-        const prompt = buildAiNewQuestionPrompt();
-        const copied = await copyText(prompt);
-        window.open(AI_URLS[ai], "_blank", "noopener");
-        el.aiToast.textContent = copied
-          ? `✅ 「${AI_NAMES[ai]}」向けの過去問傾向・予想問題作成プロンプトをコピーして別タブで開きました！入力欄に貼り付けて送信してください。`
-          : `⚠️ 自動コピーに失敗したため、下のプロンプト確認欄からコピーして ${AI_NAMES[ai]} に貼り付けてください。`;
-        el.aiToast.classList.add("show");
-        el.promptPreview.textContent = prompt;
-        el.promptPreview.classList.add("show");
+        state.school = el.schoolInput.value;
+        state.faculty = el.facultyInput.value;
+        state.dept = el.deptInput.value;
+        state.chars = el.charsSelect.value;
+        saveDraft();
+
+        const ai = el.step1AiSelect.value || "perplexity";
+        const built = buildAiNewQuestionPrompt();
+        const copied = await copyText(built.prompt);
+        const targetUrl = buildAiTargetUrl(ai, built.prompt, built.searchKeywords);
+        window.open(targetUrl, "_blank", "noopener");
+
+        if (ai === "gemini") {
+          el.step1AiFeedback.textContent = copied
+            ? `📋 Google GeminiはURLでの自動入力に非対応のため、「${built.target}」入りのプロンプトをクリップボードにコピーして開きました。開いた画面に貼り付け（Ctrl+V）して送信してください。（URLで自動引き継ぎしたい場合は Perplexity や ChatGPT をお選びください）`
+            : `⚠️ 下のプロンプトをコピーして Google Gemini に貼り付けてください。`;
+        } else if (ai === "google") {
+          el.step1AiFeedback.textContent = `✅ 「${built.searchKeywords}」の検索キーワードを引き継いで Google検索 を開きました！`;
+        } else {
+          el.step1AiFeedback.textContent = `✅ 「${built.target}（${state.chars}字目安）」の条件と検索用プロンプトをURLパラメータで引き継いで「${AI_NAMES[ai]}」を開きました！（クリップボードにもバックアップコピー済みです）`;
+        }
+        el.step1AiFeedback.classList.add("show");
+        el.step1PromptPreview.textContent = built.prompt;
+        el.step1PromptPreview.classList.add("show");
       });
 
       el.essayInput.addEventListener("input", () => {
@@ -1462,22 +1533,35 @@
           el.aiGrid.querySelectorAll(".ai-option").forEach(lbl => {
             lbl.classList.toggle("selected", lbl.querySelector("input").checked);
           });
+          if (el.step1AiSelect.querySelector(`option[value="${radio.value}"]`)) {
+            el.step1AiSelect.value = radio.value;
+          }
         });
       });
 
       el.btnCopyAndOpenAi.addEventListener("click", async () => {
+        state.school = el.schoolInput.value;
+        state.faculty = el.facultyInput.value;
+        state.dept = el.deptInput.value;
+        state.chars = el.charsSelect.value;
+
         const ai = getSelectedAi();
         const prompt = buildAiCorrectionPrompt();
         const copied = await copyText(prompt);
-        window.open(AI_URLS[ai], "_blank", "noopener");
+        const targetUrl = buildAiTargetUrl(ai, prompt);
+        const usedUrlAutofill = URL_AUTOFILL_AIS.has(ai) && targetUrl.includes("?q=");
+        window.open(targetUrl, "_blank", "noopener");
+
         if (attachedPhotos.length > 0) {
-          el.aiToast.textContent = copied
-            ? `✅ 写真添削プロンプトをコピーし、「${AI_NAMES[ai]}」を開きました！①文章を貼り付け（Ctrl+V） ②STEP 2の写真カード「📋 画像コピー」または「💾 保存」した写真をAIに添付して送信してください！`
-            : `⚠️ 下の黒枠のプロンプトをコピーし、撮影した写真と一緒に ${AI_NAMES[ai]} へ送信してください。`;
+          el.aiToast.textContent = usedUrlAutofill
+            ? `✅ 写真添削プロンプトをURLで引き継ぎ（＋コピー済み）、「${AI_NAMES[ai]}」を開きました！STEP 2の写真カード「📋 画像コピー」または「💾 保存」した写真をAIに添付して送信してください。`
+            : `✅ 写真添削プロンプトをコピーし、「${AI_NAMES[ai]}」を開きました！①文章を貼り付け（Ctrl+V） ②STEP 2の写真カード「📋 画像コピー」または「💾 保存」した写真をAIに添付して送信してください！`;
         } else {
-          el.aiToast.textContent = copied
-            ? `✅ 添削プロンプトをクリップボードにコピーし、「${AI_NAMES[ai]}」を新しいタブで開きました！そのまま貼り付け（Ctrl+V / ペースト）して送信してください。`
-            : `⚠️ 自動コピーがブロックされたため、下の黒い枠から全文をコピーして ${AI_NAMES[ai]} に貼り付けてください。`;
+          el.aiToast.textContent = usedUrlAutofill
+            ? `✅ 志望先・問題文・あなたの解答をURLパラメータで引き継いで「${AI_NAMES[ai]}」を開きました！（万一長すぎて入らない場合も、クリップボードにコピー済みなので Ctrl+V で貼り付けできます）`
+            : copied
+              ? `✅ 添削プロンプトをクリップボードにコピーし、「${AI_NAMES[ai]}」を新しいタブで開きました！そのまま貼り付け（Ctrl+V / ペースト）して送信してください。`
+              : `⚠️ 自動コピーがブロックされたため、下の黒い枠から全文をコピーして ${AI_NAMES[ai]} に貼り付けてください。`;
         }
         el.aiToast.classList.add("show");
         if (!copied) {
