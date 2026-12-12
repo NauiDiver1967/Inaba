@@ -11,23 +11,6 @@
       subtitle: "学習単元・レベル・出題元（内蔵問題 / Gemini AI生成）を選んで始めましょう。",
       units: [
         {
-          id: "shijigo",
-          name: "青空文庫 指示語ドリル",
-          icon: "✍️",
-          tag: "読解4択（58問）＋AI",
-          tagStyle: "",
-          desc: "文豪の名作の一節から「これ・それ・あれ」などの指示語が指す内容を読み解きます。難問挑戦やAI出題に対応。",
-          href: "./shijigo.html",
-          nativeAi: true,
-          levels: [
-            { value: "mixed", label: "バランスよく", desc: "初級〜上級を混合" },
-            { value: "1", label: "初級", desc: "身近な指示語" },
-            { value: "2", label: "中級", desc: "文章中の指示内容" },
-            { value: "3", label: "上級・難問", desc: "長め・抽象的な読解" }
-          ],
-          counts: ["10", "15", "20", "all"]
-        },
-        {
           id: "kojiseigo",
           name: "故事成語 意味チェック",
           icon: "📜",
