@@ -161,7 +161,7 @@
     /* 1. 言語モード選択 */
     .lang-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 12px;
     }
 
@@ -754,6 +754,13 @@
         <h2 class="sec-title"><span class="step-badge">STEP 1</span> 練習する文字の種類を選ぶ</h2>
         <div class="lang-grid">
           <label class="choice-card">
+            <input type="radio" name="langMode" value="alpha" />
+            <div>
+              <strong>🔤 アルファベット（キー位置）</strong>
+              <small>単語ではなく指運び特化！ホームポジション→上段→下段→A〜Zを順に練習</small>
+            </div>
+          </label>
+          <label class="choice-card">
             <input type="radio" name="langMode" value="ja" checked />
             <div>
               <strong>🇯🇵 日本語ローマ字</strong>
@@ -763,7 +770,7 @@
           <label class="choice-card">
             <input type="radio" name="langMode" value="en" />
             <div>
-              <strong>🔤 英語（English）</strong>
+              <strong>🇬🇧 英語（英単語・フレーズ）</strong>
               <small>意味つきの英単語・日常フレーズで英語力とタイピングを同時に鍛える</small>
             </div>
           </label>
@@ -935,7 +942,7 @@
         { id: "s4", name: "👑 キーボード魔王討伐（全STAGE制覇）" },
         { id: "acc95", name: "🎯 精密射手（正確率95%以上）" },
         { id: "combo30", name: "🔥 30コンボフィーバー" },
-        { id: "both", name: "🌐 二刀流（日本語＆英語クリア）" }
+        { id: "both", name: "🌐 マルチコース（2種類以上クリア）" }
       ];
 
       let saved = {
@@ -1145,9 +1152,9 @@
         el.kbWrap.innerHTML = KB_ROWS.map(row => {
           const keysHtml = row.map(item => {
             let unused = false;
-            if (stageId === 1 && (item.r === 2 || item.r === 3 || item.r === 4)) unused = true;
-            else if (stageId === 2 && (item.r === 3 || item.r === 4)) unused = true;
-            else if (stageId === 3 && (item.r === 2 || item.r === 4)) unused = true;
+            if (stageId === 1 && (item.r === 2 || item.r === 3 || (item.r === 4 && session.lang !== "alpha"))) unused = true;
+            else if (stageId === 2 && (item.r === 3 || (item.r === 4 && session.lang !== "alpha"))) unused = true;
+            else if (stageId === 3 && (item.r === 2 || (item.r === 4 && session.lang !== "alpha"))) unused = true;
             if (item.k === ";" || item.k === "," || item.k === "." || item.k === "/") unused = true;
 
             const cls = [
@@ -1215,8 +1222,29 @@
         }
       }
 
+      function makeRandomAlphaEntries(stageId, count) {
+        const pools = {
+          1: "asdfghjkl",
+          2: "asdfghjklqwertyuiop",
+          3: "asdfghjklzxcvbnm",
+          4: "abcdefghijklmnopqrstuvwxyz"
+        };
+        const chars = pools[stageId] || pools[4];
+        const out = [];
+        for (let i = 0; i < count; i++) {
+          let p1 = "";
+          let p2 = "";
+          for (let j = 0; j < 4; j++) {
+            p1 += chars[Math.floor(Math.random() * chars.length)];
+            p2 += chars[Math.floor(Math.random() * chars.length)];
+          }
+          out.push({ display: "ランダム配列チャレンジ", raw: `${p1} ${p2}` });
+        }
+        return out;
+      }
+
       function buildDeckForSession(lang, stage) {
-        const bank = lang === "ja" ? DATA.WORDS_JA : DATA.WORDS_EN;
+        const bank = lang === "alpha" ? DATA.WORDS_ALPHA : (lang === "ja" ? DATA.WORDS_JA : DATA.WORDS_EN);
         if (stage === "weak") {
           const topKeys = getTopWeakKeys(3).map(([k]) => k);
           const allEntries = [...bank[1], ...bank[2], ...bank[3], ...bank[4]];
@@ -1229,7 +1257,9 @@
           return shuffle(pool).slice(0, TOTAL_WAVES);
         }
 
-        const list = bank[stage].slice();
+        const baseList = bank[stage].slice();
+        const extra = lang === "alpha" ? makeRandomAlphaEntries(stage, 3) : [];
+        const list = baseList.concat(extra);
         const picked = [];
         while (picked.length < TOTAL_WAVES) {
           picked.push(...shuffle(list));
@@ -1261,7 +1291,9 @@
         el.waveNote.textContent = isBoss ? "最終ボス戦！" : `ボスまであと ${TOTAL_WAVES - 1 - idx}体`;
 
         el.wordDisplay.textContent = entry.display;
-        el.wordSub.textContent = entry.kana ? `読み：${entry.kana}` : "英語タイピング";
+        el.wordSub.textContent = entry.kana
+          ? `読み：${entry.kana}`
+          : (session.lang === "alpha" ? "アルファベット（手元を見ずに指を動かそう）" : "英語タイピング");
         updateMonsterHp();
         renderTypingDisplay();
 
@@ -1445,9 +1477,8 @@
         if (acc >= 95) unlock("acc95");
         if (session.maxCombo >= 30) unlock("combo30");
 
-        const hasJa = Object.keys(saved.records).some(k => k.startsWith("ja_"));
-        const hasEn = Object.keys(saved.records).some(k => k.startsWith("en_"));
-        if (hasJa && hasEn) unlock("both");
+        const clearedLangs = ["alpha", "ja", "en"].filter(l => Object.keys(saved.records).some(k => k.startsWith(`${l}_`))).length;
+        if (clearedLangs >= 2) unlock("both");
         persistSaved();
 
         // リザルト描画
@@ -1519,7 +1550,8 @@
         session.active = true;
 
         const stDef = session.stage === "weak" ? { name: "⚡ 苦手キー特訓" } : DATA.STAGE_DEFS[session.stage];
-        el.hudStage.textContent = `${session.lang === "ja" ? "🇯🇵" : "🔤"} ${stDef.name}`;
+        const langIcon = session.lang === "alpha" ? "🔤" : (session.lang === "ja" ? "🇯🇵" : "🇬🇧");
+        el.hudStage.textContent = `${langIcon} ${stDef.name}`;
 
         el.setupScreen.classList.add("hidden");
         el.resultScreen.classList.add("hidden");

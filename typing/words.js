@@ -400,6 +400,93 @@
     ]
   };
 
+  // ===== アルファベット練習データ（STAGE 1〜4：単語ではなく指運び特化） =====
+  const WORDS_ALPHA = {
+    1: [
+      { display: "ホーム基礎（人差し指）", raw: "fff jjj" },
+      { display: "ホーム基礎（人差し指交互）", raw: "fjfj jfjf" },
+      { display: "ホーム基礎（中指）", raw: "ddd kkk" },
+      { display: "ホーム基礎（薬指）", raw: "sss lll" },
+      { display: "ホーム基礎（小指・左）", raw: "aaa fff" },
+      { display: "ホーム中央（G・H）", raw: "fgf jhj" },
+      { display: "中段ステップ（左手順）", raw: "asdf asdf" },
+      { display: "中段ステップ（左手逆）", raw: "fdsa fdsa" },
+      { display: "中段ステップ（右手）", raw: "jkl jkl" },
+      { display: "中段ステップ（右手逆）", raw: "lkj lkj" },
+      { display: "中段クロス（人・中）", raw: "dfjk fdjk" },
+      { display: "中段クロス（薬・人）", raw: "slaf lasf" },
+      { display: "中段リレー（左→右）", raw: "asdf hjkl" },
+      { display: "中段リレー（内→外）", raw: "gfdsa hjkl" },
+      { display: "中段ミックス ①", raw: "aksl djfh" },
+      { display: "中段ミックス ②", raw: "gash fjdk" },
+      { display: "中段ミックス ③", raw: "ladk sghj" },
+      { display: "中段リズム練習 ①", raw: "ffdd ssaa" },
+      { display: "中段リズム練習 ②", raw: "jjkk llaa" },
+      { display: "中段全キー通し", raw: "asdfghjkl" }
+    ],
+    2: [
+      { display: "上段ステップ（人差し指・左）", raw: "frf ftf" },
+      { display: "上段ステップ（人差し指・右）", raw: "juj jyj" },
+      { display: "上段ステップ（中指）", raw: "ded kik" },
+      { display: "上段ステップ（薬指）", raw: "sws lol" },
+      { display: "上段ステップ（小指）", raw: "aqa plp" },
+      { display: "上段左手（QWER）", raw: "qwer rewq" },
+      { display: "上段右手（UIOP）", raw: "uiop poiu" },
+      { display: "上段中央（RTYU）", raw: "rtyu uytr" },
+      { display: "上中段往復（左）", raw: "aqswdefr" },
+      { display: "上中段往復（右）", raw: "jukilopo" },
+      { display: "上中段交互（人差し指）", raw: "furytjhg" },
+      { display: "上中段交互（中・薬指）", raw: "eidkslwo" },
+      { display: "上段全キー通し ①", raw: "qwertyuiop" },
+      { display: "上段全キー通し ②", raw: "poiuytrewq" },
+      { display: "上中段ミックス ①", raw: "qpalwosk" },
+      { display: "上中段ミックス ②", raw: "eidjrufh" },
+      { display: "上中段ミックス ③", raw: "tyghujik" },
+      { display: "上中段ミックス ④", raw: "werf sdjk" },
+      { display: "上中段リズム ①", raw: "qwe asd rty fgh" },
+      { display: "上中段リズム ②", raw: "uio jkl poi lkj" }
+    ],
+    3: [
+      { display: "下段ステップ（人差し指・左）", raw: "fvf fbf" },
+      { display: "下段ステップ（人差し指・右）", raw: "jnj jmj" },
+      { display: "下段ステップ（中指・薬指）", raw: "dcd sxs" },
+      { display: "下段ステップ（小指）", raw: "aza lkl" },
+      { display: "下段左手（ZXCV）", raw: "zxcv vcxz" },
+      { display: "下段右手（BNM）", raw: "bnm mnb" },
+      { display: "下段中央（VBNM）", raw: "vbnm mnbv" },
+      { display: "下中段往復（左）", raw: "azsxdcfv" },
+      { display: "下中段往復（右）", raw: "jhbnmkl" },
+      { display: "下中段交互（人差し指）", raw: "fvbjnmgh" },
+      { display: "下中段交互（薬・小指）", raw: "azsxlm" },
+      { display: "下段全キー通し ①", raw: "zxcvbnm" },
+      { display: "下段全キー通し ②", raw: "mnbvcxz" },
+      { display: "下中段ミックス ①", raw: "zmalxskd" },
+      { display: "下中段ミックス ②", raw: "cndjvbgh" },
+      { display: "下中段ミックス ③", raw: "bghnjmkl" },
+      { display: "下中段リズム ①", raw: "zxc asd vbn jkl" },
+      { display: "下中段リズム ②", raw: "bnm hjk vcx fds" }
+    ],
+    4: [
+      { display: "縦列ステップ（左小・薬・中）", raw: "qaz wsx edc" },
+      { display: "縦列ステップ（左人差し指）", raw: "rfv tgb" },
+      { display: "縦列ステップ（右人差し指）", raw: "yhn ujm" },
+      { display: "縦列ステップ（右中・薬・小）", raw: "ik ol p" },
+      { display: "A〜Z 通し（前半）", raw: "abcdefghijklm" },
+      { display: "A〜Z 通し（後半）", raw: "nopqrstuvwxyz" },
+      { display: "Z〜A 逆走（前半）", raw: "zyxwvutsrqpon" },
+      { display: "Z〜A 逆走（後半）", raw: "mlkjihgfedcba" },
+      { display: "全段ランダム練習 ①", raw: "qpmzwoalxn" },
+      { display: "全段ランダム練習 ②", raw: "eicskdjruv" },
+      { display: "全段ランダム練習 ③", raw: "fhtbgyjmkl" },
+      { display: "全段ランダム練習 ④", raw: "abcfgrtuyz" },
+      { display: "全段交互リレー ①", raw: "qpwoeiruty" },
+      { display: "全段交互リレー ②", raw: "alskdjfhg" },
+      { display: "全段交互リレー ③", raw: "zmxncbv" },
+      { display: "英語圏定番パングラム（前半）", raw: "the quick brown fox" },
+      { display: "英語圏定番パングラム（後半）", raw: "jumps over the lazy dog" }
+    ]
+  };
+
   /**
    * 1問分の出題オブジェクトを生成する
    * entry.kana があれば柔軟なローマ字トークン列を生成、entry.raw なら1文字ごとの完全一致トークン列を生成
@@ -425,6 +512,7 @@
     STAGE_DEFS,
     WORDS_JA,
     WORDS_EN,
+    WORDS_ALPHA,
     compileEntry,
     buildRomajiTokens
   };
