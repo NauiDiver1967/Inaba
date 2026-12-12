@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>英語の5文型（SV / SVC / SVO / SVOO / SVOC）トレーニング（Level 1〜5）</title>
+  <title>英語の5文型（SV / SVC / SVO / SVOO / SVOC）トレーニング（Level 0〜5）</title>
   <style>
     :root {
       --bg: #f4f7fb;
@@ -687,7 +687,7 @@
         <div class="brand-badge">5文型</div>
         <div>
           <h1 class="brand-title">英語の5文型（SV・SVC・SVO・SVOO・SVOC）ステップ演習</h1>
-          <p class="brand-sub">飾り(M)を外す基礎から、S＝C・to/for書き換え・SVOO vs SVOC・使役知覚動詞の基本まで完全整理（全150問）</p>
+          <p class="brand-sub">単純な単語で「部品と飾り(M)」を学ぶ Level 0・超きほん短文の Level 1 から、S＝C・to/for書き換え・SVOO vs SVOC・使役知覚動詞まで完全整理（全180問）</p>
         </div>
       </div>
       <div class="header-links">
@@ -741,9 +741,13 @@
     <!-- コントロールバー -->
     <section class="control-bar" aria-label="学習レベルと出題数">
       <div class="level-tabs" id="levelTabs">
-        <button type="button" class="level-tab active" data-level="1">
-          <strong>Level 1：部品と飾り(M)</strong>
-          <span>S・V・O・C と Mを外す・30問</span>
+        <button type="button" class="level-tab active" data-level="0">
+          <strong>Level 0：部品と飾り(M)</strong>
+          <span>単純な単語で S・V・O・C と M・30問</span>
+        </button>
+        <button type="button" class="level-tab" data-level="1">
+          <strong>Level 1：超きほん短文</strong>
+          <span>少ない単語・後置修飾なし・30問</span>
         </button>
         <button type="button" class="level-tab" data-level="2">
           <strong>Level 2：SV / SVC / SVO</strong>
@@ -778,7 +782,7 @@
             <option value="20">20問</option>
             <option value="custom">自分で入力</option>
           </select>
-          <input id="customLimitInput" class="limit-input hidden" type="number" min="1" max="150" value="10" aria-label="問題数を入力" />
+          <input id="customLimitInput" class="limit-input hidden" type="number" min="1" max="180" value="10" aria-label="問題数を入力" />
           <button type="button" class="btn-secondary" id="restartBtn">↻ 最初から引き直す</button>
         </div>
 
@@ -852,13 +856,13 @@
         <p style="margin: 0; color: var(--text-muted); font-size: 0.92rem;">
           各レベルの問題でまちがえた問題が自動的にここへ保存されます。素晴らしい進み具合です！
         </p>
-        <button type="button" class="btn-primary" id="backToL1Btn">Level 1 に戻る</button>
+        <button type="button" class="btn-primary" id="backToL1Btn">Level 0 に戻る</button>
       </div>
     </main>
   </div>
 
   <script src="../audio-pref.js?v=20261212"></script>
-  <script src="./questions.js?v=20261212a"></script>
+  <script src="./questions.js?v=20261213b"></script>
   <script>
     (() => {
       "use strict";
@@ -867,7 +871,7 @@
       const QUESTIONS = Array.isArray(window.FIVE_PATTERNS_QUESTIONS) ? window.FIVE_PATTERNS_QUESTIONS : [];
 
       const state = {
-        level: 1,         // 1..5 または "wrong"
+        level: 0,         // 0..5 または "wrong"
         limitMode: "all", // "all" | "5" | "10" | "15" | "20" | "custom"
         customLimit: 10,
         deck: [],
@@ -921,14 +925,17 @@
           if (!raw) return;
           const parsed = JSON.parse(raw);
           if (parsed && typeof parsed === "object") {
-            if (parsed.level === "wrong" || (Number(parsed.level) >= 1 && Number(parsed.level) <= 5)) {
+            if (
+              parsed.level === "wrong" ||
+              (parsed.level !== null && parsed.level !== "" && parsed.level !== undefined && Number(parsed.level) >= 0 && Number(parsed.level) <= 5)
+            ) {
               state.level = parsed.level === "wrong" ? "wrong" : Number(parsed.level);
             }
             if (["all", "5", "10", "15", "20", "custom"].includes(parsed.limitMode)) {
               state.limitMode = parsed.limitMode;
             }
             if (Number(parsed.customLimit) >= 1) {
-              state.customLimit = Math.min(150, Number(parsed.customLimit));
+              state.customLimit = Math.min(180, Number(parsed.customLimit));
             }
             if (Array.isArray(parsed.wrongIds)) {
               state.wrongIds = parsed.wrongIds.filter((id) => typeof id === "string");
@@ -958,7 +965,7 @@
         const countParam = params.get("count");
         if (lvParam === "wrong") {
           state.level = "wrong";
-        } else if (lvParam && Number(lvParam) >= 1 && Number(lvParam) <= 5) {
+        } else if (lvParam !== null && lvParam !== "" && !Number.isNaN(Number(lvParam)) && Number(lvParam) >= 0 && Number(lvParam) <= 5) {
           state.level = Number(lvParam);
         }
         if (countParam) {
@@ -968,7 +975,7 @@
             state.limitMode = countParam;
           } else if (Number(countParam) >= 1) {
             state.limitMode = "custom";
-            state.customLimit = Math.min(150, Number(countParam));
+            state.customLimit = Math.min(180, Number(countParam));
           }
         }
       }
@@ -1222,7 +1229,7 @@
       });
 
       el.customLimitInput.addEventListener("change", () => {
-        const val = Math.max(1, Math.min(150, Number(el.customLimitInput.value) || 10));
+        const val = Math.max(1, Math.min(180, Number(el.customLimitInput.value) || 10));
         state.customLimit = val;
         el.customLimitInput.value = String(val);
         saveState();
@@ -1267,7 +1274,7 @@
       });
 
       el.backToL1Btn.addEventListener("click", () => {
-        state.level = 1;
+        state.level = 0;
         saveState();
         buildDeck();
         renderQuestion();

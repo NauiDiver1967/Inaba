@@ -12,8 +12,8 @@
       <div class="brand">
         <div class="brand-badge">x</div>
         <div>
-          <h1 class="brand-title">文字式の基礎からステップアップ演習（全120問）</h1>
-          <p class="brand-sub">文字式のルール・代入と1次式・1次方程式と等式変形・連立方程式・展開と因数分解・文字式の証明</p>
+          <h1 class="brand-title">文字式の基礎からステップアップ演習（全140問）</h1>
+          <p class="brand-sub">文字式のルール・代入と1次式・1次方程式（計算／文章題）と等式変形・連立方程式・展開と因数分解・文字式の証明</p>
         </div>
       </div>
       <nav class="header-links" aria-label="ナビゲーション">
@@ -26,7 +26,8 @@
       <div class="level-tabs" id="levelTabs">
         <button type="button" class="level-tab active" data-level="1"><strong>Lv.1 文字式のきほん</strong><span>×÷の省略・数量表現（20問）</span></button>
         <button type="button" class="level-tab" data-level="2"><strong>Lv.2 代入・1次式計算</strong><span>負の代入・同類項・通分（20問）</span></button>
-        <button type="button" class="level-tab" data-level="3"><strong>Lv.3 方程式・等式変形</strong><span>移項・分数・公式変形（20問）</span></button>
+        <button type="button" class="level-tab" data-level="3a"><strong>Lv.3A 方程式・等式変形</strong><span>計算：移項・分数・公式（20問）</span></button>
+        <button type="button" class="level-tab" data-level="3b"><strong>Lv.3B 1次方程式の文章題</strong><span>過不足・速さ・食塩水（20問）</span></button>
         <button type="button" class="level-tab adv-tab" data-level="4"><strong>Lv.4 多項式と連立</strong><span>単項式乗除・加減法（20問）</span></button>
         <button type="button" class="level-tab adv-tab" data-level="5"><strong>Lv.5 展開と因数分解</strong><span>乗法公式・たすき掛け（20問）</span></button>
         <button type="button" class="level-tab adv-tab" data-level="6"><strong>Lv.6 証明・対称式・√</strong><span>2nの証明・有理化（20問）</span></button>
@@ -42,13 +43,13 @@
             <option value="all" selected>全問（このレベルすべて）</option>
             <option value="custom">自分で指定</option>
           </select>
-          <input type="number" id="customCount" class="limit-input" min="1" max="120" value="12" style="display:none;" aria-label="カスタム問題数" />
+          <input type="number" id="customCount" class="limit-input" min="1" max="140" value="12" style="display:none;" aria-label="カスタム問題数" />
           <button type="button" id="btnRestart" class="btn-secondary">最初から / シャッフル</button>
         </div>
         <div class="score-chips">
           <span class="chip">正解: <b id="statCorrect">0</b> / <b id="statAnswered">0</b></span>
           <span class="chip">連続正解: <b id="statStreak">0</b></span>
-          <span class="chip">クリア済: <b id="statSolvedTotal">0</b> / 120</span>
+          <span class="chip">クリア済: <b id="statSolvedTotal">0</b> / 140</span>
         </div>
       </div>
     </section>
@@ -119,8 +120,8 @@
     <div class="kbd-hint">ショートカット：[A][B][C][D] または [1][2][3][4] で解答 ／ [H] でヒント ／ [Enter] で次の問題</div>
   </div>
 
-  <script src="./algebra-questions.js"></script>
-  <script src="./topic-engine.js"></script>
+  <script src="./algebra-questions.js?v=20261213"></script>
+  <script src="./topic-engine.js?v=20261213"></script>
   <script>
     (() => {
       let ruleIdx = 0;

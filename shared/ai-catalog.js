@@ -203,14 +203,15 @@
           id: "algebra",
           name: "文字式（基礎〜証明）",
           icon: "🔤",
-          tag: "L1〜6 全120問＋AI",
+          tag: "L1〜6 全140問＋AI",
           tagStyle: "green",
-          desc: "×÷の省略や負の代入から1次・連立方程式、展開と因数分解（たすき掛け）、2nによる証明・対称式まで。",
+          desc: "×÷の省略や負の代入から1次方程式（計算／文章題）・連立方程式、展開と因数分解（たすき掛け）、2nによる証明・対称式まで。",
           href: "./algebra.html",
           levels: [
             { value: "1", label: "Lv.1 文字式のきほん", desc: "×÷省略・数量表現" },
             { value: "2", label: "Lv.2 代入・1次式計算", desc: "同類項・通分" },
-            { value: "3", label: "Lv.3 方程式・等式変形", desc: "移項・分数・文章題" },
+            { value: "3a", label: "Lv.3A 方程式・等式変形（計算）", desc: "移項・分数・比例式・公式変形" },
+            { value: "3b", label: "Lv.3B 1次方程式の文章題", desc: "過不足・速さ・食塩水・割合" },
             { value: "4", label: "Lv.4 多項式と連立", desc: "乗除・加減代入法" },
             { value: "5", label: "Lv.5 展開と因数分解", desc: "乗法公式・たすき掛け" },
             { value: "6", label: "Lv.6 証明・対称式・√", desc: "2nの証明・有理化" }
@@ -544,7 +545,8 @@
           name: "5文型（SV・SVC・SVO・SVOO・SVOC）",
           icon: "📐",
           levels: [
-            { value: "1", label: "Level 1：部品と飾り(M)", desc: "S・V・O・C と Mを外す" },
+            { value: "0", label: "Level 0：部品と飾り(M)", desc: "単純な単語で S・V・O・C と Mを外す" },
+            { value: "1", label: "Level 1：超きほん短文", desc: "少ない単語・後置修飾なしで5文型入門" },
             { value: "2", label: "Level 2：SV / SVC / SVO", desc: "＝テスト・look/become" },
             { value: "3", label: "Level 3：第4文型 SVOO", desc: "人＋モノ・to/for書き換え" },
             { value: "4", label: "Level 4：第5文型 SVOC", desc: "O＝C・SVOOとの見分け" },

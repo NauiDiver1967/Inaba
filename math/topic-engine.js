@@ -135,7 +135,7 @@
     });
 
     function renderStoryGuide() {
-      const g = GUIDES[currentLevel] || GUIDES[1];
+      const g = GUIDES[currentLevel] || GUIDES[parseInt(currentLevel, 10)] || GUIDES[1];
       el.storyTitle.innerHTML = `📖 ${formatMathHtml(g.badge)} のポイント解説＆シミュレーター`;
       el.storyCatch.innerHTML = formatMathHtml(g.catchcopy);
       el.storyText.innerHTML = formatMathHtml(g.story);
@@ -168,13 +168,19 @@
       return Math.min(parseInt(sel, 10), totalAvailable);
     }
 
+    function getNextLevelTab() {
+      if (!el.levelTabs || currentLevel === "wrong") return null;
+      const tabs = Array.from(el.levelTabs.querySelectorAll(".level-tab:not(.review-tab)"));
+      const idx = tabs.findIndex(t => String(t.dataset.level) === String(currentLevel));
+      return (idx >= 0 && idx + 1 < tabs.length) ? tabs[idx + 1] : null;
+    }
+
     function buildQuizSession() {
       let pool = [];
       if (currentLevel === "wrong") {
         pool = ALL_QUESTIONS.filter(q => saved.wrongIds.includes(q.id));
       } else {
-        const lv = parseInt(currentLevel, 10);
-        pool = ALL_QUESTIONS.filter(q => q.level === lv);
+        pool = ALL_QUESTIONS.filter(q => String(q.level) === String(currentLevel));
       }
 
       const shuffled = shuffleArray(pool);
@@ -204,8 +210,8 @@
       const q = quizQueue[quizIdx];
       hasAnswered = false;
 
-      el.qLevelBadge.textContent = `Level ${q.level}`;
-      el.qLevelBadge.className = q.level >= 4 ? "badge adv" : "badge";
+      el.qLevelBadge.textContent = `Level ${String(q.level).toUpperCase()}`;
+      el.qLevelBadge.className = parseInt(q.level, 10) >= 4 ? "badge adv" : "badge";
       el.qTopicBadge.textContent = q.topic;
       el.qRuleBadge.innerHTML = formatMathHtml(q.ruleTag);
       el.qProgressText.textContent = `${quizIdx + 1} / ${quizQueue.length}`;
@@ -292,8 +298,7 @@
         el.resultMsg.textContent = "上の「ポイント解説＆シミュレーター」で図やイメージを確認してからもう一度挑戦してみよう！";
       }
 
-      const lvNum = parseInt(currentLevel, 10);
-      el.btnNextLevel.style.display = (lvNum >= 1 && lvNum < 6) ? "inline-flex" : "none";
+      el.btnNextLevel.style.display = getNextLevelTab() ? "inline-flex" : "none";
     }
 
     el.levelTabs.addEventListener("click", (e) => {
@@ -315,8 +320,7 @@
     el.btnRetrySet.addEventListener("click", buildQuizSession);
 
     el.btnNextLevel.addEventListener("click", () => {
-      const nextLv = Math.min(6, (parseInt(currentLevel, 10) || 1) + 1);
-      const targetTab = el.levelTabs.querySelector(`[data-level="${nextLv}"]`);
+      const targetTab = getNextLevelTab();
       if (targetTab) targetTab.click();
     });
 
@@ -365,7 +369,9 @@
       }
     }
     const pLevel = urlParams.get("level");
-    const initTab = pLevel && el.levelTabs ? el.levelTabs.querySelector(`[data-level="${pLevel}"]`) : null;
+    const initTab = pLevel && el.levelTabs
+      ? (el.levelTabs.querySelector(`[data-level="${pLevel}"]`) || el.levelTabs.querySelector(`[data-level^="${pLevel}"]`))
+      : null;
     if (initTab) {
       initTab.click();
     } else {
