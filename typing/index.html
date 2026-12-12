@@ -1,0 +1,1599 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>タイピングクエスト｜ホームポジションから4段階ステップアップ</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #7c3aed;
+      --primary-hover: #6d28d9;
+      --primary-soft: #f5f3ff;
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --rose: #dc2626;
+      --rose-soft: #fef2f2;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      font-family: "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .hidden { display: none !important; }
+
+    .app-shell {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 16px 14px 44px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* ヘッダー */
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 12px 18px;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #7c3aed, #2563eb);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 1.35rem;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.16rem;
+      font-weight: 800;
+    }
+
+    .brand-sub {
+      margin: 1px 0 0;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill-btn, .pill-link {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .pill-btn:hover, .pill-link:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .pill-btn.is-muted {
+      color: var(--muted);
+      background: #e2e8f0;
+    }
+
+    /* パネル共通 */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .sec-title {
+      margin: 0 0 8px;
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-badge {
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--primary);
+      color: #fff;
+    }
+
+    /* 1. 言語モード選択 */
+    .lang-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .choice-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 14px;
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--surface-soft);
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+
+    .choice-card:hover { border-color: #a78bfa; }
+
+    .choice-card:has(input:checked) {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: 0 4px 14px rgba(124, 58, 237, 0.14);
+    }
+
+    .choice-card input { margin-top: 4px; accent-color: var(--primary); }
+
+    .choice-card strong {
+      display: block;
+      font-size: 1rem;
+      color: #0f172a;
+    }
+
+    .choice-card small {
+      display: block;
+      margin-top: 2px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    /* 2. ステージ選択 */
+    .stage-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+    }
+
+    .stage-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 13px;
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--surface-soft);
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+
+    .stage-card:hover:not(.is-disabled) { border-color: #a78bfa; }
+
+    .stage-card:has(input:checked) {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: 0 4px 14px rgba(124, 58, 237, 0.14);
+    }
+
+    .stage-card.is-disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .stage-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .stage-name {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .stage-keys {
+      font-family: Consolas, monospace;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #4c1d95;
+      background: #ede9fe;
+      padding: 3px 7px;
+      border-radius: 6px;
+      display: inline-block;
+    }
+
+    .stage-record {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .stars { color: #f59e0b; letter-spacing: 1px; }
+
+    /* オプション行 */
+    .opt-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .opt-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .opt-pill:has(input:checked) {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: #4c1d95;
+    }
+
+    .start-btn {
+      width: 100%;
+      max-width: 420px;
+      margin: 4px auto 0;
+      display: block;
+      appearance: none;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 14px 24px;
+      background: linear-gradient(135deg, #7c3aed, #2563eb);
+      color: #fff;
+      font-family: inherit;
+      font-size: 1.08rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(124, 58, 237, 0.28);
+      transition: transform 0.1s;
+    }
+
+    .start-btn:hover { transform: translateY(-1px); }
+
+    /* 称号エリア */
+    .badges-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .ach-badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #f1f5f9;
+      color: #94a3b8;
+    }
+
+    .ach-badge.unlocked {
+      background: #fef3c7;
+      border-color: #fcd34d;
+      color: #92400e;
+    }
+
+    /* ===== バトル画面 ===== */
+    .battle-hud {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hud-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .hud-chip {
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    .hud-chip.fever {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #b45309;
+      animation: pulse 0.8s infinite alternate;
+    }
+
+    @keyframes pulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.04); }
+    }
+
+    /* モンスターステージ */
+    .arena-stage {
+      background: linear-gradient(135deg, #1e1b4b, #312e81);
+      color: #fff;
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .fighter {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .sprite {
+      font-size: 2.8rem;
+      line-height: 1;
+      transition: transform 0.12s;
+      user-select: none;
+    }
+
+    .sprite.hit-shake {
+      animation: shake 0.22s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px) rotate(-6deg); }
+      75% { transform: translateX(8px) rotate(6deg); }
+    }
+
+    .sprite.lunge {
+      transform: translateX(14px) scale(1.1);
+    }
+
+    .monster-box {
+      flex: 1;
+      max-width: 360px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .monster-name-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.88rem;
+      font-weight: 800;
+    }
+
+    .hp-track {
+      width: 100%;
+      height: 12px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .hp-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #22c55e, #84cc16);
+      transition: width 0.14s ease;
+    }
+
+    .atk-track {
+      width: 100%;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .atk-fill {
+      height: 100%;
+      width: 0%;
+      background: #f97316;
+      transition: width 0.1s linear;
+    }
+
+    .dmg-popup {
+      position: absolute;
+      right: 26%;
+      top: 14px;
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: #fde047;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.6);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+    }
+
+    .dmg-popup.show {
+      opacity: 1;
+      transform: translateY(-8px);
+    }
+
+    /* タイピング文字表示 */
+    .word-stage {
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px 16px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: border-color 0.12s, background-color 0.12s;
+    }
+
+    .word-stage.is-miss {
+      border-color: var(--rose);
+      background: var(--rose-soft);
+    }
+
+    .word-jp {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .word-kana {
+      font-size: 0.86rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .romaji-line {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      word-break: break-word;
+    }
+
+    .ch-done { color: var(--emerald); }
+    .ch-cur {
+      color: var(--primary);
+      border-bottom: 3px solid var(--primary);
+      background: #ede9fe;
+      border-radius: 4px;
+      padding: 0 2px;
+    }
+    .ch-rest { color: #94a3b8; }
+
+    /* 指ガイド + キーボード */
+    .finger-banner {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.84rem;
+      font-weight: 800;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      align-self: center;
+    }
+
+    .finger-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+
+    .kb-wrap {
+      background: #e2e8f0;
+      border-radius: var(--radius-md);
+      padding: 12px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-items: center;
+      user-select: none;
+    }
+
+    .kb-wrap.is-blind .key-cap {
+      opacity: 0.18;
+      filter: blur(1px);
+    }
+
+    .kb-row {
+      display: flex;
+      gap: 5px;
+      justify-content: center;
+      width: 100%;
+    }
+
+    .key-cap {
+      width: 44px;
+      height: 44px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      border-bottom: 3px solid #94a3b8;
+      background: #ffffff;
+      font-family: Consolas, monospace;
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: #1e293b;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: transform 0.08s, box-shadow 0.08s, background-color 0.08s;
+    }
+
+    .key-cap.is-space {
+      width: 240px;
+      font-size: 0.78rem;
+      font-family: inherit;
+    }
+
+    .key-cap.is-home::after {
+      content: "";
+      width: 12px;
+      height: 2px;
+      background: #475569;
+      border-radius: 2px;
+      margin-top: 2px;
+    }
+
+    .key-cap.is-unused {
+      opacity: 0.34;
+      background: #cbd5e1;
+      color: #64748b;
+    }
+
+    /* 指の色分け（淡い下地） */
+    .key-cap[data-finger="lp"] { background: #fff1f2; }
+    .key-cap[data-finger="lr"] { background: #fff7ed; }
+    .key-cap[data-finger="lm"] { background: #fefce8; }
+    .key-cap[data-finger="li"] { background: #ecfdf5; }
+    .key-cap[data-finger="ri"] { background: #eff6ff; }
+    .key-cap[data-finger="rm"] { background: #eef2ff; }
+    .key-cap[data-finger="rr"] { background: #f5f3ff; }
+    .key-cap[data-finger="rp"] { background: #fdf4ff; }
+
+    .key-cap.is-next {
+      background: #7c3aed !important;
+      color: #ffffff !important;
+      border-color: #5b21b6;
+      box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.3);
+      transform: translateY(-2px);
+      opacity: 1 !important;
+    }
+
+    .key-cap.is-next.is-home::after {
+      background: #ffffff;
+    }
+
+    .key-cap.is-wrong-flash {
+      background: #ef4444 !important;
+      color: #fff !important;
+    }
+
+    /* スマホ等用フォールバック入力欄 */
+    .mobile-focus-btn {
+      align-self: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .hidden-input {
+      position: fixed;
+      opacity: 0;
+      pointer-events: none;
+      width: 1px;
+      height: 1px;
+    }
+
+    /* ===== リザルト画面 ===== */
+    .result-head {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .rank-badge {
+      width: 72px;
+      height: 72px;
+      border-radius: 20px;
+      display: grid;
+      place-items: center;
+      font-size: 2.2rem;
+      font-weight: 900;
+      color: #fff;
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      box-shadow: 0 8px 20px rgba(245, 158, 11, 0.3);
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+    }
+
+    .stat-card {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      text-align: center;
+    }
+
+    .stat-label { font-size: 0.76rem; color: var(--muted); font-weight: 700; }
+    .stat-val { font-size: 1.35rem; font-weight: 900; color: #0f172a; margin-top: 2px; }
+
+    .weak-box {
+      background: var(--amber-soft);
+      border: 1.5px solid #fcd34d;
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      font-size: 0.88rem;
+    }
+
+    .weak-key-pill {
+      display: inline-block;
+      font-family: Consolas, monospace;
+      font-weight: 800;
+      padding: 2px 9px;
+      border-radius: 6px;
+      background: #ffffff;
+      border: 1px solid #f59e0b;
+      color: #92400e;
+      margin: 0 4px;
+    }
+
+    .result-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    @media (max-width: 680px) {
+      .lang-grid { grid-template-columns: 1fr; }
+      .key-cap { width: 29px; height: 36px; font-size: 0.78rem; }
+      .key-cap.is-space { width: 150px; }
+      .romaji-line { font-size: 1.28rem; }
+      .word-jp { font-size: 1.25rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-icon">⌨️</div>
+        <div>
+          <h1 class="brand-title">タイピングクエスト（段階ステップアップ）</h1>
+          <p class="brand-sub">ホームポジションから全キーへ！日本語ローマ字／英語を選んでモンスターを討伐しよう</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button type="button" id="soundToggleBtn" class="pill-btn" aria-pressed="true">🔊 効果音：ON</button>
+        <a href="../index.html" class="pill-link">← トップポータルへ</a>
+      </div>
+    </header>
+
+    <!-- 1. 設定画面 -->
+    <section id="setupScreen" class="panel">
+      <div>
+        <h2 class="sec-title"><span class="step-badge">STEP 1</span> 練習する文字の種類を選ぶ</h2>
+        <div class="lang-grid">
+          <label class="choice-card">
+            <input type="radio" name="langMode" value="ja" checked />
+            <div>
+              <strong>🇯🇵 日本語ローマ字</strong>
+              <small>ふりがな表示つき（shi/si・ti/chi・nn/n など複数の打ち方に対応）</small>
+            </div>
+          </label>
+          <label class="choice-card">
+            <input type="radio" name="langMode" value="en" />
+            <div>
+              <strong>🔤 英語（English）</strong>
+              <small>意味つきの英単語・日常フレーズで英語力とタイピングを同時に鍛える</small>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <div>
+        <h2 class="sec-title"><span class="step-badge">STEP 2</span> ステップアップ・ステージを選ぶ</h2>
+        <div id="stageGrid" class="stage-grid"></div>
+      </div>
+
+      <div>
+        <h2 class="sec-title"><span class="step-badge">STEP 3</span> ガイド・表示設定</h2>
+        <div class="opt-row">
+          <label class="opt-pill">
+            <input type="radio" name="guideMode" value="on" checked />
+            <span>🎹 指色＆光るキーガイド ON（手元を見ない練習）</span>
+          </label>
+          <label class="opt-pill">
+            <input type="radio" name="guideMode" value="blind" />
+            <span>🙈 ブラインドタッチ挑戦（キーボードを薄くする）</span>
+          </label>
+        </div>
+      </div>
+
+      <button type="button" id="startBtn" class="start-btn">⚔️ この設定でバトルスタート！</button>
+
+      <div>
+        <h2 class="sec-title" style="font-size:0.86rem; margin-bottom:6px;">🏆 獲得した称号バッジ</h2>
+        <div id="badgesWrap" class="badges-wrap"></div>
+      </div>
+    </section>
+
+    <!-- 2. バトル画面 -->
+    <section id="battleScreen" class="panel hidden">
+      <div class="battle-hud">
+        <div class="hud-chips">
+          <span class="hud-chip" id="hudStage">STAGE 1</span>
+          <span class="hud-chip" id="hudWave">討伐 1 / 10</span>
+          <span class="hud-chip" id="hudCombo">0 COMBO</span>
+          <span class="hud-chip" id="hudScore">スコア：0</span>
+          <span class="hud-chip" id="hudAcc">正確率：100%</span>
+        </div>
+        <button type="button" id="quitBtn" class="pill-btn">✕ ステージ選択へ戻る</button>
+      </div>
+
+      <!-- RPGアリーナ -->
+      <div class="arena-stage">
+        <div class="fighter">
+          <div class="sprite" id="heroSprite">🛡️</div>
+          <div>
+            <div style="font-size:0.84rem; font-weight:800;">稲葉ナイト</div>
+            <div style="font-size:0.72rem; color:#c7d2fe;" id="heroPowerLabel">攻撃倍率 1.0x</div>
+          </div>
+        </div>
+
+        <div class="dmg-popup" id="dmgPopup">HIT!</div>
+
+        <div class="monster-box">
+          <div class="monster-name-row">
+            <span id="monsterName">ホームスライム</span>
+            <span id="monsterHpText">HP 100%</span>
+          </div>
+          <div class="hp-track"><div class="hp-fill" id="monsterHpFill"></div></div>
+          <div style="display:flex; justify-content:space-between; font-size:0.7rem; color:#cbd5e1;">
+            <span>敵の反撃タイマー</span>
+            <span id="waveNote">ボスまであと9体</span>
+          </div>
+          <div class="atk-track"><div class="atk-fill" id="enemyAtkFill"></div></div>
+        </div>
+
+        <div class="sprite" id="monsterSprite">🟢</div>
+      </div>
+
+      <!-- お題＆タイプ表示 -->
+      <div class="word-stage" id="wordStage">
+        <div class="word-jp" id="wordDisplay">あさ（朝）</div>
+        <div class="word-kana" id="wordSub">あさ</div>
+        <div class="romaji-line" id="romajiLine"></div>
+      </div>
+
+      <div class="finger-banner" id="fingerBanner">
+        <span class="finger-dot" id="fingerDot"></span>
+        <span id="fingerText">次のキー：F（左手・人差し指 ※突起あり）</span>
+      </div>
+
+      <!-- 光る仮想キーボード -->
+      <div class="kb-wrap" id="kbWrap"></div>
+
+      <div class="mobile-focus-btn">
+        ※ キーボードを押すとそのまま入力できます（反応しない場合は画面をクリックしてください）
+        <input type="text" id="hiddenMobileInput" class="hidden-input" autocomplete="off" autocapitalize="off" spellcheck="false" />
+      </div>
+    </section>
+
+    <!-- 3. リザルト画面 -->
+    <section id="resultScreen" class="panel hidden">
+      <div class="result-head">
+        <div class="rank-badge" id="resultRank">S</div>
+        <div class="stars" id="resultStars" style="font-size:1.45rem;">★★★</div>
+        <h2 style="margin:0; font-size:1.35rem;" id="resultTitle">STAGE 1 クリア！</h2>
+        <p style="margin:0; font-size:0.9rem; color:var(--muted);" id="resultMsg"></p>
+      </div>
+
+      <div class="result-grid">
+        <div class="stat-card"><div class="stat-label">クリアタイム</div><div class="stat-val" id="resTime">0.0秒</div></div>
+        <div class="stat-card"><div class="stat-label">打鍵スピード</div><div class="stat-val" id="resSpeed">0.0 打/秒</div></div>
+        <div class="stat-card"><div class="stat-label">正確率</div><div class="stat-val" id="resAcc">100%</div></div>
+        <div class="stat-card"><div class="stat-label">最大コンボ／スコア</div><div class="stat-val" id="resScore">0</div></div>
+      </div>
+
+      <div class="weak-box" id="weakBox"></div>
+
+      <div id="newBadgeBanner" class="hidden" style="padding:10px 14px; border-radius:10px; background:#fef3c7; border:1.5px solid #f59e0b; font-weight:800; color:#92400e; text-align:center;"></div>
+
+      <div class="result-actions">
+        <button type="button" id="retryBtn" class="pill-btn" style="padding:10px 18px; font-size:0.92rem;">↻ もう一度挑戦</button>
+        <button type="button" id="weakTrainBtn" class="pill-btn hidden" style="padding:10px 18px; font-size:0.92rem; border-color:#f59e0b; color:#b45309;">⚡ 苦手キーを特訓する</button>
+        <button type="button" id="nextStageBtn" class="start-btn" style="width:auto; margin:0; padding:10px 22px; font-size:0.95rem;">▶ 次のステージへ進む</button>
+        <button type="button" id="backSetupBtn" class="pill-btn" style="padding:10px 18px; font-size:0.92rem;">🏠 ステージ選択に戻る</button>
+      </div>
+    </section>
+  </div>
+
+  <script src="./words.js?v=20261212a"></script>
+  <script>
+    (() => {
+      "use strict";
+
+      const DATA = window.INABA_TYPING;
+      const STORAGE_KEY = "inaba_typing_quest_v1";
+      const TOTAL_WAVES = 10;
+
+      // 指マッピングとカラー
+      const FINGER_META = {
+        lp: { label: "左手・小指", color: "#e11d48" },
+        lr: { label: "左手・薬指", color: "#ea580c" },
+        lm: { label: "左手・中指", color: "#ca8a04" },
+        li: { label: "左手・人差し指", color: "#059669" },
+        th: { label: "親指", color: "#475569" },
+        ri: { label: "右手・人差し指", color: "#2563eb" },
+        rm: { label: "右手・中指", color: "#4f46e5" },
+        rr: { label: "右手・薬指", color: "#7c3aed" },
+        rp: { label: "右手・小指", color: "#a21caf" }
+      };
+
+      const KB_ROWS = [
+        [
+          { k: "q", r: 2, f: "lp" }, { k: "w", r: 2, f: "lr" }, { k: "e", r: 2, f: "lm" }, { k: "r", r: 2, f: "li" }, { k: "t", r: 2, f: "li" },
+          { k: "y", r: 2, f: "ri" }, { k: "u", r: 2, f: "ri" }, { k: "i", r: 2, f: "rm" }, { k: "o", r: 2, f: "rr" }, { k: "p", r: 2, f: "rp" }
+        ],
+        [
+          { k: "a", r: 1, f: "lp" }, { k: "s", r: 1, f: "lr" }, { k: "d", r: 1, f: "lm" }, { k: "f", r: 1, f: "li", home: true }, { k: "g", r: 1, f: "li" },
+          { k: "h", r: 1, f: "ri" }, { k: "j", r: 1, f: "ri", home: true }, { k: "k", r: 1, f: "rm" }, { k: "l", r: 1, f: "rr" }, { k: ";", r: 1, f: "rp" }
+        ],
+        [
+          { k: "z", r: 3, f: "lp" }, { k: "x", r: 3, f: "lr" }, { k: "c", r: 3, f: "lm" }, { k: "v", r: 3, f: "li" }, { k: "b", r: 3, f: "li" },
+          { k: "n", r: 3, f: "ri" }, { k: "m", r: 3, f: "ri" }, { k: ",", r: 3, f: "rm" }, { k: ".", r: 3, f: "rr" }, { k: "/", r: 3, f: "rp" }
+        ],
+        [
+          { k: " ", label: "SPACE", r: 4, f: "th", space: true }
+        ]
+      ];
+
+      const ACHIEVEMENTS = [
+        { id: "s1", name: "🏠 ホームの番人（STAGE 1突破）" },
+        { id: "s2", name: "🦅 上段マスター（STAGE 2突破）" },
+        { id: "s3", name: "🐺 下段ハンター（STAGE 3突破）" },
+        { id: "s4", name: "👑 キーボード魔王討伐（全STAGE制覇）" },
+        { id: "acc95", name: "🎯 精密射手（正確率95%以上）" },
+        { id: "combo30", name: "🔥 30コンボフィーバー" },
+        { id: "both", name: "🌐 二刀流（日本語＆英語クリア）" }
+      ];
+
+      let saved = {
+        lang: "ja",
+        stage: 1,
+        guide: "on",
+        sound: true,
+        records: {},     // e.g. "ja_1": { rank, stars, bestScore, bestSpeed }
+        weakCounts: {},  // e.g. { b: 4, r: 2 }
+        unlockedBadges: []
+      };
+
+      const session = {
+        active: false,
+        lang: "ja",
+        stage: 1,        // 1..4 or "weak"
+        guide: "on",
+        deck: [],
+        waveIdx: 0,
+        compiled: null,
+        tokenIdx: 0,
+        matchedPrefix: "",
+        typedHistory: "",
+        correctKeys: 0,
+        missKeys: 0,
+        sessionMissMap: {},
+        combo: 0,
+        maxCombo: 0,
+        score: 0,
+        startTime: 0,
+        enemyTimerId: null,
+        enemyElapsedMs: 0,
+        enemyMaxMs: 9000
+      };
+
+      const el = {
+        setupScreen: document.getElementById("setupScreen"),
+        battleScreen: document.getElementById("battleScreen"),
+        resultScreen: document.getElementById("resultScreen"),
+        soundToggleBtn: document.getElementById("soundToggleBtn"),
+        stageGrid: document.getElementById("stageGrid"),
+        startBtn: document.getElementById("startBtn"),
+        badgesWrap: document.getElementById("badgesWrap"),
+        hudStage: document.getElementById("hudStage"),
+        hudWave: document.getElementById("hudWave"),
+        hudCombo: document.getElementById("hudCombo"),
+        hudScore: document.getElementById("hudScore"),
+        hudAcc: document.getElementById("hudAcc"),
+        quitBtn: document.getElementById("quitBtn"),
+        heroSprite: document.getElementById("heroSprite"),
+        heroPowerLabel: document.getElementById("heroPowerLabel"),
+        dmgPopup: document.getElementById("dmgPopup"),
+        monsterName: document.getElementById("monsterName"),
+        monsterHpText: document.getElementById("monsterHpText"),
+        monsterHpFill: document.getElementById("monsterHpFill"),
+        waveNote: document.getElementById("waveNote"),
+        enemyAtkFill: document.getElementById("enemyAtkFill"),
+        monsterSprite: document.getElementById("monsterSprite"),
+        wordStage: document.getElementById("wordStage"),
+        wordDisplay: document.getElementById("wordDisplay"),
+        wordSub: document.getElementById("wordSub"),
+        romajiLine: document.getElementById("romajiLine"),
+        fingerDot: document.getElementById("fingerDot"),
+        fingerText: document.getElementById("fingerText"),
+        kbWrap: document.getElementById("kbWrap"),
+        hiddenMobileInput: document.getElementById("hiddenMobileInput"),
+        resultRank: document.getElementById("resultRank"),
+        resultStars: document.getElementById("resultStars"),
+        resultTitle: document.getElementById("resultTitle"),
+        resultMsg: document.getElementById("resultMsg"),
+        resTime: document.getElementById("resTime"),
+        resSpeed: document.getElementById("resSpeed"),
+        resAcc: document.getElementById("resAcc"),
+        resScore: document.getElementById("resScore"),
+        weakBox: document.getElementById("weakBox"),
+        newBadgeBanner: document.getElementById("newBadgeBanner"),
+        retryBtn: document.getElementById("retryBtn"),
+        weakTrainBtn: document.getElementById("weakTrainBtn"),
+        nextStageBtn: document.getElementById("nextStageBtn"),
+        backSetupBtn: document.getElementById("backSetupBtn")
+      };
+
+      // ===== 効果音（Web Audio API） =====
+      let audioCtx = null;
+      function playTone(freq, dur, type = "sine", gainVal = 0.08) {
+        if (!saved.sound) return;
+        try {
+          if (!audioCtx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return;
+            audioCtx = new AC();
+          }
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+          g.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+          osc.connect(g);
+          g.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + dur);
+        } catch (_) {}
+      }
+
+      function loadSaved() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const p = JSON.parse(raw);
+            if (p && typeof p === "object") saved = { ...saved, ...p };
+          }
+        } catch (_) {}
+      }
+
+      function persistSaved() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saved)); } catch (_) {}
+      }
+
+      function shuffle(arr) {
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      }
+
+      function syncSoundBtn() {
+        el.soundToggleBtn.textContent = saved.sound ? "🔊 効果音：ON" : "🔇 効果音：OFF";
+        el.soundToggleBtn.setAttribute("aria-pressed", String(saved.sound));
+        el.soundToggleBtn.classList.toggle("is-muted", !saved.sound);
+      }
+
+      function getTopWeakKeys(limit = 3) {
+        return Object.entries(saved.weakCounts || {})
+          .filter(([, cnt]) => cnt > 0)
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, limit);
+      }
+
+      function renderSetup() {
+        const langRadio = document.querySelector(`input[name="langMode"][value="${saved.lang}"]`);
+        if (langRadio) langRadio.checked = true;
+        const guideRadio = document.querySelector(`input[name="guideMode"][value="${saved.guide}"]`);
+        if (guideRadio) guideRadio.checked = true;
+
+        const weakTop = getTopWeakKeys(3);
+        const hasWeak = weakTop.length > 0;
+        if (saved.stage === "weak" && !hasWeak) saved.stage = 1;
+
+        const cards = [1, 2, 3, 4].map(stId => {
+          const def = DATA.STAGE_DEFS[stId];
+          const rec = saved.records[`${saved.lang}_${stId}`];
+          const starStr = rec ? ("★".repeat(rec.stars) + "☆".repeat(3 - rec.stars)) : "☆☆☆";
+          const rankTxt = rec ? `ベスト ${rec.rank} (${rec.bestSpeed}打/秒)` : "未挑戦";
+          return `
+            <label class="stage-card">
+              <input type="radio" name="stageSelect" value="${stId}" ${String(saved.stage) === String(stId) ? "checked" : ""} />
+              <div class="stage-top">
+                <span class="stage-name">${def.enemyIcon} ${def.name}</span>
+              </div>
+              <span class="stage-keys">${def.keysDesc}</span>
+              <div class="stage-record">
+                <span class="stars">${starStr}</span>
+                <span>${rankTxt}</span>
+              </div>
+            </label>
+          `;
+        });
+
+        const weakText = hasWeak
+          ? `記録された苦手キー：${weakTop.map(([k]) => k.toUpperCase()).join("・")}`
+          : "まだ苦手キーがありません（1回遊ぶと自動記録）";
+
+        cards.push(`
+          <label class="stage-card ${hasWeak ? "" : "is-disabled"}">
+            <input type="radio" name="stageSelect" value="weak" ${saved.stage === "weak" ? "checked" : ""} ${hasWeak ? "" : "disabled"} />
+            <div class="stage-top">
+              <span class="stage-name">⚡ 苦手キー特訓</span>
+            </div>
+            <span class="stage-keys" style="background:#fef3c7;color:#92400e;">${hasWeak ? weakTop.map(([k]) => k.toUpperCase()).join(" ") : "データ蓄積後解放"}</span>
+            <div class="stage-record">
+              <span>${weakText}</span>
+            </div>
+          </label>
+        `);
+
+        el.stageGrid.innerHTML = cards.join("");
+        el.stageGrid.querySelectorAll('input[name="stageSelect"]').forEach(r => {
+          r.addEventListener("change", () => {
+            saved.stage = r.value === "weak" ? "weak" : Number(r.value);
+            persistSaved();
+          });
+        });
+
+        el.badgesWrap.innerHTML = ACHIEVEMENTS.map(a => {
+          const unlocked = saved.unlockedBadges.includes(a.id);
+          return `<span class="ach-badge ${unlocked ? "unlocked" : ""}">${unlocked ? "✅ " : "🔒 "}${a.name}</span>`;
+        }).join("");
+      }
+
+      // ===== キーボード描画 =====
+      function buildKeyboard(stageId) {
+        el.kbWrap.classList.toggle("is-blind", session.guide === "blind");
+        el.kbWrap.innerHTML = KB_ROWS.map(row => {
+          const keysHtml = row.map(item => {
+            let unused = false;
+            if (stageId === 1 && (item.r === 2 || item.r === 3 || item.r === 4)) unused = true;
+            else if (stageId === 2 && (item.r === 3 || item.r === 4)) unused = true;
+            else if (stageId === 3 && (item.r === 2 || item.r === 4)) unused = true;
+            if (item.k === ";" || item.k === "," || item.k === "." || item.k === "/") unused = true;
+
+            const cls = [
+              "key-cap",
+              item.space ? "is-space" : "",
+              item.home ? "is-home" : "",
+              unused ? "is-unused" : ""
+            ].filter(Boolean).join(" ");
+
+            const label = item.label || item.k.toUpperCase();
+            return `<div class="${cls}" data-key="${item.k}" data-finger="${item.f}">${label}</div>`;
+          }).join("");
+          return `<div class="kb-row">${keysHtml}</div>`;
+        }).join("");
+      }
+
+      function getNextExpectedChar() {
+        const comp = session.compiled;
+        if (!comp || session.tokenIdx >= comp.tokens.length) return "";
+        const opts = comp.tokens[session.tokenIdx];
+        const match = opts.find(o => o.startsWith(session.matchedPrefix)) || opts[0];
+        return match[session.matchedPrefix.length] || "";
+      }
+
+      function getRemainingExpectedDisplay() {
+        const comp = session.compiled;
+        if (!comp) return { cur: "", rest: "" };
+        let fullRest = "";
+        for (let i = session.tokenIdx; i < comp.tokens.length; i++) {
+          const opts = comp.tokens[i];
+          if (i === session.tokenIdx) {
+            const match = opts.find(o => o.startsWith(session.matchedPrefix)) || opts[0];
+            fullRest += match.slice(session.matchedPrefix.length);
+          } else {
+            fullRest += opts[0];
+          }
+        }
+        return {
+          cur: fullRest[0] || "",
+          rest: fullRest.slice(1)
+        };
+      }
+
+      function renderTypingDisplay() {
+        const { cur, rest } = getRemainingExpectedDisplay();
+        const fmt = (s) => s.replace(/ /g, "␣");
+        el.romajiLine.innerHTML =
+          `<span class="ch-done">${fmt(session.typedHistory)}</span>` +
+          (cur ? `<span class="ch-cur">${fmt(cur)}</span>` : "") +
+          `<span class="ch-rest">${fmt(rest)}</span>`;
+
+        el.kbWrap.querySelectorAll(".key-cap").forEach(cap => {
+          cap.classList.toggle("is-next", cur !== "" && cap.dataset.key === cur);
+        });
+
+        const nextKeyEl = cur ? el.kbWrap.querySelector(`.key-cap[data-key="${cur === '"' ? "" : cur}"]`) : null;
+        if (nextKeyEl) {
+          const fMeta = FINGER_META[nextKeyEl.dataset.finger] || FINGER_META.th;
+          el.fingerDot.style.background = fMeta.color;
+          const homeNote = (cur === "f" || cur === "j") ? " ※F/Jの突起" : "";
+          const keyLabel = cur === " " ? "SPACE" : cur.toUpperCase();
+          el.fingerText.textContent = `次のキー：「${keyLabel}」（${fMeta.label}${homeNote}）`;
+        } else {
+          el.fingerText.textContent = "クリア！";
+        }
+      }
+
+      function buildDeckForSession(lang, stage) {
+        const bank = lang === "ja" ? DATA.WORDS_JA : DATA.WORDS_EN;
+        if (stage === "weak") {
+          const topKeys = getTopWeakKeys(3).map(([k]) => k);
+          const allEntries = [...bank[1], ...bank[2], ...bank[3], ...bank[4]];
+          const compiledAll = allEntries.map(e => ({ entry: e, comp: DATA.compileEntry(e, 4) }));
+          const matching = compiledAll.filter(item => {
+            const str = item.comp.tokens.map(o => o[0]).join("");
+            return topKeys.some(k => str.includes(k));
+          }).map(x => x.entry);
+          const pool = matching.length >= TOTAL_WAVES ? matching : allEntries;
+          return shuffle(pool).slice(0, TOTAL_WAVES);
+        }
+
+        const list = bank[stage].slice();
+        const picked = [];
+        while (picked.length < TOTAL_WAVES) {
+          picked.push(...shuffle(list));
+        }
+        return picked.slice(0, TOTAL_WAVES);
+      }
+
+      function stopEnemyTimer() {
+        if (session.enemyTimerId) {
+          clearInterval(session.enemyTimerId);
+          session.enemyTimerId = null;
+        }
+      }
+
+      function startWave(idx) {
+        session.waveIdx = idx;
+        const entry = session.deck[idx];
+        const stageForCompile = session.stage === "weak" ? 4 : session.stage;
+        session.compiled = DATA.compileEntry(entry, stageForCompile);
+        session.tokenIdx = 0;
+        session.matchedPrefix = "";
+        session.typedHistory = "";
+
+        const isBoss = idx === TOTAL_WAVES - 1;
+        const stDef = session.stage === "weak" ? DATA.STAGE_DEFS[4] : DATA.STAGE_DEFS[session.stage];
+        el.hudWave.textContent = `討伐 ${idx + 1} / ${TOTAL_WAVES}`;
+        el.monsterName.textContent = isBoss ? `【BOSS】${stDef.bossName}` : stDef.enemyName;
+        el.monsterSprite.textContent = isBoss ? stDef.bossIcon : stDef.enemyIcon;
+        el.waveNote.textContent = isBoss ? "最終ボス戦！" : `ボスまであと ${TOTAL_WAVES - 1 - idx}体`;
+
+        el.wordDisplay.textContent = entry.display;
+        el.wordSub.textContent = entry.kana ? `読み：${entry.kana}` : "英語タイピング";
+        updateMonsterHp();
+        renderTypingDisplay();
+
+        // 敵タイマーリセット
+        session.enemyElapsedMs = 0;
+        session.enemyMaxMs = isBoss ? 14000 : 10000;
+        el.enemyAtkFill.style.width = "0%";
+        stopEnemyTimer();
+        session.enemyTimerId = setInterval(() => {
+          if (!session.active) return;
+          session.enemyElapsedMs += 100;
+          const pct = Math.min(100, Math.round((session.enemyElapsedMs / session.enemyMaxMs) * 100));
+          el.enemyAtkFill.style.width = `${pct}%`;
+          if (session.enemyElapsedMs >= session.enemyMaxMs) {
+            // 敵の攻撃（コンボ中断のみ、ゲームオーバーにはしない優しい設計）
+            session.enemyElapsedMs = 0;
+            if (session.combo > 0) {
+              session.combo = 0;
+              updateHud();
+            }
+            showDmgPopup("敵の攻撃！コンボ中断", "#fca5a5");
+            playTone(180, 0.14, "sawtooth", 0.06);
+          }
+        }, 100);
+      }
+
+      function updateMonsterHp() {
+        const comp = session.compiled;
+        if (!comp) return;
+        const totalTok = comp.tokens.length;
+        const pctLeft = Math.max(0, Math.round(((totalTok - session.tokenIdx) / Math.max(1, totalTok)) * 100));
+        el.monsterHpFill.style.width = `${pctLeft}%`;
+        el.monsterHpText.textContent = `HP ${pctLeft}%`;
+      }
+
+      function updateHud() {
+        const total = session.correctKeys + session.missKeys;
+        const acc = total > 0 ? Math.round((session.correctKeys / total) * 100) : 100;
+        const mult = session.combo >= 20 ? 2.0 : (session.combo >= 10 ? 1.5 : 1.0);
+
+        el.hudCombo.textContent = session.combo >= 20
+          ? `🔥 ${session.combo} FEVER! (2x)`
+          : session.combo >= 10
+          ? `⚡ ${session.combo} COMBO! (1.5x)`
+          : `${session.combo} COMBO`;
+        el.hudCombo.classList.toggle("fever", session.combo >= 10);
+        el.heroPowerLabel.textContent = `攻撃倍率 ${mult.toFixed(1)}x`;
+        el.hudScore.textContent = `スコア：${session.score}`;
+        el.hudAcc.textContent = `正確率：${acc}%`;
+      }
+
+      let popupTimer = null;
+      function showDmgPopup(text, color = "#fde047") {
+        el.dmgPopup.textContent = text;
+        el.dmgPopup.style.color = color;
+        el.dmgPopup.classList.add("show");
+        clearTimeout(popupTimer);
+        popupTimer = setTimeout(() => el.dmgPopup.classList.remove("show"), 360);
+      }
+
+      function handleKeyInput(rawKey) {
+        if (!session.active || !session.compiled) return;
+        const key = rawKey.toLowerCase();
+        if (key.length !== 1 || !/[a-z ;,./]/.test(key)) return;
+
+        const comp = session.compiled;
+        const curOpts = comp.tokens[session.tokenIdx];
+        const nextPrefix = session.matchedPrefix + key;
+        const matchingOpts = curOpts.filter(o => o.startsWith(nextPrefix));
+
+        if (matchingOpts.length > 0) {
+          // 正解打鍵！
+          session.correctKeys += 1;
+          session.combo += 1;
+          if (session.combo > session.maxCombo) session.maxCombo = session.combo;
+          const mult = session.combo >= 20 ? 2.0 : (session.combo >= 10 ? 1.5 : 1.0);
+          session.score += Math.round(10 * mult);
+          session.typedHistory += key;
+
+          playTone(480 + Math.min(280, session.combo * 8), 0.055, "triangle", 0.06);
+
+          el.heroSprite.classList.add("lunge");
+          el.monsterSprite.classList.add("hit-shake");
+          setTimeout(() => {
+            el.heroSprite.classList.remove("lunge");
+            el.monsterSprite.classList.remove("hit-shake");
+          }, 120);
+
+          // トークン完了チェック
+          const exact = matchingOpts.find(o => o === nextPrefix);
+          if (exact) {
+            session.tokenIdx += 1;
+            session.matchedPrefix = "";
+          } else {
+            session.matchedPrefix = nextPrefix;
+          }
+
+          updateMonsterHp();
+          updateHud();
+
+          if (session.tokenIdx >= comp.tokens.length) {
+            // ワード討伐！
+            session.score += Math.round(50 * mult);
+            updateHud();
+            showDmgPopup(session.waveIdx === TOTAL_WAVES - 1 ? "BOSS 撃破!!" : "撃破！+50");
+            playTone(660, 0.09, "sine", 0.09);
+            setTimeout(() => playTone(880, 0.14, "sine", 0.09), 70);
+
+            if (session.waveIdx + 1 >= TOTAL_WAVES) {
+              finishGame();
+            } else {
+              startWave(session.waveIdx + 1);
+            }
+          } else {
+            renderTypingDisplay();
+          }
+        } else {
+          // ミスタイプ！
+          const expected = getNextExpectedChar();
+          session.missKeys += 1;
+          session.combo = 0;
+          if (expected) {
+            session.sessionMissMap[expected] = (session.sessionMissMap[expected] || 0) + 1;
+            saved.weakCounts[expected] = (saved.weakCounts[expected] || 0) + 1;
+            persistSaved();
+          }
+          updateHud();
+          playTone(150, 0.11, "sawtooth", 0.07);
+
+          el.wordStage.classList.add("is-miss");
+          const flashCap = el.kbWrap.querySelector(`.key-cap[data-key="${key}"]`);
+          if (flashCap) flashCap.classList.add("is-wrong-flash");
+          setTimeout(() => {
+            el.wordStage.classList.remove("is-miss");
+            if (flashCap) flashCap.classList.remove("is-wrong-flash");
+          }, 180);
+        }
+      }
+
+      function finishGame() {
+        session.active = false;
+        stopEnemyTimer();
+
+        const elapsedSec = Math.max(0.5, (Date.now() - session.startTime) / 1000);
+        const speed = Number((session.correctKeys / elapsedSec).toFixed(1));
+        const total = session.correctKeys + session.missKeys;
+        const acc = total > 0 ? Math.round((session.correctKeys / total) * 100) : 100;
+
+        let rank = "C";
+        let stars = 1;
+        if (acc >= 95 && speed >= 2.2) { rank = "S"; stars = 3; }
+        else if (acc >= 90 && speed >= 1.5) { rank = "A"; stars = 3; }
+        else if (acc >= 80) { rank = "B"; stars = 2; }
+
+        // 記録＆称号保存
+        if (session.stage !== "weak") {
+          const recKey = `${session.lang}_${session.stage}`;
+          const prev = saved.records[recKey];
+          if (!prev || stars > prev.stars || speed > prev.bestSpeed) {
+            saved.records[recKey] = {
+              rank,
+              stars: Math.max(stars, prev ? prev.stars : 0),
+              bestScore: Math.max(session.score, prev ? prev.bestScore : 0),
+              bestSpeed: Math.max(speed, prev ? prev.bestSpeed : 0)
+            };
+          }
+        }
+
+        const newlyUnlocked = [];
+        const unlock = (id) => {
+          if (!saved.unlockedBadges.includes(id)) {
+            saved.unlockedBadges.push(id);
+            const found = ACHIEVEMENTS.find(a => a.id === id);
+            if (found) newlyUnlocked.push(found.name);
+          }
+        };
+        if (session.stage === 1) unlock("s1");
+        if (session.stage === 2) unlock("s2");
+        if (session.stage === 3) unlock("s3");
+        if (session.stage === 4) unlock("s4");
+        if (acc >= 95) unlock("acc95");
+        if (session.maxCombo >= 30) unlock("combo30");
+
+        const hasJa = Object.keys(saved.records).some(k => k.startsWith("ja_"));
+        const hasEn = Object.keys(saved.records).some(k => k.startsWith("en_"));
+        if (hasJa && hasEn) unlock("both");
+        persistSaved();
+
+        // リザルト描画
+        el.battleScreen.classList.add("hidden");
+        el.resultScreen.classList.remove("hidden");
+
+        el.resultRank.textContent = rank;
+        el.resultStars.textContent = "★".repeat(stars) + "☆".repeat(3 - stars);
+        const stTitle = session.stage === "weak" ? "苦手キー特訓" : DATA.STAGE_DEFS[session.stage].name;
+        el.resultTitle.textContent = `${stTitle} クリア！`;
+        el.resultMsg.textContent = rank === "S"
+          ? "圧巻のタイピング！手元を見ずに正確なタッチタイピングができています！"
+          : rank === "A"
+          ? "素晴らしいスピードと正確さ！次はノーミス Sランクを目指そう！"
+          : "クリアおめでとう！まずは正確率90%以上を目標に繰り返すとスピードも自然と伸びます。";
+
+        el.resTime.textContent = `${elapsedSec.toFixed(1)}秒`;
+        el.resSpeed.textContent = `${speed} 打/秒`;
+        el.resAcc.textContent = `${acc}%`;
+        el.resScore.textContent = `${session.maxCombo}コンボ / ${session.score}`;
+
+        const missTop = Object.entries(session.sessionMissMap)
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 3);
+        if (missTop.length > 0) {
+          const pills = missTop.map(([k, c]) => `<span class="weak-key-pill">${k.toUpperCase()} (${c}回)</span>`).join("");
+          el.weakBox.innerHTML = `🔍 <strong>今回の苦手キー分析：</strong>${pills} のミスが多めでした。ホームポジションに指を戻してから打つ意識で再挑戦してみよう！`;
+          el.weakTrainBtn.classList.remove("hidden");
+        } else {
+          el.weakBox.innerHTML = `✨ <strong>弱点キーなし（パーフェクト正確率）！</strong> ミスゼロの素晴らしい安定感です！`;
+          el.weakTrainBtn.classList.toggle("hidden", getTopWeakKeys(1).length === 0);
+        }
+
+        if (newlyUnlocked.length > 0) {
+          el.newBadgeBanner.textContent = `🎉 新しい称号を獲得しました：${newlyUnlocked.join(" / ")}`;
+          el.newBadgeBanner.classList.remove("hidden");
+        } else {
+          el.newBadgeBanner.classList.add("hidden");
+        }
+
+        const hasNext = session.stage !== "weak" && Number(session.stage) < 4;
+        el.nextStageBtn.classList.toggle("hidden", !hasNext);
+      }
+
+      function startGame(overrideStage = null) {
+        const langEl = document.querySelector('input[name="langMode"]:checked');
+        const guideEl = document.querySelector('input[name="guideMode"]:checked');
+        saved.lang = langEl ? langEl.value : saved.lang;
+        saved.guide = guideEl ? guideEl.value : saved.guide;
+        if (overrideStage !== null) {
+          saved.stage = overrideStage;
+        } else {
+          const stEl = document.querySelector('input[name="stageSelect"]:checked');
+          if (stEl) saved.stage = stEl.value === "weak" ? "weak" : Number(stEl.value);
+        }
+        persistSaved();
+
+        session.lang = saved.lang;
+        session.stage = saved.stage;
+        session.guide = saved.guide;
+        session.deck = buildDeckForSession(session.lang, session.stage);
+        session.correctKeys = 0;
+        session.missKeys = 0;
+        session.sessionMissMap = {};
+        session.combo = 0;
+        session.maxCombo = 0;
+        session.score = 0;
+        session.startTime = Date.now();
+        session.active = true;
+
+        const stDef = session.stage === "weak" ? { name: "⚡ 苦手キー特訓" } : DATA.STAGE_DEFS[session.stage];
+        el.hudStage.textContent = `${session.lang === "ja" ? "🇯🇵" : "🔤"} ${stDef.name}`;
+
+        el.setupScreen.classList.add("hidden");
+        el.resultScreen.classList.add("hidden");
+        el.battleScreen.classList.remove("hidden");
+
+        buildKeyboard(session.stage === "weak" ? 4 : session.stage);
+        updateHud();
+        startWave(0);
+      }
+
+      // ===== イベント設定 =====
+      document.querySelectorAll('input[name="langMode"]').forEach(r => {
+        r.addEventListener("change", () => {
+          saved.lang = r.value;
+          persistSaved();
+          renderSetup();
+        });
+      });
+      document.querySelectorAll('input[name="guideMode"]').forEach(r => {
+        r.addEventListener("change", () => {
+          saved.guide = r.value;
+          persistSaved();
+        });
+      });
+
+      el.soundToggleBtn.addEventListener("click", () => {
+        saved.sound = !saved.sound;
+        persistSaved();
+        syncSoundBtn();
+      });
+
+      el.startBtn.addEventListener("click", () => startGame());
+      el.quitBtn.addEventListener("click", () => {
+        session.active = false;
+        stopEnemyTimer();
+        el.battleScreen.classList.add("hidden");
+        el.setupScreen.classList.remove("hidden");
+        renderSetup();
+      });
+
+      el.retryBtn.addEventListener("click", () => startGame(session.stage));
+      el.weakTrainBtn.addEventListener("click", () => startGame("weak"));
+      el.nextStageBtn.addEventListener("click", () => {
+        const nextSt = Math.min(4, (Number(session.stage) || 1) + 1);
+        startGame(nextSt);
+      });
+      el.backSetupBtn.addEventListener("click", () => {
+        el.resultScreen.classList.add("hidden");
+        el.setupScreen.classList.remove("hidden");
+        renderSetup();
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (!session.active) return;
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        if (e.key === " " || e.key.length === 1) {
+          if (e.key === " ") e.preventDefault();
+          handleKeyInput(e.key);
+        }
+      });
+
+      el.battleScreen.addEventListener("click", () => {
+        el.hiddenMobileInput.focus({ preventScroll: true });
+      });
+      el.hiddenMobileInput.addEventListener("input", (e) => {
+        const val = el.hiddenMobileInput.value;
+        el.hiddenMobileInput.value = "";
+        for (const ch of val) handleKeyInput(ch);
+      });
+
+      loadSaved();
+      syncSoundBtn();
+      renderSetup();
+    })();
+  </script>
+</body>
+</html>
