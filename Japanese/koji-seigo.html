@@ -427,6 +427,72 @@
       display: block;
     }
 
+    .hint-btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .classic-toggle {
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px dashed #8a5a36;
+      background: #f8f2ea;
+      color: #5c3a21;
+      font-size: 0.8rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .classic-toggle:hover {
+      background: #f1e6d8;
+    }
+
+    .classic-box {
+      display: none;
+      width: 100%;
+      background: #fdfbf7;
+      border: 1px solid #d9cbb6;
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      font-size: 0.9rem;
+      color: #2f2a24;
+      line-height: 1.7;
+    }
+
+    .classic-box.visible {
+      display: block;
+    }
+
+    .classic-sec + .classic-sec {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed #e2d6c3;
+    }
+
+    .classic-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #6e4e32;
+      margin-bottom: 4px;
+    }
+
+    .classic-hakubun {
+      font-family: "Noto Serif JP", "Yu Mincho", serif;
+      font-size: 0.98rem;
+      letter-spacing: 0.08em;
+      color: #1f1b17;
+      word-break: break-all;
+    }
+
+    .classic-wayaku {
+      font-size: 0.9rem;
+      color: #36302a;
+    }
+
     /* 3択リスト */
     .choices-list {
       display: grid;
@@ -696,8 +762,12 @@
         </div>
 
         <div class="hint-area">
-          <button type="button" id="btnHint" class="hint-toggle">💡 故事のヒントを見る</button>
+          <div class="hint-btn-row">
+            <button type="button" id="btnHint" class="hint-toggle">💡 故事のヒントを見る</button>
+            <button type="button" id="btnClassic" class="classic-toggle" aria-expanded="false">📜 白文・和訳を見る</button>
+          </div>
           <div id="hintBox" class="hint-box"></div>
+          <div id="classicBox" class="classic-box"></div>
         </div>
 
         <div id="choicesList" class="choices-list" role="group" aria-label="3択の選択肢"></div>
@@ -721,6 +791,7 @@
     </main>
   </div>
 
+  <script src="./koji-seigo-texts.js?v=20261214"></script>
   <script>
     (function () {
       "use strict";
@@ -1877,6 +1948,8 @@
         idiomReading: document.getElementById("idiomReading"),
         btnHint: document.getElementById("btnHint"),
         hintBox: document.getElementById("hintBox"),
+        btnClassic: document.getElementById("btnClassic"),
+        classicBox: document.getElementById("classicBox"),
         choicesList: document.getElementById("choicesList"),
         feedbackPanel: document.getElementById("feedbackPanel"),
         feedbackTitle: document.getElementById("feedbackTitle"),
@@ -2026,6 +2099,47 @@
         el.hintBox.textContent = q.hint;
         el.hintBox.classList.remove("visible");
         el.btnHint.style.display = "inline-flex";
+
+        // 出典の白文・和訳データを現在の問題に合わせて更新する
+        const classicEntry = (window.KOJI_SEIGO_TEXTS && window.KOJI_SEIGO_TEXTS[q.id]) || null;
+        el.classicBox.textContent = "";
+        el.classicBox.classList.remove("visible");
+        el.btnClassic.setAttribute("aria-expanded", "false");
+        if (classicEntry && (classicEntry.hakubun || classicEntry.wayaku)) {
+          const hasH = Boolean(classicEntry.hakubun);
+          el.btnClassic.dataset.hasHakubun = hasH ? "1" : "0";
+          el.btnClassic.style.display = "inline-flex";
+          el.btnClassic.textContent = hasH ? "📜 白文・和訳を見る" : "📜 和訳を見る";
+          if (hasH) {
+            const secH = document.createElement("div");
+            secH.className = "classic-sec";
+            const lblH = document.createElement("div");
+            lblH.className = "classic-label";
+            lblH.textContent = "【白文（出典原文）】";
+            const pH = document.createElement("div");
+            pH.className = "classic-hakubun";
+            pH.textContent = classicEntry.hakubun;
+            secH.appendChild(lblH);
+            secH.appendChild(pH);
+            el.classicBox.appendChild(secH);
+          }
+          if (classicEntry.wayaku) {
+            const secW = document.createElement("div");
+            secW.className = "classic-sec";
+            const lblW = document.createElement("div");
+            lblW.className = "classic-label";
+            lblW.textContent = "【和訳（出典の一節）】";
+            const pW = document.createElement("div");
+            pW.className = "classic-wayaku";
+            pW.textContent = classicEntry.wayaku;
+            secW.appendChild(lblW);
+            secW.appendChild(pW);
+            el.classicBox.appendChild(secW);
+          }
+        } else {
+          el.btnClassic.dataset.hasHakubun = "0";
+          el.btnClassic.style.display = "none";
+        }
 
         const indexed = q.choices.map((text, idx) => ({ text, isCorrect: idx === 0 }));
         const shuffled = shuffleArray(indexed);
@@ -2210,6 +2324,14 @@
         });
 
         el.btnHint.addEventListener("click", () => el.hintBox.classList.toggle("visible"));
+        el.btnClassic.addEventListener("click", () => {
+          const isOpen = el.classicBox.classList.toggle("visible");
+          const hasH = el.btnClassic.dataset.hasHakubun === "1";
+          el.btnClassic.setAttribute("aria-expanded", String(isOpen));
+          el.btnClassic.textContent = isOpen
+            ? (hasH ? "📜 白文・和訳を閉じる" : "📜 和訳を閉じる")
+            : (hasH ? "📜 白文・和訳を見る" : "📜 和訳を見る");
+        });
         el.btnNext.addEventListener("click", loadNextQuestion);
         el.btnSkip.addEventListener("click", loadNextQuestion);
 
