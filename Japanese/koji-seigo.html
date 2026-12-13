@@ -480,12 +480,12 @@
       margin-bottom: 4px;
     }
 
-    .classic-hakubun {
+    .classic-kundoku {
       font-family: "Noto Serif JP", "Yu Mincho", serif;
-      font-size: 0.98rem;
-      letter-spacing: 0.08em;
+      font-size: 0.96rem;
+      letter-spacing: 0.03em;
       color: #1f1b17;
-      word-break: break-all;
+      word-break: normal;
     }
 
     .classic-wayaku {
@@ -764,7 +764,7 @@
         <div class="hint-area">
           <div class="hint-btn-row">
             <button type="button" id="btnHint" class="hint-toggle">💡 故事のヒントを見る</button>
-            <button type="button" id="btnClassic" class="classic-toggle" aria-expanded="false">📜 白文・和訳を見る</button>
+            <button type="button" id="btnClassic" class="classic-toggle" aria-expanded="false">📜 訓読文・和訳を見る</button>
           </div>
           <div id="hintBox" class="hint-box"></div>
           <div id="classicBox" class="classic-box"></div>
@@ -791,7 +791,7 @@
     </main>
   </div>
 
-  <script src="./koji-seigo-texts.js?v=20261214"></script>
+  <script src="./koji-seigo-texts.js?v=20261214b"></script>
   <script>
     (function () {
       "use strict";
@@ -2100,28 +2100,28 @@
         el.hintBox.classList.remove("visible");
         el.btnHint.style.display = "inline-flex";
 
-        // 出典の白文・和訳データを現在の問題に合わせて更新する
+        // 出典の訓読文・和訳データを現在の問題に合わせて更新する
         const classicEntry = (window.KOJI_SEIGO_TEXTS && window.KOJI_SEIGO_TEXTS[q.id]) || null;
         el.classicBox.textContent = "";
         el.classicBox.classList.remove("visible");
         el.btnClassic.setAttribute("aria-expanded", "false");
-        if (classicEntry && (classicEntry.hakubun || classicEntry.wayaku)) {
-          const hasH = Boolean(classicEntry.hakubun);
-          el.btnClassic.dataset.hasHakubun = hasH ? "1" : "0";
+        if (classicEntry && (classicEntry.kundoku || classicEntry.wayaku)) {
+          const hasK = Boolean(classicEntry.kundoku);
+          el.btnClassic.dataset.hasKundoku = hasK ? "1" : "0";
           el.btnClassic.style.display = "inline-flex";
-          el.btnClassic.textContent = hasH ? "📜 白文・和訳を見る" : "📜 和訳を見る";
-          if (hasH) {
-            const secH = document.createElement("div");
-            secH.className = "classic-sec";
-            const lblH = document.createElement("div");
-            lblH.className = "classic-label";
-            lblH.textContent = "【白文（出典原文）】";
-            const pH = document.createElement("div");
-            pH.className = "classic-hakubun";
-            pH.textContent = classicEntry.hakubun;
-            secH.appendChild(lblH);
-            secH.appendChild(pH);
-            el.classicBox.appendChild(secH);
+          el.btnClassic.textContent = hasK ? "📜 訓読文・和訳を見る" : "📜 和訳を見る";
+          if (hasK) {
+            const secK = document.createElement("div");
+            secK.className = "classic-sec";
+            const lblK = document.createElement("div");
+            lblK.className = "classic-label";
+            lblK.textContent = "【訓読文（書き下し文）】";
+            const pK = document.createElement("div");
+            pK.className = "classic-kundoku";
+            pK.textContent = classicEntry.kundoku;
+            secK.appendChild(lblK);
+            secK.appendChild(pK);
+            el.classicBox.appendChild(secK);
           }
           if (classicEntry.wayaku) {
             const secW = document.createElement("div");
@@ -2137,7 +2137,7 @@
             el.classicBox.appendChild(secW);
           }
         } else {
-          el.btnClassic.dataset.hasHakubun = "0";
+          el.btnClassic.dataset.hasKundoku = "0";
           el.btnClassic.style.display = "none";
         }
 
@@ -2326,11 +2326,11 @@
         el.btnHint.addEventListener("click", () => el.hintBox.classList.toggle("visible"));
         el.btnClassic.addEventListener("click", () => {
           const isOpen = el.classicBox.classList.toggle("visible");
-          const hasH = el.btnClassic.dataset.hasHakubun === "1";
+          const hasK = el.btnClassic.dataset.hasKundoku === "1";
           el.btnClassic.setAttribute("aria-expanded", String(isOpen));
           el.btnClassic.textContent = isOpen
-            ? (hasH ? "📜 白文・和訳を閉じる" : "📜 和訳を閉じる")
-            : (hasH ? "📜 白文・和訳を見る" : "📜 和訳を見る");
+            ? (hasK ? "📜 訓読文・和訳を閉じる" : "📜 和訳を閉じる")
+            : (hasK ? "📜 訓読文・和訳を見る" : "📜 和訳を見る");
         });
         el.btnNext.addEventListener("click", loadNextQuestion);
         el.btnSkip.addEventListener("click", loadNextQuestion);
