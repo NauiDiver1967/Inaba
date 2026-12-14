@@ -1,0 +1,1438 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>本格タロット占い — 大アルカナ22枚鑑定</title>
+  <link rel="icon" type="image/png" href="../favicon.png" />
+  <link rel="apple-touch-icon" href="../favicon.png" />
+  <style>
+    :root {
+      --bg-deep: #090d16;
+      --bg-velvet: #12172f;
+      --bg-panel: rgba(17, 24, 47, 0.86);
+      --border-gold: rgba(251, 191, 36, 0.42);
+      --gold-bright: #fde047;
+      --gold-main: #f59e0b;
+      --gold-deep: #b45309;
+      --ink-main: #f8fafc;
+      --ink-muted: #cbd5e1;
+      --ink-soft: #94a3b8;
+      --upright: #fbbf24;
+      --reversed: #f472b6;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --font-sans: "Hiragino Sans", "Yu Gothic UI", "Meiryo", system-ui, sans-serif;
+      --font-serif: "Yu Mincho", "Hiragino Mincho ProN", Georgia, serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      font-family: var(--font-sans);
+      color: var(--ink-main);
+      background:
+        radial-gradient(circle at 20% 15%, rgba(124, 58, 237, 0.22), transparent 45%),
+        radial-gradient(circle at 80% 75%, rgba(245, 158, 11, 0.14), transparent 50%),
+        linear-gradient(165deg, #070a12 0%, #111633 52%, #080b16 100%);
+      line-height: 1.6;
+    }
+
+    .app-shell {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 18px 14px 56px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* ヘッダー */
+    .tarot-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius-lg);
+      padding: 16px 20px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-emblem {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      border: 1.5px solid var(--gold-main);
+      background: linear-gradient(145deg, #1e1b4b, #0f172a);
+      display: grid;
+      place-items: center;
+      font-size: 1.4rem;
+      box-shadow: 0 0 18px rgba(245, 158, 11, 0.28);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.32rem;
+      font-weight: 800;
+      color: #fef3c7;
+      letter-spacing: 0.04em;
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(255, 255, 255, 0.06);
+      color: #f8fafc;
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 700;
+      transition: border-color 0.15s, background-color 0.15s;
+    }
+
+    .back-link:hover {
+      border-color: var(--gold-main);
+      background: rgba(245, 158, 11, 0.16);
+    }
+
+    /* 設定パネル */
+    .setup-panel {
+      background: var(--bg-panel);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 14px 20px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    .setup-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .setup-label {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #fde68a;
+      letter-spacing: 0.04em;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .opt-pill {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--ink-muted);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .opt-pill:hover:not(:disabled) {
+      border-color: var(--gold-main);
+      color: #ffffff;
+    }
+
+    .opt-pill.is-active {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      border-color: #fde047;
+      color: #0f172a;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.32);
+    }
+
+    .opt-pill:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    /* メインテーブル（ビロードの占い卓） */
+    .table-board {
+      position: relative;
+      background:
+        radial-gradient(circle at 50% 35%, rgba(67, 56, 202, 0.24), transparent 68%),
+        linear-gradient(160deg, #161b3a 0%, #0d1226 100%);
+      border: 2px solid var(--border-gold);
+      border-radius: 22px;
+      padding: 22px 16px 26px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), inset 0 0 40px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+    }
+
+    .phase-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .phase-step-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.18);
+      border: 1px solid var(--border-gold);
+      color: #fef3c7;
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    .phase-guide {
+      font-size: 0.88rem;
+      color: #e2e8f0;
+      font-weight: 600;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ===== フェーズ1：シャッフルステージ ===== */
+    .shuffle-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      padding: 12px 0 8px;
+    }
+
+    .shuffle-deck-arena {
+      position: relative;
+      width: 240px;
+      height: 256px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .deck-half {
+      position: absolute;
+      width: 146px;
+      aspect-ratio: 2 / 3;
+      border-radius: 12px;
+      padding: 5px;
+      background: linear-gradient(145deg, #fde68a, #b45309);
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.65);
+      transition: transform 0.2s ease;
+    }
+
+    .deck-half img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 8px;
+      display: block;
+      pointer-events: none;
+    }
+
+    .deck-half.is-bottom {
+      transform: translate(5px, 5px);
+      z-index: 1;
+    }
+
+    .deck-half.is-mid {
+      transform: translate(2px, 2px);
+      z-index: 2;
+    }
+
+    .deck-half.is-top {
+      z-index: 3;
+    }
+
+    .shuffle-deck-arena:hover .deck-half.is-top {
+      transform: translateY(-4px) scale(1.02);
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.7), 0 0 24px rgba(251, 191, 36, 0.45);
+    }
+
+    .shuffle-deck-arena.is-shuffling .deck-half.is-top {
+      animation: riffleRight 0.56s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .shuffle-deck-arena.is-shuffling .deck-half.is-mid {
+      animation: riffleLeft 0.56s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .shuffle-deck-arena.is-shuffling .deck-half.is-bottom {
+      animation: rifflePulse 0.56s ease;
+    }
+
+    @keyframes riffleRight {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      38% { transform: translate(62px, -16px) rotate(9deg) scale(1.04); }
+      72% { transform: translate(16px, -6px) rotate(-3deg); }
+      100% { transform: translate(0, 0) rotate(0deg); }
+    }
+
+    @keyframes riffleLeft {
+      0% { transform: translate(2px, 2px) rotate(0deg); }
+      38% { transform: translate(-60px, 8px) rotate(-9deg) scale(1.02); }
+      72% { transform: translate(-14px, 2px) rotate(3deg); }
+      100% { transform: translate(2px, 2px) rotate(0deg); }
+    }
+
+    @keyframes rifflePulse {
+      0%, 100% { transform: translate(5px, 5px) scale(1); }
+      50% { transform: translate(5px, 5px) scale(0.97); }
+    }
+
+    .shuffle-counter {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: #fde68a;
+      background: rgba(0, 0, 0, 0.34);
+      border: 1px solid var(--border-gold);
+      padding: 5px 16px;
+      border-radius: 999px;
+    }
+
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .btn-gold {
+      appearance: none;
+      border: 1.5px solid #fef08a;
+      background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%);
+      color: #0f172a;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 900;
+      padding: 11px 22px;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(245, 158, 11, 0.36);
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+
+    .btn-gold:hover:not(:disabled) {
+      transform: translateY(-2px);
+      filter: brightness(1.07);
+    }
+
+    .btn-gold:disabled {
+      opacity: 0.55;
+      cursor: default;
+    }
+
+    .btn-mystic {
+      appearance: none;
+      border: 1.5px solid rgba(196, 181, 253, 0.6);
+      background: rgba(79, 70, 229, 0.36);
+      color: #f8fafc;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 800;
+      padding: 11px 20px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: transform 0.14s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-mystic:hover:not(:disabled) {
+      transform: translateY(-2px);
+      background: rgba(99, 102, 241, 0.52);
+      border-color: #e0e7ff;
+    }
+
+    /* ===== フェーズ2：スプレッド配置＆22枚ファン ===== */
+    .spread-area {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .spread-slots {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 18px 16px;
+    }
+
+    .spread-slot-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      width: 158px;
+    }
+
+    .slot-position-label {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #fde68a;
+      background: rgba(0, 0, 0, 0.36);
+      border: 1px solid rgba(251, 191, 36, 0.36);
+      border-radius: 999px;
+      padding: 2px 11px;
+      text-align: center;
+    }
+
+    .slot-position-sub {
+      font-size: 0.7rem;
+      color: var(--ink-soft);
+      text-align: center;
+      min-height: 1.4em;
+    }
+
+    .spread-card-slot {
+      width: 150px;
+      aspect-ratio: 2 / 3;
+      border-radius: 13px;
+      border: 2px dashed rgba(251, 191, 36, 0.42);
+      background: rgba(0, 0, 0, 0.25);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: rgba(253, 230, 138, 0.72);
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-align: center;
+      padding: 8px;
+      position: relative;
+      perspective: 1100px;
+    }
+
+    .spread-card-slot.is-filled {
+      border: none;
+      background: transparent;
+      padding: 0;
+    }
+
+    /* 3Dフリップカード（スプレッド配置用） */
+    .tarot-placed-card {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+    }
+
+    .tarot-placed-card.is-flipped {
+      transform: rotateY(180deg);
+      cursor: default;
+    }
+
+    .tarot-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.58);
+    }
+
+    .tarot-face-back {
+      padding: 4px;
+      background: linear-gradient(145deg, #fde68a, #b45309);
+    }
+
+    .tarot-face-back img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 8px;
+      display: block;
+    }
+
+    .tarot-tap-cue {
+      position: absolute;
+      left: 50%;
+      bottom: 8px;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.88);
+      color: #fef3c7;
+      border: 1px solid #fbbf24;
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 0.66rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .tarot-face-front {
+      transform: rotateY(180deg);
+      background: linear-gradient(155deg, #fef08a 0%, #d97706 100%);
+      padding: 5px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .tarot-front-inner {
+      width: 100%;
+      height: 100%;
+      background: #f4e6c8;
+      border-radius: 8px;
+      border: 1px solid #78350f;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .tarot-front-art {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      overflow: hidden;
+      background: #ebd9b4;
+    }
+
+    .tarot-front-art img,
+    .tarot-front-art svg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .tarot-front-art.is-reversed img,
+    .tarot-front-art.is-reversed svg {
+      transform: rotate(180deg);
+    }
+
+    .tarot-front-caption {
+      background: #171d2f;
+      color: #fef3c7;
+      padding: 4px 5px 5px;
+      text-align: center;
+      border-top: 1.5px solid #d97706;
+      line-height: 1.15;
+    }
+
+    .tarot-cap-top {
+      font-family: var(--font-serif);
+      font-size: 0.74rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .tarot-cap-en {
+      font-size: 0.52rem;
+      letter-spacing: 0.08em;
+      color: #cbd5e1;
+      display: block;
+      margin-top: 1px;
+    }
+
+    .orient-chip {
+      display: inline-block;
+      font-size: 0.58rem;
+      font-weight: 900;
+      padding: 1px 6px;
+      border-radius: 999px;
+      margin-top: 2px;
+    }
+
+    .orient-chip.up {
+      background: rgba(251, 191, 36, 0.22);
+      color: #fde047;
+      border: 1px solid rgba(251, 191, 36, 0.6);
+    }
+
+    .orient-chip.rev {
+      background: rgba(244, 114, 182, 0.2);
+      color: #fbcfe8;
+      border: 1px solid rgba(244, 114, 182, 0.6);
+    }
+
+    /* 22枚選択ファン（テーブル上の山札展開） */
+    .fan-pick-wrap {
+      background: rgba(0, 0, 0, 0.24);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      padding: 14px 12px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .fan-pick-title {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #fef3c7;
+      text-align: center;
+    }
+
+    .fan-cards-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      max-width: 920px;
+    }
+
+    .fan-card-btn {
+      width: 58px;
+      aspect-ratio: 2 / 3;
+      border-radius: 7px;
+      padding: 2.5px;
+      border: 1px solid rgba(254, 240, 138, 0.75);
+      background: linear-gradient(145deg, #fde68a, #b45309);
+      cursor: pointer;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.5);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, opacity 0.2s ease;
+    }
+
+    .fan-card-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 4px;
+      display: block;
+      pointer-events: none;
+    }
+
+    .fan-card-btn:hover:not(:disabled) {
+      transform: translateY(-9px) scale(1.08);
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.65), 0 0 14px rgba(251, 191, 36, 0.65);
+      z-index: 4;
+    }
+
+    .fan-card-btn.is-picked {
+      opacity: 0.14;
+      pointer-events: none;
+      transform: scale(0.9);
+    }
+
+    .flying-tarot-card {
+      position: fixed;
+      z-index: 9999;
+      pointer-events: none;
+      border-radius: 10px;
+      padding: 3px;
+      background: linear-gradient(145deg, #fde68a, #b45309);
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.65);
+      transform-origin: top left;
+    }
+
+    .flying-tarot-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 7px;
+      display: block;
+    }
+
+    /* ===== フェーズ3：本格鑑定結果パネル ===== */
+    .reading-section {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      animation: fadeUp 0.35s ease both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .summary-reading-card {
+      background: var(--bg-panel);
+      border: 1.5px solid var(--border-gold);
+      border-radius: var(--radius-lg);
+      padding: 20px 22px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+    }
+
+    .reading-eyebrow {
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      color: var(--gold-bright);
+      margin-bottom: 6px;
+    }
+
+    .reading-title {
+      margin: 0 0 10px;
+      font-size: 1.24rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .reading-body {
+      margin: 0;
+      font-size: 0.96rem;
+      line-height: 1.75;
+      color: #e2e8f0;
+    }
+
+    .cards-detail-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 14px;
+    }
+
+    .detail-card {
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+
+    .detail-thumb {
+      width: 90px;
+      aspect-ratio: 2 / 3;
+      border-radius: 8px;
+      padding: 3px;
+      background: linear-gradient(145deg, #fde68a, #b45309);
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .detail-thumb-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 5px;
+      overflow: hidden;
+      background: #ebd9b4;
+    }
+
+    .detail-thumb-inner img,
+    .detail-thumb-inner svg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .detail-thumb-inner.is-reversed img,
+    .detail-thumb-inner.is-reversed svg {
+      transform: rotate(180deg);
+    }
+
+    .detail-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .detail-pos-tag {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #fde68a;
+      margin-bottom: 3px;
+    }
+
+    .detail-name-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .detail-name {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .kw-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 8px;
+    }
+
+    .kw-pill {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #bae6fd;
+      border: 1px solid rgba(186, 230, 253, 0.25);
+    }
+
+    .detail-motif {
+      margin: 0 0 6px;
+      font-size: 0.78rem;
+      color: var(--ink-soft);
+    }
+
+    .detail-desc {
+      margin: 0 0 8px;
+      font-size: 0.88rem;
+      color: #f1f5f9;
+      line-height: 1.6;
+    }
+
+    .detail-advice {
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: rgba(251, 191, 36, 0.1);
+      border: 1px solid rgba(251, 191, 36, 0.28);
+      font-size: 0.82rem;
+      color: #fef3c7;
+    }
+
+    @media (max-width: 640px) {
+      .spread-slot-wrap {
+        width: 112px;
+      }
+
+      .spread-card-slot {
+        width: 106px;
+      }
+
+      .fan-card-btn {
+        width: 46px;
+      }
+
+      .detail-card {
+        flex-direction: column;
+      }
+
+      .detail-thumb {
+        width: 82px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ヘッダー -->
+    <header class="tarot-header">
+      <div class="brand">
+        <div class="brand-emblem" aria-hidden="true">🔮</div>
+        <div>
+          <h1 class="brand-title">本格タロット占い — 大アルカナ22枚</h1>
+          <p class="brand-sub">好きな回数だけカードをシャッフルし、直感でスプレッドに配置して本格鑑定</p>
+        </div>
+      </div>
+      <a href="../index.html" class="back-link">← ポータルへ戻る</a>
+    </header>
+
+    <!-- 占いの設定 -->
+    <section class="setup-panel" aria-label="占いの設定">
+      <div class="setup-group">
+        <span class="setup-label">1. 占いたいテーマ</span>
+        <div class="pill-row" id="themeSelector">
+          <button type="button" class="opt-pill is-active" data-theme="general">🔮 総合運</button>
+          <button type="button" class="opt-pill" data-theme="study">📚 勉強・進路</button>
+          <button type="button" class="opt-pill" data-theme="love">🤝 対人・恋愛</button>
+          <button type="button" class="opt-pill" data-theme="decision">⚖️ 決断のヒント</button>
+        </div>
+      </div>
+
+      <div class="setup-group">
+        <span class="setup-label">2. スプレッド（カードの配置）</span>
+        <div class="pill-row" id="spreadSelector">
+          <button type="button" class="opt-pill" data-spread="one">1枚引き（ワンオラクル）</button>
+          <button type="button" class="opt-pill is-active" data-spread="three">3枚引き（過去・現在・未来）</button>
+          <button type="button" class="opt-pill" data-spread="five">5枚引き（五芒展開）</button>
+        </div>
+      </div>
+
+      <div class="setup-group">
+        <span class="setup-label">3. 正位置・逆位置</span>
+        <div class="pill-row" id="orientSelector">
+          <button type="button" class="opt-pill is-active" data-orient="both">正位置・逆位置あり</button>
+          <button type="button" class="opt-pill" data-orient="upright">正位置のみ</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- メインの占い卓 -->
+    <section class="table-board" aria-label="タロットテーブル">
+      <div class="phase-banner">
+        <span class="phase-step-pill" id="phaseStepPill">STEP 1：シャッフル</span>
+        <span class="phase-guide" id="phaseGuide">山札をクリックして好きな回数だけシャッフルし、準備ができたらカードを並べましょう</span>
+      </div>
+
+      <!-- フェーズ1：シャッフル -->
+      <div class="shuffle-stage" id="shuffleStage">
+        <div class="shuffle-deck-arena" id="deckArena" role="button" tabindex="0" aria-label="タロットの山札をクリックしてシャッフル">
+          <div class="deck-half is-bottom"><img src="./assets/back.jpg" alt="" /></div>
+          <div class="deck-half is-mid"><img src="./assets/back.jpg" alt="" /></div>
+          <div class="deck-half is-top"><img src="./assets/back.jpg" alt="" /></div>
+        </div>
+        <div class="shuffle-counter" id="shuffleCounter">シャッフル回数：0 回</div>
+        <div class="action-bar">
+          <button type="button" class="btn-mystic" id="shuffleBtn">🔀 タロットをシャッフルする</button>
+          <button type="button" class="btn-gold" id="startDealBtn">✨ この状態でカードを並べる →</button>
+        </div>
+      </div>
+
+      <!-- フェーズ2：スプレッド配置＆22枚ファン -->
+      <div class="spread-area hidden" id="spreadStage">
+        <div class="spread-slots" id="spreadSlots"></div>
+
+        <div class="action-bar" id="revealControls">
+          <button type="button" class="btn-mystic" id="autoPickBtn">⚡ おまかせで一気に並べる</button>
+          <button type="button" class="btn-gold hidden" id="flipAllBtn">🔮 すべて開いて結果を見る</button>
+          <button type="button" class="btn-mystic" id="resetBtn">🔄 最初からやり直す</button>
+        </div>
+
+        <div class="fan-pick-wrap" id="fanPickWrap">
+          <div class="fan-pick-title" id="fanPickTitle">直感で引かれたカードを1枚クリックしてください</div>
+          <div class="fan-cards-row" id="fanCardsRow"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- フェーズ3：鑑定結果 -->
+    <section class="reading-section hidden" id="readingSection" aria-live="polite">
+      <div class="summary-reading-card">
+        <div class="reading-eyebrow">✦ COMPREHENSIVE TAROT READING ✦</div>
+        <h2 class="reading-title" id="summaryTitle">総合鑑定メッセージ</h2>
+        <p class="reading-body" id="summaryBody"></p>
+        <div class="action-bar" style="justify-content:flex-start; margin-top:16px;">
+          <button type="button" class="btn-gold" id="newReadingBtn">🔮 もう一度シャッフルして占う</button>
+        </div>
+      </div>
+
+      <div class="cards-detail-grid" id="cardsDetailGrid"></div>
+    </section>
+  </div>
+
+  <script src="./tarot-data.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      const SPREADS = {
+        one: {
+          name: "ワンオラクル（1枚引き）",
+          slots: [
+            { title: "核心の1枚", desc: "今のあなたへのメッセージ" }
+          ]
+        },
+        three: {
+          name: "スリーカード（3枚引き）",
+          slots: [
+            { title: "1枚目：過去", desc: "これまでの流れ・背景" },
+            { title: "2枚目：現在", desc: "いま直面している状況" },
+            { title: "3枚目：未来", desc: "これから訪れる展開" }
+          ]
+        },
+        five: {
+          name: "五芒展開（5枚引き）",
+          slots: [
+            { title: "1枚目：現状", desc: "今の立ち位置" },
+            { title: "2枚目：課題・鍵", desc: "越えるべきポイント" },
+            { title: "3枚目：表の願い", desc: "意識している目標" },
+            { title: "4枚目：心の奥", desc: "無意識のヒント" },
+            { title: "5枚目：最終結果", desc: "導かれる未来" }
+          ]
+        }
+      };
+
+      const THEME_META = {
+        general: { label: "総合運", key: "summary" },
+        study: { label: "勉強・進路・試験", key: "study" },
+        love: { label: "対人・友情・恋愛", key: "love" },
+        decision: { label: "迷い・決断のヒント", key: "advice" }
+      };
+
+      const state = {
+        theme: "general",
+        spreadKey: "three",
+        orientMode: "both", // 'both' | 'upright'
+        shuffleCount: 0,
+        isShuffling: false,
+        phase: "shuffle", // 'shuffle' | 'pick' | 'readyFlip' | 'result'
+        deck: [],         // シャッフル済み22枚 [{ card, isReversed }]
+        pickedSlots: [],  // スプレッドに置かれたカード [{ card, isReversed, revealed }]
+        isFlying: false
+      };
+
+      const el = {
+        themeSelector: document.getElementById("themeSelector"),
+        spreadSelector: document.getElementById("spreadSelector"),
+        orientSelector: document.getElementById("orientSelector"),
+        phaseStepPill: document.getElementById("phaseStepPill"),
+        phaseGuide: document.getElementById("phaseGuide"),
+        shuffleStage: document.getElementById("shuffleStage"),
+        deckArena: document.getElementById("deckArena"),
+        shuffleCounter: document.getElementById("shuffleCounter"),
+        shuffleBtn: document.getElementById("shuffleBtn"),
+        startDealBtn: document.getElementById("startDealBtn"),
+        spreadStage: document.getElementById("spreadStage"),
+        spreadSlots: document.getElementById("spreadSlots"),
+        autoPickBtn: document.getElementById("autoPickBtn"),
+        flipAllBtn: document.getElementById("flipAllBtn"),
+        resetBtn: document.getElementById("resetBtn"),
+        fanPickWrap: document.getElementById("fanPickWrap"),
+        fanPickTitle: document.getElementById("fanPickTitle"),
+        fanCardsRow: document.getElementById("fanCardsRow"),
+        readingSection: document.getElementById("readingSection"),
+        summaryTitle: document.getElementById("summaryTitle"),
+        summaryBody: document.getElementById("summaryBody"),
+        cardsDetailGrid: document.getElementById("cardsDetailGrid"),
+        newReadingBtn: document.getElementById("newReadingBtn")
+      };
+
+      function buildFreshDeck() {
+        const master = window.TAROT_DECK || [];
+        return master.map((card) => ({
+          card,
+          isReversed: state.orientMode === "both" ? Math.random() < 0.35 : false
+        }));
+      }
+
+      function fisherYatesShuffle(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        if (state.orientMode === "both") {
+          copy.forEach((item) => {
+            if (Math.random() < 0.5) item.isReversed = !item.isReversed;
+          });
+        } else {
+          copy.forEach((item) => { item.isReversed = false; });
+        }
+        return copy;
+      }
+
+      function performShuffle() {
+        if (state.phase !== "shuffle") return;
+        state.deck = fisherYatesShuffle(state.deck);
+        state.shuffleCount += 1;
+        el.shuffleCounter.textContent = `シャッフル回数：${state.shuffleCount} 回`;
+
+        el.deckArena.classList.remove("is-shuffling");
+        void el.deckArena.offsetWidth;
+        el.deckArena.classList.add("is-shuffling");
+      }
+
+      function setSettingsDisabled(disabled) {
+        document.querySelectorAll("#spreadSelector .opt-pill, #orientSelector .opt-pill").forEach((b) => {
+          b.disabled = disabled;
+        });
+      }
+
+      function renderArtNode(container, card, isReversed) {
+        container.classList.toggle("is-reversed", isReversed);
+        if (card.image) {
+          const img = document.createElement("img");
+          img.src = card.image;
+          img.alt = `${card.nameJa}（${card.nameEn}）`;
+          container.appendChild(img);
+        } else {
+          container.innerHTML = card.fallbackSvg || "";
+        }
+      }
+
+      function renderSpreadSlots() {
+        const spread = SPREADS[state.spreadKey];
+        el.spreadSlots.innerHTML = "";
+
+        spread.slots.forEach((slotDef, idx) => {
+          const wrap = document.createElement("div");
+          wrap.className = "spread-slot-wrap";
+
+          const lbl = document.createElement("div");
+          lbl.className = "slot-position-label";
+          lbl.textContent = slotDef.title;
+
+          const sub = document.createElement("div");
+          sub.className = "slot-position-sub";
+          sub.textContent = slotDef.desc;
+
+          const slotBox = document.createElement("div");
+          slotBox.className = "spread-card-slot";
+          slotBox.dataset.slotIndex = String(idx);
+
+          const entry = state.pickedSlots[idx];
+          if (!entry) {
+            slotBox.textContent = "山札から選択";
+          } else {
+            slotBox.classList.add("is-filled");
+            const cardEl = document.createElement("div");
+            cardEl.className = `tarot-placed-card${entry.revealed ? " is-flipped" : ""}`;
+            cardEl.dataset.slotIndex = String(idx);
+
+            const backFace = document.createElement("div");
+            backFace.className = "tarot-face tarot-face-back";
+            backFace.innerHTML = `<img src="./assets/back.jpg" alt="裏向きのタロット" /><span class="tarot-tap-cue">タップで開く</span>`;
+
+            const frontFace = document.createElement("div");
+            frontFace.className = "tarot-face tarot-face-front";
+            const frontInner = document.createElement("div");
+            frontInner.className = "tarot-front-inner";
+
+            const artDiv = document.createElement("div");
+            artDiv.className = "tarot-front-art";
+            renderArtNode(artDiv, entry.card, entry.isReversed);
+
+            const cap = document.createElement("div");
+            cap.className = "tarot-front-caption";
+            cap.innerHTML = `
+              <span class="tarot-cap-top">${entry.card.roman} ${entry.card.nameJa}</span>
+              <span class="tarot-cap-en">${entry.card.nameEn}</span>
+              <span class="orient-chip ${entry.isReversed ? "rev" : "up"}">${entry.isReversed ? "逆位置" : "正位置"}</span>
+            `;
+
+            frontInner.appendChild(artDiv);
+            frontInner.appendChild(cap);
+            frontFace.appendChild(frontInner);
+            cardEl.appendChild(backFace);
+            cardEl.appendChild(frontFace);
+
+            cardEl.addEventListener("click", () => flipPlacedCard(idx));
+            slotBox.appendChild(cardEl);
+          }
+
+          wrap.appendChild(lbl);
+          wrap.appendChild(sub);
+          wrap.appendChild(slotBox);
+          el.spreadSlots.appendChild(wrap);
+        });
+      }
+
+      function renderFanDeck() {
+        el.fanCardsRow.innerHTML = "";
+        state.deck.forEach((item, deckIdx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = `fan-card-btn${item._picked ? " is-picked" : ""}`;
+          btn.disabled = Boolean(item._picked);
+          btn.dataset.deckIndex = String(deckIdx);
+          btn.setAttribute("aria-label", `${deckIdx + 1}番目の伏せられたタロットを引く`);
+          btn.innerHTML = `<img src="./assets/back.jpg" alt="" />`;
+          btn.addEventListener("click", () => pickCardFromFan(deckIdx, btn));
+          el.fanCardsRow.appendChild(btn);
+        });
+      }
+
+      function updateSpreadGuideUI() {
+        const spread = SPREADS[state.spreadKey];
+        const total = spread.slots.length;
+        const filledCount = state.pickedSlots.filter(Boolean).length;
+        const revealedCount = state.pickedSlots.filter((s) => s && s.revealed).length;
+
+        if (filledCount < total) {
+          state.phase = "pick";
+          el.phaseStepPill.textContent = `STEP 2：カード配置（${filledCount} / ${total} 枚）`;
+          el.phaseGuide.textContent = `下の22枚から「${spread.slots[filledCount].title}」のカードをクリックして選んでください`;
+          el.fanPickWrap.classList.remove("hidden");
+          el.fanPickTitle.textContent = `あと ${total - filledCount} 枚：直感でカードを選んでください`;
+          el.autoPickBtn.classList.remove("hidden");
+          el.flipAllBtn.classList.add("hidden");
+        } else if (revealedCount < total) {
+          state.phase = "readyFlip";
+          el.phaseStepPill.textContent = "STEP 3：カードをめくる";
+          el.phaseGuide.textContent = "配置されたカードをクリックして1枚ずつ開くか、「すべて開く」で鑑定を開始します";
+          el.fanPickWrap.classList.add("hidden");
+          el.autoPickBtn.classList.add("hidden");
+          el.flipAllBtn.classList.remove("hidden");
+        } else {
+          state.phase = "result";
+          el.phaseStepPill.textContent = "STEP 4：鑑定完了";
+          el.phaseGuide.textContent = "すべてのカードが開かれました。下の鑑定結果をご覧ください";
+          el.fanPickWrap.classList.add("hidden");
+          el.autoPickBtn.classList.add("hidden");
+          el.flipAllBtn.classList.add("hidden");
+          renderReadingReport();
+        }
+      }
+
+      function pickCardFromFan(deckIdx, fanBtn) {
+        if (state.isFlying || state.phase !== "pick") return;
+        const spread = SPREADS[state.spreadKey];
+        const slotIdx = state.pickedSlots.findIndex((s) => !s);
+        if (slotIdx === -1 || slotIdx >= spread.slots.length) return;
+
+        const chosen = state.deck[deckIdx];
+        if (!chosen || chosen._picked) return;
+        chosen._picked = true;
+        fanBtn.classList.add("is-picked");
+        fanBtn.disabled = true;
+
+        const targetSlot = el.spreadSlots.querySelector(`[data-slot-index="${slotIdx}"]`);
+        const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        const commitPlacement = () => {
+          state.isFlying = false;
+          state.pickedSlots[slotIdx] = {
+            card: chosen.card,
+            isReversed: chosen.isReversed,
+            revealed: false
+          };
+          renderSpreadSlots();
+          updateSpreadGuideUI();
+        };
+
+        if (!targetSlot || typeof HTMLElement.prototype.animate !== "function" || reduceMotion) {
+          commitPlacement();
+          return;
+        }
+
+        const srcRect = fanBtn.getBoundingClientRect();
+        const dstRect = targetSlot.getBoundingClientRect();
+        state.isFlying = true;
+
+        const flyEl = document.createElement("div");
+        flyEl.className = "flying-tarot-card";
+        flyEl.style.left = `${srcRect.left}px`;
+        flyEl.style.top = `${srcRect.top}px`;
+        flyEl.style.width = `${srcRect.width}px`;
+        flyEl.style.height = `${srcRect.height}px`;
+        flyEl.innerHTML = `<img src="./assets/back.jpg" alt="" />`;
+        document.body.appendChild(flyEl);
+
+        const dx = dstRect.left - srcRect.left;
+        const dy = dstRect.top - srcRect.top;
+        const sx = dstRect.width / srcRect.width;
+        const sy = dstRect.height / srcRect.height;
+
+        const anim = flyEl.animate(
+          [
+            { transform: "translate3d(0px, 0px, 0) scale(1, 1)" },
+            { transform: `translate3d(${dx}px, ${dy}px, 0) scale(${sx}, ${sy})` }
+          ],
+          { duration: 320, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" }
+        );
+        anim.onfinish = () => {
+          flyEl.remove();
+          commitPlacement();
+        };
+      }
+
+      function flipPlacedCard(slotIdx) {
+        const entry = state.pickedSlots[slotIdx];
+        if (!entry || entry.revealed) return;
+        entry.revealed = true;
+        const cardNode = el.spreadSlots.querySelector(`.tarot-placed-card[data-slot-index="${slotIdx}"]`);
+        if (cardNode) cardNode.classList.add("is-flipped");
+        updateSpreadGuideUI();
+      }
+
+      function renderReadingReport() {
+        const spread = SPREADS[state.spreadKey];
+        const theme = THEME_META[state.theme];
+
+        const entries = state.pickedSlots;
+        const upCount = entries.filter((e) => !e.isReversed).length;
+        const finalEntry = entries[entries.length - 1];
+        const finalSide = finalEntry.isReversed ? finalEntry.card.reversed : finalEntry.card.upright;
+
+        el.summaryTitle.textContent = `${theme.label}の鑑定結果（${spread.name}・シャッフル${state.shuffleCount}回）`;
+
+        let flowSentence = "";
+        if (entries.length === 1) {
+          flowSentence = `あなたが選んだカードは『${finalEntry.card.roman} ${finalEntry.card.nameJa}（${finalEntry.isReversed ? "逆位置" : "正位置"}）』です。`;
+        } else if (entries.length === 3) {
+          flowSentence = `過去『${entries[0].card.nameJa}』から現在『${entries[1].card.nameJa}』を経て、未来『${entries[2].card.nameJa}（${entries[2].isReversed ? "逆位置" : "正位置"}）』へと流れが示されました。`;
+        } else {
+          flowSentence = `現状『${entries[0].card.nameJa}』と課題『${entries[1].card.nameJa}』を踏まえ、最終結果として『${finalEntry.card.nameJa}（${finalEntry.isReversed ? "逆位置" : "正位置"}）』が導かれました。`;
+        }
+
+        const balanceSentence = upCount === entries.length
+          ? "すべてのカードが正位置で現れており、迷いの少ない素直で力強い追い風が吹いています。"
+          : upCount === 0
+            ? "逆位置のカードが多く、立ち止まって見直すことや視点を変えることで大きな発見が得られる暗示です。"
+            : "正位置の前向きな力と逆位置の気づきがバランスよく現れており、丁寧に整えることで確かな成果へ繋がります。";
+
+        el.summaryBody.textContent = `${flowSentence}${balanceSentence} 全体を通じたメッセージ：${finalSide[theme.key]} ${finalSide.advice}`;
+
+        el.cardsDetailGrid.innerHTML = "";
+        entries.forEach((entry, idx) => {
+          const slotDef = spread.slots[idx];
+          const side = entry.isReversed ? entry.card.reversed : entry.card.upright;
+          const keywords = entry.isReversed ? entry.card.keywordsRev : entry.card.keywordsUp;
+
+          const cardBox = document.createElement("article");
+          cardBox.className = "detail-card";
+
+          const thumb = document.createElement("div");
+          thumb.className = "detail-thumb";
+          const thumbInner = document.createElement("div");
+          thumbInner.className = "detail-thumb-inner";
+          renderArtNode(thumbInner, entry.card, entry.isReversed);
+          thumb.appendChild(thumbInner);
+
+          const body = document.createElement("div");
+          body.className = "detail-content";
+
+          const themeLine = theme.key === "summary"
+            ? side.summary
+            : `${side.summary} 【${theme.label}】${side[theme.key]}`;
+
+          body.innerHTML = `
+            <div class="detail-pos-tag">${slotDef.title}（${slotDef.desc}）</div>
+            <div class="detail-name-row">
+              <h3 class="detail-name">${entry.card.roman}. ${entry.card.nameJa}（${entry.card.nameEn}）</h3>
+              <span class="orient-chip ${entry.isReversed ? "rev" : "up"}">${entry.isReversed ? "逆位置" : "正位置"} ・ ${side.rank}</span>
+            </div>
+            <div class="kw-row">${keywords.map((k) => `<span class="kw-pill">${k}</span>`).join("")}</div>
+            <p class="detail-motif">図柄：${entry.card.motif}</p>
+            <p class="detail-desc">${themeLine}</p>
+            <div class="detail-advice">✦ 助言：${side.advice}</div>
+          `;
+
+          cardBox.appendChild(thumb);
+          cardBox.appendChild(body);
+          el.cardsDetailGrid.appendChild(cardBox);
+        });
+
+        el.readingSection.classList.remove("hidden");
+        setTimeout(() => {
+          el.readingSection.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }, 120);
+      }
+
+      function startDealingPhase() {
+        if (state.shuffleCount === 0) {
+          state.deck = fisherYatesShuffle(state.deck);
+        }
+        const count = SPREADS[state.spreadKey].slots.length;
+        state.pickedSlots = Array(count).fill(null);
+        state.phase = "pick";
+        setSettingsDisabled(true);
+
+        el.shuffleStage.classList.add("hidden");
+        el.spreadStage.classList.remove("hidden");
+        el.readingSection.classList.add("hidden");
+
+        renderSpreadSlots();
+        renderFanDeck();
+        updateSpreadGuideUI();
+      }
+
+      function resetAll() {
+        state.shuffleCount = 0;
+        state.phase = "shuffle";
+        state.isFlying = false;
+        state.deck = buildFreshDeck();
+        state.pickedSlots = [];
+        setSettingsDisabled(false);
+
+        el.shuffleCounter.textContent = "シャッフル回数：0 回";
+        el.shuffleStage.classList.remove("hidden");
+        el.spreadStage.classList.add("hidden");
+        el.readingSection.classList.add("hidden");
+        el.phaseStepPill.textContent = "STEP 1：シャッフル";
+        el.phaseGuide.textContent = "山札をクリックして好きな回数だけシャッフルし、準備ができたらカードを並べましょう";
+      }
+
+      // ===== イベント =====
+      el.themeSelector.addEventListener("click", (e) => {
+        const btn = e.target.closest(".opt-pill");
+        if (!btn) return;
+        state.theme = btn.dataset.theme;
+        el.themeSelector.querySelectorAll(".opt-pill").forEach((b) => b.classList.toggle("is-active", b === btn));
+        if (state.phase === "result") renderReadingReport();
+      });
+
+      el.spreadSelector.addEventListener("click", (e) => {
+        const btn = e.target.closest(".opt-pill");
+        if (!btn || btn.disabled) return;
+        state.spreadKey = btn.dataset.spread;
+        el.spreadSelector.querySelectorAll(".opt-pill").forEach((b) => b.classList.toggle("is-active", b === btn));
+      });
+
+      el.orientSelector.addEventListener("click", (e) => {
+        const btn = e.target.closest(".opt-pill");
+        if (!btn || btn.disabled) return;
+        state.orientMode = btn.dataset.orient;
+        el.orientSelector.querySelectorAll(".opt-pill").forEach((b) => b.classList.toggle("is-active", b === btn));
+        state.deck = buildFreshDeck();
+      });
+
+      el.deckArena.addEventListener("click", performShuffle);
+      el.deckArena.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          performShuffle();
+        }
+      });
+      el.shuffleBtn.addEventListener("click", performShuffle);
+      el.startDealBtn.addEventListener("click", startDealingPhase);
+
+      el.autoPickBtn.addEventListener("click", () => {
+        if (state.phase !== "pick" || state.isFlying) return;
+        const spread = SPREADS[state.spreadKey];
+        const availableIndices = [];
+        state.deck.forEach((item, idx) => {
+          if (!item._picked) availableIndices.push(idx);
+        });
+        for (let s = 0; s < spread.slots.length; s++) {
+          if (!state.pickedSlots[s] && availableIndices.length > 0) {
+            const randPos = Math.floor(Math.random() * availableIndices.length);
+            const deckIdx = availableIndices.splice(randPos, 1)[0];
+            const chosen = state.deck[deckIdx];
+            chosen._picked = true;
+            state.pickedSlots[s] = {
+              card: chosen.card,
+              isReversed: chosen.isReversed,
+              revealed: false
+            };
+          }
+        }
+        renderSpreadSlots();
+        renderFanDeck();
+        updateSpreadGuideUI();
+      });
+
+      el.flipAllBtn.addEventListener("click", () => {
+        state.pickedSlots.forEach((_, idx) => {
+          setTimeout(() => flipPlacedCard(idx), idx * 180);
+        });
+      });
+
+      el.resetBtn.addEventListener("click", resetAll);
+      el.newReadingBtn.addEventListener("click", resetAll);
+
+      // 初期化
+      resetAll();
+    })();
+  </script>
+</body>
+</html>
