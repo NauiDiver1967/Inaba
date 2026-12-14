@@ -1,0 +1,2344 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>書いて覚える語形変化（複数形・三単現・〜ing・過去分詞）｜英文法トレーニング</title>
+  <link rel="icon" type="image/png" href="../../favicon.png" />
+  <link rel="apple-touch-icon" href="../../favicon.png" />
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --border: #dce3ee;
+      --border-strong: #b9c5d8;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --accent-border: #bfdbfe;
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --emerald-border: #6ee7b7;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --amber-border: #fcd34d;
+      --correct: #15803d;
+      --correct-soft: #dcfce7;
+      --wrong: #b91c1c;
+      --wrong-soft: #fee2e2;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 9px;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      font-family: "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    .hidden { display: none !important; }
+
+    .app-shell {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 18px 14px 52px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .app-header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-badge {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #2563eb, #059669);
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 1.25rem;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .brand-title { margin: 0; font-size: 1.15rem; font-weight: 800; color: #0f172a; }
+    .brand-sub { margin: 2px 0 0; font-size: 0.79rem; color: var(--text-muted); }
+
+    .header-links { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--accent);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .nav-pill:hover { background: var(--accent-soft); border-color: var(--accent); }
+    .nav-pill.is-muted { color: var(--text-muted); background: #f1f5f9; }
+
+    /* コントロールバー */
+    .control-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .level-tabs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 7px;
+    }
+    .level-tab {
+      appearance: none;
+      border: 1.5px solid var(--border);
+      background: var(--surface-subtle);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.14s ease;
+    }
+    .level-tab strong { display: block; font-size: 0.82rem; color: var(--text); }
+    .level-tab span { display: block; font-size: 0.71rem; color: var(--text-muted); margin-top: 2px; }
+    .level-tab:hover { border-color: var(--accent); background: var(--accent-soft); }
+    .level-tab.active { border-color: var(--accent); background: var(--accent); color: #ffffff; }
+    .level-tab.active strong, .level-tab.active span { color: #ffffff; }
+    .level-tab.review-tab.active { border-color: #475569; background: #475569; }
+
+    .control-subrow {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--border);
+    }
+    .limit-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 0.82rem; font-weight: 700; color: var(--text-muted); }
+    .limit-select {
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border-strong);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text);
+      background: #ffffff;
+    }
+    .mode-switch {
+      display: inline-flex;
+      background: var(--surface-subtle);
+      border: 1.5px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 3px;
+    }
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .mode-btn.active { background: var(--accent); color: #ffffff; }
+
+    .score-chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .chip {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-size: 0.79rem;
+      font-weight: 700;
+    }
+    .chip b { color: var(--accent); }
+
+    /* ルール解説ドロワー */
+    .guide-drawer {
+      background: var(--surface);
+      border: 1.5px solid var(--accent-border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+    .guide-summary {
+      list-style: none;
+      padding: 11px 16px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--accent-hover);
+      background: var(--accent-soft);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+    }
+    .guide-summary::-webkit-details-marker { display: none; }
+    .guide-body {
+      padding: 12px 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      border-top: 1px solid var(--border);
+    }
+    .guide-catch { font-size: 0.95rem; font-weight: 900; color: var(--accent-hover); }
+    .guide-text { margin: 0; font-size: 0.85rem; color: var(--text); }
+    .rule-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 7px;
+    }
+    .rule-pill {
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      color: #78350f;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    /* 問題カード */
+    .quiz-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .q-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .q-badges { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .badge {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      background: var(--accent-soft);
+      color: var(--accent-hover);
+      border: 1px solid var(--accent-border);
+    }
+    .badge.rule { background: #f1f5f9; color: #334155; border-color: #cbd5e1; }
+    .q-num { font-size: 0.84rem; font-weight: 800; color: var(--text-muted); }
+
+    .progress-track {
+      height: 7px;
+      background: var(--surface-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #2563eb, #059669);
+      transition: width 0.25s ease;
+    }
+
+    /* 出題バナー */
+    .prompt-hero {
+      background: linear-gradient(135deg, #eff6ff, #f8fafc);
+      border: 2px solid var(--accent-border);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .prompt-word-wrap { display: flex; align-items: baseline; flex-wrap: wrap; gap: 10px; }
+    .prompt-base {
+      font-size: 2rem;
+      font-weight: 900;
+      color: #0f172a;
+      letter-spacing: 0.03em;
+    }
+    .prompt-meaning { font-size: 0.96rem; font-weight: 800; color: var(--text-muted); }
+    .prompt-arrow {
+      font-size: 0.95rem;
+      font-weight: 900;
+      color: var(--accent-hover);
+      background: #ffffff;
+      border: 1.5px solid var(--accent-border);
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    /* プレビュー行 */
+    .word-preview-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 14px;
+      background: #f8fbff;
+      border: 1.5px dashed var(--accent-border);
+      border-radius: var(--radius-md);
+      font-size: 1.55rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      color: #0f172a;
+    }
+    .preview-stem { color: #334155; }
+    .preview-written { color: var(--accent-hover); }
+    .preview-slot {
+      display: inline-block;
+      min-width: 24px;
+      text-align: center;
+      border-bottom: 2.5px solid var(--accent);
+      margin: 0 2px;
+    }
+    .preview-slot.is-empty { color: #cbd5e1; }
+
+    /* 手書きツールバー */
+    .writing-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+    .toolbar-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 0.77rem; font-weight: 800; color: var(--text-muted); }
+    .mini-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .mini-pill.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .mini-pill.is-emerald { background: var(--emerald-soft); border-color: var(--emerald-border); color: #065f46; }
+
+    /* 手書きマス行（4線ノートガイド付き） */
+    .pads-stage {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 10px;
+    }
+    .stem-card {
+      padding: 16px 14px;
+      height: 122px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--radius-md);
+      background: #eef2ff;
+      border: 2px solid #c7d2fe;
+      font-size: 2rem;
+      font-weight: 900;
+      color: #1e3a8a;
+      letter-spacing: 0.06em;
+      margin-top: 22px;
+    }
+    .letter-pad-unit {
+      width: 126px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 6px;
+      transition: border-color 0.14s, background-color 0.14s;
+    }
+    .letter-pad-unit.is-ok { border-color: var(--correct); background: var(--correct-soft); }
+    .letter-pad-unit.is-ng { border-color: var(--wrong); background: var(--wrong-soft); }
+
+    .pad-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+    .pad-box {
+      position: relative;
+      width: 112px;
+      height: 112px;
+      background: #ffffff;
+      border: 2px solid var(--accent-border);
+      border-radius: 10px;
+      overflow: hidden;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    /* 英語4線ガイド（上線20%・中央破線44%・赤ベースライン74%・下線92%） */
+    .pad-guides {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    .pad-guides::before {
+      content: "";
+      position: absolute;
+      left: 0; right: 0;
+      top: 20%; height: 54%;
+      border-top: 1px solid rgba(148, 163, 184, 0.35);
+      border-bottom: 1.5px solid rgba(239, 68, 68, 0.35);
+    }
+    .pad-guides::after {
+      content: "";
+      position: absolute;
+      left: 0; right: 0;
+      top: 44%; height: 48%;
+      border-top: 1px dashed rgba(37, 99, 235, 0.35);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+    }
+    .pad-trace {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      font-size: 4.6rem;
+      font-weight: 700;
+      color: rgba(148, 163, 184, 0.24);
+      pointer-events: none;
+      line-height: 1;
+      padding-bottom: 8px;
+    }
+    .pad-canvas {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: crosshair;
+      touch-action: none;
+    }
+    .pad-mini-actions {
+      display: flex;
+      gap: 4px;
+      justify-content: space-between;
+    }
+    .pad-mini-btn {
+      flex: 1;
+      padding: 3px 4px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-subtle);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.68rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .pad-mini-btn:hover { border-color: var(--accent); color: var(--accent-hover); }
+
+    .cand-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px;
+      justify-content: center;
+      min-height: 26px;
+    }
+    .cand-btn {
+      min-width: 24px;
+      height: 24px;
+      padding: 0 5px;
+      border-radius: 5px;
+      border: 1.5px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .cand-btn.selected { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .cand-btn.is-learned { box-shadow: 0 0 0 1.5px #10b981; }
+    .cand-fix-btn {
+      min-width: 22px;
+      height: 24px;
+      border-radius: 5px;
+      border: 1px dashed var(--border-strong);
+      background: #ffffff;
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* 横長キャンバス（単語を続けて書く） */
+    .wide-stage {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .wide-canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 196px;
+      background: #ffffff;
+      border: 2px solid var(--accent-border);
+      border-radius: 14px;
+      overflow: hidden;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      box-shadow: inset 0 1px 4px rgba(15, 23, 42, 0.04);
+    }
+    @media (max-width: 640px) {
+      .wide-canvas-wrap { height: 158px; }
+    }
+    .wide-trace {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(2.8rem, 8vw, 5.2rem);
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      color: rgba(148, 163, 184, 0.24);
+      pointer-events: none;
+      padding-bottom: 8px;
+      white-space: nowrap;
+    }
+    .wide-subbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .wide-segs-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 8px 10px;
+      background: var(--surface-subtle);
+      border: 1.5px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      min-height: 62px;
+    }
+    .wide-seg-card {
+      background: #ffffff;
+      border: 1.5px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 5px 7px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      min-width: 72px;
+    }
+    .wide-seg-card.is-ok { border-color: var(--emerald); background: var(--emerald-soft); }
+    .wide-seg-card.is-ng { border-color: var(--rose); background: var(--rose-soft); }
+    .wide-seg-head {
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .wide-seg-char {
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: var(--accent-hover);
+    }
+    .wide-merge-btn {
+      padding: 3px 6px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.7rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .wide-merge-btn:hover { border-color: var(--accent); color: var(--accent-hover); background: var(--accent-soft); }
+
+    /* 手動訂正バー＆学習トースト */
+    .picker-bar {
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--emerald-soft);
+      border: 1.5px solid var(--emerald-border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+    }
+    .picker-btn {
+      min-width: 30px;
+      height: 30px;
+      border-radius: 6px;
+      border: 1.5px solid var(--emerald-border);
+      background: #ffffff;
+      color: #065f46;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .picker-btn:hover { background: var(--emerald); color: #ffffff; border-color: var(--emerald); }
+    .learn-toast {
+      padding: 7px 12px;
+      border-radius: 8px;
+      background: var(--emerald-soft);
+      border: 1px solid var(--emerald-border);
+      color: #065f46;
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    /* キーボード入力欄 */
+    .typing-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px;
+      background: var(--surface-subtle);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+    .typing-input {
+      width: 260px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--accent-border);
+      font-family: inherit;
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: #0f172a;
+      text-align: center;
+      letter-spacing: 0.06em;
+    }
+    .typing-input:focus { outline: none; border-color: var(--accent); }
+
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .btn-secondary {
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-secondary:hover { background: var(--accent-soft); border-color: var(--accent); }
+    .btn-primary {
+      padding: 10px 20px;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: var(--accent);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+
+    .hint-box {
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      color: #78350f;
+      font-size: 0.86rem;
+      font-weight: 700;
+      display: none;
+    }
+    .exp-box {
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border);
+      font-size: 0.9rem;
+      line-height: 1.65;
+      display: none;
+    }
+    .exp-box.is-correct { background: var(--correct-soft); border-color: #86efac; color: #14532d; }
+    .exp-box.is-wrong { background: var(--wrong-soft); border-color: #fca5a5; color: #7f1d1d; }
+    .exp-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-weight: 900; font-size: 0.98rem; margin-bottom: 6px; }
+    .exp-answer-big { font-size: 1.35rem; font-weight: 900; letter-spacing: 0.04em; margin: 4px 0 6px; }
+    .exp-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+
+    .result-box, .empty-box {
+      text-align: center;
+      padding: 24px 12px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .result-score { font-size: 2.1rem; font-weight: 900; color: var(--accent); }
+    .result-msg { font-size: 0.95rem; font-weight: 700; color: var(--text-muted); max-width: 540px; }
+
+    /* 書き癖トレーナーモーダル */
+    .quirk-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 900;
+      background: rgba(15, 23, 42, 0.52);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .quirk-modal {
+      width: 100%;
+      max-width: 680px;
+      max-height: 92dvh;
+      overflow-y: auto;
+      background: #ffffff;
+      border-radius: var(--radius-lg);
+      box-shadow: 0 20px 44px rgba(15, 23, 42, 0.25);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .quirk-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(46px, 1fr));
+      gap: 5px;
+    }
+    .quirk-tile {
+      padding: 5px 2px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface-subtle);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-family: inherit;
+    }
+    .quirk-tile strong { font-size: 1.05rem; }
+    .quirk-tile span { font-size: 0.62rem; font-weight: 800; color: var(--text-muted); }
+    .quirk-tile.has-data { border-color: var(--emerald-border); background: var(--emerald-soft); }
+    .quirk-tile.has-data span { color: #047857; }
+    .quirk-tile.active { border-color: var(--accent); background: var(--accent); color: #ffffff; }
+    .quirk-tile.active strong, .quirk-tile.active span { color: #ffffff; }
+    .quirk-body { display: grid; grid-template-columns: 220px 1fr; gap: 14px; align-items: start; }
+    @media (max-width: 600px) { .quirk-body { grid-template-columns: 1fr; } }
+    .quirk-canvas-box {
+      position: relative;
+      width: 220px;
+      height: 200px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 2px solid var(--accent);
+      border-radius: 12px;
+      overflow: hidden;
+      touch-action: none;
+    }
+    .quirk-ghost {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      font-size: 7rem;
+      font-weight: 700;
+      color: rgba(148, 163, 184, 0.16);
+      pointer-events: none;
+    }
+    .quirk-samples { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .quirk-thumb { width: 46px; height: 46px; border-radius: 8px; border: 1.5px solid var(--emerald-border); background: #ffffff; display: grid; place-items: center; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-badge">Ab</div>
+        <div>
+          <h1 class="brand-title">書いて覚える語形変化（全120問・手書き認識対応）</h1>
+          <p class="brand-sub">複数形・三単現のs・〜ing・過去分詞を「単語まるごと」ペン手書き（4線ガイド＆筆跡学習）／PCキーボード入力で体得しよう</p>
+        </div>
+      </div>
+      <nav class="header-links">
+        <button type="button" id="audioToggleBtn" class="nav-pill">🔊 自動音声：ON</button>
+        <a href="../index.html" class="nav-pill">← 英語トップへ</a>
+        <a href="../../index.html" class="nav-pill">🏠 ポータルへ</a>
+      </nav>
+    </header>
+
+    <section class="control-bar">
+      <div class="level-tabs" id="levelTabs">
+        <button type="button" class="level-tab active" data-level="1"><strong>Lv.1 複数形</strong><span>-s / -es / -ies / 不規則（30問）</span></button>
+        <button type="button" class="level-tab" data-level="2"><strong>Lv.2 三単現の s</strong><span>-s / -es / -ies / has（30問）</span></button>
+        <button type="button" class="level-tab" data-level="3"><strong>Lv.3 〜ing 形</strong><span>eとる・重子音・ie→y（30問）</span></button>
+        <button type="button" class="level-tab" data-level="4"><strong>Lv.4 過去分詞 p.p.</strong><span>規則変化＋頻出不規則（30問）</span></button>
+        <button type="button" class="level-tab review-tab" data-level="wrong"><strong>復習リスト</strong><span id="wrongTabCount">ミス 0問</span></button>
+      </div>
+
+      <div class="control-subrow">
+        <div class="limit-wrap">
+          <label for="countSelect">出題数:</label>
+          <select id="countSelect" class="limit-select">
+            <option value="5">5問（サクッと）</option>
+            <option value="10" selected>10問（標準）</option>
+            <option value="15">15問（しっかり）</option>
+            <option value="all">全問（30問）</option>
+          </select>
+          <div class="mode-switch" role="group" aria-label="入力方法">
+            <button type="button" class="mode-btn active" id="modeWideBtn" data-write-mode="wide">📝 横長キャンバス（続けて書く）</button>
+            <button type="button" class="mode-btn" id="modeFullBtn" data-write-mode="full">✍️ 1文字1マス</button>
+            <button type="button" class="mode-btn" id="modeTypeBtn" data-write-mode="type">⌨️ キーボード（PC向け）</button>
+          </div>
+          <button type="button" id="btnRestart" class="btn-secondary">シャッフル</button>
+        </div>
+        <div class="score-chips">
+          <span class="chip">正解: <b id="statCorrect">0</b> / <b id="statAnswered">0</b></span>
+          <span class="chip">連続: <b id="statStreak">0</b></span>
+          <span class="chip">クリア済: <b id="statSolvedTotal">0</b> / 120</span>
+        </div>
+      </div>
+    </section>
+
+    <details class="guide-drawer" id="guideDrawer" open>
+      <summary class="guide-summary">
+        <span id="guideTitle">📖 Level 1 の語形変化ルール早見表</span>
+        <span>クリックで開閉 ▾</span>
+      </summary>
+      <div class="guide-body">
+        <div class="guide-catch" id="guideCatch"></div>
+        <p class="guide-text" id="guideStory"></p>
+        <div class="rule-grid" id="guideRules"></div>
+      </div>
+    </details>
+
+    <main class="quiz-card">
+      <div id="quizBody">
+        <div class="q-meta">
+          <div class="q-badges">
+            <span class="badge" id="qLevelBadge">Level 1</span>
+            <span class="badge rule" id="qRuleBadge">ルール</span>
+          </div>
+          <span class="q-num" id="qProgressText">1 / 10</span>
+        </div>
+        <div class="progress-track" style="margin-top:8px;"><div class="progress-fill" id="progressFill"></div></div>
+
+        <div class="prompt-hero" style="margin-top:12px;">
+          <div class="prompt-word-wrap">
+            <span class="prompt-base" id="promptBase">book</span>
+            <span class="prompt-meaning" id="promptMeaning">（本）</span>
+            <button type="button" class="mini-pill" id="speakBaseBtn">🔊 発音を聞く</button>
+          </div>
+          <span class="prompt-arrow" id="promptTarget">→ 複数形に変化させよう</span>
+        </div>
+
+        <div class="word-preview-bar" id="wordPreviewBar" style="margin-top:10px;"></div>
+
+        <!-- 手書きツールバー -->
+        <div class="writing-toolbar" id="writingToolbar" style="margin-top:10px;">
+          <div class="toolbar-group">
+            <span>ペンの太さ:</span>
+            <button type="button" class="mini-pill" data-pen="4">細</button>
+            <button type="button" class="mini-pill active" data-pen="6">中</button>
+            <button type="button" class="mini-pill" data-pen="9">太</button>
+            <button type="button" class="mini-pill" id="penOnlyBtn">🖋 ペン専用 OFF</button>
+            <button type="button" class="mini-pill" id="traceToggleBtn">お手本なぞり OFF</button>
+          </div>
+          <div class="toolbar-group">
+            <button type="button" class="mini-pill is-emerald" id="openQuirkBtn">🧠 a〜zの癖を教える (<b id="learnedCountVal">0</b>/26)</button>
+            <button type="button" class="mini-pill" id="clearAllPadsBtn">🗑 すべて消す</button>
+          </div>
+        </div>
+
+        <!-- 1つの横長4線キャンバス（単語を続けて書くモード） -->
+        <div class="wide-stage hidden" id="wideStage" style="margin-top:10px;">
+          <div class="wide-canvas-wrap">
+            <div class="pad-guides"></div>
+            <div class="wide-trace hidden" id="wideTrace"></div>
+            <canvas id="wideCanvas" class="pad-canvas" width="1040" height="220"></canvas>
+          </div>
+          <div class="wide-subbar">
+            <span>✏️ 左から右へ、1文字ずつ少しだけすき間を空けて続けて書こう（自動で1文字ずつ区切って認識します）</span>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <span id="wideStrokeInfo">0画</span>
+              <button type="button" class="mini-pill" id="wideUndoBtn">↩ 1画戻る</button>
+              <button type="button" class="mini-pill" id="wideClearBtn">✕ 消す</button>
+            </div>
+          </div>
+          <div class="wide-segs-row" id="wideSegsRow"></div>
+        </div>
+
+        <!-- 1文字1マス手書きパッド行 -->
+        <div class="pads-stage" id="padsStage" style="margin-top:10px;"></div>
+
+        <!-- 候補外の手動訂正ピッカー＆学習トースト -->
+        <div class="picker-bar hidden" id="manualPickerBar" style="margin-top:8px;"></div>
+        <div class="learn-toast hidden" id="learnToast" style="margin-top:8px;"></div>
+
+        <!-- キーボード入力モード（PC向け・単語まるごと） -->
+        <div class="typing-box hidden" id="typingBox" style="margin-top:12px;">
+          <input type="text" id="typingInput" class="typing-input" placeholder="変化後の単語をまるごと入力（例: books）" autocomplete="off" autocapitalize="none" spellcheck="false" />
+          <span style="font-size:0.78rem;font-weight:800;color:var(--text-muted);" id="typingLenHint"></span>
+        </div>
+
+        <div class="action-bar" id="submitBar" style="margin-top:12px;">
+          <button type="button" class="btn-secondary" id="btnHint">💡 ヒントを見る (?)</button>
+          <button type="button" class="btn-primary" id="btnCheck">✅ 答え合わせをする (Enter)</button>
+        </div>
+
+        <div class="hint-box" id="hintBox" style="margin-top:10px;"></div>
+
+        <div class="exp-box" id="expBox" style="margin-top:12px;">
+          <div class="exp-head">
+            <span id="expHeadText"></span>
+            <button type="button" class="btn-secondary hidden" id="btnSelfAccept">👌 正しく書けたので正解にして癖を覚える</button>
+          </div>
+          <div class="exp-answer-big" id="expAnswerBig"></div>
+          <div id="expText"></div>
+          <div class="exp-actions">
+            <button type="button" class="btn-secondary" id="speakAnswerBtn">🔊 変化形＋例文を聞く</button>
+            <button type="button" class="btn-secondary hidden" id="btnPracticeTrace">✍ お手本をなぞって練習</button>
+            <button type="button" class="btn-primary" id="btnNext">次の問題へ → (Enter)</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="empty-box" id="emptyBox">
+        <div style="font-size:2rem;">🎉</div>
+        <div style="font-weight:800;color:var(--text-muted);">復習リストは 0問です！上のタブから他の変化ルールに挑戦しよう。</div>
+      </div>
+
+      <div class="result-box" id="resultBox">
+        <div style="font-size:2.3rem;">💮</div>
+        <div class="result-score" id="resultScore">0 / 0</div>
+        <div class="result-msg" id="resultMsg"></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
+          <button type="button" class="btn-primary" id="btnRetrySet">もう1回挑戦する</button>
+          <button type="button" class="btn-secondary" id="btnNextLevel">次のレベルへ進む →</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- a〜z 書き癖トレーナーモーダル -->
+  <div class="quirk-backdrop hidden" id="quirkBackdrop" role="dialog" aria-modal="true" aria-labelledby="quirkTitle">
+    <div class="quirk-modal">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+        <h2 style="margin:0;font-size:1.06rem;font-weight:900;" id="quirkTitle">🧠 あなたのアルファベット（a〜z）の癖を覚えさせる</h2>
+        <button type="button" class="btn-secondary" id="closeQuirkBtn">✕ 閉じる</button>
+      </div>
+      <p style="margin:0;font-size:0.81rem;color:var(--text-muted);font-weight:700;">
+        誤認識されやすい小文字（a, e, g, i, n, r, s, t, u, y など）を選んで自分の書き方で登録すると、筆順と形を覚えて認識精度がアップします（1文字につき最大5パターン記憶）。
+      </p>
+      <div class="quirk-grid" id="quirkGrid"></div>
+      <div class="quirk-body">
+        <div>
+          <div class="quirk-canvas-box">
+            <div class="pad-guides"></div>
+            <div class="quirk-ghost" id="quirkGhost">a</div>
+            <canvas id="quirkCanvas" class="pad-canvas" width="220" height="200"></canvas>
+          </div>
+          <div style="display:flex;gap:6px;justify-content:center;margin-top:8px;">
+            <button type="button" class="mini-pill" id="quirkUndoBtn">↩ 1画戻る</button>
+            <button type="button" class="mini-pill" id="quirkClearBtn">✕ 消す</button>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:9px;">
+          <div style="font-size:0.92rem;font-weight:900;color:var(--accent-hover);" id="quirkHeading">「a」の書き癖を登録</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            <button type="button" class="btn-primary" id="quirkSaveNextBtn">✅ 記憶して次の文字へ →</button>
+            <button type="button" class="btn-secondary" id="quirkSaveStayBtn">＋ もう1パターン追加</button>
+          </div>
+          <div id="quirkMsg" style="font-size:0.8rem;font-weight:800;color:#047857;min-height:1.2em;"></div>
+          <div>
+            <div style="font-size:0.78rem;font-weight:800;color:var(--text-muted);" id="quirkSamplesLbl">記憶済みの筆跡（0件 / 最大5件）</div>
+            <div class="quirk-samples" id="quirkSamples"></div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;">
+            <button type="button" class="mini-pill" id="quirkDelCharBtn">この文字だけ消す</button>
+            <button type="button" class="mini-pill" id="quirkDelAllBtn">すべてリセット</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../audio-pref.js?v=20261212"></script>
+  <script src="./english-handwriting.js?v=20261214"></script>
+  <script src="./questions.js?v=20261214"></script>
+  <script>
+    (() => {
+      "use strict";
+
+      const STORAGE_KEY = "english_wordforms_state_v1";
+      const MODE_STORAGE_KEY = "english_wordforms_mode_v1";
+      const GUIDES = window.WORD_FORMS_GUIDES || {};
+      const ALL_Q = Array.isArray(window.WORD_FORMS_QUESTIONS) ? window.WORD_FORMS_QUESTIONS : [];
+      const HW = window.EnglishHandwriting;
+      const PAD_SIZE = 224;
+
+      function loadSaved() {
+        try {
+          const p = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+          return {
+            solvedIds: Array.isArray(p.solvedIds) ? p.solvedIds : [],
+            wrongIds: Array.isArray(p.wrongIds) ? p.wrongIds : []
+          };
+        } catch (_) {
+          return { solvedIds: [], wrongIds: [] };
+        }
+      }
+      let saved = loadSaved();
+      function persistSaved() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saved)); } catch (_) {}
+      }
+
+      function shuffle(arr) {
+        const c = arr.slice();
+        for (let i = c.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [c[i], c[j]] = [c[j], c[i]];
+        }
+        return c;
+      }
+
+      function speakText(text) {
+        if (!text || !("speechSynthesis" in window)) return;
+        try {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = "en-US";
+          u.rate = 0.92;
+          window.speechSynthesis.speak(u);
+        } catch (_) {}
+      }
+
+      let currentLevel = "1";
+      let writeMode = "wide"; // "wide" | "full" | "type"
+      try {
+        const savedMode = localStorage.getItem(MODE_STORAGE_KEY);
+        if (savedMode === "wide" || savedMode === "full" || savedMode === "type") writeMode = savedMode;
+      } catch (_) {}
+      let penWidth = 6;
+      let penOnly = false;
+      let showTrace = false;
+
+      let queue = [];
+      let qIdx = 0;
+      let answeredCount = 0;
+      let correctCount = 0;
+      let streak = 0;
+      let hasAnswered = false;
+      let pads = [];
+
+      // 横長キャンバス状態
+      let wideStrokes = [];
+      let wideActiveStroke = null;
+      let wideDrawing = false;
+      let wideTimer = null;
+      let wideSegments = [];
+      let wideGraded = false;
+
+      const el = {
+        audioToggleBtn: document.getElementById("audioToggleBtn"),
+        levelTabs: document.getElementById("levelTabs"),
+        wrongTabCount: document.getElementById("wrongTabCount"),
+        countSelect: document.getElementById("countSelect"),
+        modeWideBtn: document.getElementById("modeWideBtn"),
+        modeFullBtn: document.getElementById("modeFullBtn"),
+        modeTypeBtn: document.getElementById("modeTypeBtn"),
+        btnRestart: document.getElementById("btnRestart"),
+        statCorrect: document.getElementById("statCorrect"),
+        statAnswered: document.getElementById("statAnswered"),
+        statStreak: document.getElementById("statStreak"),
+        statSolvedTotal: document.getElementById("statSolvedTotal"),
+        guideTitle: document.getElementById("guideTitle"),
+        guideCatch: document.getElementById("guideCatch"),
+        guideStory: document.getElementById("guideStory"),
+        guideRules: document.getElementById("guideRules"),
+        quizBody: document.getElementById("quizBody"),
+        emptyBox: document.getElementById("emptyBox"),
+        resultBox: document.getElementById("resultBox"),
+        qLevelBadge: document.getElementById("qLevelBadge"),
+        qRuleBadge: document.getElementById("qRuleBadge"),
+        qProgressText: document.getElementById("qProgressText"),
+        progressFill: document.getElementById("progressFill"),
+        promptBase: document.getElementById("promptBase"),
+        promptMeaning: document.getElementById("promptMeaning"),
+        promptTarget: document.getElementById("promptTarget"),
+        speakBaseBtn: document.getElementById("speakBaseBtn"),
+        wordPreviewBar: document.getElementById("wordPreviewBar"),
+        writingToolbar: document.getElementById("writingToolbar"),
+        penOnlyBtn: document.getElementById("penOnlyBtn"),
+        traceToggleBtn: document.getElementById("traceToggleBtn"),
+        openQuirkBtn: document.getElementById("openQuirkBtn"),
+        learnedCountVal: document.getElementById("learnedCountVal"),
+        clearAllPadsBtn: document.getElementById("clearAllPadsBtn"),
+        wideStage: document.getElementById("wideStage"),
+        wideTrace: document.getElementById("wideTrace"),
+        wideCanvas: document.getElementById("wideCanvas"),
+        wideStrokeInfo: document.getElementById("wideStrokeInfo"),
+        wideUndoBtn: document.getElementById("wideUndoBtn"),
+        wideClearBtn: document.getElementById("wideClearBtn"),
+        wideSegsRow: document.getElementById("wideSegsRow"),
+        padsStage: document.getElementById("padsStage"),
+        manualPickerBar: document.getElementById("manualPickerBar"),
+        learnToast: document.getElementById("learnToast"),
+        typingBox: document.getElementById("typingBox"),
+        typingInput: document.getElementById("typingInput"),
+        typingLenHint: document.getElementById("typingLenHint"),
+        submitBar: document.getElementById("submitBar"),
+        btnHint: document.getElementById("btnHint"),
+        btnCheck: document.getElementById("btnCheck"),
+        hintBox: document.getElementById("hintBox"),
+        expBox: document.getElementById("expBox"),
+        expHeadText: document.getElementById("expHeadText"),
+        btnSelfAccept: document.getElementById("btnSelfAccept"),
+        expAnswerBig: document.getElementById("expAnswerBig"),
+        expText: document.getElementById("expText"),
+        speakAnswerBtn: document.getElementById("speakAnswerBtn"),
+        btnPracticeTrace: document.getElementById("btnPracticeTrace"),
+        btnNext: document.getElementById("btnNext"),
+        resultScore: document.getElementById("resultScore"),
+        resultMsg: document.getElementById("resultMsg"),
+        btnRetrySet: document.getElementById("btnRetrySet"),
+        btnNextLevel: document.getElementById("btnNextLevel"),
+        quirkBackdrop: document.getElementById("quirkBackdrop"),
+        closeQuirkBtn: document.getElementById("closeQuirkBtn"),
+        quirkGrid: document.getElementById("quirkGrid"),
+        quirkGhost: document.getElementById("quirkGhost"),
+        quirkCanvas: document.getElementById("quirkCanvas"),
+        quirkUndoBtn: document.getElementById("quirkUndoBtn"),
+        quirkClearBtn: document.getElementById("quirkClearBtn"),
+        quirkHeading: document.getElementById("quirkHeading"),
+        quirkSaveNextBtn: document.getElementById("quirkSaveNextBtn"),
+        quirkSaveStayBtn: document.getElementById("quirkSaveStayBtn"),
+        quirkMsg: document.getElementById("quirkMsg"),
+        quirkSamplesLbl: document.getElementById("quirkSamplesLbl"),
+        quirkSamples: document.getElementById("quirkSamples"),
+        quirkDelCharBtn: document.getElementById("quirkDelCharBtn"),
+        quirkDelAllBtn: document.getElementById("quirkDelAllBtn")
+      };
+
+      if (window.INABA_ENGLISH_AUDIO) {
+        window.INABA_ENGLISH_AUDIO.bindToggleButton(el.audioToggleBtn);
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        el.learnToast.textContent = msg;
+        el.learnToast.classList.remove("hidden");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.learnToast.classList.add("hidden"), 3200);
+      }
+
+      function updateStats() {
+        el.statCorrect.textContent = String(correctCount);
+        el.statAnswered.textContent = String(answeredCount);
+        el.statStreak.textContent = String(streak);
+        el.statSolvedTotal.textContent = String(saved.solvedIds.length);
+        el.wrongTabCount.textContent = `ミス ${saved.wrongIds.length}問`;
+        el.learnedCountVal.textContent = String(HW.getLearnedCount());
+      }
+
+      function renderGuide() {
+        const g = GUIDES[currentLevel] || GUIDES[1];
+        el.guideTitle.textContent = `📖 ${g.badge} のルール早見表`;
+        el.guideCatch.textContent = g.catchcopy;
+        el.guideStory.textContent = g.story;
+        el.guideRules.innerHTML = g.rules.map(r => `<div class="rule-pill">🔑 ${r}</div>`).join("");
+      }
+
+      function getStemAndTarget(q) {
+        return { stem: "", target: q.answer };
+      }
+
+      function applyWriteModeUI() {
+        [el.modeWideBtn, el.modeFullBtn, el.modeTypeBtn].forEach(b => {
+          b.classList.toggle("active", b.dataset.writeMode === writeMode);
+        });
+      }
+
+      function setWriteMode(mode, silent) {
+        if (mode !== "wide" && mode !== "full" && mode !== "type") return;
+        writeMode = mode;
+        try { localStorage.setItem(MODE_STORAGE_KEY, mode); } catch (_) {}
+        applyWriteModeUI();
+        if (!silent && queue.length > 0 && el.quizBody.style.display !== "none") {
+          renderQuestion();
+        }
+      }
+
+      function buildSession() {
+        const pool = currentLevel === "wrong"
+          ? ALL_Q.filter(q => saved.wrongIds.includes(q.id))
+          : ALL_Q.filter(q => String(q.level) === String(currentLevel));
+        const sh = shuffle(pool);
+        const cnt = el.countSelect.value === "all" ? sh.length : Math.min(parseInt(el.countSelect.value, 10) || 10, sh.length);
+        queue = sh.slice(0, cnt);
+        qIdx = 0;
+        answeredCount = 0;
+        correctCount = 0;
+        streak = 0;
+        updateStats();
+        renderGuide();
+
+        if (queue.length === 0) {
+          el.quizBody.style.display = "none";
+          el.resultBox.style.display = "none";
+          el.emptyBox.style.display = "flex";
+        } else {
+          el.emptyBox.style.display = "none";
+          el.resultBox.style.display = "none";
+          el.quizBody.style.display = "block";
+          renderQuestion();
+        }
+      }
+
+      function redrawPad(pad) {
+        const ctx = pad.ctx;
+        ctx.clearRect(0, 0, PAD_SIZE, PAD_SIZE);
+        ctx.strokeStyle = "#0f172a";
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        const all = pad.activeStroke ? pad.strokes.concat([pad.activeStroke]) : pad.strokes;
+        for (const st of all) {
+          if (!st.length) continue;
+          ctx.lineWidth = (st[0].w || penWidth) * 1.35;
+          ctx.beginPath();
+          ctx.moveTo(st[0].x, st[0].y);
+          if (st.length === 1) {
+            ctx.lineTo(st[0].x + 1, st[0].y + 1);
+          } else {
+            for (let i = 1; i < st.length - 1; i++) {
+              const mx = (st[i].x + st[i + 1].x) / 2;
+              const my = (st[i].y + st[i + 1].y) / 2;
+              ctx.quadraticCurveTo(st[i].x, st[i].y, mx, my);
+            }
+            ctx.lineTo(st[st.length - 1].x, st[st.length - 1].y);
+          }
+          ctx.stroke();
+        }
+      }
+
+      function syncWordPreview() {
+        const q = queue[qIdx];
+        if (!q) return;
+        const { target } = getStemAndTarget(q);
+        if (writeMode === "type") {
+          const typed = el.typingInput.value.toLowerCase();
+          const len = Math.max(target.length, typed.length);
+          const slots = [];
+          for (let i = 0; i < len; i++) {
+            const ch = typed[i] || "";
+            slots.push(`<span class="preview-slot${ch ? "" : " is-empty"}">${ch || "_"}</span>`);
+          }
+          el.wordPreviewBar.innerHTML = `<span class="preview-written">${slots.join("")}</span>`;
+          return;
+        }
+        if (writeMode === "wide") {
+          const len = Math.max(target.length, wideSegments.length);
+          const slots = [];
+          for (let i = 0; i < len; i++) {
+            const ch = wideSegments[i] ? (wideSegments[i].selectedChar || "") : "";
+            slots.push(`<span class="preview-slot${ch ? "" : " is-empty"}">${ch || "_"}</span>`);
+          }
+          el.wordPreviewBar.innerHTML = `<span class="preview-written">${slots.join("")}</span>`;
+          return;
+        }
+        const slots = pads.map(p =>
+          `<span class="preview-slot${p.selectedChar ? "" : " is-empty"}">${p.selectedChar || "_"}</span>`
+        ).join("");
+        el.wordPreviewBar.innerHTML = `<span class="preview-written">${slots}</span>`;
+      }
+
+      // ===== 横長キャンバス描画・自動分割認識・訂正・結合 =====
+      const wideCtx = el.wideCanvas.getContext("2d");
+
+      function redrawWideCanvas() {
+        const W = el.wideCanvas.width;
+        const H = el.wideCanvas.height;
+        wideCtx.clearRect(0, 0, W, H);
+
+        // 認識された各文字の区切り枠をうっすら表示
+        const q = queue[qIdx];
+        wideSegments.forEach((seg, idx) => {
+          const bb = seg.bbox;
+          if (!bb) return;
+          const pad = 7;
+          const x = Math.max(2, bb.minX - pad);
+          const y = Math.max(18, bb.minY - pad);
+          const w = Math.min(W - x - 2, bb.w + pad * 2);
+          const h = Math.min(H - y - 2, bb.h + pad * 2);
+          let borderCol = "rgba(37, 99, 235, 0.28)";
+          let fillCol = "rgba(37, 99, 235, 0.035)";
+          let labelCol = "#1d4ed8";
+          if (wideGraded && q) {
+            const ok = seg.selectedChar === q.answer[idx];
+            borderCol = ok ? "rgba(5, 150, 105, 0.55)" : "rgba(225, 29, 72, 0.55)";
+            fillCol = ok ? "rgba(5, 150, 105, 0.06)" : "rgba(225, 29, 72, 0.06)";
+            labelCol = ok ? "#047857" : "#be123c";
+          }
+          wideCtx.save();
+          wideCtx.fillStyle = fillCol;
+          wideCtx.strokeStyle = borderCol;
+          wideCtx.lineWidth = 1.6;
+          wideCtx.setLineDash([5, 4]);
+          wideCtx.fillRect(x, y, w, h);
+          wideCtx.strokeRect(x, y, w, h);
+          wideCtx.setLineDash([]);
+          wideCtx.fillStyle = labelCol;
+          wideCtx.font = "800 13px 'Noto Sans JP', sans-serif";
+          wideCtx.fillText(`${idx + 1}:${seg.selectedChar || "?"}`, x + 3, Math.max(14, y - 3));
+          wideCtx.restore();
+        });
+
+        // ストローク描画
+        wideCtx.strokeStyle = "#0f172a";
+        wideCtx.lineCap = "round";
+        wideCtx.lineJoin = "round";
+        const all = wideActiveStroke ? wideStrokes.concat([wideActiveStroke]) : wideStrokes;
+        for (const st of all) {
+          if (!st.length) continue;
+          wideCtx.lineWidth = (st[0].w || penWidth) * 1.15;
+          wideCtx.beginPath();
+          wideCtx.moveTo(st[0].x, st[0].y);
+          if (st.length === 1) {
+            wideCtx.lineTo(st[0].x + 1.2, st[0].y + 1.2);
+          } else {
+            for (let i = 1; i < st.length - 1; i++) {
+              const mx = (st[i].x + st[i + 1].x) / 2;
+              const my = (st[i].y + st[i + 1].y) / 2;
+              wideCtx.quadraticCurveTo(st[i].x, st[i].y, mx, my);
+            }
+            wideCtx.lineTo(st[st.length - 1].x, st[st.length - 1].y);
+          }
+          wideCtx.stroke();
+        }
+      }
+
+      function openManualPickerForWide(seg, segIdx) {
+        el.manualPickerBar.innerHTML = "";
+        const lbl = document.createElement("span");
+        lbl.style.cssText = "font-size:0.76rem;font-weight:800;color:#065f46;margin-right:4px;";
+        lbl.textContent = `${segIdx + 1}文字目の正しい文字をタップ（即座に癖を記憶）：`;
+        el.manualPickerBar.appendChild(lbl);
+
+        HW.ALPHABET.forEach(ch => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "picker-btn";
+          btn.textContent = ch;
+          btn.addEventListener("click", () => {
+            seg.selectedChar = ch;
+            if (!seg.candidates.some(c => c.char === ch)) {
+              seg.candidates.unshift({ char: ch, score: 1, learned: true });
+            } else {
+              seg.candidates.forEach(c => { if (c.char === ch) c.learned = true; });
+            }
+            if (seg.strokes.length > 0) {
+              const cnt = HW.learnChar(ch, seg.strokes);
+              updateStats();
+              showToast(`✨「${ch}」の書き癖を覚えました（計${cnt}件記憶）！`);
+            }
+            el.manualPickerBar.classList.add("hidden");
+            redrawWideCanvas();
+            renderWideSegments();
+            syncWordPreview();
+          });
+          el.manualPickerBar.appendChild(btn);
+        });
+        const closeB = document.createElement("button");
+        closeB.type = "button";
+        closeB.className = "mini-pill";
+        closeB.textContent = "閉じる";
+        closeB.addEventListener("click", () => el.manualPickerBar.classList.add("hidden"));
+        el.manualPickerBar.appendChild(closeB);
+        el.manualPickerBar.classList.remove("hidden");
+      }
+
+      function mergeWideAdjacent(idx) {
+        if (hasAnswered || idx < 0 || idx + 1 >= wideSegments.length) return;
+        const a = wideSegments[idx];
+        const b = wideSegments[idx + 1];
+        const mergedStrokes = a.strokes.concat(b.strokes);
+        const minX = Math.min(a.bbox.minX, b.bbox.minX);
+        const maxX = Math.max(a.bbox.maxX, b.bbox.maxX);
+        const minY = Math.min(a.bbox.minY, b.bbox.minY);
+        const maxY = Math.max(a.bbox.maxY, b.bbox.maxY);
+        const cands = HW.recognizeLetter(mergedStrokes, 4);
+        const merged = {
+          strokes: mergedStrokes,
+          bbox: { minX, maxX, minY, maxY, w: maxX - minX, h: maxY - minY, cx: (minX + maxX) / 2, cy: (minY + maxY) / 2 },
+          candidates: cands,
+          selectedChar: cands[0] ? cands[0].char : ""
+        };
+        wideSegments.splice(idx, 2, merged);
+        el.manualPickerBar.classList.add("hidden");
+        redrawWideCanvas();
+        renderWideSegments();
+        syncWordPreview();
+        showToast(`🔗 ${idx + 1}文字目と${idx + 2}文字目を1文字に結合しました →「${merged.selectedChar || "?"}」`);
+      }
+
+      function renderWideSegments() {
+        el.wideSegsRow.innerHTML = "";
+        if (wideSegments.length === 0) {
+          el.wideSegsRow.innerHTML = '<span style="font-size:0.78rem;color:#64748b;font-weight:700;">上の横長キャンバスに単語を書くと、認識された1文字ずつの候補がここに並びます（誤認識はタップで即修正＆学習できます）</span>';
+          return;
+        }
+        const q = queue[qIdx];
+        wideSegments.forEach((seg, idx) => {
+          const card = document.createElement("div");
+          card.className = "wide-seg-card";
+          if (wideGraded && q) {
+            card.classList.add(seg.selectedChar === q.answer[idx] ? "is-ok" : "is-ng");
+          }
+
+          const head = document.createElement("div");
+          head.className = "wide-seg-head";
+          head.innerHTML = `<span>${idx + 1}文字目</span><span class="wide-seg-char">${seg.selectedChar || "?"}</span>`;
+
+          const row = document.createElement("div");
+          row.className = "cand-row";
+          seg.candidates.forEach(cand => {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "cand-btn" + (seg.selectedChar === cand.char ? " selected" : "") + (cand.learned ? " is-learned" : "");
+            b.textContent = cand.char;
+            b.title = cand.learned ? "学習済みの自分の筆跡" : `「${cand.char}」に変更して癖を記憶`;
+            b.addEventListener("click", () => {
+              if (hasAnswered) return;
+              const changed = seg.selectedChar !== cand.char;
+              seg.selectedChar = cand.char;
+              if (changed && seg.strokes.length > 0) {
+                const cnt = HW.learnChar(cand.char, seg.strokes);
+                cand.learned = true;
+                updateStats();
+                showToast(`✨「${cand.char}」の書き癖を覚えました（計${cnt}件記憶）！`);
+              }
+              redrawWideCanvas();
+              renderWideSegments();
+              syncWordPreview();
+            });
+            row.appendChild(b);
+          });
+
+          const fixB = document.createElement("button");
+          fixB.type = "button";
+          fixB.className = "cand-fix-btn";
+          fixB.textContent = "✎";
+          fixB.title = "a〜zから選んで訂正＆記憶";
+          fixB.addEventListener("click", () => { if (!hasAnswered) openManualPickerForWide(seg, idx); });
+          row.appendChild(fixB);
+
+          card.append(head, row);
+          el.wideSegsRow.appendChild(card);
+
+          if (!hasAnswered && idx + 1 < wideSegments.length) {
+            const mergeB = document.createElement("button");
+            mergeB.type = "button";
+            mergeB.className = "wide-merge-btn";
+            mergeB.textContent = "🔗";
+            mergeB.title = `${idx + 1}文字目と${idx + 2}文字目が分かれてしまったときに1文字へ結合`;
+            mergeB.addEventListener("click", () => mergeWideAdjacent(idx));
+            el.wideSegsRow.appendChild(mergeB);
+          }
+        });
+      }
+
+      function recognizeWideCanvas() {
+        wideGraded = false;
+        if (wideStrokes.length === 0) {
+          wideSegments = [];
+          el.wideStrokeInfo.textContent = "0画";
+          redrawWideCanvas();
+          renderWideSegments();
+          syncWordPreview();
+          return;
+        }
+        el.wideStrokeInfo.textContent = `${wideStrokes.length}画`;
+        const res = HW.recognizeWord(wideStrokes, 4);
+        wideSegments = res.map(r => ({
+          strokes: r.strokes,
+          bbox: r.bbox,
+          candidates: r.candidates,
+          selectedChar: r.char
+        }));
+        redrawWideCanvas();
+        renderWideSegments();
+        syncWordPreview();
+      }
+
+      function resetWideCanvas(q) {
+        wideStrokes = [];
+        wideActiveStroke = null;
+        wideDrawing = false;
+        wideSegments = [];
+        wideGraded = false;
+        clearTimeout(wideTimer);
+        el.manualPickerBar.classList.add("hidden");
+        el.wideTrace.textContent = q ? q.answer : "";
+        el.wideTrace.classList.toggle("hidden", !showTrace);
+        el.wideStrokeInfo.textContent = "0画";
+        redrawWideCanvas();
+        renderWideSegments();
+      }
+
+      const getWidePt = e => {
+        const r = el.wideCanvas.getBoundingClientRect();
+        return {
+          x: ((e.clientX - r.left) / r.width) * el.wideCanvas.width,
+          y: ((e.clientY - r.top) / r.height) * el.wideCanvas.height,
+          w: penWidth
+        };
+      };
+      el.wideCanvas.addEventListener("pointerdown", e => {
+        if (hasAnswered) return;
+        if (penOnly && e.pointerType === "touch") return;
+        e.preventDefault();
+        el.wideCanvas.setPointerCapture(e.pointerId);
+        wideDrawing = true;
+        wideActiveStroke = [getWidePt(e)];
+        redrawWideCanvas();
+      });
+      el.wideCanvas.addEventListener("pointermove", e => {
+        if (!wideDrawing || !wideActiveStroke) return;
+        e.preventDefault();
+        const pt = getWidePt(e);
+        const last = wideActiveStroke[wideActiveStroke.length - 1];
+        if (Math.hypot(pt.x - last.x, pt.y - last.y) >= 2.2) {
+          wideActiveStroke.push(pt);
+          redrawWideCanvas();
+        }
+      });
+      const endWideStroke = e => {
+        if (!wideDrawing || !wideActiveStroke) return;
+        e.preventDefault();
+        wideDrawing = false;
+        wideStrokes.push(wideActiveStroke);
+        wideActiveStroke = null;
+        el.wideStrokeInfo.textContent = `${wideStrokes.length}画`;
+        redrawWideCanvas();
+        clearTimeout(wideTimer);
+        wideTimer = setTimeout(recognizeWideCanvas, 130);
+      };
+      el.wideCanvas.addEventListener("pointerup", endWideStroke);
+      el.wideCanvas.addEventListener("pointercancel", endWideStroke);
+
+      el.wideUndoBtn.addEventListener("click", () => {
+        if (hasAnswered || wideStrokes.length === 0) return;
+        wideStrokes.pop();
+        recognizeWideCanvas();
+      });
+      el.wideClearBtn.addEventListener("click", () => {
+        if (hasAnswered) return;
+        resetWideCanvas(queue[qIdx]);
+        syncWordPreview();
+      });
+
+      function openManualPicker(pad) {
+        el.manualPickerBar.innerHTML = "";
+        const lbl = document.createElement("span");
+        lbl.style.cssText = "font-size:0.76rem;font-weight:800;color:#065f46;margin-right:4px;";
+        lbl.textContent = `${pad.idx + 1}文字目の正しい文字をタップ（即座に癖を記憶）：`;
+        el.manualPickerBar.appendChild(lbl);
+
+        HW.ALPHABET.forEach(ch => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "picker-btn";
+          btn.textContent = ch;
+          btn.addEventListener("click", () => {
+            pad.selectedChar = ch;
+            if (!pad.candidates.some(c => c.char === ch)) {
+              pad.candidates.unshift({ char: ch, score: 1, learned: true });
+            } else {
+              pad.candidates.forEach(c => { if (c.char === ch) c.learned = true; });
+            }
+            if (pad.strokes.length > 0) {
+              const cnt = HW.learnChar(ch, pad.strokes);
+              updateStats();
+              showToast(`✨「${ch}」の書き癖を覚えました（計${cnt}件記憶）！`);
+            }
+            el.manualPickerBar.classList.add("hidden");
+            renderPadCands(pad);
+            syncWordPreview();
+          });
+          el.manualPickerBar.appendChild(btn);
+        });
+        const closeB = document.createElement("button");
+        closeB.type = "button";
+        closeB.className = "mini-pill";
+        closeB.textContent = "閉じる";
+        closeB.addEventListener("click", () => el.manualPickerBar.classList.add("hidden"));
+        el.manualPickerBar.appendChild(closeB);
+        el.manualPickerBar.classList.remove("hidden");
+      }
+
+      function renderPadCands(pad) {
+        pad.candRow.innerHTML = "";
+        if (pad.candidates.length === 0) {
+          pad.candRow.innerHTML = '<span style="font-size:0.68rem;color:#94a3b8;font-weight:700;">ここに書く</span>';
+          return;
+        }
+        pad.candidates.forEach(cand => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "cand-btn" + (pad.selectedChar === cand.char ? " selected" : "") + (cand.learned ? " is-learned" : "");
+          b.textContent = cand.char;
+          b.title = cand.learned ? "学習済みの自分の筆跡" : `「${cand.char}」に変更して癖を記憶`;
+          b.addEventListener("click", () => {
+            if (hasAnswered) return;
+            const changed = pad.selectedChar !== cand.char;
+            pad.selectedChar = cand.char;
+            if (changed && pad.strokes.length > 0) {
+              const cnt = HW.learnChar(cand.char, pad.strokes);
+              cand.learned = true;
+              updateStats();
+              showToast(`✨「${cand.char}」の書き癖を覚えました（計${cnt}件記憶）！`);
+            }
+            renderPadCands(pad);
+            syncWordPreview();
+          });
+          pad.candRow.appendChild(b);
+        });
+        const fixB = document.createElement("button");
+        fixB.type = "button";
+        fixB.className = "cand-fix-btn";
+        fixB.textContent = "✎";
+        fixB.title = "a〜zから選んで訂正＆記憶";
+        fixB.addEventListener("click", () => { if (!hasAnswered) openManualPicker(pad); });
+        pad.candRow.appendChild(fixB);
+      }
+
+      function recognizePad(pad) {
+        if (pad.strokes.length === 0) {
+          pad.candidates = [];
+          pad.selectedChar = "";
+          renderPadCands(pad);
+          syncWordPreview();
+          return;
+        }
+        pad.candidates = HW.recognizeLetter(pad.strokes, 4);
+        pad.selectedChar = pad.candidates[0] ? pad.candidates[0].char : "";
+        renderPadCands(pad);
+        syncWordPreview();
+      }
+
+      function createPadsForQuestion(q) {
+        const { stem, target } = getStemAndTarget(q);
+        pads = [];
+        el.padsStage.innerHTML = "";
+        el.manualPickerBar.classList.add("hidden");
+
+        if (stem) {
+          const stemDiv = document.createElement("div");
+          stemDiv.className = "stem-card";
+          stemDiv.textContent = stem;
+          el.padsStage.appendChild(stemDiv);
+        }
+
+        Array.from(target).forEach((expectedChar, idx) => {
+          const unit = document.createElement("div");
+          unit.className = "letter-pad-unit";
+
+          const top = document.createElement("div");
+          top.className = "pad-top-bar";
+          top.innerHTML = `<span>${idx + 1}文字目</span><span class="pad-stroke-lbl">0画</span>`;
+
+          const box = document.createElement("div");
+          box.className = "pad-box";
+
+          const guides = document.createElement("div");
+          guides.className = "pad-guides";
+
+          const trace = document.createElement("div");
+          trace.className = "pad-trace" + (showTrace ? "" : " hidden");
+          trace.textContent = expectedChar;
+
+          const canvas = document.createElement("canvas");
+          canvas.className = "pad-canvas";
+          canvas.width = PAD_SIZE;
+          canvas.height = PAD_SIZE;
+
+          box.appendChild(guides);
+          box.appendChild(trace);
+          box.appendChild(canvas);
+
+          const actions = document.createElement("div");
+          actions.className = "pad-mini-actions";
+          const undoB = document.createElement("button");
+          undoB.type = "button";
+          undoB.className = "pad-mini-btn";
+          undoB.textContent = "↩戻す";
+          const clrB = document.createElement("button");
+          clrB.type = "button";
+          clrB.className = "pad-mini-btn";
+          clrB.textContent = "✕消す";
+          actions.appendChild(undoB);
+          actions.appendChild(clrB);
+
+          const candRow = document.createElement("div");
+          candRow.className = "cand-row";
+
+          unit.appendChild(top);
+          unit.appendChild(box);
+          unit.appendChild(actions);
+          unit.appendChild(candRow);
+          el.padsStage.appendChild(unit);
+
+          const pad = {
+            idx,
+            expectedChar,
+            unitEl: unit,
+            traceEl: trace,
+            strokeLbl: top.querySelector(".pad-stroke-lbl"),
+            canvas,
+            ctx: canvas.getContext("2d"),
+            strokes: [],
+            activeStroke: null,
+            candRow,
+            candidates: [],
+            selectedChar: "",
+            timer: null
+          };
+          renderPadCands(pad);
+
+          const getPt = e => {
+            const r = canvas.getBoundingClientRect();
+            const pressure = e.pointerType === "pen" && e.pressure > 0 ? e.pressure : 0.5;
+            return {
+              x: ((e.clientX - r.left) / r.width) * PAD_SIZE,
+              y: ((e.clientY - r.top) / r.height) * PAD_SIZE,
+              w: Math.max(3, Math.min(12, penWidth * (0.7 + pressure * 0.6)))
+            };
+          };
+
+          let drawing = false;
+          canvas.addEventListener("pointerdown", e => {
+            if (hasAnswered) return;
+            if (penOnly && e.pointerType === "touch") return;
+            e.preventDefault();
+            canvas.setPointerCapture(e.pointerId);
+            drawing = true;
+            pad.activeStroke = [getPt(e)];
+            redrawPad(pad);
+          });
+          canvas.addEventListener("pointermove", e => {
+            if (!drawing || !pad.activeStroke) return;
+            e.preventDefault();
+            const pt = getPt(e);
+            const last = pad.activeStroke[pad.activeStroke.length - 1];
+            if (Math.hypot(pt.x - last.x, pt.y - last.y) >= 2.0) {
+              pad.activeStroke.push(pt);
+              redrawPad(pad);
+            }
+          });
+          const endStroke = e => {
+            if (!drawing || !pad.activeStroke) return;
+            e.preventDefault();
+            drawing = false;
+            pad.strokes.push(pad.activeStroke);
+            pad.activeStroke = null;
+            pad.strokeLbl.textContent = `${pad.strokes.length}画`;
+            redrawPad(pad);
+            clearTimeout(pad.timer);
+            pad.timer = setTimeout(() => recognizePad(pad), 45);
+          };
+          canvas.addEventListener("pointerup", endStroke);
+          canvas.addEventListener("pointercancel", endStroke);
+
+          undoB.addEventListener("click", () => {
+            if (hasAnswered || pad.strokes.length === 0) return;
+            pad.strokes.pop();
+            pad.strokeLbl.textContent = `${pad.strokes.length}画`;
+            redrawPad(pad);
+            recognizePad(pad);
+          });
+          clrB.addEventListener("click", () => {
+            if (hasAnswered) return;
+            pad.strokes = [];
+            pad.activeStroke = null;
+            pad.strokeLbl.textContent = "0画";
+            redrawPad(pad);
+            recognizePad(pad);
+          });
+
+          pads.push(pad);
+        });
+      }
+
+      function renderQuestion() {
+        const q = queue[qIdx];
+        hasAnswered = false;
+        const g = GUIDES[q.level] || GUIDES[1];
+
+        el.qLevelBadge.textContent = `Level ${q.level}｜${g.targetLabel}`;
+        el.qRuleBadge.textContent = q.rule;
+        el.qProgressText.textContent = `${qIdx + 1} / ${queue.length}`;
+        el.progressFill.style.width = `${Math.round((qIdx / queue.length) * 100)}%`;
+
+        el.promptBase.textContent = q.base;
+        el.promptMeaning.textContent = `（${q.meaning}）`;
+        el.promptTarget.textContent = `→ ${g.targetLabel} に書いて変化させよう`;
+
+        el.hintBox.style.display = "none";
+        el.hintBox.textContent = `💡 ヒント：${q.hint}`;
+        el.expBox.style.display = "none";
+        el.expBox.className = "exp-box";
+        el.submitBar.classList.remove("hidden");
+        el.btnSelfAccept.classList.add("hidden");
+        el.btnPracticeTrace.classList.add("hidden");
+
+        if (writeMode === "type") {
+          el.writingToolbar.classList.add("hidden");
+          el.wideStage.classList.add("hidden");
+          el.padsStage.classList.add("hidden");
+          el.manualPickerBar.classList.add("hidden");
+          el.typingBox.classList.remove("hidden");
+          el.typingLenHint.textContent = `全 ${q.answer.length} 文字`;
+          el.typingInput.value = "";
+          el.typingInput.disabled = false;
+          el.typingInput.focus();
+        } else if (writeMode === "wide") {
+          el.writingToolbar.classList.remove("hidden");
+          el.wideStage.classList.remove("hidden");
+          el.padsStage.classList.add("hidden");
+          el.typingBox.classList.add("hidden");
+          pads = [];
+          resetWideCanvas(q);
+        } else {
+          el.writingToolbar.classList.remove("hidden");
+          el.wideStage.classList.add("hidden");
+          el.padsStage.classList.remove("hidden");
+          el.typingBox.classList.add("hidden");
+          createPadsForQuestion(q);
+        }
+        syncWordPreview();
+      }
+
+      function checkAnswer() {
+        if (hasAnswered) return;
+        const q = queue[qIdx];
+        const { stem, target } = getStemAndTarget(q);
+
+        let userFull = "";
+        let isCorrect = false;
+
+        if (writeMode === "type") {
+          const typed = el.typingInput.value.trim().toLowerCase();
+          if (!typed) {
+            showToast("⚠ まだ入力されていません！");
+            return;
+          }
+          userFull = typed;
+          isCorrect = userFull === q.answer;
+          el.typingInput.disabled = true;
+        } else if (writeMode === "wide") {
+          if (wideStrokes.length === 0) {
+            showToast("⚠ まだ横長キャンバスに書かれていません！");
+            return;
+          }
+          clearTimeout(wideTimer);
+          if (wideSegments.length === 0) recognizeWideCanvas();
+          userFull = wideSegments.map(s => s.selectedChar || "?").join("");
+          isCorrect = userFull === q.answer;
+          wideGraded = true;
+          redrawWideCanvas();
+          renderWideSegments();
+        } else {
+          for (const pad of pads) {
+            if (pad.strokes.length === 0) {
+              showToast(`⚠ ${pad.idx + 1}文字目のマスがまだ空です！`);
+              return;
+            }
+            if (!pad.selectedChar) recognizePad(pad);
+          }
+          let allOk = true;
+          const chars = [];
+          pads.forEach(pad => {
+            const ok = pad.selectedChar === pad.expectedChar;
+            if (!ok) allOk = false;
+            chars.push(pad.selectedChar || "?");
+            pad.unitEl.classList.add(ok ? "is-ok" : "is-ng");
+          });
+          userFull = stem + chars.join("");
+          isCorrect = allOk;
+        }
+
+        hasAnswered = true;
+        answeredCount += 1;
+
+        if (isCorrect) {
+          correctCount += 1;
+          streak += 1;
+          if (!saved.solvedIds.includes(q.id)) saved.solvedIds.push(q.id);
+          saved.wrongIds = saved.wrongIds.filter(id => id !== q.id);
+          // なぞりOFFの手書き正解は各文字の筆跡クセを自動学習
+          if (writeMode === "wide" && !showTrace && el.wideTrace.classList.contains("hidden")) {
+            let learnedAny = false;
+            wideSegments.forEach((seg, idx) => {
+              if (seg.strokes.length > 0 && q.answer[idx]) {
+                HW.learnChar(q.answer[idx], seg.strokes);
+                learnedAny = true;
+              }
+            });
+            if (learnedAny) showToast(`✨「${q.answer}」のあなたの書き癖を自動学習しました`);
+          } else if (writeMode === "full" && !showTrace) {
+            let learnedAny = false;
+            pads.forEach(pad => {
+              if (pad.strokes.length > 0 && pad.traceEl.classList.contains("hidden")) {
+                HW.learnChar(pad.expectedChar, pad.strokes);
+                learnedAny = true;
+              }
+            });
+            if (learnedAny) showToast(`✨「${target}」のあなたの書き癖を自動学習しました`);
+          }
+        } else {
+          streak = 0;
+          if (!saved.wrongIds.includes(q.id)) saved.wrongIds.push(q.id);
+        }
+        persistSaved();
+        updateStats();
+
+        el.submitBar.classList.add("hidden");
+        el.expBox.className = `exp-box ${isCorrect ? "is-correct" : "is-wrong"}`;
+        el.expHeadText.textContent = isCorrect
+          ? `⭕ 正解！（${q.base} → ${q.answer}）`
+          : `❌ 惜しい！あなたの入力：「${userFull}」`;
+        el.expAnswerBig.textContent = `${q.base} → ${q.answer}`;
+        el.expText.textContent = q.exp;
+        el.expBox.style.display = "block";
+        el.btnSelfAccept.classList.toggle("hidden", isCorrect || writeMode === "type");
+        el.btnPracticeTrace.classList.toggle("hidden", writeMode === "type");
+        el.btnNext.textContent = qIdx + 1 < queue.length ? "次の問題へ → (Enter)" : "結果を見る → (Enter)";
+
+        if (!window.INABA_ENGLISH_AUDIO || window.INABA_ENGLISH_AUDIO.isAutoSpeakEnabled()) {
+          speakText(`${q.base}. ${q.answer}.`);
+        }
+      }
+
+      function showResult() {
+        el.quizBody.style.display = "none";
+        el.resultBox.style.display = "flex";
+        el.progressFill.style.width = "100%";
+        const total = queue.length;
+        const pct = total ? Math.round((correctCount / total) * 100) : 0;
+        el.resultScore.textContent = `${correctCount} / ${total} 問正解（${pct}%）`;
+        el.resultMsg.textContent = pct === 100
+          ? "パーフェクト！語形変化のつづりルールを完全にマスターしました！"
+          : pct >= 70
+          ? "よくできました！間違えた単語は「復習リスト」でもう一度書いて定着させましょう。"
+          : "ナイスチャレンジ！「ルール早見表」と「お手本なぞり」を使って繰り返し書くとすぐ覚わります！";
+        const tabs = Array.from(el.levelTabs.querySelectorAll(".level-tab:not(.review-tab)"));
+        const curIdx = tabs.findIndex(t => String(t.dataset.level) === String(currentLevel));
+        el.btnNextLevel.style.display = (curIdx >= 0 && curIdx + 1 < tabs.length) ? "inline-flex" : "none";
+      }
+
+      // ===== イベント =====
+      el.levelTabs.addEventListener("click", e => {
+        const tab = e.target.closest(".level-tab");
+        if (!tab) return;
+        el.levelTabs.querySelectorAll(".level-tab").forEach(t => t.classList.remove("active"));
+        tab.classList.add("active");
+        currentLevel = tab.dataset.level;
+        buildSession();
+      });
+
+      el.countSelect.addEventListener("change", buildSession);
+      el.btnRestart.addEventListener("click", buildSession);
+      el.btnRetrySet.addEventListener("click", buildSession);
+      el.btnNextLevel.addEventListener("click", () => {
+        const tabs = Array.from(el.levelTabs.querySelectorAll(".level-tab:not(.review-tab)"));
+        const idx = tabs.findIndex(t => String(t.dataset.level) === String(currentLevel));
+        if (idx >= 0 && idx + 1 < tabs.length) tabs[idx + 1].click();
+      });
+
+      [el.modeWideBtn, el.modeFullBtn, el.modeTypeBtn].forEach(btn => {
+        btn.addEventListener("click", () => {
+          setWriteMode(btn.dataset.writeMode, false);
+        });
+      });
+
+      el.writingToolbar.querySelectorAll("[data-pen]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          penWidth = Number(btn.dataset.pen) || 6;
+          el.writingToolbar.querySelectorAll("[data-pen]").forEach(b => b.classList.toggle("active", b === btn));
+        });
+      });
+
+      el.penOnlyBtn.addEventListener("click", () => {
+        penOnly = !penOnly;
+        el.penOnlyBtn.classList.toggle("active", penOnly);
+        el.penOnlyBtn.textContent = penOnly ? "🖋 ペン専用 ON" : "🖋 ペン専用 OFF";
+      });
+
+      el.traceToggleBtn.addEventListener("click", () => {
+        showTrace = !showTrace;
+        el.traceToggleBtn.classList.toggle("active", showTrace);
+        el.traceToggleBtn.textContent = showTrace ? "お手本なぞり ON" : "お手本なぞり OFF";
+        pads.forEach(p => p.traceEl.classList.toggle("hidden", !showTrace));
+        el.wideTrace.classList.toggle("hidden", !showTrace);
+      });
+
+      el.clearAllPadsBtn.addEventListener("click", () => {
+        if (hasAnswered) return;
+        if (writeMode === "wide") {
+          resetWideCanvas(queue[qIdx]);
+          syncWordPreview();
+          return;
+        }
+        pads.forEach(p => {
+          p.strokes = [];
+          p.activeStroke = null;
+          p.strokeLbl.textContent = "0画";
+          redrawPad(p);
+          recognizePad(p);
+        });
+      });
+
+      el.typingInput.addEventListener("input", syncWordPreview);
+      el.speakBaseBtn.addEventListener("click", () => {
+        const q = queue[qIdx];
+        if (q) speakText(q.base);
+      });
+      el.speakAnswerBtn.addEventListener("click", () => {
+        const q = queue[qIdx];
+        if (q) speakText(`${q.answer}. ${q.example}`);
+      });
+
+      el.btnHint.addEventListener("click", () => { el.hintBox.style.display = "block"; });
+      el.btnCheck.addEventListener("click", checkAnswer);
+
+      el.btnSelfAccept.addEventListener("click", () => {
+        if (!hasAnswered) return;
+        const q = queue[qIdx];
+        correctCount += 1;
+        streak += 1;
+        if (!saved.solvedIds.includes(q.id)) saved.solvedIds.push(q.id);
+        saved.wrongIds = saved.wrongIds.filter(id => id !== q.id);
+        persistSaved();
+
+        if (writeMode === "wide") {
+          if (wideSegments.length === q.answer.length) {
+            wideSegments.forEach((seg, idx) => {
+              seg.selectedChar = q.answer[idx];
+              if (seg.strokes.length > 0) HW.learnChar(q.answer[idx], seg.strokes);
+            });
+          }
+          redrawWideCanvas();
+          renderWideSegments();
+          syncWordPreview();
+        } else {
+          pads.forEach(pad => {
+            pad.unitEl.classList.remove("is-ng");
+            pad.unitEl.classList.add("is-ok");
+            if (pad.strokes.length > 0) HW.learnChar(pad.expectedChar, pad.strokes);
+          });
+        }
+        updateStats();
+        el.expBox.classList.remove("is-wrong");
+        el.expBox.classList.add("is-correct");
+        el.expHeadText.textContent = `⭕ 正解として記録し、あなたの筆跡クセを覚えました！`;
+        el.btnSelfAccept.classList.add("hidden");
+        showToast(`✨「${q.answer}」の筆跡クセを記憶しました！`);
+      });
+
+      el.btnPracticeTrace.addEventListener("click", () => {
+        hasAnswered = false;
+        el.expBox.style.display = "none";
+        el.submitBar.classList.remove("hidden");
+        if (writeMode === "wide") {
+          resetWideCanvas(queue[qIdx]);
+          el.wideTrace.classList.remove("hidden");
+          syncWordPreview();
+          return;
+        }
+        pads.forEach(p => {
+          p.unitEl.classList.remove("is-ok", "is-ng");
+          p.traceEl.classList.remove("hidden");
+          p.strokes = [];
+          p.activeStroke = null;
+          p.strokeLbl.textContent = "0画";
+          redrawPad(p);
+          recognizePad(p);
+        });
+      });
+
+      el.btnNext.addEventListener("click", () => {
+        if (qIdx + 1 < queue.length) {
+          qIdx += 1;
+          renderQuestion();
+        } else {
+          showResult();
+        }
+      });
+
+      // ===== a〜z 書き癖トレーナーモーダル =====
+      const qCtx = el.quirkCanvas.getContext("2d");
+      let qChar = "a";
+      let qStrokes = [];
+      let qActive = null;
+      let qDrawing = false;
+
+      function redrawQuirk() {
+        qCtx.clearRect(0, 0, el.quirkCanvas.width, el.quirkCanvas.height);
+        qCtx.strokeStyle = "#0f172a";
+        qCtx.lineCap = "round";
+        qCtx.lineJoin = "round";
+        const all = qActive ? qStrokes.concat([qActive]) : qStrokes;
+        for (const st of all) {
+          if (!st.length) continue;
+          qCtx.lineWidth = st[0].w || penWidth;
+          qCtx.beginPath();
+          qCtx.moveTo(st[0].x, st[0].y);
+          for (let i = 1; i < st.length; i++) qCtx.lineTo(st[i].x, st[i].y);
+          qCtx.stroke();
+        }
+      }
+
+      function renderThumb(packed) {
+        const paths = packed.map(st => {
+          if (!st || !st.length) return "";
+          const d = st.map(([x, y], i) => `${i === 0 ? "M" : "L"}${(x * 0.34 + 7).toFixed(1)},${(y * 0.34 + 7).toFixed(1)}`).join(" ");
+          return `<path d="${d}" fill="none" stroke="#0f172a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`;
+        }).join("");
+        return `<div class="quirk-thumb"><svg viewBox="0 0 48 48" width="42" height="42">${paths}</svg></div>`;
+      }
+
+      function renderQuirkModal() {
+        const sum = HW.getPersonalSummary();
+        el.quirkGrid.innerHTML = HW.ALPHABET.map(ch => {
+          const cnt = sum[ch] || 0;
+          return `<button type="button" class="quirk-tile${cnt > 0 ? " has-data" : ""}${ch === qChar ? " active" : ""}" data-qch="${ch}"><strong>${ch}</strong><span>${cnt > 0 ? cnt + "件" : "-"}</span></button>`;
+        }).join("");
+        el.quirkGrid.querySelectorAll("[data-qch]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            qChar = btn.dataset.qch;
+            qStrokes = []; qActive = null;
+            el.quirkMsg.textContent = "";
+            redrawQuirk();
+            renderQuirkModal();
+          });
+        });
+        el.quirkGhost.textContent = qChar;
+        el.quirkHeading.textContent = `「${qChar}」の書き癖を登録`;
+        const samples = HW.getPersonalSamples(qChar);
+        el.quirkSamplesLbl.textContent = `記憶済みの筆跡（${samples.length}件 / 最大5件）`;
+        el.quirkSamples.innerHTML = samples.length
+          ? samples.map(renderThumb).join("")
+          : '<span style="font-size:0.74rem;color:#94a3b8;font-weight:700;">未登録です。左の枠に書いて記憶しよう！</span>';
+      }
+
+      function saveQuirk(goNext) {
+        if (qStrokes.length === 0) {
+          el.quirkMsg.style.color = "#b91c1c";
+          el.quirkMsg.textContent = "先に左の枠に文字を書いてください！";
+          return;
+        }
+        const prev = qChar;
+        const cnt = HW.learnChar(prev, qStrokes);
+        qStrokes = []; qActive = null;
+        redrawQuirk();
+        updateStats();
+        el.quirkMsg.style.color = "#047857";
+        if (goNext) {
+          const idx = HW.ALPHABET.indexOf(prev);
+          qChar = HW.ALPHABET[(idx + 1) % HW.ALPHABET.length];
+          el.quirkMsg.textContent = `✨「${prev}」を記憶（${cnt}件目）！次は「${qChar}」を書こう`;
+        } else {
+          el.quirkMsg.textContent = `✨「${prev}」の癖を記憶しました（計${cnt}件）！`;
+        }
+        renderQuirkModal();
+      }
+
+      const getQPt = e => {
+        const r = el.quirkCanvas.getBoundingClientRect();
+        return { x: ((e.clientX - r.left) / r.width) * el.quirkCanvas.width, y: ((e.clientY - r.top) / r.height) * el.quirkCanvas.height, w: penWidth };
+      };
+      el.quirkCanvas.addEventListener("pointerdown", e => {
+        if (penOnly && e.pointerType === "touch") return;
+        e.preventDefault();
+        el.quirkCanvas.setPointerCapture(e.pointerId);
+        qDrawing = true;
+        qActive = [getQPt(e)];
+        redrawQuirk();
+      });
+      el.quirkCanvas.addEventListener("pointermove", e => {
+        if (!qDrawing || !qActive) return;
+        e.preventDefault();
+        const pt = getQPt(e);
+        const last = qActive[qActive.length - 1];
+        if (Math.hypot(pt.x - last.x, pt.y - last.y) >= 2.0) {
+          qActive.push(pt);
+          redrawQuirk();
+        }
+      });
+      const endQ = e => {
+        if (!qDrawing || !qActive) return;
+        e.preventDefault();
+        qDrawing = false;
+        qStrokes.push(qActive);
+        qActive = null;
+        redrawQuirk();
+      };
+      el.quirkCanvas.addEventListener("pointerup", endQ);
+      el.quirkCanvas.addEventListener("pointercancel", endQ);
+
+      el.openQuirkBtn.addEventListener("click", () => {
+        qStrokes = []; qActive = null; el.quirkMsg.textContent = "";
+        redrawQuirk();
+        renderQuirkModal();
+        el.quirkBackdrop.classList.remove("hidden");
+      });
+      const closeQuirk = () => {
+        el.quirkBackdrop.classList.add("hidden");
+        updateStats();
+        if (writeMode === "wide") {
+          if (wideStrokes.length > 0 && !hasAnswered) recognizeWideCanvas();
+        } else {
+          pads.forEach(p => { if (p.strokes.length > 0 && !hasAnswered) recognizePad(p); });
+        }
+      };
+      el.closeQuirkBtn.addEventListener("click", closeQuirk);
+      el.quirkBackdrop.addEventListener("click", e => { if (e.target === el.quirkBackdrop) closeQuirk(); });
+      el.quirkUndoBtn.addEventListener("click", () => { if (qStrokes.length) { qStrokes.pop(); redrawQuirk(); } });
+      el.quirkClearBtn.addEventListener("click", () => { qStrokes = []; qActive = null; redrawQuirk(); });
+      el.quirkSaveNextBtn.addEventListener("click", () => saveQuirk(true));
+      el.quirkSaveStayBtn.addEventListener("click", () => saveQuirk(false));
+      el.quirkDelCharBtn.addEventListener("click", () => {
+        HW.clearPersonalChar(qChar);
+        updateStats();
+        el.quirkMsg.textContent = `「${qChar}」の筆跡データを消去しました。`;
+        renderQuirkModal();
+      });
+      el.quirkDelAllBtn.addEventListener("click", () => {
+        if (confirm("記憶させたすべてのアルファベットの書き癖をリセットしますか？")) {
+          HW.clearPersonal();
+          updateStats();
+          el.quirkMsg.textContent = "すべての筆跡データをリセットしました。";
+          renderQuirkModal();
+        }
+      });
+
+      document.addEventListener("keydown", e => {
+        if (!el.quirkBackdrop.classList.contains("hidden")) {
+          if (e.key === "Escape") closeQuirk();
+          else if (e.key === "Enter") { e.preventDefault(); saveQuirk(true); }
+          return;
+        }
+        if (el.quizBody.style.display === "none") return;
+        if (e.key === "Enter") {
+          e.preventDefault();
+          if (hasAnswered) el.btnNext.click();
+          else checkAnswer();
+          return;
+        }
+        if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
+        if (e.key === "?") {
+          el.hintBox.style.display = "block";
+          return;
+        }
+        // PC等で手書きモードのまま物理キーボードから英字を打ち始めたら、自動でキーボード入力へ切り替え
+        const hasAnyStroke = writeMode === "wide"
+          ? wideStrokes.length > 0
+          : pads.some(p => p.strokes.length > 0);
+        if (
+          (writeMode === "wide" || writeMode === "full") &&
+          !hasAnswered &&
+          !e.ctrlKey && !e.metaKey && !e.altKey &&
+          /^[a-zA-Z]$/.test(e.key) &&
+          !hasAnyStroke
+        ) {
+          e.preventDefault();
+          setWriteMode("type", false);
+          el.typingInput.value = e.key.toLowerCase();
+          syncWordPreview();
+          showToast("⌨️ キーボード入力モードに切り替えました（上のボタンで手書きに戻せます）");
+        }
+      });
+
+      // ===== 初期化（URLパラメータ引き継ぎ） =====
+      HW.initPrototypes();
+      const params = new URLSearchParams(window.location.search);
+      const pMode = params.get("mode");
+      if (pMode === "wide" || pMode === "full" || pMode === "type") {
+        writeMode = pMode;
+        try { localStorage.setItem(MODE_STORAGE_KEY, pMode); } catch (_) {}
+      }
+      applyWriteModeUI();
+      const pCnt = params.get("count");
+      if (pCnt && Array.from(el.countSelect.options).some(o => o.value === pCnt)) {
+        el.countSelect.value = pCnt;
+      }
+      const pLv = params.get("level");
+      const initTab = pLv ? el.levelTabs.querySelector(`[data-level="${pLv}"]`) : null;
+      if (initTab) initTab.click();
+      else buildSession();
+    })();
+  </script>
+</body>
+</html>

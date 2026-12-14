@@ -138,6 +138,34 @@
               </p>
             </div>
           </label>
+
+          <label class="unit-card">
+            <input type="radio" name="studyUnit" value="wordForms" />
+            <div class="unit-card-body">
+              <div class="unit-card-head">
+                <span class="unit-icon">✍️</span>
+                <strong>書いて覚える語形変化</strong>
+                <span class="unit-tag unit-tag-be">手書き＆キーボード・全120問</span>
+              </div>
+              <p class="unit-desc">
+                複数形・三単現のs・〜ing・過去分詞（p.p.）を単語まるごと書いて習得。タブレットでは4線ガイド付き手書き認識（a〜z筆跡学習対応）、PCではキーボード入力にも対応しています。
+              </p>
+            </div>
+          </label>
+
+          <label class="unit-card">
+            <input type="radio" name="studyUnit" value="eikenVocab" />
+            <div class="unit-card-body">
+              <div class="unit-card-head">
+                <span class="unit-icon">🎓</span>
+                <strong>英検対策 単語（大問1）</strong>
+                <span class="unit-tag">4級〜2級 各100問・全400問</span>
+              </div>
+              <p class="unit-desc">
+                英検4級・3級・準2級・2級の頻出単語・熟語を、本番の大問1と同じ文の穴埋め4択形式で徹底練習。品詞絞り込み・和訳ヒント・全語彙解説・音声再生付き。
+              </p>
+            </div>
+          </label>
         </div>
       </section>
 
@@ -944,7 +972,180 @@
         </div>
       </section>
 
-      <!-- 2I. 一般動詞・現在完了形・進行形・受動態・後置修飾・5文型 共通 AI出題・保存設定 -->
+      <!-- 2I-WF. 書いて覚える語形変化の設定パネル -->
+      <section id="wordFormsOptionsPanel" class="panel hidden" aria-label="書いて覚える語形変化の設定">
+        <h2 class="panel-title">2. 書いて覚える語形変化のテーマ・出題数を選ぶ</h2>
+
+        <div class="sub-group">
+          <span class="sub-label">学習テーマ（4つの語形変化・各30問）</span>
+          <div class="choice-row choice-row-4">
+            <label class="option-card">
+              <input type="radio" name="wfLevel" value="1" checked />
+              <div>
+                <strong>Lv.1 複数形</strong>
+                <small>-s / -es / -ies / -ves / 不規則（30問）</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="wfLevel" value="2" />
+              <div>
+                <strong>Lv.2 三単現の s</strong>
+                <small>-s / -es / -ies / has（30問）</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="wfLevel" value="3" />
+              <div>
+                <strong>Lv.3 〜ing 形</strong>
+                <small>eをとる・重子音・ie→y（30問）</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="wfLevel" value="4" />
+              <div>
+                <strong>Lv.4 過去分詞 p.p.</strong>
+                <small>規則変化＋頻出不規則（30問）</small>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="sub-group">
+          <span class="sub-label">1回の出題数</span>
+          <div class="choice-row choice-row-4">
+            <label class="option-card">
+              <input type="radio" name="wfCount" value="10" checked />
+              <div>
+                <strong>10問（標準）</strong>
+                <small>バランスよく手書き演習</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="wfCount" value="5" />
+              <div>
+                <strong>5問</strong>
+                <small>サクッと短時間練習</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="wfCount" value="15" />
+              <div>
+                <strong>15問</strong>
+                <small>しっかり集中演習</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="wfCount" value="all" />
+              <div>
+                <strong>全問（30問）</strong>
+                <small>収録問題をすべて練習</small>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="sub-group">
+          <span class="sub-label">入力方法（ページ内でもいつでも切替できます）</span>
+          <div class="choice-row choice-row-3">
+            <label class="option-card">
+              <input type="radio" name="wfMode" value="wide" checked />
+              <div>
+                <strong>📝 横長キャンバス（続けて書く）</strong>
+                <small>1つの4線キャンバスに単語をそのまま手書き</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="wfMode" value="full" />
+              <div>
+                <strong>✍️ 1文字1マス（単語まるごと）</strong>
+                <small>1文字ずつマスに書いて確実に認識</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="wfMode" value="type" />
+              <div>
+                <strong>⌨️ キーボード（PC向け）</strong>
+                <small>PCのキーボードで素早くタイピング入力</small>
+              </div>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2I-EV. 英検対策 単語（大問1）の設定パネル -->
+      <section id="eikenVocabOptionsPanel" class="panel hidden" aria-label="英検対策 単語の設定">
+        <h2 class="panel-title">2. 英検対策 単語（大問1）の級・出題数を選ぶ</h2>
+
+        <div class="sub-group">
+          <span class="sub-label">学習する級（各級100問・全400問）</span>
+          <div class="choice-row choice-row-4">
+            <label class="option-card">
+              <input type="radio" name="evLevel" value="4" checked />
+              <div>
+                <strong>英検 4級</strong>
+                <small>中学中級レベル（100問）</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="evLevel" value="3" />
+              <div>
+                <strong>英検 3級</strong>
+                <small>中学卒業レベル（100問）</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="evLevel" value="pre2" />
+              <div>
+                <strong>英検 準2級</strong>
+                <small>高校中級レベル（100問）</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="evLevel" value="2" />
+              <div>
+                <strong>英検 2級</strong>
+                <small>高校卒業レベル（100問）</small>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="sub-group">
+          <span class="sub-label">1回の出題数</span>
+          <div class="choice-row choice-row-4">
+            <label class="option-card">
+              <input type="radio" name="evCount" value="10" checked />
+              <div>
+                <strong>10問</strong>
+                <small>毎日サクッと練習</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="evCount" value="20" />
+              <div>
+                <strong>20問（大問1本番相当）</strong>
+                <small>実戦テスト形式で挑戦</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="evCount" value="30" />
+              <div>
+                <strong>30問</strong>
+                <small>しっかり集中演習</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="evCount" value="all" />
+              <div>
+                <strong>全問（100問）</strong>
+                <small>この級の100問すべて</small>
+              </div>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2I. 一般動詞・現在完了形・進行形・受動態・後置修飾・5文型・語形変化・英検単語 共通 AI出題・保存設定 -->
       <section id="englishExtraAiPanel" class="panel hidden" aria-label="AI出題と保存設定">
         <h2 class="panel-title">3. 出題元・AI出題と保存管理（共通）</h2>
 
@@ -1027,14 +1228,18 @@
           <a href="./後置修飾/index.html">後置修飾フォルダ</a>
           <span>／</span>
           <a href="./5文型/index.html">5文型フォルダ</a>
+          <span>／</span>
+          <a href="./語形変化/index.html">書いて覚える語形変化</a>
+          <span>／</span>
+          <a href="./英検単語/index.html">英検単語（4級〜2級）</a>
         </div>
       </div>
     </main>
   </div>
 
-  <script defer src="../shared/ai-catalog.js?v=20261213b"></script>
+  <script defer src="../shared/ai-catalog.js?v=20261214"></script>
   <script defer src="../shared/ai-bank.js?v=20261211"></script>
   <script defer src="audio-pref.js?v=20261212"></script>
-  <script defer src="top.js?v=20261213"></script>
+  <script defer src="top.js?v=20261214"></script>
 </body>
 </html>

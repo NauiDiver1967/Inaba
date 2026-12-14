@@ -571,6 +571,28 @@
             { value: "4", label: "Level 4：第5文型 SVOC", desc: "O＝C・SVOOとの見分け" },
             { value: "5", label: "Level 5：使役知覚＆総合", desc: "make/let/see・総合判定" }
           ]
+        },
+        {
+          id: "wordForms",
+          name: "書いて覚える語形変化（複数形・三単現・〜ing・過去分詞）",
+          icon: "✍️",
+          levels: [
+            { value: "1", label: "Lv.1 名詞の複数形", desc: "-s / -es / -ies / -ves / 不規則" },
+            { value: "2", label: "Lv.2 三単現の s", desc: "-s / -es / -ies / has" },
+            { value: "3", label: "Lv.3 〜ing 形", desc: "eとる・重子音・ie→y" },
+            { value: "4", label: "Lv.4 過去分詞 p.p.", desc: "規則変化＋頻出不規則" }
+          ]
+        },
+        {
+          id: "eikenVocab",
+          name: "英検対策 単語・熟語（大問1・4択穴埋め）",
+          icon: "🎓",
+          levels: [
+            { value: "4", label: "英検 4級", desc: "中学中級レベル（100問）" },
+            { value: "3", label: "英検 3級", desc: "中学卒業レベル（100問）" },
+            { value: "pre2", label: "英検 準2級", desc: "高校中級レベル（100問）" },
+            { value: "2", label: "英検 2級", desc: "高校卒業レベル（100問）" }
+          ]
         }
       ]
     }

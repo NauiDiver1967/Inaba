@@ -10,6 +10,8 @@
   const PV_SETTINGS_KEY = "english_edu_pv_top_settings_v1";
   const PM_SETTINGS_KEY = "english_edu_pm_top_settings_v1";
   const SP_SETTINGS_KEY = "english_edu_sp_top_settings_v1";
+  const WF_SETTINGS_KEY = "english_edu_wf_top_settings_v1";
+  const EV_SETTINGS_KEY = "english_edu_ev_top_settings_v1";
   const EXTRA_SOURCE_KEY = "english_edu_extra_source_v1";
   const SHARED_KEY_STORAGE = "english_edu_shared_api_key_v1";
   const TOP_UNIT_KEY = "english_edu_last_unit_v1";
@@ -29,6 +31,8 @@
     passiveOptionsPanel: document.getElementById("passiveOptionsPanel"),
     postModifierOptionsPanel: document.getElementById("postModifierOptionsPanel"),
     fivePatternsOptionsPanel: document.getElementById("fivePatternsOptionsPanel"),
+    wordFormsOptionsPanel: document.getElementById("wordFormsOptionsPanel"),
+    eikenVocabOptionsPanel: document.getElementById("eikenVocabOptionsPanel"),
     pronounLocalSummary: document.getElementById("pronounLocalSummary"),
     topGeminiBox: document.getElementById("topGeminiBox"),
     topApiKeyInput: document.getElementById("topApiKeyInput"),
@@ -211,7 +215,9 @@
       lastUnit === "progressive" ||
       lastUnit === "passive" ||
       lastUnit === "postModifier" ||
-      lastUnit === "fivePatterns"
+      lastUnit === "fivePatterns" ||
+      lastUnit === "wordForms" ||
+      lastUnit === "eikenVocab"
     ) {
       const unitRadio = document.querySelector(`input[name="studyUnit"][value="${lastUnit}"]`);
       if (unitRadio) unitRadio.checked = true;
@@ -374,6 +380,27 @@
     const spCountRadio = document.querySelector(`input[name="spCount"][value="${spCnt}"]`);
     if (spCountRadio) spCountRadio.checked = true;
 
+    // 語形変化の復元
+    const wfSettings = readJson(WF_SETTINGS_KEY, {});
+    const wfLv = ["1", "2", "3", "4"].includes(String(wfSettings.level)) ? String(wfSettings.level) : "1";
+    const wfLevelRadio = document.querySelector(`input[name="wfLevel"][value="${wfLv}"]`);
+    if (wfLevelRadio) wfLevelRadio.checked = true;
+    const wfCnt = ["5", "10", "15", "all"].includes(String(wfSettings.count)) ? String(wfSettings.count) : "10";
+    const wfCountRadio = document.querySelector(`input[name="wfCount"][value="${wfCnt}"]`);
+    if (wfCountRadio) wfCountRadio.checked = true;
+    const wfMd = ["wide", "full", "type"].includes(String(wfSettings.mode)) ? String(wfSettings.mode) : "wide";
+    const wfModeRadio = document.querySelector(`input[name="wfMode"][value="${wfMd}"]`);
+    if (wfModeRadio) wfModeRadio.checked = true;
+
+    // 英検単語の復元
+    const evSettings = readJson(EV_SETTINGS_KEY, {});
+    const evLv = ["4", "3", "pre2", "2"].includes(String(evSettings.level)) ? String(evSettings.level) : "4";
+    const evLevelRadio = document.querySelector(`input[name="evLevel"][value="${evLv}"]`);
+    if (evLevelRadio) evLevelRadio.checked = true;
+    const evCnt = ["10", "20", "30", "all"].includes(String(evSettings.count)) ? String(evSettings.count) : "10";
+    const evCountRadio = document.querySelector(`input[name="evCount"][value="${evCnt}"]`);
+    if (evCountRadio) evCountRadio.checked = true;
+
     if (el.extraApiKeyInput) el.extraApiKeyInput.value = sharedKey;
     let savedExtraSrc = "local";
     try {
@@ -401,6 +428,12 @@
     }
     if (el.fivePatternsOptionsPanel) {
       el.fivePatternsOptionsPanel.classList.toggle("hidden", unit !== "fivePatterns");
+    }
+    if (el.wordFormsOptionsPanel) {
+      el.wordFormsOptionsPanel.classList.toggle("hidden", unit !== "wordForms");
+    }
+    if (el.eikenVocabOptionsPanel) {
+      el.eikenVocabOptionsPanel.classList.toggle("hidden", unit !== "eikenVocab");
     }
 
     const pSource = document.querySelector('input[name="pronounSource"]:checked')?.value || "local";
@@ -433,8 +466,10 @@
     const pvLv = document.querySelector('input[name="pvLevel"]:checked')?.value || "1";
     const pmLv = document.querySelector('input[name="pmLevel"]:checked')?.value || "1";
     const spLv = document.querySelector('input[name="spLevel"]:checked')?.value || "0";
+    const wfLv = document.querySelector('input[name="wfLevel"]:checked')?.value || "1";
+    const evLv = document.querySelector('input[name="evLevel"]:checked')?.value || "4";
 
-    const isExtraAiUnit = ["generalVerb", "presentPerfect", "progressive", "passive", "postModifier", "fivePatterns"].includes(unit);
+    const isExtraAiUnit = ["generalVerb", "presentPerfect", "progressive", "passive", "postModifier", "fivePatterns", "wordForms", "eikenVocab"].includes(unit);
     if (el.englishExtraAiPanel) {
       el.englishExtraAiPanel.classList.toggle("hidden", !isExtraAiUnit);
     }
@@ -477,6 +512,12 @@
       el.launchBtn.textContent = `▶ 後置修飾 Level ${pmLv} をスタート${aiSuffix}`;
     } else if (unit === "fivePatterns") {
       el.launchBtn.textContent = `▶ 5文型 Level ${spLv} をスタート${aiSuffix}`;
+    } else if (unit === "wordForms") {
+      const wfNames = { "1": "複数形", "2": "三単現のs", "3": "〜ing形", "4": "過去分詞" };
+      el.launchBtn.textContent = `▶ 書いて覚える語形変化（${wfNames[wfLv] || "Lv." + wfLv}）をスタート${aiSuffix}`;
+    } else if (unit === "eikenVocab") {
+      const evNames = { "4": "4級", "3": "3級", "pre2": "準2級", "2": "2級" };
+      el.launchBtn.textContent = `▶ 英検対策 単語（${evNames[evLv] || evLv}）をスタート${aiSuffix}`;
     } else {
       el.launchBtn.textContent = `▶ Be動詞 Level ${bLevel} をスタート`;
     }
@@ -525,7 +566,7 @@
       return;
     }
 
-    if (unit === "generalVerb" || unit === "presentPerfect" || unit === "progressive" || unit === "passive" || unit === "postModifier" || unit === "fivePatterns") {
+    if (unit === "generalVerb" || unit === "presentPerfect" || unit === "progressive" || unit === "passive" || unit === "postModifier" || unit === "fivePatterns" || unit === "wordForms" || unit === "eikenVocab") {
       const extraSource = document.querySelector('input[name="extraSource"]:checked')?.value || "local";
       const extraKey = el.extraApiKeyInput ? el.extraApiKeyInput.value.trim() : "";
       if (extraKey) persistSharedApiKey(extraKey, "__sharedApiKey");
@@ -560,6 +601,12 @@
         } else if (unit === "fivePatterns") {
           lv = document.querySelector('input[name="spLevel"]:checked')?.value || "0";
           cnt = document.querySelector('input[name="spCount"]:checked')?.value || "10";
+        } else if (unit === "wordForms") {
+          lv = document.querySelector('input[name="wfLevel"]:checked')?.value || "1";
+          cnt = document.querySelector('input[name="wfCount"]:checked')?.value || "10";
+        } else if (unit === "eikenVocab") {
+          lv = document.querySelector('input[name="evLevel"]:checked')?.value || "4";
+          cnt = document.querySelector('input[name="evCount"]:checked')?.value || "10";
         }
         const aiParams = new URLSearchParams({
           subject: "english",
@@ -683,6 +730,25 @@
       return;
     }
 
+    if (unit === "wordForms") {
+      const wfLevel = document.querySelector('input[name="wfLevel"]:checked')?.value || "1";
+      const wfCount = document.querySelector('input[name="wfCount"]:checked')?.value || "10";
+      const wfMode = document.querySelector('input[name="wfMode"]:checked')?.value || "wide";
+      writeJson(WF_SETTINGS_KEY, { level: wfLevel, count: wfCount, mode: wfMode });
+      const params = new URLSearchParams({ level: wfLevel, count: wfCount, mode: wfMode });
+      window.location.href = `./語形変化/index.html?${params.toString()}`;
+      return;
+    }
+
+    if (unit === "eikenVocab") {
+      const evLevel = document.querySelector('input[name="evLevel"]:checked')?.value || "4";
+      const evCount = document.querySelector('input[name="evCount"]:checked')?.value || "10";
+      writeJson(EV_SETTINGS_KEY, { level: evLevel, count: evCount });
+      const params = new URLSearchParams({ level: evLevel, count: evCount });
+      window.location.href = `./英検単語/index.html?${params.toString()}`;
+      return;
+    }
+
     // Be動詞
     const level = document.querySelector('input[name="beLevel"]:checked')?.value || "1";
     const source = document.querySelector('input[name="beSource"]:checked')?.value || "local";
@@ -728,7 +794,7 @@
     document.querySelectorAll('input[name="gvStep"], input[name="gvReorderLevel"], input[name="gvThirdLevel"], input[name="gvTenseLevel"]').forEach((r) => {
       r.addEventListener("change", syncPanels);
     });
-    document.querySelectorAll('input[name="ppLevel"], input[name="pgLevel"], input[name="pvLevel"], input[name="pmLevel"], input[name="spLevel"]').forEach((r) => {
+    document.querySelectorAll('input[name="ppLevel"], input[name="pgLevel"], input[name="pvLevel"], input[name="pmLevel"], input[name="spLevel"], input[name="wfLevel"], input[name="evLevel"]').forEach((r) => {
       r.addEventListener("change", syncPanels);
     });
     document.querySelectorAll('input[name="extraSource"]').forEach((r) => {
