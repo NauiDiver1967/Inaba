@@ -405,6 +405,67 @@
       cursor: pointer;
     }
     .btn-emerald:hover { background: var(--emerald); color: #ffffff; }
+    .btn-gemini-web {
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: linear-gradient(135deg, #0284c7, #4f46e5);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-gemini-web:hover { filter: brightness(1.07); }
+
+    /* Gemini Web連携ガイド（APIキー不要） */
+    .gemini-handoff-panel {
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--blue-border);
+      background: linear-gradient(180deg, #f0f9ff, #ffffff);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .gemini-handoff-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.92rem;
+      font-weight: 900;
+      color: #1d4ed8;
+    }
+    .gemini-handoff-status {
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: #047857;
+      line-height: 1.55;
+    }
+    .gemini-handoff-steps {
+      font-size: 0.83rem;
+      color: var(--text);
+      background: #ffffff;
+      border: 1px solid var(--blue-border);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      line-height: 1.65;
+    }
+    .gemini-preview-box {
+      width: 100%;
+      min-height: 180px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border-strong);
+      background: #f8fafc;
+      color: #0f172a;
+      font-family: Consolas, "Meiryo", monospace;
+      font-size: 0.8rem;
+      line-height: 1.6;
+      resize: vertical;
+    }
 
     /* AI添削＆セルフチェック結果 */
     .feedback-panel {
@@ -566,11 +627,11 @@
 
     <details class="api-drawer" id="apiDrawer">
       <summary class="api-summary">
-        <span id="apiSummaryText">🔑 Gemini AI 添削設定（APIキーを設定すると4観点本格添削が使えます）</span>
+        <span id="apiSummaryText">🔑 Gemini AI 添削設定（APIキーがあると画面内で即採点できます／なくてもGemini起動で添削可）</span>
         <span>クリックで開閉 ▾</span>
       </summary>
       <div class="api-body">
-        <div>英語ポータル等で設定した <strong>Gemini API キー（全教科共通）</strong> をそのまま利用します。未設定でも「⚡ 基本セルフチェック」と「📖 解答例」は無料で使えます。</div>
+        <div>英語ポータル等で設定した <strong>Gemini API キー（全教科共通）</strong> を設定するとこの画面内で4観点採点が表示されます。<strong>APIキーがない場合も「✨ コピーしてGeminiを開く（APIキー不要）」</strong> や「⚡ 基本セルフチェック」「📖 解答例」を無料で使えます。</div>
         <div class="api-row">
           <input type="password" id="apiKeyInput" class="api-input" placeholder="AIza... （無料枠のGemini APIキー）" autocomplete="off" />
           <select id="modelSelect" class="limit-select">
@@ -617,7 +678,8 @@
 
       <div class="action-bar">
         <div class="btn-group">
-          <button type="button" id="btnAiGrade" class="btn-primary">🤖 AIに添削してもらう（4観点採点）</button>
+          <button type="button" id="btnAiGrade" class="btn-primary">🤖 画面内でAI添削（APIキー用）</button>
+          <button type="button" id="btnCopyAndOpenGemini" class="btn-gemini-web">✨ コピーしてGeminiを開く（APIキー不要）</button>
           <button type="button" id="btnLocalCheck" class="btn-secondary">⚡ 基本セルフチェック（オフライン）</button>
         </div>
         <div class="btn-group">
@@ -627,6 +689,22 @@
       </div>
 
       <div class="feedback-panel hidden" id="feedbackPanel"></div>
+      <div class="gemini-handoff-panel hidden" id="geminiHandoffPanel">
+        <div class="gemini-handoff-head">
+          <span>✨ Gemini（Web版）で無料AI添削（APIキー不要）</span>
+          <button type="button" id="btnCloseGeminiHandoff" class="btn-secondary" style="padding:4px 10px;font-size:0.76rem;">閉じる</button>
+        </div>
+        <div id="geminiHandoffStatus" class="gemini-handoff-status"></div>
+        <div class="gemini-handoff-steps">
+          <b>使い方：</b>① コピー済みの状態で開いた Gemini の入力欄をクリック → ② <b>貼り付け（Ctrl+V / スマホは長押し→ペースト）</b> → ③ <b>送信</b> で4観点添削が表示されます。
+        </div>
+        <div class="btn-group">
+          <button type="button" id="btnCopyGeminiPromptOnly" class="btn-secondary">📋 プロンプト＋英作文をもう一度コピー</button>
+          <a href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer" class="btn-secondary" style="text-decoration:none;display:inline-flex;align-items:center;">🔗 Gemini を開く</a>
+          <button type="button" id="btnToggleGeminiPreview" class="btn-secondary">📄 コピー内容を表示</button>
+        </div>
+        <textarea id="geminiPromptPreview" class="gemini-preview-box hidden" readonly aria-label="Gemini送信用の添削プロンプト"></textarea>
+      </div>
 
       <div class="models-panel hidden" id="modelsPanel"></div>
     </main>
@@ -721,10 +799,17 @@
         wordMeter: document.getElementById("wordMeter"),
         essayInput: document.getElementById("essayInput"),
         btnAiGrade: document.getElementById("btnAiGrade"),
+        btnCopyAndOpenGemini: document.getElementById("btnCopyAndOpenGemini"),
         btnLocalCheck: document.getElementById("btnLocalCheck"),
         btnToggleModels: document.getElementById("btnToggleModels"),
         btnClearDraft: document.getElementById("btnClearDraft"),
         feedbackPanel: document.getElementById("feedbackPanel"),
+        geminiHandoffPanel: document.getElementById("geminiHandoffPanel"),
+        geminiHandoffStatus: document.getElementById("geminiHandoffStatus"),
+        btnCloseGeminiHandoff: document.getElementById("btnCloseGeminiHandoff"),
+        btnCopyGeminiPromptOnly: document.getElementById("btnCopyGeminiPromptOnly"),
+        btnToggleGeminiPreview: document.getElementById("btnToggleGeminiPreview"),
+        geminiPromptPreview: document.getElementById("geminiPromptPreview"),
         modelsPanel: document.getElementById("modelsPanel")
       };
 
@@ -744,9 +829,9 @@
           el.apiStatusMsg.style.color = "#047857";
           el.apiStatusMsg.textContent = "✅ 共有Gemini APIキーが設定されています。すぐAI添削を利用できます。";
         } else {
-          el.apiSummaryText.textContent = "🔑 Gemini AI 添削設定（APIキー未設定：クリックして入力できます）";
+          el.apiSummaryText.textContent = "🔑 Gemini AI 添削設定（APIキー未設定：クリックして入力／なしでもGemini起動可）";
           el.apiStatusMsg.style.color = "#64748b";
-          el.apiStatusMsg.textContent = "未設定です。APIキーなしでも「⚡ 基本セルフチェック」と「📖 解答例」を利用できます。";
+          el.apiStatusMsg.textContent = "未設定です。APIキーなしでも「✨ コピーしてGeminiを開く」や「⚡ 基本セルフチェック」「📖 解答例」を利用できます。";
         }
       }
 
@@ -1058,6 +1143,102 @@
         if (spBtn) spBtn.addEventListener("click", () => speakEnglish(improved));
       }
 
+      // Gemini Web版に貼り付けやすい読みやすい添削プロンプトを組み立てる
+      function buildReadableGeminiPrompt(p, essay) {
+        const gradeLabel = GRADE_LABELS[p.grade] || "英検";
+        const pointsLine = Array.isArray(p.points) && p.points.length > 0
+          ? `【POINTS（2つ選択）】\n${p.points.join(" / ")}`
+          : null;
+        return [
+          `あなたは日本の英検（${gradeLabel}・${p.taskType}）の優しい英語添削講師です。`,
+          `生徒が書いた英作文を、英検公式の4観点（内容・構成・語彙・文法、各0〜4点の16点満点）で採点し、中学生・高校生にも分かりやすい日本語で丁寧に添削してください。`,
+          ``,
+          `【問題タイトル】${p.title}`,
+          `【問題文】\n${p.promptEn}`,
+          pointsLine,
+          `【目安語数】${p.wordMin}〜${p.wordMax}語（現在の語数：${countWords(essay)}語）`,
+          ``,
+          `【生徒の英作文】`,
+          essay,
+          ``,
+          `【出力してほしい内容】`,
+          `1. 📊 4観点スコア目安（内容・構成・語彙・文法：各4点満点／合計16点満点）と全体の講評`,
+          `2. 👍 良かった点（2〜3個）`,
+          `3. ✏️ 改善ポイント（元の表現 → 自然な改善案＋日本語でのわかりやすい理由）`,
+          `4. 🌟 満点レベルの書き直し英文（${p.wordMin}〜${p.wordMax}語程度）と日本語訳`,
+          `5. 💡 次回さらに得点を伸ばすためのアドバイス`
+        ].filter(line => line !== null).join("\n");
+      }
+
+      // クリックイベント内で確実に動作するよう同期フォールバックでクリップボードへコピー
+      function copyTextSync(text) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.top = "-9999px";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, ta.value.length);
+        let ok = false;
+        try {
+          ok = document.execCommand("copy");
+        } catch (e) {
+          ok = false;
+        }
+        document.body.removeChild(ta);
+        return ok;
+      }
+
+      async function copyViaClipboardApi(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          try {
+            await navigator.clipboard.writeText(text);
+            return true;
+          } catch (e) {
+            return false;
+          }
+        }
+        return false;
+      }
+
+      async function openGeminiWithPrompt(shouldOpenTab) {
+        const p = getCurrentPrompt();
+        const essay = el.essayInput.value.trim();
+        if (!essay) {
+          alert("まずは英文を入力してください！");
+          el.essayInput.focus();
+          return;
+        }
+
+        const promptText = buildReadableGeminiPrompt(p, essay);
+        el.geminiPromptPreview.value = promptText;
+        el.geminiHandoffPanel.classList.remove("hidden");
+
+        // 同期コピーを先に完了させてから別タブを開き、ポップアップブロックとフォーカス喪失を防ぐ
+        const syncCopied = copyTextSync(promptText);
+        if (shouldOpenTab) {
+          window.open("https://gemini.google.com/app", "_blank", "noopener,noreferrer");
+        }
+
+        const copied = syncCopied || (await copyViaClipboardApi(promptText));
+        if (copied) {
+          el.geminiHandoffStatus.style.color = "#047857";
+          el.geminiHandoffStatus.textContent = shouldOpenTab
+            ? "✅ 添削プロンプトと英作文をコピーし、Gemini を別タブで開きました！入力欄で貼り付け（Ctrl+V / ペースト）して送信してください。"
+            : "✅ 添削プロンプトと英作文をクリップボードにコピーしました！Gemini の入力欄で貼り付けして送信してください。";
+          markDone(p.id);
+        } else {
+          el.geminiHandoffStatus.style.color = "#b45309";
+          el.geminiHandoffStatus.textContent = shouldOpenTab
+            ? "⚠️ 自動コピーがブラウザに制限されました。Gemini は別タブで開いているので、下のボックスから全文をコピーして貼り付けてください。"
+            : "⚠️ 自動コピーがブラウザに制限されました。下のボックスから全文を手動でコピーしてください。";
+          el.geminiPromptPreview.classList.remove("hidden");
+          el.btnToggleGeminiPreview.textContent = "📄 コピー内容を隠す";
+        }
+      }
+
       async function runAiGrade() {
         const p = getCurrentPrompt();
         const essay = el.essayInput.value.trim();
@@ -1070,7 +1251,7 @@
         if (!apiKey) {
           el.apiDrawer.open = true;
           el.apiKeyInput.focus();
-          alert("AI添削を使うには「Gemini API キー」を設定してください。\n（※APIキーがない場合は「⚡ 基本セルフチェック」と「📖 解答例」をご利用いただけます）");
+          alert("画面内で自動採点するには「Gemini API キー」の設定が必要です。\n（※APIキーがない場合は、隣の「✨ コピーしてGeminiを開く（APIキー不要）」から無料で添削できます）");
           return;
         }
 
@@ -1230,6 +1411,20 @@
 
       el.btnLocalCheck.addEventListener("click", runLocalCheck);
       el.btnAiGrade.addEventListener("click", runAiGrade);
+      el.btnCopyAndOpenGemini.addEventListener("click", () => openGeminiWithPrompt(true));
+      el.btnCopyGeminiPromptOnly.addEventListener("click", () => openGeminiWithPrompt(false));
+      el.btnCloseGeminiHandoff.addEventListener("click", () => {
+        el.geminiHandoffPanel.classList.add("hidden");
+      });
+      el.btnToggleGeminiPreview.addEventListener("click", () => {
+        const willShow = el.geminiPromptPreview.classList.contains("hidden");
+        el.geminiPromptPreview.classList.toggle("hidden", !willShow);
+        el.btnToggleGeminiPreview.textContent = willShow ? "📄 コピー内容を隠す" : "📄 コピー内容を表示";
+        if (willShow && !el.geminiPromptPreview.value) {
+          const p = getCurrentPrompt();
+          el.geminiPromptPreview.value = buildReadableGeminiPrompt(p, el.essayInput.value.trim());
+        }
+      });
 
       // ===== 初期化（3級以上限定チェック付き） =====
       syncApiUI();
