@@ -1,0 +1,2441 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>方程式の基礎スモールステップ＆手書き演習（全120問）｜数学トレーニング</title>
+  <link rel="icon" type="image/png" href="../favicon.png" />
+  <link rel="apple-touch-icon" href="../favicon.png" />
+  <link rel="stylesheet" href="./topic-common.css" />
+  <style>
+    /* ===== 方程式スモールステップ＆手書き認識 専用スタイル ===== */
+    .mode-switch-group {
+      display: inline-flex;
+      background: var(--surface-subtle);
+      border: 1.5px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 3px;
+    }
+    .mode-switch-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.77rem;
+      font-weight: 800;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .mode-switch-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+    }
+
+    .eq-hero-box {
+      background: linear-gradient(135deg, #eff6ff, #f8fafc);
+      border: 2px solid var(--primary-border);
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .eq-hero-label {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--primary-hover);
+      letter-spacing: 0.04em;
+    }
+    .eq-hero-formula {
+      font-size: 1.58rem;
+      font-weight: 900;
+      color: #0f172a;
+      letter-spacing: 0.03em;
+    }
+
+    /* スモールステップ・ノート領域 */
+    .steps-notebook {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .step-row {
+      border-radius: var(--radius-md);
+      padding: 11px 14px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-subtle);
+      transition: all 0.16s ease;
+    }
+    .step-row.is-done {
+      background: var(--emerald-soft);
+      border-color: var(--emerald-border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .step-row.is-active {
+      background: #ffffff;
+      border: 2px solid var(--primary);
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.10);
+    }
+    .step-row.is-upcoming {
+      opacity: 0.55;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .step-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .step-tag {
+      font-size: 0.76rem;
+      font-weight: 900;
+      color: var(--primary-hover);
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+    .step-row.is-done .step-tag {
+      color: var(--correct);
+      background: #ffffff;
+      border-color: var(--emerald-border);
+    }
+    .step-instruction {
+      margin: 0 0 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .step-equation-line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 1.32rem;
+      font-weight: 900;
+      color: #0f172a;
+      padding: 10px 12px;
+      background: #f8fbff;
+      border: 1.5px dashed var(--primary-border);
+      border-radius: var(--radius-sm);
+    }
+    .step-done-formula {
+      font-size: 1.08rem;
+      font-weight: 900;
+      color: #14532d;
+    }
+    .blank-display {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 96px;
+      min-height: 44px;
+      padding: 4px 14px;
+      border-radius: 10px;
+      border: 2.5px solid var(--primary);
+      background: #ffffff;
+      color: var(--primary-hover);
+      font-size: 1.35rem;
+      font-weight: 900;
+      box-shadow: inset 0 2px 5px rgba(37, 99, 235, 0.08);
+    }
+    .blank-display.is-empty {
+      color: #94a3b8;
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+    .blank-display.is-ok {
+      border-color: var(--correct);
+      background: var(--correct-soft);
+      color: #14532d;
+    }
+    .blank-display.is-ng {
+      border-color: var(--wrong);
+      background: var(--wrong-soft);
+      color: #7f1d1d;
+    }
+
+    /* 入力パネル（手書き認識 ＆ キーパッド） */
+    .input-panel {
+      margin-top: 12px;
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      background: #fafcff;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .input-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .input-tabs {
+      display: inline-flex;
+      gap: 5px;
+      background: #e2e8f0;
+      padding: 3px;
+      border-radius: 10px;
+    }
+    .input-tab {
+      border: none;
+      background: transparent;
+      color: #334155;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 800;
+      padding: 5px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .input-tab.active {
+      background: #ffffff;
+      color: var(--primary-hover);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12);
+    }
+    .pen-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .mini-pill {
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .mini-pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+    .mini-pill.is-emerald {
+      background: var(--emerald-soft);
+      border-color: var(--emerald-border);
+      color: #065f46;
+    }
+
+    /* 手書きキャンバス枠 */
+    .hw-canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 172px;
+      background: #ffffff;
+      border: 2px solid var(--primary-border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: inset 0 2px 6px rgba(15, 23, 42, 0.04);
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .hw-canvas-wrap::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(to bottom, transparent 49%, rgba(37, 99, 235, 0.13) 49.5%, rgba(37, 99, 235, 0.13) 50.5%, transparent 51%),
+        repeating-linear-gradient(to right, transparent 0, transparent 104px, rgba(148, 163, 184, 0.16) 104px, rgba(148, 163, 184, 0.16) 106px);
+    }
+    .hw-placeholder-hint {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      color: #cbd5e1;
+      font-size: 0.95rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-align: center;
+      padding: 0 12px;
+    }
+    .hw-canvas {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    .hw-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .hw-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .hw-candidates-area {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: #ffffff;
+      border: 1px solid var(--border);
+      min-height: 44px;
+    }
+    .hw-seg-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 3px 6px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    .hw-cand-btn {
+      min-width: 28px;
+      height: 28px;
+      padding: 0 6px;
+      border-radius: 6px;
+      border: 1.5px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .hw-cand-btn.selected {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+    .hw-cand-btn.is-learned {
+      box-shadow: 0 0 0 1.5px #10b981;
+      background: #ecfdf5;
+      color: #065f46;
+    }
+    .hw-cand-btn.selected.is-learned {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      color: #ffffff;
+    }
+    .hw-correct-btn {
+      min-width: 26px;
+      height: 28px;
+      padding: 0 6px;
+      border-radius: 6px;
+      border: 1px dashed var(--border-strong);
+      background: #ffffff;
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .hw-correct-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary-hover);
+      background: var(--primary-soft);
+    }
+    .hw-picker-bar {
+      margin-top: 6px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--emerald-soft);
+      border: 1.5px solid var(--emerald-border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+    }
+    .hw-picker-btn {
+      min-width: 32px;
+      height: 32px;
+      border-radius: 7px;
+      border: 1.5px solid var(--emerald-border);
+      background: #ffffff;
+      color: #065f46;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .hw-picker-btn:hover {
+      background: var(--emerald);
+      color: #ffffff;
+      border-color: var(--emerald);
+    }
+    .hw-learn-toast {
+      margin-top: 6px;
+      padding: 6px 11px;
+      border-radius: 8px;
+      background: var(--emerald-soft);
+      border: 1px solid var(--emerald-border);
+      color: #065f46;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    /* 数字の癖登録トレーナーモーダル */
+    .quirk-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 900;
+      background: rgba(15, 23, 42, 0.52);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .quirk-modal {
+      width: 100%;
+      max-width: 640px;
+      max-height: 92dvh;
+      overflow-y: auto;
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 20px 44px rgba(15, 23, 42, 0.25);
+      padding: 18px 20px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .quirk-modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .quirk-modal-title {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 900;
+      color: #0f172a;
+    }
+    .quirk-char-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(58px, 1fr));
+      gap: 6px;
+    }
+    .quirk-char-tile {
+      padding: 6px 4px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface-subtle);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-family: inherit;
+    }
+    .quirk-char-tile strong { font-size: 1.12rem; color: var(--text); }
+    .quirk-char-tile span { font-size: 0.66rem; font-weight: 800; color: var(--text-muted); }
+    .quirk-char-tile.has-data {
+      border-color: var(--emerald-border);
+      background: var(--emerald-soft);
+    }
+    .quirk-char-tile.has-data span { color: #047857; }
+    .quirk-char-tile.active {
+      border-color: var(--primary);
+      background: var(--primary);
+      color: #ffffff;
+    }
+    .quirk-char-tile.active strong, .quirk-char-tile.active span { color: #ffffff; }
+    .quirk-body-grid {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+    @media (max-width: 600px) {
+      .quirk-body-grid { grid-template-columns: 1fr; }
+    }
+    .quirk-canvas-box {
+      position: relative;
+      width: 240px;
+      height: 210px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 2px solid var(--primary);
+      border-radius: 12px;
+      overflow: hidden;
+      touch-action: none;
+    }
+    .quirk-canvas-box::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(to right, transparent 49.3%, rgba(37, 99, 235, 0.14) 49.6%, rgba(37, 99, 235, 0.14) 50.4%, transparent 50.7%),
+        linear-gradient(to bottom, transparent 49.3%, rgba(37, 99, 235, 0.14) 49.6%, rgba(37, 99, 235, 0.14) 50.4%, transparent 50.7%);
+    }
+    .quirk-ghost {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      font-size: 7.2rem;
+      font-weight: 800;
+      color: rgba(148, 163, 184, 0.16);
+      pointer-events: none;
+      user-select: none;
+    }
+    .quirk-canvas {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: crosshair;
+      touch-action: none;
+    }
+    .quirk-samples-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .quirk-sample-thumb {
+      width: 48px;
+      height: 48px;
+      border-radius: 8px;
+      border: 1.5px solid var(--emerald-border);
+      background: #ffffff;
+      display: grid;
+      place-items: center;
+    }
+
+    /* キーパッド＆テキスト入力 */
+    .keypad-area {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .text-entry-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .math-text-input {
+      flex: 1;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--primary-border);
+      font-family: inherit;
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: #0f172a;
+      background: #ffffff;
+    }
+    .math-text-input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+    .keypad-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .key-btn {
+      padding: 10px 6px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 900;
+      cursor: pointer;
+      transition: background-color 0.1s, transform 0.08s;
+    }
+    .key-btn:hover { background: var(--primary-soft); border-color: var(--primary); }
+    .key-btn:active { transform: scale(0.96); }
+    .key-btn.sym { background: var(--primary-soft); color: var(--primary-hover); border-color: var(--primary-border); }
+    .key-btn.del { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+
+    /* 途中式メモ（フリー手書き） */
+    .scratch-drawer {
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      background: #fffdf8;
+      padding: 8px 10px;
+    }
+    .scratch-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #78350f;
+      margin-bottom: 6px;
+    }
+    .scratch-canvas {
+      width: 100%;
+      height: 120px;
+      background: #ffffff;
+      border: 1px solid #fde68a;
+      border-radius: 8px;
+      display: block;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    /* ステップフィードバック */
+    .step-feedback {
+      margin-top: 8px;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      font-weight: 800;
+      display: none;
+    }
+    .step-feedback.is-warn {
+      display: block;
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      color: #92400e;
+    }
+    .step-feedback.is-ng {
+      display: block;
+      background: var(--wrong-soft);
+      border: 1px solid #fca5a5;
+      color: #7f1d1d;
+    }
+
+    .submit-step-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    /* 手書きテストシミュレーター用 */
+    .sim-hw-canvas {
+      width: 100%;
+      max-width: 340px;
+      height: 130px;
+      background: #ffffff;
+      border: 2px dashed var(--primary-border);
+      border-radius: 10px;
+      touch-action: none;
+      cursor: crosshair;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-badge">＝</div>
+        <div>
+          <h1 class="brand-title">方程式の基礎スモールステップ＆手書き演習（全120問）</h1>
+          <p class="brand-sub">等式の性質・移項して計算・両辺にx・カッコ・小数分数比例式・文章題をペン手書き＆1ステップずつ習得</p>
+        </div>
+      </div>
+      <nav class="header-links" aria-label="ナビゲーション">
+        <a href="./index.html" class="nav-pill">← 数学メニューへ</a>
+        <a href="../index.html" class="nav-pill">🏠 トップポータルへ</a>
+      </nav>
+    </header>
+
+    <section class="control-bar" aria-label="レベルと出題設定">
+      <div class="level-tabs" id="levelTabs">
+        <button type="button" class="level-tab active" data-level="1"><strong>Lv.1 等式の性質</strong><span>超きほん・1ステップ（20問）</span></button>
+        <button type="button" class="level-tab" data-level="2"><strong>Lv.2 移項して計算</strong><span>ax＋b＝c を段階演習（20問）</span></button>
+        <button type="button" class="level-tab" data-level="3"><strong>Lv.3 両辺に x</strong><span>文字は左・数字は右（20問）</span></button>
+        <button type="button" class="level-tab adv-tab" data-level="4"><strong>Lv.4 カッコのある式</strong><span>分配法則・負のカッコ（20問）</span></button>
+        <button type="button" class="level-tab adv-tab" data-level="5"><strong>Lv.5 小数・分数・比例</strong><span>整数化＆分数解（20問）</span></button>
+        <button type="button" class="level-tab adv-tab" data-level="6"><strong>Lv.6 方程式の文章題</strong><span>立式→整理→解答（20問）</span></button>
+        <button type="button" class="level-tab review-tab" data-level="wrong"><strong>復習リスト</strong><span id="wrongTabCount">ミス 0問</span></button>
+      </div>
+
+      <div class="control-subrow">
+        <div class="limit-wrap">
+          <label for="countSelect">出題数:</label>
+          <select id="countSelect" class="limit-select">
+            <option value="5">5問（お試し）</option>
+            <option value="10" selected>10問（標準）</option>
+            <option value="15">15問（しっかり）</option>
+            <option value="all">全問（20問）</option>
+            <option value="custom">自分で指定</option>
+          </select>
+          <input type="number" id="customCount" class="limit-input" min="1" max="120" value="10" style="display:none;" aria-label="カスタム問題数" />
+          <div class="mode-switch-group" role="group" aria-label="解答スタイル">
+            <button type="button" class="mode-switch-btn active" id="modeStepBtn" data-solve-mode="step">🪜 スモールステップ</button>
+            <button type="button" class="mode-switch-btn" id="modeDirectBtn" data-solve-mode="direct">⚡ まとめて解答</button>
+          </div>
+          <button type="button" id="btnRestart" class="btn-secondary">最初から / シャッフル</button>
+        </div>
+        <div class="score-chips">
+          <span class="chip">正解: <b id="statCorrect">0</b> / <b id="statAnswered">0</b></span>
+          <span class="chip">連続正解: <b id="statStreak">0</b></span>
+          <span class="chip">クリア済: <b id="statSolvedTotal">0</b> / 120</span>
+        </div>
+      </div>
+    </section>
+
+    <details class="story-drawer" id="storyDrawer" open>
+      <summary class="story-summary">
+        <span id="storyTitle">📖 Level 1 のポイント解説＆インタラクティブ図解</span>
+        <span>クリックで開閉 ▾</span>
+      </summary>
+      <div class="story-body">
+        <div class="story-catch" id="storyCatch"></div>
+        <p class="story-text" id="storyText"></p>
+        <div class="flow-row" id="storyFlow"></div>
+        <div class="kw-grid" id="storyKeywords"></div>
+
+        <div class="sim-box">
+          <div class="sim-head">
+            <span class="sim-title" id="simTitle">⚖️ 移項と方程式ステップシミュレーター</span>
+            <div class="sim-mode-pills">
+              <button type="button" class="sim-mode-btn active" data-sim="balance">⚖️ 天秤＆移項ステップ</button>
+              <button type="button" class="sim-mode-btn" data-sim="transform">🔓 カッコ・小数・分数</button>
+              <button type="button" class="sim-mode-btn" data-sim="handwriting">✍️ 手書き認識テスト</button>
+            </div>
+          </div>
+          <div class="sim-content">
+            <div class="sim-svg-wrap" id="simSvgWrap"></div>
+            <div class="sim-controls" id="simControls"></div>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <main class="quiz-card" id="quizCard">
+      <div id="quizBody">
+        <div class="q-meta">
+          <div class="q-badges">
+            <span class="badge" id="qLevelBadge">Level 1</span>
+            <span class="badge rule" id="qTopicBadge">トピック</span>
+            <span class="badge rule" id="qRuleBadge">ルール</span>
+          </div>
+          <span class="q-num" id="qProgressText">1 / 10</span>
+        </div>
+        <div class="progress-track" style="margin-top:8px;"><div class="progress-fill" id="progressFill"></div></div>
+
+        <p class="q-text" id="qPrompt" style="margin-top:14px;"></p>
+
+        <div class="eq-hero-box" id="eqHeroBox" style="margin-top:10px;">
+          <span class="eq-hero-label">もとになる方程式</span>
+          <div class="eq-hero-formula" id="eqHeroFormula"></div>
+        </div>
+
+        <div class="q-diagram" id="qDiagram" style="display:none; margin-top:10px;"></div>
+
+        <!-- スモールステップ・ノート -->
+        <div class="steps-notebook" id="stepsNotebook" style="margin-top:12px;"></div>
+
+        <!-- アクティブステップ用 入力パネル（選択式 OR 手書き/キーパッド） -->
+        <div id="choiceArea" class="choices-list hidden" style="margin-top:12px;"></div>
+
+        <div id="writeArea" class="input-panel hidden">
+          <div class="input-toolbar">
+            <div class="input-tabs" role="tablist">
+              <button type="button" class="input-tab active" id="tabHandwriting" data-input-tab="hw">✍️ ペン手書き認識</button>
+              <button type="button" class="input-tab" id="tabKeypad" data-input-tab="keypad">🔢 キーパッド / 入力</button>
+            </div>
+            <div class="pen-controls" id="hwPenControls">
+              <span>太さ:</span>
+              <button type="button" class="mini-pill" data-pen="4">細</button>
+              <button type="button" class="mini-pill active" data-pen="6">中</button>
+              <button type="button" class="mini-pill" data-pen="9">太</button>
+              <button type="button" class="mini-pill" id="penOnlyBtn" title="タブレットで手のひら誤反応を防ぎたい時にON">🖋 ペン専用 OFF</button>
+              <button type="button" class="mini-pill is-emerald" id="openQuirkModalBtn" title="0〜9や文字x・記号の自分の書き癖を事前登録・確認できます">🧠 数字・xの癖を教える (<b id="learnedCountVal">0</b>/10)</button>
+              <button type="button" class="mini-pill" id="resetLearnBtn">リセット</button>
+            </div>
+          </div>
+
+          <!-- 手書き入力タブ -->
+          <div id="hwPane">
+            <div class="hw-canvas-wrap" id="hwCanvasWrap">
+              <div class="hw-placeholder-hint" id="hwPlaceholderHint">ここにペン・指・マウスで数字・文字（x）・符号（＋ − /）を書いてください</div>
+              <canvas id="hwCanvas" class="hw-canvas" width="640" height="172"></canvas>
+            </div>
+            <div class="hw-footer" style="margin-top:8px;">
+              <div class="hw-actions">
+                <button type="button" class="btn-secondary" id="hwUndoBtn">↩ 1画戻る</button>
+                <button type="button" class="btn-secondary" id="hwClearBtn">✕ すべて消す</button>
+                <button type="button" class="btn-secondary" id="toggleScratchBtn">📝 計算メモを開く</button>
+              </div>
+              <span style="font-size:0.78rem;font-weight:800;color:var(--text-muted);" id="hwStatusText">左から右へ続けて書けます（例：-12 や +4）</span>
+            </div>
+            <div class="hw-candidates-area" id="hwCandidatesArea" style="margin-top:8px;">
+              <span style="font-size:0.77rem;color:#94a3b8;font-weight:700;">書くとここに文字認識の結果と候補が表示されます（違う文字はタップで訂正＆即学習）</span>
+            </div>
+            <div class="hw-picker-bar hidden" id="hwManualPicker"></div>
+            <div class="hw-learn-toast hidden" id="hwLearnToast"></div>
+          </div>
+
+          <!-- キーパッド・キーボード入力タブ -->
+          <div id="keypadPane" class="keypad-area hidden">
+            <div class="text-entry-row">
+              <input type="text" id="mathTextInput" class="math-text-input" placeholder="数字・文字・符号を入力（例：-5, +4, 3x, 4x-8, 5/3）" autocomplete="off" inputmode="text" />
+              <button type="button" class="btn-secondary" id="keypadClearBtn">クリア</button>
+            </div>
+            <div class="keypad-grid" id="keypadGrid">
+              <button type="button" class="key-btn" data-key="7">7</button>
+              <button type="button" class="key-btn" data-key="8">8</button>
+              <button type="button" class="key-btn" data-key="9">9</button>
+              <button type="button" class="key-btn sym" data-key="+">＋</button>
+              <button type="button" class="key-btn sym" data-key="-">−</button>
+              <button type="button" class="key-btn" data-key="4">4</button>
+              <button type="button" class="key-btn" data-key="5">5</button>
+              <button type="button" class="key-btn" data-key="6">6</button>
+              <button type="button" class="key-btn sym" data-key="x">x</button>
+              <button type="button" class="key-btn sym" data-key="/">/</button>
+              <button type="button" class="key-btn" data-key="1">1</button>
+              <button type="button" class="key-btn" data-key="2">2</button>
+              <button type="button" class="key-btn" data-key="3">3</button>
+              <button type="button" class="key-btn" data-key="0">0</button>
+              <button type="button" class="key-btn del" data-key="BACK">⌫</button>
+            </div>
+          </div>
+
+          <!-- 任意開閉の自由メモ欄 -->
+          <div id="scratchDrawer" class="scratch-drawer hidden">
+            <div class="scratch-head">
+              <span>📝 自由計算メモ（判定には影響しません・筆算や移項の下書きにどうぞ）</span>
+              <button type="button" class="mini-pill" id="scratchClearBtn">メモを消す</button>
+            </div>
+            <canvas id="scratchCanvas" class="scratch-canvas" width="640" height="120"></canvas>
+          </div>
+
+          <div class="step-feedback" id="stepFeedback"></div>
+
+          <div class="submit-step-bar">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn-secondary" id="btnHint">💡 このステップのヒント (H)</button>
+              <button type="button" class="btn-secondary hidden" id="btnSelfAcceptLearn">👌 正しく書けたので正解にして癖を覚える</button>
+              <button type="button" class="btn-secondary hidden" id="btnRevealStep">👀 このステップの答えを見る</button>
+            </div>
+            <button type="button" class="btn-primary" id="btnCheckStep">✅ このステップを判定する (Enter)</button>
+          </div>
+        </div>
+
+        <!-- 選択ステップ用アクション -->
+        <div class="action-row hidden" id="choiceActionRow" style="margin-top:10px;">
+          <button type="button" class="btn-secondary" id="btnChoiceHint">💡 ヒントを見る (H)</button>
+        </div>
+
+        <div class="hint-box" id="hintBox" style="margin-top:10px;"></div>
+
+        <div class="exp-box" id="expBox" style="margin-top:12px;">
+          <div class="exp-head" id="expHead"></div>
+          <div id="expText"></div>
+          <div style="margin-top:10px;">
+            <button type="button" class="btn-primary" id="btnNext">次の問題へ → (Enter)</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="empty-box" id="emptyBox">復習リストにたまっている問題はありません！完璧です🎉<br />上のタブから他のレベルを選んでチャレンジしてみましょう。</div>
+      <div class="result-box" id="resultBox">
+        <div class="result-score" id="resultScore">0 / 0</div>
+        <div class="result-msg" id="resultMsg"></div>
+        <div class="result-actions">
+          <button type="button" class="btn-primary" id="btnRetrySet">もう1回同じ条件で挑戦</button>
+          <button type="button" class="btn-secondary" id="btnNextLevel">次のレベルへ進む →</button>
+        </div>
+      </div>
+    </main>
+
+    <div class="kbd-hint">ヒント：手書き認識がズレたときは下の候補ボタン（または✎）をタップすると1発修正＆その書き癖を即記憶します ／ [Enter] で判定・次へ</div>
+  </div>
+
+  <!-- 数字の書き癖トレーナーモーダル -->
+  <div class="quirk-modal-backdrop hidden" id="quirkModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="quirkModalTitle">
+    <div class="quirk-modal">
+      <div class="quirk-modal-head">
+        <h2 class="quirk-modal-title" id="quirkModalTitle">🧠 あなたの数字の癖を覚えさせる（マイ筆跡登録）</h2>
+        <button type="button" class="btn-secondary" id="closeQuirkModalBtn">✕ 閉じる</button>
+      </div>
+      <p style="margin:0;font-size:0.82rem;color:var(--text-muted);font-weight:700;">
+        よく誤認識される数字（4・7・1・2・9など）や文字 <strong>x</strong>・符号を選んで、いつもの自分の書き方で枠内に書いて「記憶する」を押すと、その書き癖・筆順を覚えます（1文字につき最大6パターン記憶・自動保存）。
+      </p>
+      <div class="quirk-char-grid" id="quirkCharGrid"></div>
+      <div class="quirk-body-grid">
+        <div>
+          <div class="quirk-canvas-box">
+            <div class="quirk-ghost" id="quirkGhost">0</div>
+            <canvas id="quirkCanvas" class="quirk-canvas" width="240" height="210"></canvas>
+          </div>
+          <div style="display:flex;gap:6px;justify-content:center;margin-top:8px;">
+            <button type="button" class="mini-pill" id="quirkUndoBtn">↩ 1画戻る</button>
+            <button type="button" class="mini-pill" id="quirkClearBtn">✕ 消す</button>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div style="font-size:0.9rem;font-weight:900;color:var(--primary-hover);" id="quirkActiveHeading">「0」の書き癖を登録</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            <button type="button" class="btn-primary" id="quirkSaveNextBtn">✅ 記憶して次の数字へ →</button>
+            <button type="button" class="btn-secondary" id="quirkSaveStayBtn">＋ この数字をもう1パターン追加</button>
+          </div>
+          <div id="quirkModalMsg" style="font-size:0.8rem;font-weight:800;color:#047857;min-height:1.2em;"></div>
+          <div>
+            <div style="font-size:0.78rem;font-weight:800;color:var(--text-muted);" id="quirkSamplesLabel">記憶済みの筆跡（0件 / 最大6件）</div>
+            <div class="quirk-samples-row" id="quirkSamplesRow"></div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;">
+            <button type="button" class="mini-pill" id="quirkClearCharBtn">この文字の癖だけ消す</button>
+            <button type="button" class="mini-pill" id="quirkClearAllBtn">すべての癖をリセット</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./math-handwriting.js?v=20261214c"></script>
+  <script src="./equations-questions.js?v=20261214c"></script>
+  <script>
+    (() => {
+      "use strict";
+
+      const STORAGE_KEY = "math_equations_state_v1";
+      const GUIDES = window.EQUATIONS_GUIDES || {};
+      const ALL_QUESTIONS = Array.isArray(window.EQUATIONS_QUESTIONS) ? window.EQUATIONS_QUESTIONS : [];
+      const HW = window.MathHandwriting;
+
+      // ===== 数式HTML変換（topic-engine.js 互換） =====
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+      function formatMathHtml(rawText) {
+        let s = escapeHtml(rawText || "");
+        s = s.replace(/_{([^}]+)}/g, "<sub>$1</sub>");
+        s = s.replace(/\^\{([^}]+)\}/g, "<sup>$1</sup>");
+        s = s.replace(/\[\[([^|\]]+)\|([^\]]+)\]\]/g, (_, top, bot) =>
+          `<span class="frac"><span class="frac-top">${top}</span><span class="frac-bot">${bot}</span></span>`
+        );
+        s = s.replace(/【([^】]+)】/g, '<strong class="emph">【$1】</strong>');
+        return s;
+      }
+      function shuffleArray(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      // ===== 入力正規化＆正誤判定 =====
+      function normalizeMathInput(raw) {
+        return String(raw || "")
+          .replace(/[０-９]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0))
+          .replace(/[＋]/g, "+")
+          .replace(/[−ー―–－]/g, "-")
+          .replace(/[／÷]/g, "/")
+          .replace(/[ｘＸ]/g, "x")
+          .replace(/\s+/g, "")
+          .trim();
+      }
+
+      function gcd(a, b) {
+        a = Math.abs(a); b = Math.abs(b);
+        while (b) { const t = a % b; a = b; b = t; }
+        return a || 1;
+      }
+
+      function parseNumericFrac(str) {
+        const s = normalizeMathInput(str);
+        if (/^[+-]?\d+$/.test(s)) return { n: parseInt(s, 10), d: 1 };
+        const m = s.match(/^([+-]?\d+)\/([+-]?\d+)$/);
+        if (!m) return null;
+        let n = parseInt(m[1], 10);
+        let d = parseInt(m[2], 10);
+        if (d === 0) return null;
+        if (d < 0) { n = -n; d = -d; }
+        const g = gcd(n, d);
+        return { n: n / g, d: d / g };
+      }
+
+      function parseLinearExpr(str) {
+        const s = normalizeMathInput(str);
+        if (!s || !/^[0-9+\-x]+$/.test(s)) return null;
+        const tokens = s.match(/[+-]?[^+-]+/g);
+        if (!tokens || tokens.join("") !== s) return null;
+        let a = 0, b = 0;
+        for (const tok of tokens) {
+          const mx = tok.match(/^([+-]?\d*)x$/);
+          if (mx) {
+            const c = mx[1];
+            if (c === "" || c === "+") a += 1;
+            else if (c === "-") a -= 1;
+            else a += parseInt(c, 10);
+          } else if (/^[+-]?\d+$/.test(tok)) {
+            b += parseInt(tok, 10);
+          } else {
+            return null;
+          }
+        }
+        return { a, b };
+      }
+
+      function evaluateStepInput(rawInput, step) {
+        const norm = normalizeMathInput(rawInput);
+        if (!norm) return { status: "empty" };
+
+        const expected = normalizeMathInput(step.answer);
+        if (step.inputMode === "signed") {
+          // 移項や展開の符号つき項：符号 (+ / -) の明示を確認
+          if (norm === expected) return { status: "correct", canonical: expected };
+          if (expected.startsWith("+") && norm === expected.slice(1)) {
+            return {
+              status: "needSign",
+              msg: `数字は合っています！移項・展開の符号（＋ または −）も先頭につけて「${expected}」のように書いてみましょう。`
+            };
+          }
+          return { status: "wrong" };
+        }
+
+        if (step.inputMode === "signedTerm") {
+          const u = parseLinearExpr(norm);
+          const t = parseLinearExpr(expected);
+          if (u && t && u.a === t.a && u.b === t.b) {
+            if (expected.startsWith("+") && !norm.startsWith("+")) {
+              return {
+                status: "needSign",
+                msg: `文字項は合っています！移項の符号（＋ または −）も先頭につけて「${expected}」のように書いてみましょう。`
+              };
+            }
+            if (/^[+-]?1x$/.test(norm)) {
+              return {
+                status: "needSign",
+                msg: `値は合っています！文字式のルールでは「1」を省略して「${expected}」と書きます。`
+              };
+            }
+            return { status: "correct", canonical: expected };
+          }
+          return { status: "wrong" };
+        }
+
+        if (step.inputMode === "term" || step.inputMode === "expr") {
+          const u = parseLinearExpr(norm);
+          const t = parseLinearExpr(expected);
+          if (u && t && u.a === t.a && u.b === t.b) {
+            if (/(?:^|[+-])1x(?=$|[+-])/.test(norm)) {
+              return {
+                status: "needSign",
+                msg: `計算は合っています！文字の前の「1」は省略して「${expected}」と書いてみよう。`
+              };
+            }
+            return { status: "correct", canonical: expected };
+          }
+          return { status: "wrong" };
+        }
+
+        if (step.inputMode === "fraction") {
+          const u = parseNumericFrac(norm);
+          const t = parseNumericFrac(expected);
+          if (u && t && u.n === t.n && u.d === t.d) {
+            const rawM = norm.match(/^([+-]?\d+)\/(\d+)$/);
+            if (rawM && gcd(parseInt(rawM[1], 10), parseInt(rawM[2], 10)) > 1) {
+              return { status: "needSign", msg: `値は合っています！もう少し約分して「${expected}」の形にしてみよう。` };
+            }
+            return { status: "correct", canonical: expected };
+          }
+          return { status: "wrong" };
+        }
+
+        // number モード（+5 と 5、-0 と 0 を同一視）
+        const u = parseNumericFrac(norm);
+        const t = parseNumericFrac(expected);
+        if (u && t && u.n === t.n && u.d === t.d) {
+          return { status: "correct", canonical: expected };
+        }
+        return { status: "wrong" };
+      }
+
+      function getAllowedCharsForMode(mode) {
+        if (mode === "term" || mode === "signedTerm" || mode === "expr") {
+          return ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "x", "+", "-"];
+        }
+        if (mode === "signed") return ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "+", "-"];
+        if (mode === "fraction") return ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "-", "/"];
+        return ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "-"];
+      }
+
+      // ===== 状態管理 =====
+      function loadSavedState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const p = JSON.parse(raw);
+            return {
+              solvedIds: Array.isArray(p.solvedIds) ? p.solvedIds : [],
+              wrongIds: Array.isArray(p.wrongIds) ? p.wrongIds : []
+            };
+          }
+        } catch (_) {}
+        return { solvedIds: [], wrongIds: [] };
+      }
+      let saved = loadSavedState();
+      function persistState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saved)); } catch (_) {}
+      }
+
+      let currentLevel = "1";
+      let solveMode = "step"; // "step" | "direct"
+      let inputTab = "hw";    // "hw" | "keypad"
+      let simMode = "balance";
+      let penWidth = 6;
+      let penOnlyMode = false;
+
+      let quizQueue = [];
+      let quizIdx = 0;
+      let activeStepIdx = 0;
+      let stepCompletedValues = [];
+      let questionHadMistake = false;
+      let questionFinished = false;
+      let stepFailedAttempts = 0;
+
+      let answeredCount = 0;
+      let correctCount = 0;
+      let streak = 0;
+
+      // 手書き状態
+      let hwStrokes = [];
+      let hwActiveStroke = null;
+      let hwSegments = [];
+      let hwRecTimer = null;
+      let currentInputValue = "";
+
+      // シミュレーター状態
+      let simBal = { a: 5, b: -8, c: 2, d: 7, step: 0 };
+      let simTfIdx = 0;
+
+      const el = {
+        levelTabs: document.getElementById("levelTabs"),
+        wrongTabCount: document.getElementById("wrongTabCount"),
+        countSelect: document.getElementById("countSelect"),
+        customCount: document.getElementById("customCount"),
+        btnRestart: document.getElementById("btnRestart"),
+        modeStepBtn: document.getElementById("modeStepBtn"),
+        modeDirectBtn: document.getElementById("modeDirectBtn"),
+        statCorrect: document.getElementById("statCorrect"),
+        statAnswered: document.getElementById("statAnswered"),
+        statStreak: document.getElementById("statStreak"),
+        statSolvedTotal: document.getElementById("statSolvedTotal"),
+        storyTitle: document.getElementById("storyTitle"),
+        storyCatch: document.getElementById("storyCatch"),
+        storyText: document.getElementById("storyText"),
+        storyFlow: document.getElementById("storyFlow"),
+        storyKeywords: document.getElementById("storyKeywords"),
+        simTitle: document.getElementById("simTitle"),
+        simSvgWrap: document.getElementById("simSvgWrap"),
+        simControls: document.getElementById("simControls"),
+        simModeBtns: document.querySelectorAll(".sim-mode-btn"),
+        quizBody: document.getElementById("quizBody"),
+        emptyBox: document.getElementById("emptyBox"),
+        resultBox: document.getElementById("resultBox"),
+        qLevelBadge: document.getElementById("qLevelBadge"),
+        qTopicBadge: document.getElementById("qTopicBadge"),
+        qRuleBadge: document.getElementById("qRuleBadge"),
+        qProgressText: document.getElementById("qProgressText"),
+        progressFill: document.getElementById("progressFill"),
+        qPrompt: document.getElementById("qPrompt"),
+        eqHeroBox: document.getElementById("eqHeroBox"),
+        eqHeroFormula: document.getElementById("eqHeroFormula"),
+        qDiagram: document.getElementById("qDiagram"),
+        stepsNotebook: document.getElementById("stepsNotebook"),
+        choiceArea: document.getElementById("choiceArea"),
+        choiceActionRow: document.getElementById("choiceActionRow"),
+        btnChoiceHint: document.getElementById("btnChoiceHint"),
+        writeArea: document.getElementById("writeArea"),
+        tabHandwriting: document.getElementById("tabHandwriting"),
+        tabKeypad: document.getElementById("tabKeypad"),
+        hwPenControls: document.getElementById("hwPenControls"),
+        penOnlyBtn: document.getElementById("penOnlyBtn"),
+        openQuirkModalBtn: document.getElementById("openQuirkModalBtn"),
+        learnedCountVal: document.getElementById("learnedCountVal"),
+        resetLearnBtn: document.getElementById("resetLearnBtn"),
+        hwPane: document.getElementById("hwPane"),
+        hwCanvasWrap: document.getElementById("hwCanvasWrap"),
+        hwCanvas: document.getElementById("hwCanvas"),
+        hwPlaceholderHint: document.getElementById("hwPlaceholderHint"),
+        hwUndoBtn: document.getElementById("hwUndoBtn"),
+        hwClearBtn: document.getElementById("hwClearBtn"),
+        hwStatusText: document.getElementById("hwStatusText"),
+        hwCandidatesArea: document.getElementById("hwCandidatesArea"),
+        hwManualPicker: document.getElementById("hwManualPicker"),
+        hwLearnToast: document.getElementById("hwLearnToast"),
+        keypadPane: document.getElementById("keypadPane"),
+        mathTextInput: document.getElementById("mathTextInput"),
+        keypadClearBtn: document.getElementById("keypadClearBtn"),
+        keypadGrid: document.getElementById("keypadGrid"),
+        toggleScratchBtn: document.getElementById("toggleScratchBtn"),
+        scratchDrawer: document.getElementById("scratchDrawer"),
+        scratchCanvas: document.getElementById("scratchCanvas"),
+        scratchClearBtn: document.getElementById("scratchClearBtn"),
+        stepFeedback: document.getElementById("stepFeedback"),
+        btnHint: document.getElementById("btnHint"),
+        btnSelfAcceptLearn: document.getElementById("btnSelfAcceptLearn"),
+        btnRevealStep: document.getElementById("btnRevealStep"),
+        btnCheckStep: document.getElementById("btnCheckStep"),
+        quirkModalBackdrop: document.getElementById("quirkModalBackdrop"),
+        closeQuirkModalBtn: document.getElementById("closeQuirkModalBtn"),
+        quirkCharGrid: document.getElementById("quirkCharGrid"),
+        quirkGhost: document.getElementById("quirkGhost"),
+        quirkCanvas: document.getElementById("quirkCanvas"),
+        quirkUndoBtn: document.getElementById("quirkUndoBtn"),
+        quirkClearBtn: document.getElementById("quirkClearBtn"),
+        quirkActiveHeading: document.getElementById("quirkActiveHeading"),
+        quirkSaveNextBtn: document.getElementById("quirkSaveNextBtn"),
+        quirkSaveStayBtn: document.getElementById("quirkSaveStayBtn"),
+        quirkModalMsg: document.getElementById("quirkModalMsg"),
+        quirkSamplesLabel: document.getElementById("quirkSamplesLabel"),
+        quirkSamplesRow: document.getElementById("quirkSamplesRow"),
+        quirkClearCharBtn: document.getElementById("quirkClearCharBtn"),
+        quirkClearAllBtn: document.getElementById("quirkClearAllBtn"),
+        hintBox: document.getElementById("hintBox"),
+        expBox: document.getElementById("expBox"),
+        expHead: document.getElementById("expHead"),
+        expText: document.getElementById("expText"),
+        btnNext: document.getElementById("btnNext"),
+        resultScore: document.getElementById("resultScore"),
+        resultMsg: document.getElementById("resultMsg"),
+        btnRetrySet: document.getElementById("btnRetrySet"),
+        btnNextLevel: document.getElementById("btnNextLevel")
+      };
+
+      const hwCtx = el.hwCanvas.getContext("2d");
+      const scratchCtx = el.scratchCanvas.getContext("2d");
+
+      // ===== 天秤SVG描画 =====
+      function buildBalanceSvg(leftStr, rightStr, caption) {
+        return `
+          <svg viewBox="0 0 380 158" width="365" height="150" role="img" aria-label="等式の天秤図">
+            <polygon points="190,98 174,136 206,136" fill="#64748b"/>
+            <rect x="138" y="136" width="104" height="8" rx="4" fill="#334155"/>
+            <line x1="62" y1="92" x2="318" y2="92" stroke="#2563eb" stroke-width="4" stroke-linecap="round"/>
+            <rect x="18" y="40" width="142" height="44" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+            <text x="89" y="67" text-anchor="middle" font-size="14.5" font-weight="900" fill="#1e3a8a">${escapeHtml(leftStr)}</text>
+            <circle cx="190" cy="62" r="16" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+            <text x="190" y="68" text-anchor="middle" font-size="16" font-weight="900" fill="#047857">＝</text>
+            <rect x="220" y="40" width="142" height="44" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+            <text x="291" y="67" text-anchor="middle" font-size="14.5" font-weight="900" fill="#047857">${escapeHtml(rightStr)}</text>
+            ${caption ? `<text x="190" y="22" text-anchor="middle" font-size="11.5" font-weight="800" fill="#475569">${escapeHtml(caption)}</text>` : ""}
+          </svg>
+        `;
+      }
+
+      // ===== シミュレーター描画 =====
+      const TRANSFORM_SAMPLES = [
+        { title: "分配法則", before: "4(x − 2) ＝ 2x ＋ 6", after: "4x − 8 ＝ 2x ＋ 6", tip: "カッコの前の 4 を x と −2 の「両方」に掛けます。" },
+        { title: "カッコの前の −", before: "7 − (3x − 5) ＝ x", after: "7 − 3x ＋ 5 ＝ x", tip: "カッコの前のマイナスは、中の後ろの項 −5 も ＋5 に反転させます！" },
+        { title: "小数 ×10倍", before: "0.2x ＋ 3 ＝ 0.5x − 0.6", after: "2x ＋ 30 ＝ 5x − 6", tip: "小数がない整数「＋3」にも忘れずに 10倍（＋30）します！" },
+        { title: "分数 ×最小公倍数", before: "(x − 1)/3 ＝ (x ＋ 2)/4", after: "4(x − 1) ＝ 3(x ＋ 2)", tip: "両辺に最小公倍数 12 を掛けて分母を完全に払い、分子にはカッコをつけます。" },
+        { title: "比例式", before: "(x − 2) : 6 ＝ 3 : 2", after: "2(x − 2) ＝ 18", tip: "「外側の積 ＝ 内側の積」ですぐに 1次方程式に変形できます。" }
+      ];
+
+      function renderSimulator() {
+        el.simModeBtns.forEach(btn => btn.classList.toggle("active", btn.dataset.sim === simMode));
+
+        if (simMode === "balance") {
+          el.simTitle.textContent = "⚖️ 移項と方程式スモールステップシミュレーター";
+          const { a, b, c, d, step } = simBal;
+          const bStr = b >= 0 ? `＋ ${b}` : `− ${Math.abs(b)}`;
+          const dStr = d >= 0 ? `＋ ${d}` : `− ${Math.abs(d)}`;
+          const coeff = a - c;
+          const rhs = d - b;
+          const solStr = coeff === 0
+            ? (rhs === 0 ? "すべての数" : "解なし")
+            : (rhs % coeff === 0 ? `${rhs / coeff}` : `${rhs}/${coeff}`);
+
+          let leftShow = `${a}x ${bStr}`;
+          let rightShow = `${c}x ${dStr}`;
+          let cap = "STEP 0：もとの方程式";
+          if (step === 1) {
+            leftShow = `${a}x ${c >= 0 ? "− " + c + "x" : "＋ " + Math.abs(c) + "x"}`;
+            rightShow = `${d} ${b >= 0 ? "− " + b : "＋ " + Math.abs(b)}`;
+            cap = "STEP 1：文字は左、数字は右へ移項（符号反転！）";
+          } else if (step === 2) {
+            leftShow = `${coeff}x`;
+            rightShow = `${rhs}`;
+            cap = "STEP 2：左右をそれぞれ計算してまとめる";
+          } else if (step === 3) {
+            leftShow = "x";
+            rightShow = solStr;
+            cap = `STEP 3：両辺を ${coeff} で割って解が完成！`;
+          }
+
+          el.simSvgWrap.innerHTML = buildBalanceSvg(leftShow, rightShow, cap);
+          el.simControls.innerHTML = `
+            <div class="sim-btn-row">
+              <button type="button" class="sim-choice-btn ${step === 0 ? "active" : ""}" data-sstep="0">元の式</button>
+              <button type="button" class="sim-choice-btn ${step === 1 ? "active" : ""}" data-sstep="1">① 移項</button>
+              <button type="button" class="sim-choice-btn ${step === 2 ? "active" : ""}" data-sstep="2">② 整理</button>
+              <button type="button" class="sim-choice-btn ${step === 3 ? "active" : ""}" data-sstep="3">③ 解く</button>
+            </div>
+            <div class="sim-slider-row"><label>左辺: ${a}x ${bStr}</label><input type="range" id="sBa" min="1" max="8" value="${a}"><input type="range" id="sBb" min="-9" max="9" value="${b}"></div>
+            <div class="sim-slider-row"><label>右辺: ${c}x ${dStr}</label><input type="range" id="sBc" min="-3" max="5" value="${c}"><input type="range" id="sBd" min="-9" max="9" value="${d}"></div>
+            <div class="sim-readout">
+              ① 移項：(${a} − ${c})x ＝ ${d} − (${b})<br/>
+              ② 整理：<strong>${coeff}x ＝ ${rhs}</strong> → ③ 解：<strong>x ＝ ${solStr}</strong>
+            </div>
+          `;
+          el.simControls.querySelectorAll("[data-sstep]").forEach(btn => {
+            btn.addEventListener("click", () => { simBal.step = parseInt(btn.dataset.sstep, 10); renderSimulator(); });
+          });
+          document.getElementById("sBa").addEventListener("input", e => { simBal.a = parseInt(e.target.value, 10); renderSimulator(); });
+          document.getElementById("sBb").addEventListener("input", e => { simBal.b = parseInt(e.target.value, 10); renderSimulator(); });
+          document.getElementById("sBc").addEventListener("input", e => { simBal.c = parseInt(e.target.value, 10); renderSimulator(); });
+          document.getElementById("sBd").addEventListener("input", e => { simBal.d = parseInt(e.target.value, 10); renderSimulator(); });
+        } else if (simMode === "transform") {
+          el.simTitle.textContent = "🔓 カッコ・小数・分数・比例式の変形チェッカー";
+          const s = TRANSFORM_SAMPLES[simTfIdx] || TRANSFORM_SAMPLES[0];
+          el.simSvgWrap.innerHTML = `
+            <svg viewBox="0 0 380 144" width="365" height="138">
+              <rect x="12" y="22" width="160" height="96" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+              <text x="92" y="48" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1d4ed8">変換前</text>
+              <text x="92" y="84" text-anchor="middle" font-size="12.5" font-weight="900" fill="#0f172a">${escapeHtml(s.before)}</text>
+              <text x="190" y="76" text-anchor="middle" font-size="22" font-weight="900" fill="#059669">→</text>
+              <rect x="208" y="22" width="160" height="96" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+              <text x="288" y="48" text-anchor="middle" font-size="11.5" font-weight="800" fill="#047857">基本の形へ！</text>
+              <text x="288" y="84" text-anchor="middle" font-size="12.5" font-weight="900" fill="#0f172a">${escapeHtml(s.after)}</text>
+            </svg>
+          `;
+          el.simControls.innerHTML = `
+            <div class="sim-btn-row">
+              ${TRANSFORM_SAMPLES.map((it, idx) => `<button type="button" class="sim-choice-btn ${idx === simTfIdx ? "active" : ""}" data-tfi="${idx}">${it.title}</button>`).join("")}
+            </div>
+            <div class="sim-readout"><strong>${s.title}</strong>：${s.tip}</div>
+          `;
+          el.simControls.querySelectorAll("[data-tfi]").forEach(btn => {
+            btn.addEventListener("click", () => { simTfIdx = parseInt(btn.dataset.tfi, 10); renderSimulator(); });
+          });
+        } else {
+          el.simTitle.textContent = "✍️ 手書き文字認識 ためし書きパッド";
+          el.simSvgWrap.innerHTML = `<canvas id="simHwCanvas" class="sim-hw-canvas" width="340" height="130"></canvas>`;
+          el.simControls.innerHTML = `
+            <div class="sim-readout" id="simHwOut">左の枠に <strong>-12</strong>・<strong>3x</strong>・<strong>4x-8</strong>・<strong>5/3</strong> を書いて試してみよう！</div>
+            <div class="sim-btn-row">
+              <button type="button" class="sim-choice-btn" id="simHwClear">✕ 消す</button>
+              <button type="button" class="sim-choice-btn active" id="simOpenQuirkBtn">🧠 数字・xの癖を登録する</button>
+            </div>
+          `;
+          const c = document.getElementById("simHwCanvas");
+          const cCtx = c.getContext("2d");
+          const out = document.getElementById("simHwOut");
+          let tStrokes = [];
+          let tCur = null;
+          let drawing = false;
+          const redraw = () => {
+            cCtx.clearRect(0, 0, c.width, c.height);
+            cCtx.strokeStyle = "#1e293b";
+            cCtx.lineCap = "round";
+            cCtx.lineJoin = "round";
+            cCtx.lineWidth = 5;
+            const all = tCur ? tStrokes.concat([tCur]) : tStrokes;
+            for (const st of all) {
+              if (!st.length) continue;
+              cCtx.beginPath();
+              cCtx.moveTo(st[0].x, st[0].y);
+              for (let i = 1; i < st.length; i++) cCtx.lineTo(st[i].x, st[i].y);
+              cCtx.stroke();
+            }
+          };
+          const pt = (e) => {
+            const r = c.getBoundingClientRect();
+            return { x: ((e.clientX - r.left) / r.width) * c.width, y: ((e.clientY - r.top) / r.height) * c.height };
+          };
+          c.addEventListener("pointerdown", e => {
+            e.preventDefault();
+            c.setPointerCapture(e.pointerId);
+            drawing = true;
+            tCur = [pt(e)];
+            redraw();
+          });
+          c.addEventListener("pointermove", e => {
+            if (!drawing || !tCur) return;
+            e.preventDefault();
+            tCur.push(pt(e));
+            redraw();
+          });
+          const end = () => {
+            if (!drawing || !tCur) return;
+            drawing = false;
+            tStrokes.push(tCur);
+            tCur = null;
+            redraw();
+            const rec = HW.recognizeExpression(tStrokes, { allowedChars: ["0","1","2","3","4","5","6","7","8","9","x","+","-","/"] });
+            out.innerHTML = rec.text
+              ? `認識結果：<strong style="font-size:1.2rem;">${escapeHtml(rec.text)}</strong>（${rec.segments.length}文字検出）`
+              : "認識できませんでした。もう一度書いてみよう！";
+          };
+          c.addEventListener("pointerup", end);
+          c.addEventListener("pointercancel", end);
+          document.getElementById("simHwClear").addEventListener("click", () => {
+            tStrokes = []; tCur = null; redraw();
+            out.innerHTML = "左の枠に <strong>-12</strong> や <strong>+4</strong> や <strong>5/3</strong> を書いて試してみよう！";
+          });
+          document.getElementById("simOpenQuirkBtn").addEventListener("click", () => openQuirkModal());
+        }
+      }
+
+      el.simModeBtns.forEach(btn => {
+        btn.addEventListener("click", () => { simMode = btn.dataset.sim; renderSimulator(); });
+      });
+
+      function renderStoryGuide() {
+        const g = GUIDES[currentLevel] || GUIDES[parseInt(currentLevel, 10)] || GUIDES[1];
+        el.storyTitle.innerHTML = `📖 ${formatMathHtml(g.badge)} のポイント解説＆シミュレーター`;
+        el.storyCatch.innerHTML = formatMathHtml(g.catchcopy);
+        el.storyText.innerHTML = formatMathHtml(g.story);
+        el.storyFlow.innerHTML = g.flow
+          .map((item, idx) => `${idx > 0 ? '<span class="flow-arrow">→</span>' : ""}<span class="flow-step">${formatMathHtml(item)}</span>`)
+          .join("");
+        el.storyKeywords.innerHTML = g.keywords
+          .map(k => `<div class="kw-pill">🔑 ${formatMathHtml(k)}</div>`)
+          .join("");
+        if (currentLevel !== "wrong" && g.simMode) simMode = g.simMode;
+        renderSimulator();
+      }
+
+      function updateStatsUi() {
+        el.statCorrect.textContent = String(correctCount);
+        el.statAnswered.textContent = String(answeredCount);
+        el.statStreak.textContent = String(streak);
+        el.statSolvedTotal.textContent = String(saved.solvedIds.length);
+        el.wrongTabCount.textContent = `ミス ${saved.wrongIds.length}問`;
+        el.learnedCountVal.textContent = String(HW.getLearnedDigitCount());
+      }
+
+      let learnToastTimer = null;
+      function showLearnToast(msg) {
+        el.hwLearnToast.textContent = msg;
+        el.hwLearnToast.classList.remove("hidden");
+        clearTimeout(learnToastTimer);
+        learnToastTimer = setTimeout(() => el.hwLearnToast.classList.add("hidden"), 3500);
+      }
+
+      function dispChar(ch) {
+        return ch === "-" ? "−" : (ch === "+" ? "＋" : ch);
+      }
+
+      function getTargetCount(total) {
+        const v = el.countSelect.value;
+        if (v === "all") return total;
+        if (v === "custom") {
+          const n = parseInt(el.customCount.value, 10);
+          return Number.isFinite(n) && n > 0 ? Math.min(n, total) : total;
+        }
+        return Math.min(parseInt(v, 10), total);
+      }
+
+      function getNextLevelTab() {
+        if (currentLevel === "wrong") return null;
+        const tabs = Array.from(el.levelTabs.querySelectorAll(".level-tab:not(.review-tab)"));
+        const idx = tabs.findIndex(t => String(t.dataset.level) === String(currentLevel));
+        return idx >= 0 && idx + 1 < tabs.length ? tabs[idx + 1] : null;
+      }
+
+      // 現在の問題からアクティブなステップ一覧を取得（まとめて解答モード対応）
+      function getEffectiveSteps(q) {
+        if (solveMode === "direct") {
+          // Lv.6 は文章題なので最終答え x = □（単位つき）を直接解く
+          return [{
+            label: "直接解答｜x の値を求めよう",
+            instruction: q.equation
+              ? `方程式 ${q.equation} の解 x を直接記入しよう`
+              : `問題文から方程式を立てて解き、答えを記入しよう`,
+            prefix: "x ＝ ",
+            suffix: q.finalUnit ? ` ${q.finalUnit}` : "",
+            placeholder: q.finalInputMode === "fraction" ? "例：5/3" : "x の値",
+            answer: q.finalAnswer,
+            inputMode: q.finalInputMode || "number",
+            hint: q.steps && q.steps[0] ? q.steps[0].hint : "移項して整理してみよう！",
+            balanceAfter: q.balance ? { left: "x", right: q.finalAnswer } : null
+          }];
+        }
+        return q.steps;
+      }
+
+      function buildQuizSession() {
+        let pool = currentLevel === "wrong"
+          ? ALL_QUESTIONS.filter(q => saved.wrongIds.includes(q.id))
+          : ALL_QUESTIONS.filter(q => String(q.level) === String(currentLevel));
+
+        const shuffled = shuffleArray(pool);
+        quizQueue = shuffled.slice(0, getTargetCount(shuffled.length));
+        quizIdx = 0;
+        answeredCount = 0;
+        correctCount = 0;
+        streak = 0;
+
+        updateStatsUi();
+        renderStoryGuide();
+
+        if (quizQueue.length === 0) {
+          el.quizBody.style.display = "none";
+          el.resultBox.style.display = "none";
+          el.emptyBox.style.display = "block";
+        } else {
+          el.emptyBox.style.display = "none";
+          el.resultBox.style.display = "none";
+          el.quizBody.style.display = "block";
+          startQuestion();
+        }
+      }
+
+      // ===== 手書きキャンバス描画・認識 =====
+      function redrawHwCanvas() {
+        const w = el.hwCanvas.width;
+        const h = el.hwCanvas.height;
+        hwCtx.clearRect(0, 0, w, h);
+        hwCtx.strokeStyle = "#0f172a";
+        hwCtx.lineCap = "round";
+        hwCtx.lineJoin = "round";
+
+        const all = hwActiveStroke ? hwStrokes.concat([hwActiveStroke]) : hwStrokes;
+        el.hwPlaceholderHint.classList.toggle("hidden", all.length > 0);
+
+        for (const st of all) {
+          if (!st.length) continue;
+          hwCtx.beginPath();
+          hwCtx.moveTo(st[0].x, st[0].y);
+          hwCtx.lineWidth = (st[0].w || penWidth);
+          if (st.length === 1) {
+            hwCtx.lineTo(st[0].x + 0.5, st[0].y + 0.5);
+          } else {
+            for (let i = 1; i < st.length - 1; i++) {
+              const mx = (st[i].x + st[i + 1].x) / 2;
+              const my = (st[i].y + st[i + 1].y) / 2;
+              hwCtx.quadraticCurveTo(st[i].x, st[i].y, mx, my);
+            }
+            const last = st[st.length - 1];
+            hwCtx.lineTo(last.x, last.y);
+          }
+          hwCtx.stroke();
+        }
+      }
+
+      function clearHwPad() {
+        hwStrokes = [];
+        hwActiveStroke = null;
+        hwSegments = [];
+        currentInputValue = "";
+        el.mathTextInput.value = "";
+        el.hwManualPicker.classList.add("hidden");
+        el.hwManualPicker.innerHTML = "";
+        redrawHwCanvas();
+        renderHwCandidates();
+        syncBlankPreview();
+      }
+
+      function clearScratchPad() {
+        scratchCtx.clearRect(0, 0, el.scratchCanvas.width, el.scratchCanvas.height);
+      }
+
+      function runHwRecognition() {
+        const q = quizQueue[quizIdx];
+        if (!q) return;
+        const steps = getEffectiveSteps(q);
+        const step = steps[activeStepIdx];
+        if (!step || step.inputMode === "choice") return;
+
+        if (hwStrokes.length === 0) {
+          hwSegments = [];
+          currentInputValue = "";
+          el.mathTextInput.value = "";
+          renderHwCandidates();
+          syncBlankPreview();
+          return;
+        }
+
+        const allowed = getAllowedCharsForMode(step.inputMode);
+        const res = HW.recognizeExpression(hwStrokes, {
+          allowedChars: allowed,
+          signOnlyFirst: step.inputMode !== "expr"
+        });
+        hwSegments = res.segments;
+        currentInputValue = hwSegments.map(s => s.selected).join("");
+        el.mathTextInput.value = currentInputValue;
+        renderHwCandidates();
+        syncBlankPreview();
+      }
+
+      function openManualPickerForSegment(seg, segIdx) {
+        const q = quizQueue[quizIdx];
+        const step = q ? getEffectiveSteps(q)[activeStepIdx] : null;
+        const allowed = step ? getAllowedCharsForMode(step.inputMode) : ["0","1","2","3","4","5","6","7","8","9","+","-","/"];
+        el.hwManualPicker.innerHTML = "";
+        const lbl = document.createElement("span");
+        lbl.style.cssText = "font-size:0.76rem;font-weight:800;color:#065f46;margin-right:4px;";
+        lbl.textContent = `${segIdx + 1}文字目の正しい文字をタップ（即座に癖を記憶）：`;
+        el.hwManualPicker.appendChild(lbl);
+
+        allowed.forEach(ch => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "hw-picker-btn";
+          btn.textContent = dispChar(ch);
+          btn.addEventListener("click", () => {
+            seg.selected = ch;
+            if (!seg.candidates.some(c => c.char === ch)) {
+              seg.candidates.unshift({ char: ch, score: 1, learned: true });
+            } else {
+              seg.candidates.forEach(c => { if (c.char === ch) c.learned = true; });
+            }
+            const cnt = HW.learnChar(ch, seg.strokes);
+            updateStatsUi();
+            currentInputValue = hwSegments.map(s => s.selected).join("");
+            el.mathTextInput.value = currentInputValue;
+            el.hwManualPicker.classList.add("hidden");
+            renderHwCandidates();
+            syncBlankPreview();
+            showLearnToast(`✨「${dispChar(ch)}」のあなたの書き癖を覚えました（計${cnt}パターン記憶）！`);
+          });
+          el.hwManualPicker.appendChild(btn);
+        });
+
+        const closeBtn = document.createElement("button");
+        closeBtn.type = "button";
+        closeBtn.className = "mini-pill";
+        closeBtn.textContent = "閉じる";
+        closeBtn.addEventListener("click", () => el.hwManualPicker.classList.add("hidden"));
+        el.hwManualPicker.appendChild(closeBtn);
+        el.hwManualPicker.classList.remove("hidden");
+      }
+
+      function renderHwCandidates() {
+        el.hwCandidatesArea.innerHTML = "";
+        if (hwSegments.length === 0) {
+          el.hwCandidatesArea.innerHTML = '<span style="font-size:0.77rem;color:#94a3b8;font-weight:700;">書くとここに文字認識の結果と候補が表示されます（違う文字はタップで訂正＆即学習）</span>';
+          return;
+        }
+        const lbl = document.createElement("span");
+        lbl.style.cssText = "font-size:0.76rem;font-weight:800;color:var(--text-muted);";
+        lbl.textContent = "認識候補：";
+        el.hwCandidatesArea.appendChild(lbl);
+
+        hwSegments.forEach((seg, sIdx) => {
+          const grp = document.createElement("div");
+          grp.className = "hw-seg-group";
+          seg.candidates.forEach(cand => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "hw-cand-btn" + (seg.selected === cand.char ? " selected" : "") + (cand.learned ? " is-learned" : "");
+            btn.textContent = (cand.learned ? "✨" : "") + dispChar(cand.char);
+            btn.title = cand.learned ? "あなたの学習済み筆跡に一致" : `「${dispChar(cand.char)}」に訂正して書き癖を覚えさせる`;
+            btn.addEventListener("click", () => {
+              const changed = seg.selected !== cand.char;
+              seg.selected = cand.char;
+              currentInputValue = hwSegments.map(s => s.selected).join("");
+              el.mathTextInput.value = currentInputValue;
+              if (changed && seg.strokes && seg.strokes.length > 0) {
+                const cnt = HW.learnChar(cand.char, seg.strokes);
+                cand.learned = true;
+                updateStatsUi();
+                showLearnToast(`✨「${dispChar(cand.char)}」のあなたの書き癖を覚えました（計${cnt}パターン記憶）！`);
+              }
+              renderHwCandidates();
+              syncBlankPreview();
+            });
+            grp.appendChild(btn);
+          });
+          // 候補にない文字を訂正＆即学習するための ✎ ボタン
+          const fixBtn = document.createElement("button");
+          fixBtn.type = "button";
+          fixBtn.className = "hw-correct-btn";
+          fixBtn.textContent = "✎";
+          fixBtn.title = "候補にない数字に訂正して癖を覚えさせる";
+          fixBtn.addEventListener("click", () => openManualPickerForSegment(seg, sIdx));
+          grp.appendChild(fixBtn);
+
+          el.hwCandidatesArea.appendChild(grp);
+        });
+      }
+
+      function syncBlankPreview(stateClass) {
+        const blankEl = document.getElementById("activeBlankDisplay");
+        if (!blankEl) return;
+        const q = quizQueue[quizIdx];
+        const step = q ? getEffectiveSteps(q)[activeStepIdx] : null;
+        blankEl.classList.remove("is-empty", "is-ok", "is-ng");
+        if (stateClass) blankEl.classList.add(stateClass);
+        if (!currentInputValue) {
+          blankEl.classList.add("is-empty");
+          blankEl.textContent = (step && step.placeholder) ? step.placeholder : "ここに記入";
+        } else {
+          blankEl.textContent = currentInputValue.replace(/-/g, "−").replace(/\+/g, "＋");
+        }
+      }
+
+      // ===== 問題・ステップ描画 =====
+      function startQuestion() {
+        const q = quizQueue[quizIdx];
+        activeStepIdx = 0;
+        stepCompletedValues = [];
+        questionHadMistake = false;
+        questionFinished = false;
+        stepFailedAttempts = 0;
+
+        el.qLevelBadge.textContent = `Level ${q.level}`;
+        el.qLevelBadge.className = q.level >= 4 ? "badge adv" : "badge";
+        el.qTopicBadge.textContent = q.topic;
+        el.qRuleBadge.innerHTML = formatMathHtml(q.ruleTag);
+        el.qProgressText.textContent = `${quizIdx + 1} / ${quizQueue.length}`;
+        el.progressFill.style.width = `${Math.round((quizIdx / quizQueue.length) * 100)}%`;
+
+        el.qPrompt.innerHTML = formatMathHtml(q.prompt);
+        if (q.equation) {
+          el.eqHeroBox.classList.remove("hidden");
+          el.eqHeroFormula.innerHTML = formatMathHtml(q.equation);
+        } else {
+          el.eqHeroBox.classList.add("hidden");
+        }
+
+        if (q.balance) {
+          el.qDiagram.innerHTML = buildBalanceSvg(q.balance.left, q.balance.right, "現在のつり合い");
+          el.qDiagram.style.display = "flex";
+        } else {
+          el.qDiagram.innerHTML = "";
+          el.qDiagram.style.display = "none";
+        }
+
+        el.expBox.style.display = "none";
+        el.expBox.className = "exp-box";
+        clearScratchPad();
+        renderActiveStep();
+      }
+
+      function renderActiveStep() {
+        const q = quizQueue[quizIdx];
+        const steps = getEffectiveSteps(q);
+        const curStep = steps[activeStepIdx];
+        stepFailedAttempts = 0;
+
+        // ノート行をすべて描画
+        el.stepsNotebook.innerHTML = steps.map((st, idx) => {
+          if (idx < activeStepIdx) {
+            const val = stepCompletedValues[idx];
+            const dispVal = st.inputMode === "choice"
+              ? formatMathHtml(val)
+              : `${formatMathHtml(st.prefix || "")}<strong style="color:#047857;text-decoration:underline;text-underline-offset:3px;">${escapeHtml(String(val).replace(/-/g, "−").replace(/\+/g, "＋"))}</strong>${formatMathHtml(st.suffix || "")}`;
+            return `
+              <div class="step-row is-done">
+                <span class="step-tag">✓ ${escapeHtml(st.label)}</span>
+                <div class="step-done-formula">${dispVal}</div>
+              </div>
+            `;
+          }
+          if (idx === activeStepIdx && !questionFinished) {
+            const formulaHtml = st.inputMode === "choice"
+              ? ""
+              : `<div class="step-equation-line">
+                  <span>${formatMathHtml(st.prefix || "")}</span>
+                  <span id="activeBlankDisplay" class="blank-display is-empty">${escapeHtml(st.placeholder || "ここに記入")}</span>
+                  <span>${formatMathHtml(st.suffix || "")}</span>
+                </div>`;
+            return `
+              <div class="step-row is-active">
+                <div class="step-head">
+                  <span class="step-tag">▶ ${escapeHtml(st.label)}</span>
+                  <span style="font-size:0.74rem;font-weight:800;color:var(--text-muted);">${idx + 1} / ${steps.length} ステップ</span>
+                </div>
+                <p class="step-instruction">${formatMathHtml(st.instruction)}</p>
+                ${formulaHtml}
+              </div>
+            `;
+          }
+          return `
+            <div class="step-row is-upcoming">
+              <span class="step-tag">${escapeHtml(st.label)}</span>
+              <span style="font-size:0.75rem;color:var(--text-muted);font-weight:700;">前のステップをクリアすると解放</span>
+            </div>
+          `;
+        }).join("");
+
+        el.hintBox.style.display = "none";
+        el.stepFeedback.className = "step-feedback";
+        el.stepFeedback.textContent = "";
+        el.btnRevealStep.classList.add("hidden");
+        el.btnSelfAcceptLearn.classList.add("hidden");
+
+        if (questionFinished || !curStep) {
+          el.choiceArea.classList.add("hidden");
+          el.choiceActionRow.classList.add("hidden");
+          el.writeArea.classList.add("hidden");
+          return;
+        }
+
+        el.hintBox.innerHTML = `💡 ヒント：${formatMathHtml(curStep.hint)}`;
+
+        if (curStep.inputMode === "choice") {
+          el.writeArea.classList.add("hidden");
+          el.choiceArea.classList.remove("hidden");
+          el.choiceActionRow.classList.remove("hidden");
+          const labels = ["A", "B", "C", "D"];
+          const opts = shuffleArray(curStep.choices || []);
+          el.choiceArea.innerHTML = "";
+          opts.forEach((choiceText, i) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "choice-btn";
+            btn.innerHTML = `<span class="choice-key">${labels[i] || i + 1}</span><span>${formatMathHtml(choiceText)}</span>`;
+            btn.addEventListener("click", () => handleChoiceStep(choiceText, btn, curStep));
+            el.choiceArea.appendChild(btn);
+          });
+        } else {
+          el.choiceArea.classList.add("hidden");
+          el.choiceActionRow.classList.add("hidden");
+          el.writeArea.classList.remove("hidden");
+          clearHwPad();
+          const statusByMode = {
+            signed: "符号（＋ または −）と数字を続けて書いてください（例：+4 / -5）",
+            fraction: "分数（例：5/3 や -3/2）を書いてください",
+            term: "文字または「数字＋文字」を書いてください（例：x / -x / 3x / -2x）",
+            signedTerm: "移項した「符号＋数字＋文字」を書いてください（例：-2x / +3x / -x）",
+            expr: "展開・整理した文字式を続けて書いてください（例：4x-8 / -2x+10）",
+            number: "数字（負の数は − を先頭に）を書いてください（例：15 / -4）"
+          };
+          el.hwStatusText.textContent = statusByMode[curStep.inputMode] || statusByMode.number;
+          if (inputTab === "keypad") {
+            el.mathTextInput.focus();
+          }
+        }
+      }
+
+      function handleChoiceStep(selected, btn, step) {
+        if (selected === step.answer) {
+          btn.classList.add("correct");
+          el.choiceArea.querySelectorAll(".choice-btn").forEach(b => b.disabled = true);
+          advanceStep(selected);
+        } else {
+          questionHadMistake = true;
+          btn.classList.add("wrong");
+          btn.disabled = true;
+          el.hintBox.style.display = "block";
+        }
+      }
+
+      function handleWriteStepCheck() {
+        if (questionFinished) return;
+        const q = quizQueue[quizIdx];
+        const steps = getEffectiveSteps(q);
+        const step = steps[activeStepIdx];
+        if (!step || step.inputMode === "choice") return;
+
+        const val = inputTab === "hw" ? currentInputValue : el.mathTextInput.value;
+        const res = evaluateStepInput(val, step);
+
+        if (res.status === "empty") {
+          el.stepFeedback.className = "step-feedback is-warn";
+          el.stepFeedback.textContent = "まだ記入されていません。手書きパッドに書くか、キーパッドで入力してください。";
+          return;
+        }
+        if (res.status === "needSign") {
+          el.stepFeedback.className = "step-feedback is-warn";
+          el.stepFeedback.textContent = `💡 ${res.msg}`;
+          return;
+        }
+        if (res.status === "correct") {
+          syncBlankPreview("is-ok");
+          // 手書きで正解したら文字ごとの筆跡クセを自動学習
+          if (inputTab === "hw" && hwSegments.length > 0) {
+            const expectedChars = Array.from(normalizeMathInput(step.answer));
+            let learnedChars = [];
+            if (hwSegments.length === expectedChars.length) {
+              hwSegments.forEach((seg, idx) => {
+                if (seg.selected === expectedChars[idx] && seg.strokes.length > 0) {
+                  HW.learnChar(expectedChars[idx], seg.strokes);
+                  learnedChars.push(dispChar(expectedChars[idx]));
+                }
+              });
+              updateStatsUi();
+              if (learnedChars.length > 0) {
+                showLearnToast(`✨「${learnedChars.join("・")}」の書き癖を自動学習しました`);
+              }
+            }
+          }
+          advanceStep(res.canonical);
+        } else {
+          questionHadMistake = true;
+          stepFailedAttempts += 1;
+          syncBlankPreview("is-ng");
+          el.stepFeedback.className = "step-feedback is-ng";
+          el.stepFeedback.textContent = `❌「${val}」は少し違うようです。ヒントを確認してもう一度書いてみよう！（正しく書いたのに誤認識された場合は、下の候補ボタン／✎で訂正するか「正解にして癖を覚える」を押せます）`;
+          el.hintBox.style.display = "block";
+          if (inputTab === "hw" && hwStrokes.length > 0) {
+            el.btnSelfAcceptLearn.classList.remove("hidden");
+          }
+          if (stepFailedAttempts >= 2) {
+            el.btnRevealStep.classList.remove("hidden");
+          }
+        }
+      }
+
+      function advanceStep(confirmedValue) {
+        const q = quizQueue[quizIdx];
+        const steps = getEffectiveSteps(q);
+        const step = steps[activeStepIdx];
+        stepCompletedValues[activeStepIdx] = confirmedValue;
+
+        if (step.balanceAfter) {
+          el.qDiagram.innerHTML = buildBalanceSvg(step.balanceAfter.left, step.balanceAfter.right, `${step.label} 完了！`);
+          el.qDiagram.style.display = "flex";
+        }
+
+        if (activeStepIdx + 1 < steps.length) {
+          activeStepIdx += 1;
+          renderActiveStep();
+        } else {
+          finishQuestion();
+        }
+      }
+
+      function finishQuestion() {
+        const q = quizQueue[quizIdx];
+        questionFinished = true;
+        activeStepIdx = getEffectiveSteps(q).length;
+        renderActiveStep();
+
+        answeredCount += 1;
+        const cleanPass = !questionHadMistake;
+        if (cleanPass) {
+          correctCount += 1;
+          streak += 1;
+          if (!saved.solvedIds.includes(q.id)) saved.solvedIds.push(q.id);
+          saved.wrongIds = saved.wrongIds.filter(id => id !== q.id);
+        } else {
+          streak = 0;
+          if (!saved.wrongIds.includes(q.id)) saved.wrongIds.push(q.id);
+        }
+        persistState();
+        updateStatsUi();
+
+        el.expBox.className = `exp-box ${cleanPass ? "is-correct" : "is-wrong"}`;
+        el.expHead.textContent = cleanPass
+          ? `⭕ 完璧！全ステップをノーミスでクリアしました！（答え：x ＝ ${q.finalAnswer}${q.finalUnit || ""}）`
+          : `✅ 最後まで解ききりました！（途中でミスがあったため復習リストに登録しました）`;
+        el.expText.innerHTML = formatMathHtml(q.exp);
+        el.expBox.style.display = "block";
+        el.btnNext.textContent = quizIdx + 1 < quizQueue.length ? "次の問題へ → (Enter)" : "結果を見る → (Enter)";
+      }
+
+      function showResult() {
+        el.quizBody.style.display = "none";
+        el.resultBox.style.display = "flex";
+        el.progressFill.style.width = "100%";
+
+        const total = quizQueue.length;
+        const pct = total > 0 ? Math.round((correctCount / total) * 100) : 0;
+        el.resultScore.textContent = `${correctCount} / ${total} 問ノーミスクリア（${pct}%）`;
+
+        if (pct === 100) {
+          el.resultMsg.textContent = "パーフェクト！方程式のステップを完璧にマスターしました！";
+        } else if (pct >= 70) {
+          el.resultMsg.textContent = "素晴らしい理解です！途中でつまずいた問題は「復習リスト」で定着させましょう。";
+        } else {
+          el.resultMsg.textContent = "ナイスチャレンジ！上の「天秤＆移項ステップシミュレーター」で手順を確認して再挑戦しよう！";
+        }
+        el.btnNextLevel.style.display = getNextLevelTab() ? "inline-flex" : "none";
+      }
+
+      // ===== 手書きポインターイベント（Apple Pencil / Surface Pen / 指 / マウス対応） =====
+      let isHwDrawing = false;
+      function getCanvasPoint(canvas, e) {
+        const rect = canvas.getBoundingClientRect();
+        const pressure = e.pointerType === "pen" && e.pressure > 0 ? e.pressure : 0.5;
+        const dynW = Math.max(2.8, Math.min(13, penWidth * (0.65 + pressure * 0.7)));
+        return {
+          x: ((e.clientX - rect.left) / rect.width) * canvas.width,
+          y: ((e.clientY - rect.top) / rect.height) * canvas.height,
+          w: dynW
+        };
+      }
+
+      el.hwCanvas.addEventListener("pointerdown", e => {
+        if (questionFinished) return;
+        if (penOnlyMode && e.pointerType === "touch") return;
+        e.preventDefault();
+        el.hwCanvas.setPointerCapture(e.pointerId);
+        isHwDrawing = true;
+        hwActiveStroke = [getCanvasPoint(el.hwCanvas, e)];
+        redrawHwCanvas();
+      });
+
+      el.hwCanvas.addEventListener("pointermove", e => {
+        if (!isHwDrawing || !hwActiveStroke) return;
+        e.preventDefault();
+        const pt = getCanvasPoint(el.hwCanvas, e);
+        const last = hwActiveStroke[hwActiveStroke.length - 1];
+        if (Math.hypot(pt.x - last.x, pt.y - last.y) >= 2.2) {
+          hwActiveStroke.push(pt);
+          redrawHwCanvas();
+        }
+      });
+
+      function finishHwStroke(e) {
+        if (!isHwDrawing || !hwActiveStroke) return;
+        e.preventDefault();
+        isHwDrawing = false;
+        hwStrokes.push(hwActiveStroke);
+        hwActiveStroke = null;
+        redrawHwCanvas();
+        clearTimeout(hwRecTimer);
+        hwRecTimer = setTimeout(runHwRecognition, 60);
+      }
+      el.hwCanvas.addEventListener("pointerup", finishHwStroke);
+      el.hwCanvas.addEventListener("pointercancel", finishHwStroke);
+
+      // 自由メモ欄ポインターイベント
+      let isScratchDrawing = false;
+      let scratchLast = null;
+      el.scratchCanvas.addEventListener("pointerdown", e => {
+        if (penOnlyMode && e.pointerType === "touch") return;
+        e.preventDefault();
+        el.scratchCanvas.setPointerCapture(e.pointerId);
+        isScratchDrawing = true;
+        scratchLast = getCanvasPoint(el.scratchCanvas, e);
+      });
+      el.scratchCanvas.addEventListener("pointermove", e => {
+        if (!isScratchDrawing || !scratchLast) return;
+        e.preventDefault();
+        const pt = getCanvasPoint(el.scratchCanvas, e);
+        scratchCtx.strokeStyle = "#475569";
+        scratchCtx.lineWidth = 3;
+        scratchCtx.lineCap = "round";
+        scratchCtx.beginPath();
+        scratchCtx.moveTo(scratchLast.x, scratchLast.y);
+        scratchCtx.lineTo(pt.x, pt.y);
+        scratchCtx.stroke();
+        scratchLast = pt;
+      });
+      const endScratch = () => { isScratchDrawing = false; scratchLast = null; };
+      el.scratchCanvas.addEventListener("pointerup", endScratch);
+      el.scratchCanvas.addEventListener("pointercancel", endScratch);
+
+      // ===== 各種イベント =====
+      el.levelTabs.addEventListener("click", e => {
+        const tab = e.target.closest(".level-tab");
+        if (!tab) return;
+        el.levelTabs.querySelectorAll(".level-tab").forEach(t => t.classList.remove("active"));
+        tab.classList.add("active");
+        currentLevel = tab.dataset.level;
+        buildQuizSession();
+      });
+
+      el.countSelect.addEventListener("change", () => {
+        el.customCount.style.display = el.countSelect.value === "custom" ? "inline-block" : "none";
+        buildQuizSession();
+      });
+      el.customCount.addEventListener("change", buildQuizSession);
+      el.btnRestart.addEventListener("click", buildQuizSession);
+      el.btnRetrySet.addEventListener("click", buildQuizSession);
+      el.btnNextLevel.addEventListener("click", () => {
+        const nxt = getNextLevelTab();
+        if (nxt) nxt.click();
+      });
+
+      [el.modeStepBtn, el.modeDirectBtn].forEach(btn => {
+        btn.addEventListener("click", () => {
+          solveMode = btn.dataset.solveMode;
+          el.modeStepBtn.classList.toggle("active", solveMode === "step");
+          el.modeDirectBtn.classList.toggle("active", solveMode === "direct");
+          if (quizQueue.length > 0 && el.quizBody.style.display !== "none") {
+            startQuestion();
+          }
+        });
+      });
+
+      function setInputTab(mode) {
+        inputTab = mode;
+        el.tabHandwriting.classList.toggle("active", mode === "hw");
+        el.tabKeypad.classList.toggle("active", mode === "keypad");
+        el.hwPane.classList.toggle("hidden", mode !== "hw");
+        el.hwPenControls.classList.toggle("hidden", mode !== "hw");
+        el.keypadPane.classList.toggle("hidden", mode !== "keypad");
+        if (mode === "keypad") {
+          el.mathTextInput.value = currentInputValue;
+          el.mathTextInput.focus();
+        }
+      }
+      el.tabHandwriting.addEventListener("click", () => setInputTab("hw"));
+      el.tabKeypad.addEventListener("click", () => setInputTab("keypad"));
+
+      el.hwPenControls.querySelectorAll("[data-pen]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          penWidth = Number(btn.dataset.pen) || 6;
+          el.hwPenControls.querySelectorAll("[data-pen]").forEach(b => b.classList.toggle("active", b === btn));
+        });
+      });
+
+      el.penOnlyBtn.addEventListener("click", () => {
+        penOnlyMode = !penOnlyMode;
+        el.penOnlyBtn.classList.toggle("active", penOnlyMode);
+        el.penOnlyBtn.textContent = penOnlyMode ? "🖋 ペン専用 ON" : "🖋 ペン専用 OFF";
+      });
+
+      let resetTimer = null;
+      el.resetLearnBtn.addEventListener("click", () => {
+        if (el.resetLearnBtn.dataset.confirm === "1") {
+          clearTimeout(resetTimer);
+          el.resetLearnBtn.dataset.confirm = "0";
+          el.resetLearnBtn.textContent = "リセット";
+          HW.clearPersonal();
+          updateStatsUi();
+          runHwRecognition();
+        } else {
+          el.resetLearnBtn.dataset.confirm = "1";
+          el.resetLearnBtn.textContent = "本当に消す？";
+          resetTimer = setTimeout(() => {
+            el.resetLearnBtn.dataset.confirm = "0";
+            el.resetLearnBtn.textContent = "リセット";
+          }, 3000);
+        }
+      });
+
+      el.hwUndoBtn.addEventListener("click", () => {
+        if (hwStrokes.length === 0) return;
+        hwStrokes.pop();
+        redrawHwCanvas();
+        runHwRecognition();
+      });
+      el.hwClearBtn.addEventListener("click", clearHwPad);
+
+      el.toggleScratchBtn.addEventListener("click", () => {
+        const hidden = el.scratchDrawer.classList.toggle("hidden");
+        el.toggleScratchBtn.textContent = hidden ? "📝 計算メモを開く" : "📝 計算メモを閉じる";
+      });
+      el.scratchClearBtn.addEventListener("click", clearScratchPad);
+
+      el.mathTextInput.addEventListener("input", () => {
+        currentInputValue = el.mathTextInput.value;
+        syncBlankPreview();
+      });
+      el.keypadClearBtn.addEventListener("click", () => {
+        el.mathTextInput.value = "";
+        currentInputValue = "";
+        syncBlankPreview();
+        el.mathTextInput.focus();
+      });
+      el.keypadGrid.addEventListener("click", e => {
+        const btn = e.target.closest(".key-btn");
+        if (!btn) return;
+        const k = btn.dataset.key;
+        if (k === "BACK") {
+          el.mathTextInput.value = el.mathTextInput.value.slice(0, -1);
+        } else {
+          el.mathTextInput.value += k;
+        }
+        currentInputValue = el.mathTextInput.value;
+        syncBlankPreview();
+      });
+
+      el.btnHint.addEventListener("click", () => { el.hintBox.style.display = "block"; });
+      el.btnChoiceHint.addEventListener("click", () => { el.hintBox.style.display = "block"; });
+      el.btnCheckStep.addEventListener("click", handleWriteStepCheck);
+
+      el.btnSelfAcceptLearn.addEventListener("click", () => {
+        if (questionFinished) return;
+        const q = quizQueue[quizIdx];
+        const step = getEffectiveSteps(q)[activeStepIdx];
+        if (!step || step.inputMode === "choice") return;
+        const expected = normalizeMathInput(step.answer);
+        const expectedChars = Array.from(expected);
+        const learnedList = [];
+        if (hwSegments.length === expectedChars.length) {
+          hwSegments.forEach((seg, idx) => {
+            if (seg.strokes && seg.strokes.length > 0) {
+              HW.learnChar(expectedChars[idx], seg.strokes);
+              learnedList.push(dispChar(expectedChars[idx]));
+            }
+          });
+        } else if (expectedChars.length === 1 && hwStrokes.length > 0) {
+          HW.learnChar(expectedChars[0], hwStrokes);
+          learnedList.push(dispChar(expectedChars[0]));
+        }
+        // このステップの誤認識分だけならミス扱いを取り消す
+        if (stepFailedAttempts === 1 && activeStepIdx === 0) {
+          questionHadMistake = false;
+        }
+        updateStatsUi();
+        if (learnedList.length > 0) {
+          showLearnToast(`✨「${learnedList.join("・")}」の書き癖を記憶して次へ進みました！`);
+        }
+        advanceStep(expected);
+      });
+
+      el.btnRevealStep.addEventListener("click", () => {
+        const q = quizQueue[quizIdx];
+        const step = getEffectiveSteps(q)[activeStepIdx];
+        if (!step) return;
+        questionHadMistake = true;
+        advanceStep(normalizeMathInput(step.answer));
+      });
+
+      // ===== 数字・文字の書き癖トレーナーモーダル制御 =====
+      const TRAIN_CHARS = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "x", "+", "-", "/"];
+      const quirkCtx = el.quirkCanvas.getContext("2d");
+      let quirkChar = "0";
+      let quirkStrokes = [];
+      let quirkActive = null;
+      let quirkDrawing = false;
+
+      function redrawQuirkCanvas() {
+        quirkCtx.clearRect(0, 0, el.quirkCanvas.width, el.quirkCanvas.height);
+        quirkCtx.strokeStyle = "#0f172a";
+        quirkCtx.lineCap = "round";
+        quirkCtx.lineJoin = "round";
+        const all = quirkActive ? quirkStrokes.concat([quirkActive]) : quirkStrokes;
+        for (const st of all) {
+          if (!st.length) continue;
+          quirkCtx.beginPath();
+          quirkCtx.moveTo(st[0].x, st[0].y);
+          quirkCtx.lineWidth = st[0].w || penWidth;
+          if (st.length === 1) {
+            quirkCtx.lineTo(st[0].x + 0.5, st[0].y + 0.5);
+          } else {
+            for (let i = 1; i < st.length - 1; i++) {
+              const mx = (st[i].x + st[i + 1].x) / 2;
+              const my = (st[i].y + st[i + 1].y) / 2;
+              quirkCtx.quadraticCurveTo(st[i].x, st[i].y, mx, my);
+            }
+            quirkCtx.lineTo(st[st.length - 1].x, st[st.length - 1].y);
+          }
+          quirkCtx.stroke();
+        }
+      }
+
+      function renderSampleThumbSvg(packed) {
+        const paths = packed.map(st => {
+          if (!st || st.length === 0) return "";
+          const d = st.map(([x, y], i) => `${i === 0 ? "M" : "L"}${(x * 0.36 + 6).toFixed(1)},${(y * 0.36 + 6).toFixed(1)}`).join(" ");
+          return `<path d="${d}" fill="none" stroke="#0f172a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`;
+        }).join("");
+        return `<div class="quirk-sample-thumb"><svg viewBox="0 0 48 48" width="44" height="44">${paths}</svg></div>`;
+      }
+
+      function renderQuirkModal() {
+        const summary = HW.getPersonalSummary();
+        el.quirkCharGrid.innerHTML = TRAIN_CHARS.map(ch => {
+          const cnt = summary[ch] || 0;
+          const cls = `quirk-char-tile${cnt > 0 ? " has-data" : ""}${ch === quirkChar ? " active" : ""}`;
+          return `<button type="button" class="${cls}" data-qch="${escapeHtml(ch)}"><strong>${escapeHtml(dispChar(ch))}</strong><span>${cnt > 0 ? cnt + "件記憶" : "未登録"}</span></button>`;
+        }).join("");
+
+        el.quirkCharGrid.querySelectorAll("[data-qch]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            quirkChar = btn.dataset.qch;
+            quirkStrokes = [];
+            quirkActive = null;
+            el.quirkModalMsg.textContent = "";
+            redrawQuirkCanvas();
+            renderQuirkModal();
+          });
+        });
+
+        el.quirkGhost.textContent = dispChar(quirkChar);
+        el.quirkActiveHeading.textContent = `「${dispChar(quirkChar)}」のあなたの書き癖を登録`;
+        const samples = HW.getPersonalSamples(quirkChar);
+        el.quirkSamplesLabel.textContent = `記憶済みの筆跡（${samples.length}件 / 最大6件）`;
+        el.quirkSamplesRow.innerHTML = samples.length > 0
+          ? samples.map(renderSampleThumbSvg).join("")
+          : '<span style="font-size:0.75rem;color:#94a3b8;font-weight:700;">まだ登録されていません。左の枠に書いて登録しよう！</span>';
+      }
+
+      function openQuirkModal(initialChar) {
+        if (initialChar && TRAIN_CHARS.includes(initialChar)) quirkChar = initialChar;
+        quirkStrokes = [];
+        quirkActive = null;
+        el.quirkModalMsg.textContent = "";
+        redrawQuirkCanvas();
+        renderQuirkModal();
+        el.quirkModalBackdrop.classList.remove("hidden");
+      }
+
+      function closeQuirkModal() {
+        el.quirkModalBackdrop.classList.add("hidden");
+        updateStatsUi();
+        if (hwStrokes.length > 0) runHwRecognition();
+      }
+
+      function saveQuirkSample(goNext) {
+        if (quirkStrokes.length === 0) {
+          el.quirkModalMsg.style.color = "#b91c1c";
+          el.quirkModalMsg.textContent = "先に左の枠に文字を書いてください！";
+          return;
+        }
+        const savedChar = quirkChar;
+        const cnt = HW.learnChar(savedChar, quirkStrokes);
+        quirkStrokes = [];
+        quirkActive = null;
+        redrawQuirkCanvas();
+        updateStatsUi();
+        el.quirkModalMsg.style.color = "#047857";
+        if (goNext) {
+          const idx = TRAIN_CHARS.indexOf(savedChar);
+          quirkChar = TRAIN_CHARS[(idx + 1) % TRAIN_CHARS.length];
+          el.quirkModalMsg.textContent = `✨「${dispChar(savedChar)}」の癖を記憶しました（${cnt}件目）！次は「${dispChar(quirkChar)}」を書こう！`;
+        } else {
+          el.quirkModalMsg.textContent = `✨「${dispChar(savedChar)}」の癖を記憶しました（計${cnt}件）！`;
+        }
+        renderQuirkModal();
+      }
+
+      el.quirkCanvas.addEventListener("pointerdown", e => {
+        if (penOnlyMode && e.pointerType === "touch") return;
+        e.preventDefault();
+        el.quirkCanvas.setPointerCapture(e.pointerId);
+        quirkDrawing = true;
+        quirkActive = [getCanvasPoint(el.quirkCanvas, e)];
+        redrawQuirkCanvas();
+      });
+      el.quirkCanvas.addEventListener("pointermove", e => {
+        if (!quirkDrawing || !quirkActive) return;
+        e.preventDefault();
+        const pt = getCanvasPoint(el.quirkCanvas, e);
+        const last = quirkActive[quirkActive.length - 1];
+        if (Math.hypot(pt.x - last.x, pt.y - last.y) >= 2.0) {
+          quirkActive.push(pt);
+          redrawQuirkCanvas();
+        }
+      });
+      const finishQuirkStroke = e => {
+        if (!quirkDrawing || !quirkActive) return;
+        e.preventDefault();
+        quirkDrawing = false;
+        quirkStrokes.push(quirkActive);
+        quirkActive = null;
+        redrawQuirkCanvas();
+      };
+      el.quirkCanvas.addEventListener("pointerup", finishQuirkStroke);
+      el.quirkCanvas.addEventListener("pointercancel", finishQuirkStroke);
+
+      el.openQuirkModalBtn.addEventListener("click", () => openQuirkModal());
+      el.closeQuirkModalBtn.addEventListener("click", closeQuirkModal);
+      el.quirkModalBackdrop.addEventListener("click", e => {
+        if (e.target === el.quirkModalBackdrop) closeQuirkModal();
+      });
+      el.quirkUndoBtn.addEventListener("click", () => {
+        if (quirkStrokes.length > 0) { quirkStrokes.pop(); redrawQuirkCanvas(); }
+      });
+      el.quirkClearBtn.addEventListener("click", () => {
+        quirkStrokes = []; quirkActive = null; redrawQuirkCanvas();
+      });
+      el.quirkSaveNextBtn.addEventListener("click", () => saveQuirkSample(true));
+      el.quirkSaveStayBtn.addEventListener("click", () => saveQuirkSample(false));
+      el.quirkClearCharBtn.addEventListener("click", () => {
+        HW.clearPersonalChar(quirkChar);
+        updateStatsUi();
+        el.quirkModalMsg.style.color = "#475569";
+        el.quirkModalMsg.textContent = `「${dispChar(quirkChar)}」の書き癖データを消去しました。`;
+        renderQuirkModal();
+      });
+      el.quirkClearAllBtn.addEventListener("click", () => {
+        if (confirm("記憶させたすべての数字・記号の書き癖をリセットしますか？")) {
+          HW.clearPersonal();
+          updateStatsUi();
+          el.quirkModalMsg.style.color = "#475569";
+          el.quirkModalMsg.textContent = "すべての書き癖データをリセットしました。";
+          renderQuirkModal();
+        }
+      });
+
+      el.btnNext.addEventListener("click", () => {
+        if (quizIdx + 1 < quizQueue.length) {
+          quizIdx += 1;
+          startQuestion();
+        } else {
+          showResult();
+        }
+      });
+
+      document.addEventListener("keydown", e => {
+        if (!el.quirkModalBackdrop.classList.contains("hidden")) {
+          if (e.key === "Escape") closeQuirkModal();
+          else if (e.key === "Enter") { e.preventDefault(); saveQuirkSample(true); }
+          return;
+        }
+        if (el.quizBody.style.display === "none") return;
+        if (e.key === "Enter") {
+          if (questionFinished) {
+            e.preventDefault();
+            el.btnNext.click();
+          } else if (!el.writeArea.classList.contains("hidden")) {
+            e.preventDefault();
+            handleWriteStepCheck();
+          }
+          return;
+        }
+        if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
+        if (e.key === "h" || e.key === "H") {
+          el.hintBox.style.display = "block";
+        }
+      });
+
+      // ===== 初期化（ポータルURLパラメータ引き継ぎ） =====
+      HW.initPrototypes();
+      const urlParams = new URLSearchParams(window.location.search);
+      const pCount = urlParams.get("count");
+      if (pCount) {
+        const hasOpt = Array.from(el.countSelect.options).some(o => o.value === pCount);
+        if (hasOpt) {
+          el.countSelect.value = pCount;
+        } else {
+          const n = parseInt(pCount, 10);
+          if (n > 0) {
+            el.countSelect.value = "custom";
+            el.customCount.value = String(n);
+            el.customCount.style.display = "inline-block";
+          }
+        }
+      }
+      const pLevel = urlParams.get("level");
+      const initTab = pLevel
+        ? (el.levelTabs.querySelector(`[data-level="${pLevel}"]`) || el.levelTabs.querySelector(`[data-level^="${pLevel}"]`))
+        : null;
+      if (initTab) {
+        initTab.click();
+      } else {
+        buildQuizSession();
+      }
+    })();
+  </script>
+</body>
+</html>

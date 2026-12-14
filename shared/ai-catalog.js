@@ -220,6 +220,24 @@
           counts: ["10", "15", "20", "all"]
         },
         {
+          id: "equations",
+          name: "方程式（基礎ステップ＆手書き演習）",
+          icon: "⚖️",
+          tag: "L1〜6 全120問＋手書き＆AI",
+          tagStyle: "",
+          desc: "等式の性質・移項して計算といった超基礎から、両辺にx・カッコ・小数分数比例式・文章題までスモールステップで習得。ペンによる手書き文字認識にも対応。",
+          href: "./equations.html",
+          levels: [
+            { value: "1", label: "Lv.1 等式の性質（超きほん）", desc: "移項1回・割る・掛ける" },
+            { value: "2", label: "Lv.2 移項して計算（ax＋b＝c）", desc: "移項→計算→割るの3段階" },
+            { value: "3", label: "Lv.3 両辺に x がある方程式", desc: "文字は左・数字は右へ移項" },
+            { value: "4", label: "Lv.4 カッコのある方程式", desc: "分配法則・負のカッコ" },
+            { value: "5", label: "Lv.5 小数・分数・比例式", desc: "10倍・分母払い・分数解" },
+            { value: "6", label: "Lv.6 方程式の文章題", desc: "立式→整理→解答" }
+          ],
+          counts: ["5", "10", "15", "all"]
+        },
+        {
           id: "functions",
           name: "1次関数・2次関数",
           icon: "📉",
