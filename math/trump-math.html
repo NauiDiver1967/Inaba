@@ -350,6 +350,199 @@
       border: 1px solid rgba(255, 255, 255, 0.15);
     }
 
+    /* 山札＋数式グリッドを並べるエリア */
+    .stage-play-area {
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 22px;
+      width: 100%;
+    }
+
+    /* トランプの山（山札） */
+    .deck-dock {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+      padding-top: 2px;
+    }
+
+    .deck-stack-btn {
+      position: relative;
+      width: 122px;
+      aspect-ratio: 5 / 7;
+      padding: 0;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      appearance: none;
+      font-family: inherit;
+      transition: transform 0.16s ease;
+    }
+
+    .deck-stack-btn:hover:not(:disabled),
+    .deck-stack-btn:focus-visible:not(:disabled) {
+      transform: translateY(-5px) scale(1.03);
+      outline: none;
+    }
+
+    .deck-stack-btn:active:not(:disabled) {
+      transform: translateY(-1px) scale(0.98);
+    }
+
+    .deck-stack-btn:disabled {
+      cursor: default;
+      opacity: 0.72;
+    }
+
+    .deck-layer {
+      position: absolute;
+      inset: 0;
+      border-radius: 13px;
+      background: #e2e8f0;
+      border: 1px solid rgba(0, 0, 0, 0.22);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+      pointer-events: none;
+    }
+
+    .deck-layer.layer-3 {
+      transform: translate(6px, 6px);
+      background: #cbd5e1;
+    }
+
+    .deck-layer.layer-2 {
+      transform: translate(3px, 3px);
+      background: #f1f5f9;
+    }
+
+    .deck-top-card {
+      position: relative;
+      z-index: 2;
+      display: block;
+      width: 100%;
+      height: 100%;
+      padding: 5px;
+      border-radius: 13px;
+      background: #ffffff;
+      border: 1.5px solid rgba(255, 255, 255, 0.92);
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.36);
+      transition: box-shadow 0.16s ease;
+    }
+
+    .deck-stack-btn:hover:not(:disabled) .deck-top-card,
+    .deck-stack-btn:focus-visible:not(:disabled) .deck-top-card {
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.45), 0 0 0 3px rgba(251, 191, 36, 0.85);
+    }
+
+    .deck-caption {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: #fef3c7;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      border-radius: 999px;
+      padding: 2px 10px;
+      white-space: nowrap;
+    }
+
+    .deck-dock.is-complete .deck-caption {
+      color: rgba(255, 255, 255, 0.78);
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+
+    /* トランプが配られる前の空き枠 */
+    .card-drop-slot {
+      width: 100%;
+      max-width: 122px;
+      aspect-ratio: 5 / 7;
+      border-radius: 13px;
+      border: 2.5px dashed rgba(255, 255, 255, 0.44);
+      background: rgba(0, 0, 0, 0.16);
+      color: rgba(255, 255, 255, 0.86);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px;
+      cursor: pointer;
+      appearance: none;
+      font-family: inherit;
+      transition: transform 0.15s ease, border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .card-drop-slot:hover:not(:disabled),
+    .card-drop-slot:focus-visible:not(:disabled) {
+      transform: translateY(-3px);
+      border-color: #fbbf24;
+      background: rgba(251, 191, 36, 0.12);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+      outline: none;
+    }
+
+    .card-drop-slot.is-receiving {
+      border-color: #fde047;
+      background: rgba(253, 224, 71, 0.16);
+      box-shadow: 0 0 0 3px rgba(253, 224, 71, 0.35);
+    }
+
+    .drop-slot-num {
+      font-size: 0.82rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+    }
+
+    .drop-slot-sub {
+      font-size: 0.68rem;
+      font-weight: 700;
+      opacity: 0.8;
+    }
+
+    /* 山札から飛来して裏返るアニメーション用カード */
+    .flying-card {
+      position: fixed;
+      z-index: 9999;
+      pointer-events: none;
+      transform-origin: top left;
+      perspective: 1100px;
+      margin: 0;
+    }
+
+    .flying-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+    }
+
+    .flying-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+
+    .flying-face-back {
+      padding: 5px;
+      background: #ffffff;
+      border-radius: 13px;
+      border: 1.5px solid rgba(255, 255, 255, 0.92);
+      box-shadow: 0 16px 34px rgba(0, 0, 0, 0.45);
+    }
+
+    .flying-face-front {
+      transform: rotateY(180deg);
+    }
+
+    .flying-face-front .playing-card {
+      width: 100%;
+      height: 100%;
+      max-width: none;
+      animation: none;
+    }
+
     /* トランプ＋下の数式を列ごとにぴったり揃えるグリッド */
     .expression-grid {
       display: grid;
@@ -357,12 +550,13 @@
       justify-items: center;
       justify-content: center;
       gap: 16px 12px;
-      width: 100%;
+      flex: 1;
+      min-width: 0;
     }
 
     /* 2枚用: カード1, 演算子, カード2, ＝, ？ */
     .expression-grid.cards-2 {
-      grid-template-columns: minmax(96px, 132px) auto minmax(96px, 132px) auto auto;
+      grid-template-columns: minmax(96px, 122px) auto minmax(96px, 122px) auto auto;
     }
 
     /* 3枚用: カード1, 演算子1, カード2, 演算子2, カード3, ＝, ？ */
@@ -379,7 +573,7 @@
     /* ===== トランプカード ===== */
     .playing-card {
       width: 100%;
-      max-width: 124px;
+      max-width: 122px;
       aspect-ratio: 5 / 7;
       background: linear-gradient(165deg, #ffffff 0%, #f8fafc 100%);
       border-radius: 13px;
@@ -500,6 +694,7 @@
     }
 
     .card-back-frame {
+      display: block;
       position: relative;
       width: 100%;
       height: 100%;
@@ -1093,6 +1288,28 @@
     }
 
     /* ===== レスポンシブ調整 ===== */
+    @media (max-width: 820px) {
+      .stage-play-area {
+        flex-direction: column;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .deck-dock {
+        flex-direction: row;
+        gap: 12px;
+        padding-top: 0;
+      }
+
+      .deck-stack-btn {
+        width: 122px;
+      }
+
+      .expression-grid {
+        width: 100%;
+      }
+    }
+
     @media (max-width: 640px) {
       .app-shell {
         padding: 12px 10px 36px;
@@ -1133,6 +1350,18 @@
         padding: 1px 7px;
         bottom: 5px;
       }
+
+      .card-drop-slot {
+        border-radius: 9px;
+        padding: 4px;
+        gap: 2px;
+      }
+
+      .drop-slot-num { font-size: 0.74rem; }
+      .drop-slot-sub { font-size: 0.58rem; }
+      .deck-stack-btn { width: 92px; }
+      .deck-layer, .deck-top-card, .flying-face-back { border-radius: 9px; }
+      .deck-top-card, .flying-face-back { padding: 3.5px; }
 
       .card-corner.top-left { top: 4px; left: 5px; }
       .card-corner.bottom-right { bottom: 4px; right: 5px; }
@@ -1190,6 +1419,7 @@
       .corner-suit { font-size: 0.65rem; }
       .center-suit { font-size: 1.5rem; }
       .card-tap-badge { font-size: 0.54rem; padding: 1px 5px; bottom: 4px; }
+      .deck-stack-btn { width: 76px; }
 
       .signed-num {
         min-width: 44px;
@@ -1309,11 +1539,27 @@
       <section class="table-stage" aria-label="トランプと計算式">
         <div class="stage-top-meta">
           <span class="stage-tag" id="stageModeTag">3枚・四則ミックス</span>
-          <span id="stageHint">カードの色で ＋ / － を確認しよう</span>
+          <span id="stageHint">山札をクリック／タップしてカードを配ろう</span>
         </div>
 
-        <!-- 上段にトランプ、下段に符号付き数字と四則記号を揃えて配置 -->
-        <div class="expression-grid cards-3" id="expressionGrid"></div>
+        <div class="stage-play-area">
+          <!-- トランプの山（山札） -->
+          <div class="deck-dock" id="deckDock">
+            <button type="button" class="deck-stack-btn" id="cardDeckBtn" aria-label="トランプの山札から1枚引く">
+              <span class="deck-layer layer-3" aria-hidden="true"></span>
+              <span class="deck-layer layer-2" aria-hidden="true"></span>
+              <span class="deck-top-card">
+                <span class="card-back-frame">
+                  <img src="./trump-card-back.jpg?v=20261214c" alt="" class="card-back-img">
+                </span>
+              </span>
+            </button>
+            <div class="deck-caption" id="deckCaption">山札をクリック（残り 3 枚）</div>
+          </div>
+
+          <!-- 上段にトランプ枠、下段に符号付き数字と四則記号を揃えて配置 -->
+          <div class="expression-grid cards-3" id="expressionGrid"></div>
+        </div>
 
         <!-- 引き算を含む問題でのみ表示する変換ボタン -->
         <div class="stage-convert-bar hidden" id="convertSubBar">
@@ -1408,7 +1654,10 @@
         answered: false,
         isSubConverted: false,
         revealedFlags: [],
-        justRevealedIndex: -1,
+        isAnimatingDraw: false,
+        animatingSlotIndex: -1,
+        drawToken: 0,
+        activeFlyEl: null,
         currentProblem: null,
         history: []
       };
@@ -1433,6 +1682,9 @@
         quizArea: document.getElementById('quizArea'),
         stageModeTag: document.getElementById('stageModeTag'),
         stageHint: document.getElementById('stageHint'),
+        deckDock: document.getElementById('deckDock'),
+        cardDeckBtn: document.getElementById('cardDeckBtn'),
+        deckCaption: document.getElementById('deckCaption'),
         expressionGrid: document.getElementById('expressionGrid'),
         convertSubBar: document.getElementById('convertSubBar'),
         convertSubBtn: document.getElementById('convertSubBtn'),
@@ -1970,47 +2222,24 @@
           && state.revealedFlags.every(Boolean);
       }
 
-      function createPlayingCardElement(card, delayIndex, isConverted, skipDealAnim, isRevealed, isJustRevealed) {
-        if (!isRevealed) {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'playing-card is-facedown';
-          if (skipDealAnim) {
-            btn.style.animation = 'none';
-          } else {
-            btn.style.animationDelay = `${delayIndex * 60}ms`;
-          }
-          btn.setAttribute(
-            'aria-label',
-            `${delayIndex + 1}枚目のトランプ（裏向き）：クリックまたはタップしてめくる`
-          );
-          btn.innerHTML = `
-            <div class="card-back-frame">
-              <img src="./trump-card-back.jpg" alt="" class="card-back-img">
-              <span class="card-tap-badge">タップで決定</span>
-            </div>
-          `;
-          btn.addEventListener('click', () => revealCard(delayIndex));
-          return btn;
+      function cleanupFlyingCard() {
+        state.drawToken += 1;
+        state.isAnimatingDraw = false;
+        state.animatingSlotIndex = -1;
+        if (state.activeFlyEl) {
+          state.activeFlyEl.remove();
+          state.activeFlyEl = null;
         }
+        if (el.cardDeckBtn) {
+          el.cardDeckBtn.removeAttribute('aria-busy');
+        }
+      }
 
+      function buildFaceUpCardInnerHTML(card, isConverted) {
         const isFace = card.rank >= 11;
-        const div = document.createElement('div');
-        div.className = `playing-card ${card.suit.isPositive ? 'pos' : 'neg'}${isFace ? ' face-card' : ''}${isConverted ? ' is-converted' : ''}${isJustRevealed && !isConverted ? ' just-revealed' : ''}`;
-        if (skipDealAnim && !isConverted && !isJustRevealed) {
-          div.style.animation = 'none';
-        } else if (!isConverted && !isJustRevealed) {
-          div.style.animationDelay = `${delayIndex * 60}ms`;
-        }
-        div.setAttribute(
-          'aria-label',
-          `${card.suit.name}の${card.label}（${formatSigned(card.value)}）`
-        );
-
         const faceBadge = isFace ? `<span class="face-crown">${card.label}=${card.rank}</span>` : '';
         const swapBadge = isConverted ? '<span class="card-swap-badge">符号反転</span>' : '';
-
-        div.innerHTML = `
+        return `
           ${swapBadge}
           <div class="card-corner top-left">
             <span class="corner-rank">${card.label}</span>
@@ -2025,7 +2254,49 @@
             <span class="corner-suit">${card.suit.symbol}</span>
           </div>
         `;
+      }
+
+      function createPlayingCardElement(card, delayIndex, isConverted, skipDealAnim, isRevealed) {
+        if (!isRevealed) {
+          const slotBtn = document.createElement('button');
+          slotBtn.type = 'button';
+          slotBtn.className = `card-drop-slot${state.animatingSlotIndex === delayIndex ? ' is-receiving' : ''}`;
+          slotBtn.dataset.slotIndex = String(delayIndex);
+          slotBtn.setAttribute(
+            'aria-label',
+            `${delayIndex + 1}枚目の枠：クリックまたはタップして山札からカードを引く`
+          );
+          slotBtn.innerHTML = `
+            <span class="drop-slot-num">${delayIndex + 1}枚目</span>
+            <span class="drop-slot-sub">山札から引く</span>
+          `;
+          slotBtn.addEventListener('click', () => drawCardToSlot(delayIndex));
+          return slotBtn;
+        }
+
+        const isFace = card.rank >= 11;
+        const div = document.createElement('div');
+        div.className = `playing-card ${card.suit.isPositive ? 'pos' : 'neg'}${isFace ? ' face-card' : ''}${isConverted ? ' is-converted' : ''}`;
+        if (skipDealAnim && !isConverted) {
+          div.style.animation = 'none';
+        } else if (!isConverted) {
+          div.style.animationDelay = `${delayIndex * 60}ms`;
+        }
+        div.setAttribute(
+          'aria-label',
+          `${card.suit.name}の${card.label}（${formatSigned(card.value)}）`
+        );
+        div.innerHTML = buildFaceUpCardInnerHTML(card, isConverted);
         return div;
+      }
+
+      function updateDeckUI(problem) {
+        const revealedCount = state.revealedFlags.filter(Boolean).length;
+        const remaining = problem.cards.length - revealedCount;
+        const allRevealed = remaining === 0;
+        el.deckDock.classList.toggle('is-complete', allRevealed);
+        el.cardDeckBtn.disabled = allRevealed;
+        el.deckCaption.textContent = allRevealed ? 'すべて決定済み' : `山札をクリック（残り ${remaining} 枚）`;
       }
 
       function updateConvertButtonUI(problem, allRevealed) {
@@ -2064,19 +2335,112 @@
         el.choicesSection.classList.toggle('is-locked', !allRevealed);
         if (!allRevealed) {
           el.choicesGrid.innerHTML = '';
-          el.choicesWaitText.textContent = `裏向きのトランプを1枚ずつタップ／クリックして決定しよう（あと ${remaining} 枚）`;
+          el.choicesWaitText.textContent = `トランプの山（または枠）をクリック／タップしてカードを決めよう（あと ${remaining} 枚）`;
         } else if (el.choicesGrid.children.length === 0) {
           renderChoiceButtons(problem);
         }
       }
 
-      function revealCard(idx) {
-        if (!state.currentProblem || state.answered) return;
-        if (state.revealedFlags[idx]) return;
+      function finishCardReveal(idx, myToken) {
+        if (myToken !== state.drawToken || !state.currentProblem) return;
+        if (state.activeFlyEl) {
+          state.activeFlyEl.remove();
+          state.activeFlyEl = null;
+        }
+        el.cardDeckBtn.removeAttribute('aria-busy');
+        state.isAnimatingDraw = false;
+        state.animatingSlotIndex = -1;
         state.revealedFlags[idx] = true;
-        state.justRevealedIndex = idx;
         renderExpressionStage(state.currentProblem, true);
-        state.justRevealedIndex = -1;
+      }
+
+      function drawCardToSlot(idx) {
+        if (!state.currentProblem || state.answered || state.isAnimatingDraw) return;
+        if (idx < 0 || idx >= state.currentProblem.cards.length || state.revealedFlags[idx]) return;
+
+        const targetSlot = el.expressionGrid.querySelector(`[data-slot-index="${idx}"]`);
+        const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const myToken = ++state.drawToken;
+
+        if (!el.cardDeckBtn || !targetSlot || typeof HTMLElement.prototype.animate !== 'function' || reduceMotion) {
+          finishCardReveal(idx, myToken);
+          return;
+        }
+
+        const deckRect = el.cardDeckBtn.getBoundingClientRect();
+        const slotRect = targetSlot.getBoundingClientRect();
+        if (deckRect.width <= 0 || slotRect.width <= 0) {
+          finishCardReveal(idx, myToken);
+          return;
+        }
+
+        state.isAnimatingDraw = true;
+        state.animatingSlotIndex = idx;
+        targetSlot.classList.add('is-receiving');
+        el.cardDeckBtn.setAttribute('aria-busy', 'true');
+
+        const card = state.currentProblem.cards[idx];
+        const isFace = card.rank >= 11;
+        const flyEl = document.createElement('div');
+        flyEl.className = 'flying-card';
+        flyEl.style.left = `${deckRect.left}px`;
+        flyEl.style.top = `${deckRect.top}px`;
+        flyEl.style.width = `${deckRect.width}px`;
+        flyEl.style.height = `${deckRect.height}px`;
+
+        flyEl.innerHTML = `
+          <div class="flying-card-inner">
+            <div class="flying-face flying-face-back">
+              <div class="card-back-frame">
+                <img src="./trump-card-back.jpg?v=20261214c" alt="" class="card-back-img">
+              </div>
+            </div>
+            <div class="flying-face flying-face-front">
+              <div class="playing-card ${card.suit.isPositive ? 'pos' : 'neg'}${isFace ? ' face-card' : ''}">
+                ${buildFaceUpCardInnerHTML(card, false)}
+              </div>
+            </div>
+          </div>
+        `;
+        document.body.appendChild(flyEl);
+        state.activeFlyEl = flyEl;
+
+        const innerEl = flyEl.querySelector('.flying-card-inner');
+        const dx = slotRect.left - deckRect.left;
+        const dy = slotRect.top - deckRect.top;
+        const sx = slotRect.width / deckRect.width;
+        const sy = slotRect.height / deckRect.height;
+
+        // 1段階目：山札から該当位置へ裏向きのまま飛んでくる
+        const flyAnim = flyEl.animate(
+          [
+            { transform: 'translate3d(0px, 0px, 0) scale(1, 1) rotate(-4deg)' },
+            { transform: `translate3d(${dx}px, ${dy}px, 0) scale(${sx}, ${sy}) rotate(0deg)` }
+          ],
+          {
+            duration: 320,
+            easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+            fill: 'forwards'
+          }
+        );
+
+        flyAnim.onfinish = () => {
+          if (myToken !== state.drawToken) return;
+          // 2段階目：到着後に裏返して数字面を表示
+          const flipAnim = innerEl.animate(
+            [
+              { transform: 'rotateY(0deg) scale(1)' },
+              { transform: 'rotateY(90deg) scale(1.06)', offset: 0.5 },
+              { transform: 'rotateY(180deg) scale(1)' }
+            ],
+            {
+              duration: 300,
+              easing: 'ease-in-out',
+              fill: 'forwards'
+            }
+          );
+          flipAnim.onfinish = () => finishCardReveal(idx, myToken);
+        };
       }
 
       function renderExpressionStage(problem, skipDealAnim = false) {
@@ -2084,7 +2448,7 @@
         const remaining = problem.cards.length - state.revealedFlags.filter(Boolean).length;
         const hasSub = problem.ops.includes('-');
         if (!allRevealed) {
-          el.stageHint.textContent = `裏向きのカードを1枚ずつタップして決定しよう（残り ${remaining} 枚）`;
+          el.stageHint.textContent = `山札をクリック／タップしてカードを配ろう（残り ${remaining} 枚）`;
         } else if (state.isSubConverted && hasSub) {
           el.stageHint.textContent = '変換済み：「－」を「＋」にして、後ろのカードの図柄（符号）を反転しました';
         } else if (problem.cards.length === 3 && !isMulDiv(problem.ops[0]) && isMulDiv(problem.ops[1])) {
@@ -2102,12 +2466,11 @@
         grid.innerHTML = '';
         grid.className = `expression-grid cards-${view.cards.length}`;
 
-        // --- 上段：トランプカード ---
+        // --- 上段：トランプカード（または空き枠） ---
         view.cards.forEach((card, idx) => {
           const isRevealed = Boolean(state.revealedFlags[idx]);
-          const isJustRevealed = state.justRevealedIndex === idx;
           grid.appendChild(
-            createPlayingCardElement(card, idx, view.convertedCardFlags[idx], skipDealAnim, isRevealed, isJustRevealed)
+            createPlayingCardElement(card, idx, view.convertedCardFlags[idx], skipDealAnim, isRevealed)
           );
           if (idx < view.cards.length - 1) {
             const spacer = document.createElement('div');
@@ -2126,12 +2489,11 @@
         // --- 下段：プラス・マイナスの数字 と 間の四則記号 ---
         view.cards.forEach((card, idx) => {
           const isRevealed = Boolean(state.revealedFlags[idx]);
-          const isJustRevealed = state.justRevealedIndex === idx;
           const isCardConverted = view.convertedCardFlags[idx];
           const numEl = document.createElement('div');
           if (isRevealed) {
             numEl.className = `signed-num ${card.suit.isPositive ? 'pos' : 'neg'}${isCardConverted ? ' is-converted' : ''}`;
-            if (skipDealAnim && !isCardConverted && !isJustRevealed) {
+            if (skipDealAnim && !isCardConverted) {
               numEl.style.animation = 'none';
             }
             numEl.textContent = formatParen(card.value);
@@ -2170,16 +2532,17 @@
         }
         grid.appendChild(slotEl);
 
+        updateDeckUI(problem);
         updateConvertButtonUI(problem, allRevealed);
         updateChoicesVisibility(problem);
       }
 
       function renderProblem(problem) {
+        cleanupFlyingCard();
         state.currentProblem = problem;
         state.answered = false;
         state.isSubConverted = false;
         state.revealedFlags = problem.cards.map(() => false);
-        state.justRevealedIndex = -1;
 
         // ステージ上部のタグ表示
         const countLabel = `${problem.cards.length}枚`;
@@ -2428,6 +2791,15 @@
         resetSession(true);
       });
 
+      // 山札をクリックして次の空き枠へカードを配る
+      el.cardDeckBtn.addEventListener('click', () => {
+        if (!state.currentProblem || state.isAnimatingDraw) return;
+        const nextIdx = state.revealedFlags.findIndex(v => !v);
+        if (nextIdx !== -1) {
+          drawCardToSlot(nextIdx);
+        }
+      });
+
       // 引き算を足し算に変換（トグル）
       el.convertSubBtn.addEventListener('click', () => {
         if (!state.currentProblem || !areAllCardsRevealed() || !state.currentProblem.ops.includes('-')) return;
@@ -2461,7 +2833,7 @@
             const nextIdx = state.revealedFlags.findIndex(v => !v);
             if (nextIdx !== -1) {
               e.preventDefault();
-              revealCard(nextIdx);
+              drawCardToSlot(nextIdx);
             }
           }
           return;
