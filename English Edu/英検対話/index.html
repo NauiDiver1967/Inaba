@@ -501,6 +501,7 @@
       <nav class="header-links">
         <button type="button" id="audioToggleBtn" class="nav-pill">🔊 自動音声：ON</button>
         <a href="../英検単語/index.html" id="crossPartLink" class="nav-pill">🎓 大問1 単語へ</a>
+        <a href="../英検作文/index.html?level=3" id="crossWritingLink" class="nav-pill hidden">✍️ 英作文へ</a>
         <a href="../index.html" class="nav-pill">← 英語トップへ</a>
         <a href="../../index.html" class="nav-pill">🏠 ポータルへ</a>
       </nav>
@@ -721,6 +722,7 @@
       const el = {
         audioToggleBtn: document.getElementById("audioToggleBtn"),
         crossPartLink: document.getElementById("crossPartLink"),
+        crossWritingLink: document.getElementById("crossWritingLink"),
         gradeTabs: document.getElementById("gradeTabs"),
         wrongTabCount: document.getElementById("wrongTabCount"),
         sceneFilter: document.getElementById("sceneFilter"),
@@ -778,6 +780,11 @@
         if (el.crossPartLink) {
           const g = currentGrade === "wrong" ? "5" : currentGrade;
           el.crossPartLink.href = `../英検単語/index.html?level=${encodeURIComponent(g)}`;
+        }
+        if (el.crossWritingLink) {
+          const canWrite = ["3", "pre2", "2"].includes(currentGrade);
+          el.crossWritingLink.classList.toggle("hidden", !canWrite);
+          if (canWrite) el.crossWritingLink.href = `../英検作文/index.html?level=${encodeURIComponent(currentGrade)}`;
         }
       }
 

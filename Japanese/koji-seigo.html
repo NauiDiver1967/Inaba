@@ -484,10 +484,23 @@
 
     .classic-kundoku {
       font-family: "Noto Serif JP", "Yu Mincho", serif;
-      font-size: 0.96rem;
-      letter-spacing: 0.03em;
+      font-size: 0.98rem;
+      line-height: 2.35;
+      letter-spacing: 0.04em;
       color: #1f1b17;
       word-break: normal;
+    }
+
+    .classic-kundoku ruby {
+      ruby-position: over;
+    }
+
+    .classic-kundoku rt {
+      font-family: "Noto Sans JP", "Yu Gothic", sans-serif;
+      font-size: 0.56em;
+      font-weight: 600;
+      color: #7c5b3e;
+      letter-spacing: 0;
     }
 
     .classic-wayaku {
@@ -793,7 +806,7 @@
     </main>
   </div>
 
-  <script src="./koji-seigo-texts.js?v=20261214b"></script>
+  <script src="./koji-seigo-texts.js?v=20261214c"></script>
   <script>
     (function () {
       "use strict";
@@ -2120,7 +2133,11 @@
             lblK.textContent = "【訓読文（書き下し文）】";
             const pK = document.createElement("div");
             pK.className = "classic-kundoku";
-            pK.textContent = classicEntry.kundoku;
+            pK.innerHTML = String(classicEntry.kundoku)
+              .replace(/&/g, "&amp;")
+              .replace(/</g, "&lt;")
+              .replace(/>/g, "&gt;")
+              .replace(/([一-龯々ヶ〆]+)《([^》]+)》/g, "<ruby>$1<rt>$2</rt></ruby>");
             secK.appendChild(lblK);
             secK.appendChild(pK);
             el.classicBox.appendChild(secK);

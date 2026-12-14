@@ -505,6 +505,29 @@ body {
   cursor: not-allowed;
 }
 
+.option-card.is-disabled {
+  opacity: 0.52;
+  background: #f1f5f9;
+  border-style: dashed;
+  cursor: not-allowed;
+}
+
+.option-card.is-disabled:hover {
+  border-color: var(--border);
+  background: #f1f5f9;
+}
+
+.eiken-writing-info {
+  padding: 11px 14px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid #ddd6fe;
+  background: #f5f3ff;
+  color: #5b21b6;
+  font-size: 0.84rem;
+  font-weight: 700;
+  line-height: 1.6;
+}
+
 @media (max-width: 700px) {
   .unit-grid,
   .choice-row-2,

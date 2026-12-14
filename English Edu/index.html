@@ -6,7 +6,7 @@
   <title>英文法トレーニング｜トップページ</title>
   <link rel="icon" type="image/png" href="../favicon.png" />
   <link rel="apple-touch-icon" href="../favicon.png" />
-  <link rel="stylesheet" href="styles.css?v=20261210c" />
+  <link rel="stylesheet" href="styles.css?v=20261214" />
 </head>
 <body>
   <div class="top-shell">
@@ -159,10 +159,10 @@
               <div class="unit-card-head">
                 <span class="unit-icon">🎓</span>
                 <strong>英検対策</strong>
-                <span class="unit-tag unit-tag-be">5級〜2級・大問1＆大問2（全750問）</span>
+                <span class="unit-tag unit-tag-be">5級〜2級・大問1＆2＋3級以上英作文</span>
               </div>
               <p class="unit-desc">
-                英検5級・4級・3級・準2級・2級に対応。級を選んでから「単語・熟語（大問1対策・各100問）」「対話文（大問2対策・各50問）」を選択して学習できます（全問オリジナル問題・音声付き）。
+                英検5級〜2級に対応。級を選んでから「単語（大問1・各100問）」「対話文（大問2・各50問）」、さらに3級以上は「英作文・ライティング（AI添削＆解答例付き・各15問）」に挑戦できます。
               </p>
             </div>
           </label>
@@ -1072,46 +1072,46 @@
         </div>
       </section>
 
-      <!-- 2I-EK. 英検対策（級 → 大問1/大問2 → 出題数）統合設定パネル -->
+      <!-- 2I-EK. 英検対策（級 → 大問1/大問2/英作文 → 出題数）統合設定パネル -->
       <section id="eikenOptionsPanel" class="panel hidden" aria-label="英検対策の設定">
-        <h2 class="panel-title">2. 英検対策：級と分野（大問1・大問2）を選ぶ</h2>
+        <h2 class="panel-title">2. 英検対策：級と分野（大問1・大問2・英作文）を選ぶ</h2>
 
         <div class="sub-group">
-          <span class="sub-label">STEP 1：学習する級を選ぶ（5級〜2級）</span>
+          <span class="sub-label">STEP 1：学習する級を選ぶ（5級〜2級 ※英作文は3級以上限定）</span>
           <div class="choice-row choice-row-3">
             <label class="option-card">
               <input type="radio" name="eikenGrade" value="5" checked />
               <div>
                 <strong>英検 5級</strong>
-                <small>中学初級レベル（大問1:100問 / 大問2:50問）</small>
+                <small>中学初級（大問1・大問2 ※作文なし）</small>
               </div>
             </label>
             <label class="option-card">
               <input type="radio" name="eikenGrade" value="4" />
               <div>
                 <strong>英検 4級</strong>
-                <small>中学中級レベル（大問1:100問 / 大問2:50問）</small>
+                <small>中学中級（大問1・大問2 ※作文なし）</small>
               </div>
             </label>
             <label class="option-card">
               <input type="radio" name="eikenGrade" value="3" />
               <div>
                 <strong>英検 3級</strong>
-                <small>中学卒業レベル（大問1:100問 / 大問2:50問）</small>
+                <small>中学卒業（大問1・大問2・✍️英作文あり）</small>
               </div>
             </label>
             <label class="option-card">
               <input type="radio" name="eikenGrade" value="pre2" />
               <div>
                 <strong>英検 準2級</strong>
-                <small>高校中級レベル（大問1:100問 / 大問2:50問）</small>
+                <small>高校中級（大問1・大問2・✍️英作文あり）</small>
               </div>
             </label>
             <label class="option-card">
               <input type="radio" name="eikenGrade" value="2" />
               <div>
                 <strong>英検 2級</strong>
-                <small>高校卒業レベル（大問1:100問 / 大問2:50問）</small>
+                <small>高校卒業（大問1・大問2・✍️英作文あり）</small>
               </div>
             </label>
           </div>
@@ -1119,19 +1119,26 @@
 
         <div class="sub-group">
           <span class="sub-label">STEP 2：対策分野を選ぶ</span>
-          <div class="choice-row choice-row-2">
+          <div class="choice-row choice-row-3">
             <label class="option-card">
               <input type="radio" name="eikenPart" value="vocab" checked />
               <div>
                 <strong>📝 単語・熟語（大問1対策）</strong>
-                <small>短文の空所補充4択・品詞別絞り込み（各級100問）</small>
+                <small>短文の空所補充4択（各級100問）</small>
               </div>
             </label>
             <label class="option-card">
               <input type="radio" name="eikenPart" value="dialogue" />
               <div>
-                <strong>💬 対話文の空所補充（大問2対策）</strong>
-                <small>吹き出し会話4択・話者交代音声付き（各級50問）</small>
+                <strong>💬 対話文（大問2対策）</strong>
+                <small>吹き出し会話4択・音声付き（各級50問）</small>
+              </div>
+            </label>
+            <label class="option-card is-disabled" id="eikenPartWritingCard">
+              <input type="radio" name="eikenPart" value="writing" id="eikenPartWritingRadio" disabled />
+              <div>
+                <strong>✍️ 英作文・ライティング</strong>
+                <small id="eikenPartWritingDesc">🔒 3級以上を選択すると挑戦できます</small>
               </div>
             </label>
           </div>
@@ -1202,6 +1209,13 @@
                 <small>この級の50問すべて</small>
               </div>
             </label>
+          </div>
+        </div>
+
+        <div class="sub-group hidden" id="eikenWritingInfoGroup">
+          <span class="sub-label">STEP 3：英作文・ライティング演習について</span>
+          <div class="eiken-writing-info" id="eikenWritingInfoText">
+            ✍️ 各級15問（意見論述＋Eメール／英文要約）を収録。語数カウンター・使える表現ワンクリック挿入・Gemini AIによる英検4観点（16点満点）添削・オフライン基本チェック・解答例2パターン＆音声再生がすべてページ内で使えます。
           </div>
         </div>
       </section>
@@ -1295,6 +1309,8 @@
           <a href="./英検単語/index.html">英検単語（5級〜2級）</a>
           <span>／</span>
           <a href="./英検対話/index.html">英検対話文（5級〜2級）</a>
+          <span>／</span>
+          <a href="./英検作文/index.html">英検英作文（3級〜2級）</a>
         </div>
       </div>
     </main>

@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>英検対策 英作文・ライティング（3級・準2級・2級／AI添削＆解答例）｜英文法トレーニング</title>
+  <link rel="icon" type="image/png" href="../../favicon.png" />
+  <link rel="apple-touch-icon" href="../../favicon.png" />
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --border: #dce3ee;
+      --border-strong: #b9c5d8;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --accent: #7c3aed;
+      --accent-hover: #6d28d9;
+      --accent-soft: #f5f3ff;
+      --accent-border: #ddd6fe;
+      --blue: #2563eb;
+      --blue-soft: #eff6ff;
+      --blue-border: #bfdbfe;
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --emerald-border: #a7f3d0;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --amber-border: #fde68a;
+      --rose: #e11d48;
+      --rose-soft: #fff1f2;
+      --rose-border: #fecdd3;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "UD デジタル 教科書体 N-R", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(124, 58, 237, 0.08), transparent 45%),
+        radial-gradient(circle at bottom right, rgba(37, 99, 235, 0.07), transparent 46%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .app-shell {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 16px 14px 44px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* ヘッダー */
+    .app-header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #7c3aed, #2563eb);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+    }
+    .brand-title { margin: 0; font-size: 1.15rem; font-weight: 800; color: #0f172a; }
+    .brand-sub { margin: 2px 0 0; font-size: 0.79rem; color: var(--text-muted); }
+
+    .header-links { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--accent);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .nav-pill:hover { background: var(--accent-soft); border-color: var(--accent); }
+    .nav-pill.is-muted { color: var(--text-muted); background: #f1f5f9; }
+
+    .notice-banner {
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      color: #92400e;
+      font-size: 0.84rem;
+      font-weight: 800;
+    }
+    .hidden { display: none !important; }
+
+    /* コントロールバー */
+    .control-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .grade-tabs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 8px;
+    }
+    .grade-tab {
+      appearance: none;
+      border: 1.5px solid var(--border);
+      background: var(--surface-subtle);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.14s ease;
+    }
+    .grade-tab strong { display: block; font-size: 0.88rem; color: var(--text); }
+    .grade-tab span { display: block; font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; }
+    .grade-tab:hover { border-color: var(--accent); background: var(--accent-soft); }
+    .grade-tab.active { border-color: var(--accent); background: var(--accent); color: #ffffff; }
+    .grade-tab.active strong, .grade-tab.active span { color: #ffffff; }
+
+    .control-subrow {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+    .limit-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; font-size: 0.82rem; font-weight: 700; color: var(--text-muted); }
+    .limit-select {
+      padding: 5px 9px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      max-width: 340px;
+    }
+    .score-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-size: 0.77rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .chip b { color: var(--text); }
+
+    /* APIキー設定ドロワー */
+    .api-drawer {
+      background: var(--surface);
+      border: 1px solid var(--blue-border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+    .api-summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 9px 14px;
+      background: linear-gradient(90deg, var(--blue-soft), #ffffff);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: #1d4ed8;
+    }
+    .api-summary::-webkit-details-marker { display: none; }
+    .api-body {
+      padding: 12px 14px;
+      border-top: 1px solid var(--blue-border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.82rem;
+    }
+    .api-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .api-input {
+      flex: 1 1 260px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border-strong);
+      font-family: inherit;
+      font-size: 0.86rem;
+    }
+
+    /* メイン演習カード */
+    .work-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .q-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .q-badges { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .badge {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      background: var(--accent-soft);
+      color: var(--accent-hover);
+      border: 1px solid var(--accent-border);
+    }
+    .badge.type { background: var(--blue-soft); color: #1d4ed8; border-color: var(--blue-border); }
+    .badge.done { background: var(--emerald-soft); color: #047857; border-color: var(--emerald-border); }
+
+    .topic-title { margin: 0; font-size: 1.12rem; font-weight: 900; color: #0f172a; }
+
+    .prompt-box {
+      background: var(--surface-subtle);
+      border: 1.5px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: #0f172a;
+      white-space: pre-line;
+      line-height: 1.75;
+    }
+    .points-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      margin-top: 8px;
+    }
+    .point-chip {
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1.5px solid var(--accent-border);
+      color: var(--accent-hover);
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+    .prompt-ja {
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      color: #92400e;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    /* 使える表現・テンプレバー */
+    .phrases-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      padding: 8px 10px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+    .phrases-label { font-size: 0.75rem; font-weight: 800; color: var(--text-muted); margin-right: 2px; }
+    .phrase-btn {
+      padding: 4px 9px;
+      border-radius: 6px;
+      border: 1px solid var(--accent-border);
+      background: #ffffff;
+      color: var(--accent-hover);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .phrase-btn:hover { background: var(--accent-soft); border-color: var(--accent); }
+
+    /* エディタ */
+    .editor-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .word-meter {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      background: var(--surface-subtle);
+      border: 1.5px solid var(--border-strong);
+      color: var(--text);
+    }
+    .word-meter.is-ok { background: var(--emerald-soft); border-color: var(--emerald); color: #047857; }
+    .word-meter.is-warn { background: var(--amber-soft); border-color: var(--amber); color: #92400e; }
+
+    .essay-input {
+      width: 100%;
+      min-height: 175px;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border-strong);
+      background: #ffffff;
+      color: #0f172a;
+      font-family: "Segoe UI", "UD デジタル 教科書体 N-R", sans-serif;
+      font-size: 1.04rem;
+      line-height: 1.75;
+      resize: vertical;
+    }
+    .essay-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.12); }
+
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .btn-primary {
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: linear-gradient(135deg, #7c3aed, #2563eb);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.06); }
+    .btn-primary:disabled { opacity: 0.6; cursor: wait; }
+    .btn-secondary {
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-secondary:hover { border-color: var(--accent); color: var(--accent-hover); }
+    .btn-emerald {
+      padding: 9px 15px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--emerald-border);
+      background: var(--emerald-soft);
+      color: #047857;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-emerald:hover { background: var(--emerald); color: #ffffff; }
+
+    /* AI添削＆セルフチェック結果 */
+    .feedback-panel {
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--accent-border);
+      background: #faf9ff;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .feedback-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .total-score-pill {
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #7c3aed, #2563eb);
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 900;
+    }
+    .rubric-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px;
+    }
+    .rubric-item {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+    }
+    .rubric-top { display: flex; justify-content: space-between; font-size: 0.8rem; font-weight: 800; margin-bottom: 5px; }
+    .rubric-bar { height: 7px; border-radius: 999px; background: #e2e8f0; overflow: hidden; }
+    .rubric-fill { height: 100%; background: linear-gradient(90deg, #7c3aed, #2563eb); border-radius: 999px; }
+
+    .fb-block {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 11px 13px;
+      font-size: 0.87rem;
+    }
+    .fb-block h4 { margin: 0 0 6px; font-size: 0.88rem; color: var(--accent-hover); }
+    .fb-list { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 5px; }
+    .corr-card {
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      margin-bottom: 6px;
+    }
+    .corr-orig { color: #be123c; text-decoration: line-through; font-weight: 700; }
+    .corr-fix { color: #047857; font-weight: 800; }
+    .corr-reason { font-size: 0.8rem; color: var(--text-muted); margin-top: 2px; }
+
+    /* 解答例パネル */
+    .models-panel {
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--emerald-border);
+      background: var(--emerald-soft);
+      padding: 15px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .model-card {
+      background: #ffffff;
+      border: 1px solid var(--emerald-border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .model-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 0.84rem;
+      font-weight: 900;
+      color: #047857;
+    }
+    .model-en {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.75;
+    }
+    .model-ja {
+      font-size: 0.84rem;
+      color: #334155;
+      background: var(--surface-subtle);
+      padding: 7px 10px;
+      border-radius: 6px;
+    }
+    .model-point { font-size: 0.81rem; font-weight: 700; color: #065f46; }
+
+    .kbd-hint { text-align: center; font-size: 0.75rem; color: var(--text-muted); }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-badge">英作文</div>
+        <div>
+          <h1 class="brand-title">英検対策 英作文・ライティング（3級・準2級・2級限定／全45問）</h1>
+          <p class="brand-sub">意見論述・Eメール・英文要約の練習問題＋Gemini AIによる4観点本格添削＆各2パターンの解答例・音声付き</p>
+        </div>
+      </div>
+      <nav class="header-links">
+        <button type="button" id="audioToggleBtn" class="nav-pill">🔊 自動音声：ON</button>
+        <a href="../英検単語/index.html?level=3" id="crossVocabLink" class="nav-pill">🎓 大問1 単語へ</a>
+        <a href="../英検対話/index.html?level=3" id="crossDialogueLink" class="nav-pill">💬 大問2 対話文へ</a>
+        <a href="../index.html" class="nav-pill">← 英語トップへ</a>
+        <a href="../../index.html" class="nav-pill">🏠 ポータルへ</a>
+      </nav>
+    </header>
+
+    <div class="notice-banner hidden" id="gradeNotice">
+      🔒 英検5級・4級には英作文（ライティング）試験がないため、英検3級以上の練習問題を表示しています。
+    </div>
+
+    <section class="control-bar">
+      <div class="grade-tabs" id="gradeTabs">
+        <button type="button" class="grade-tab active" data-grade="3"><strong>英検 3級（15問）</strong><span>意見論述 25〜35語 ／ Eメール 15〜25語</span></button>
+        <button type="button" class="grade-tab" data-grade="pre2"><strong>英検 準2級（15問）</strong><span>意見論述 50〜60語 ／ Eメール 40〜50語</span></button>
+        <button type="button" class="grade-tab" data-grade="2"><strong>英検 2級（15問）</strong><span>意見論述 80〜100語 ／ 英文要約 45〜55語</span></button>
+      </div>
+
+      <div class="control-subrow">
+        <div class="limit-wrap">
+          <label for="typeFilter">形式:</label>
+          <select id="typeFilter" class="limit-select">
+            <option value="all" selected>すべて</option>
+            <option value="意見論述">意見論述</option>
+            <option value="Eメール">Eメール（3級・準2級）</option>
+            <option value="英文要約">英文要約（2級）</option>
+          </select>
+          <label for="promptSelect">問題:</label>
+          <select id="promptSelect" class="limit-select"></select>
+          <button type="button" id="btnPrevQ" class="btn-secondary">← 前</button>
+          <button type="button" id="btnRandQ" class="btn-secondary">🎲 ランダム</button>
+          <button type="button" id="btnNextQ" class="btn-secondary">次 →</button>
+        </div>
+        <div class="score-chips">
+          <span class="chip">練習済: <b id="statDoneTotal">0</b> / 45</span>
+        </div>
+      </div>
+    </section>
+
+    <details class="api-drawer" id="apiDrawer">
+      <summary class="api-summary">
+        <span id="apiSummaryText">🔑 Gemini AI 添削設定（APIキーを設定すると4観点本格添削が使えます）</span>
+        <span>クリックで開閉 ▾</span>
+      </summary>
+      <div class="api-body">
+        <div>英語ポータル等で設定した <strong>Gemini API キー（全教科共通）</strong> をそのまま利用します。未設定でも「⚡ 基本セルフチェック」と「📖 解答例」は無料で使えます。</div>
+        <div class="api-row">
+          <input type="password" id="apiKeyInput" class="api-input" placeholder="AIza... （無料枠のGemini APIキー）" autocomplete="off" />
+          <select id="modelSelect" class="limit-select">
+            <option value="gemini-2.5-flash">gemini-2.5-flash（推奨）</option>
+            <option value="gemini-2.0-flash">gemini-2.0-flash（高速）</option>
+          </select>
+          <button type="button" id="btnSaveApi" class="btn-secondary">💾 保存</button>
+          <button type="button" id="btnClearApi" class="btn-secondary">🗑 削除</button>
+        </div>
+        <div id="apiStatusMsg" style="font-size:0.78rem;font-weight:800;color:#047857;"></div>
+      </div>
+    </details>
+
+    <main class="work-card">
+      <div class="q-meta">
+        <div class="q-badges">
+          <span class="badge" id="qGradeBadge">英検 3級</span>
+          <span class="badge type" id="qTypeBadge">意見論述</span>
+          <span class="badge done hidden" id="qDoneBadge">✓ 練習済</span>
+        </div>
+        <span style="font-size:0.82rem;font-weight:800;color:var(--text-muted);" id="qIndexLabel">1 / 15</span>
+      </div>
+
+      <h2 class="topic-title" id="topicTitle">テーマ</h2>
+
+      <div class="prompt-box" id="promptBox"></div>
+      <div class="points-row hidden" id="pointsRow"></div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+        <button type="button" class="btn-secondary" id="btnTogglePromptJa">💡 問題文の日本語訳を見る</button>
+        <button type="button" class="btn-secondary" id="btnSpeakPrompt">🔊 問題文を英語で聞く</button>
+        <button type="button" class="btn-secondary" id="btnInsertTemplate">📋 書き出しの型を挿入</button>
+      </div>
+      <div class="prompt-ja hidden" id="promptJaBox"></div>
+
+      <div class="phrases-bar" id="phrasesBar"></div>
+
+      <div class="editor-head">
+        <label for="essayInput" style="font-size:0.88rem;font-weight:800;color:#0f172a;">✍️ あなたの英文解答（自動下書き保存）</label>
+        <div class="word-meter" id="wordMeter">0 語 ／ 目安 25〜35語</div>
+      </div>
+
+      <textarea id="essayInput" class="essay-input" placeholder="ここに英文を入力してください..." spellcheck="false"></textarea>
+
+      <div class="action-bar">
+        <div class="btn-group">
+          <button type="button" id="btnAiGrade" class="btn-primary">🤖 AIに添削してもらう（4観点採点）</button>
+          <button type="button" id="btnLocalCheck" class="btn-secondary">⚡ 基本セルフチェック（オフライン）</button>
+        </div>
+        <div class="btn-group">
+          <button type="button" id="btnToggleModels" class="btn-emerald">📖 解答例を見る（2パターン）</button>
+          <button type="button" id="btnClearDraft" class="btn-secondary">🗑 入力を消す</button>
+        </div>
+      </div>
+
+      <div class="feedback-panel hidden" id="feedbackPanel"></div>
+
+      <div class="models-panel hidden" id="modelsPanel"></div>
+    </main>
+
+    <div class="kbd-hint">※収録している英作文問題・メール文・要約用長文・解答例はすべて過去問の転載ではなく、人物名・場面・テーマを独自に作成したオリジナル演習問題です。</div>
+  </div>
+
+  <script src="../audio-pref.js?v=20261212"></script>
+  <script src="../../shared/ai-bank.js?v=20261211"></script>
+  <script src="./prompts.js?v=20261214"></script>
+  <script>
+    (() => {
+      "use strict";
+
+      const STORAGE_KEY = "english_eiken_writing_state_v1";
+      const ALL_P = Array.isArray(window.EIKEN_WRITING_PROMPTS) ? window.EIKEN_WRITING_PROMPTS : [];
+      const bank = window.INABA_AI_BANK;
+
+      const GRADE_LABELS = { "3": "英検 3級", "pre2": "英検 準2級", "2": "英検 2級" };
+
+      function loadSaved() {
+        try {
+          const p = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+          return {
+            drafts: p.drafts && typeof p.drafts === "object" ? p.drafts : {},
+            doneIds: Array.isArray(p.doneIds) ? p.doneIds : [],
+            lastAi: p.lastAi && typeof p.lastAi === "object" ? p.lastAi : {}
+          };
+        } catch (_) {
+          return { drafts: {}, doneIds: [], lastAi: {} };
+        }
+      }
+      let saved = loadSaved();
+      function persistSaved() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saved)); } catch (_) {}
+      }
+
+      function escapeHtml(s) {
+        return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+
+      function countWords(text) {
+        return String(text || "").trim().split(/\s+/).filter(Boolean).length;
+      }
+
+      function speakEnglish(text) {
+        if (!text || !("speechSynthesis" in window)) return;
+        try {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(String(text));
+          u.lang = "en-US";
+          u.rate = 0.93;
+          window.speechSynthesis.speak(u);
+        } catch (_) {}
+      }
+
+      let currentGrade = "3";
+      let filtered = [];
+      let curIdx = 0;
+
+      const el = {
+        audioToggleBtn: document.getElementById("audioToggleBtn"),
+        crossVocabLink: document.getElementById("crossVocabLink"),
+        crossDialogueLink: document.getElementById("crossDialogueLink"),
+        gradeNotice: document.getElementById("gradeNotice"),
+        gradeTabs: document.getElementById("gradeTabs"),
+        typeFilter: document.getElementById("typeFilter"),
+        promptSelect: document.getElementById("promptSelect"),
+        btnPrevQ: document.getElementById("btnPrevQ"),
+        btnRandQ: document.getElementById("btnRandQ"),
+        btnNextQ: document.getElementById("btnNextQ"),
+        statDoneTotal: document.getElementById("statDoneTotal"),
+        apiDrawer: document.getElementById("apiDrawer"),
+        apiSummaryText: document.getElementById("apiSummaryText"),
+        apiKeyInput: document.getElementById("apiKeyInput"),
+        modelSelect: document.getElementById("modelSelect"),
+        btnSaveApi: document.getElementById("btnSaveApi"),
+        btnClearApi: document.getElementById("btnClearApi"),
+        apiStatusMsg: document.getElementById("apiStatusMsg"),
+        qGradeBadge: document.getElementById("qGradeBadge"),
+        qTypeBadge: document.getElementById("qTypeBadge"),
+        qDoneBadge: document.getElementById("qDoneBadge"),
+        qIndexLabel: document.getElementById("qIndexLabel"),
+        topicTitle: document.getElementById("topicTitle"),
+        promptBox: document.getElementById("promptBox"),
+        pointsRow: document.getElementById("pointsRow"),
+        btnTogglePromptJa: document.getElementById("btnTogglePromptJa"),
+        btnSpeakPrompt: document.getElementById("btnSpeakPrompt"),
+        btnInsertTemplate: document.getElementById("btnInsertTemplate"),
+        promptJaBox: document.getElementById("promptJaBox"),
+        phrasesBar: document.getElementById("phrasesBar"),
+        wordMeter: document.getElementById("wordMeter"),
+        essayInput: document.getElementById("essayInput"),
+        btnAiGrade: document.getElementById("btnAiGrade"),
+        btnLocalCheck: document.getElementById("btnLocalCheck"),
+        btnToggleModels: document.getElementById("btnToggleModels"),
+        btnClearDraft: document.getElementById("btnClearDraft"),
+        feedbackPanel: document.getElementById("feedbackPanel"),
+        modelsPanel: document.getElementById("modelsPanel")
+      };
+
+      if (window.INABA_ENGLISH_AUDIO) {
+        window.INABA_ENGLISH_AUDIO.bindToggleButton(el.audioToggleBtn);
+      }
+
+      function syncApiUI() {
+        const key = bank ? bank.getSharedApiKey() : "";
+        const model = bank ? bank.getPreferredModel() : "gemini-2.5-flash";
+        el.apiKeyInput.value = key;
+        if (Array.from(el.modelSelect.options).some(o => o.value === model)) {
+          el.modelSelect.value = model;
+        }
+        if (key) {
+          el.apiSummaryText.textContent = `🔑 Gemini AI 添削：設定済み（モデル：${el.modelSelect.value}）`;
+          el.apiStatusMsg.style.color = "#047857";
+          el.apiStatusMsg.textContent = "✅ 共有Gemini APIキーが設定されています。すぐAI添削を利用できます。";
+        } else {
+          el.apiSummaryText.textContent = "🔑 Gemini AI 添削設定（APIキー未設定：クリックして入力できます）";
+          el.apiStatusMsg.style.color = "#64748b";
+          el.apiStatusMsg.textContent = "未設定です。APIキーなしでも「⚡ 基本セルフチェック」と「📖 解答例」を利用できます。";
+        }
+      }
+
+      function getCurrentPrompt() {
+        return filtered[curIdx] || ALL_P[0];
+      }
+
+      function updateWordMeter() {
+        const p = getCurrentPrompt();
+        if (!p) return;
+        const text = el.essayInput.value;
+        const wc = countWords(text);
+        const sents = text.split(/[.!?]+/).map(s => s.trim()).filter(Boolean).length;
+        el.wordMeter.className = "word-meter";
+        let note = "";
+        if (wc === 0) {
+          note = "";
+        } else if (wc >= p.wordMin && wc <= p.wordMax) {
+          el.wordMeter.classList.add("is-ok");
+          note = "（目安バッチリ！）";
+        } else if (wc < p.wordMin) {
+          el.wordMeter.classList.add("is-warn");
+          note = `（あと約${p.wordMin - wc}語）`;
+        } else {
+          el.wordMeter.classList.add("is-warn");
+          note = `（目安より+${wc - p.wordMax}語）`;
+        }
+        el.wordMeter.textContent = `${wc} 語・${sents} 文 ／ 目安 ${p.wordMin}〜${p.wordMax}語 ${note}`;
+      }
+
+      function refreshPromptList(keepId) {
+        const tf = el.typeFilter.value;
+        filtered = ALL_P.filter(p => p.grade === currentGrade && (tf === "all" || p.taskType === tf));
+        if (filtered.length === 0) {
+          el.typeFilter.value = "all";
+          filtered = ALL_P.filter(p => p.grade === currentGrade);
+        }
+
+        el.promptSelect.innerHTML = filtered.map((p, i) => {
+          const mark = saved.doneIds.includes(p.id) ? "✓ " : "";
+          return `<option value="${i}">${mark}[${p.taskType}] ${escapeHtml(p.title)}</option>`;
+        }).join("");
+
+        if (keepId) {
+          const found = filtered.findIndex(p => p.id === keepId);
+          curIdx = found >= 0 ? found : 0;
+        } else {
+          curIdx = 0;
+        }
+        el.promptSelect.value = String(curIdx);
+        el.crossVocabLink.href = `../英検単語/index.html?level=${encodeURIComponent(currentGrade)}`;
+        el.crossDialogueLink.href = `../英検対話/index.html?level=${encodeURIComponent(currentGrade)}`;
+        renderCurrentPrompt();
+      }
+
+      function renderCurrentPrompt() {
+        const p = getCurrentPrompt();
+        if (!p) return;
+        el.statDoneTotal.textContent = String(saved.doneIds.length);
+        el.qGradeBadge.textContent = GRADE_LABELS[p.grade] || "英検 3級";
+        el.qTypeBadge.textContent = `${p.taskType}（目安 ${p.wordMin}〜${p.wordMax}語）`;
+        el.qDoneBadge.classList.toggle("hidden", !saved.doneIds.includes(p.id));
+        el.qIndexLabel.textContent = `${curIdx + 1} / ${filtered.length}`;
+        el.topicTitle.textContent = p.title;
+        el.promptBox.textContent = p.promptEn;
+
+        if (Array.isArray(p.points) && p.points.length > 0) {
+          el.pointsRow.innerHTML =
+            '<span style="font-size:0.78rem;font-weight:800;color:var(--text-muted);">POINTS（2つ選択）:</span>' +
+            p.points.map(pt => `<span class="point-chip">📌 ${escapeHtml(pt)}</span>`).join("");
+          el.pointsRow.classList.remove("hidden");
+        } else {
+          el.pointsRow.classList.add("hidden");
+        }
+
+        el.promptJaBox.textContent = p.promptJa;
+        el.promptJaBox.classList.add("hidden");
+        el.btnTogglePromptJa.textContent = "💡 問題文の日本語訳を見る";
+
+        // 使える表現チップ
+        el.phrasesBar.innerHTML = '<span class="phrases-label">💬 クリックで挿入できる表現：</span>';
+        (p.usefulPhrases || []).forEach(ph => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "phrase-btn";
+          b.textContent = ph;
+          b.addEventListener("click", () => insertAtCursor(ph + " "));
+          el.phrasesBar.appendChild(b);
+        });
+
+        // 下書き復元
+        el.essayInput.value = saved.drafts[p.id] || "";
+        updateWordMeter();
+
+        // 解答例パネル初期化
+        el.modelsPanel.classList.add("hidden");
+        el.btnToggleModels.textContent = `📖 解答例を見る（${p.models.length}パターン）`;
+        renderModels(p);
+
+        // 前回のAI添削結果があれば復元
+        if (saved.lastAi[p.id]) {
+          renderAiFeedback(saved.lastAi[p.id], p);
+        } else {
+          el.feedbackPanel.classList.add("hidden");
+          el.feedbackPanel.innerHTML = "";
+        }
+      }
+
+      function insertAtCursor(str) {
+        const ta = el.essayInput;
+        const start = ta.selectionStart || ta.value.length;
+        const end = ta.selectionEnd || ta.value.length;
+        const before = ta.value.slice(0, start);
+        const needSpace = before.length > 0 && !/\s$/.test(before) ? " " : "";
+        ta.value = before + needSpace + str + ta.value.slice(end);
+        const pos = start + needSpace.length + str.length;
+        ta.focus();
+        ta.setSelectionRange(pos, pos);
+        saveDraft();
+      }
+
+      function getTemplateForPrompt(p) {
+        if (p.taskType === "Eメール") {
+          return p.grade === "3"
+            ? "Thank you for your e-mail. I ...\nAlso, ...\n"
+            : "Thank you for your e-mail. That sounds wonderful! ...? Also, ...?\nYes, I ...\n";
+        }
+        if (p.taskType === "英文要約") {
+          return "Today, many ... .\nThis has clear benefits such as ... .\nHowever, ... .\n";
+        }
+        if (p.grade === "3") {
+          return "I think that ... . I have two reasons.\nFirst, ... .\nSecond, ... .\n";
+        }
+        if (p.grade === "pre2") {
+          return "I think that ... . I have two reasons.\nFirst, ... .\nSecond, ... .\nFor these reasons, ... .\n";
+        }
+        return "I agree with the opinion that ... . I have two reasons to support my view.\nFirst, ... .\nSecond, ... .\nIn conclusion, ... .\n";
+      }
+
+      function renderModels(p) {
+        el.modelsPanel.innerHTML = "";
+        const heading = document.createElement("div");
+        heading.style.cssText = "font-size:0.94rem;font-weight:900;color:#065f46;";
+        heading.textContent = `📖 ${GRADE_LABELS[p.grade]} 解答例（${p.models.length}パターン）`;
+        el.modelsPanel.appendChild(heading);
+
+        p.models.forEach((m, idx) => {
+          const card = document.createElement("div");
+          card.className = "model-card";
+          card.innerHTML =
+            `<div class="model-head">` +
+              `<span>パターン${idx + 1}：${escapeHtml(m.stance)}（${m.wordCount}語）</span>` +
+              `<button type="button" class="btn-secondary" data-speak-model="${idx}" style="padding:4px 10px;font-size:0.76rem;">🔊 音声で聞く</button>` +
+            `</div>` +
+            `<div class="model-en">${escapeHtml(m.text)}</div>` +
+            `<div class="model-ja"><strong>和訳：</strong>${escapeHtml(m.ja)}</div>` +
+            `<div class="model-point">💡 高得点ポイント：${escapeHtml(m.point)}</div>`;
+          card.querySelector(`[data-speak-model="${idx}"]`).addEventListener("click", () => speakEnglish(m.text));
+          el.modelsPanel.appendChild(card);
+        });
+      }
+
+      function saveDraft() {
+        const p = getCurrentPrompt();
+        if (!p) return;
+        saved.drafts[p.id] = el.essayInput.value;
+        persistSaved();
+        updateWordMeter();
+      }
+
+      function markDone(promptId) {
+        if (!saved.doneIds.includes(promptId)) {
+          saved.doneIds.push(promptId);
+          persistSaved();
+          el.statDoneTotal.textContent = String(saved.doneIds.length);
+          el.qDoneBadge.classList.remove("hidden");
+          const opt = el.promptSelect.options[curIdx];
+          if (opt && !opt.textContent.startsWith("✓ ")) opt.textContent = "✓ " + opt.textContent;
+        }
+      }
+
+      // ===== オフライン基本セルフチェック =====
+      function runLocalCheck() {
+        const p = getCurrentPrompt();
+        const text = el.essayInput.value.trim();
+        if (!text) {
+          alert("まずは英文を入力してください！");
+          el.essayInput.focus();
+          return;
+        }
+        const wc = countWords(text);
+        const checks = [];
+        let okCount = 0;
+
+        // 1. 語数
+        if (wc >= p.wordMin && wc <= p.wordMax) {
+          okCount++;
+          checks.push(`✅ 語数：${wc}語（目安 ${p.wordMin}〜${p.wordMax}語にぴったり収まっています！）`);
+        } else if (wc < p.wordMin) {
+          checks.push(`⚠ 語数：${wc}語（目安より ${p.wordMin - wc}語 少なめです。理由の具体例を1文足してみましょう）`);
+        } else {
+          checks.push(`⚠ 語数：${wc}語（目安より ${wc - p.wordMax}語 多めです。重複表現を削るとスッキリします）`);
+        }
+
+        // 2. 構成チェック
+        const lower = text.toLowerCase();
+        if (p.taskType === "意見論述") {
+          const hasOpinion = /\b(i think|i believe|i agree|i disagree|i prefer|i like|i would like|in my opinion)\b/i.test(text);
+          const hasFirstSecond = /\b(first|second|also|in addition|moreover|because)\b/i.test(text);
+          if (hasOpinion) { okCount++; checks.push("✅ 自分の意見・立場が文頭付近で示されています。"); }
+          else checks.push("⚠ 冒頭に I think ... / I agree ... など明確な意見表明を入れると構成点が安定します。");
+          if (hasFirstSecond) { okCount++; checks.push("✅ First / Second / Also / Because などのつなぎ語が使えています。"); }
+          else checks.push("⚠ 2つの理由が伝わるよう First, ... Second, ... を入れてみましょう。");
+        } else if (p.taskType === "Eメール") {
+          const qMarks = (text.match(/\?/g) || []).length;
+          if (p.grade === "pre2") {
+            if (qMarks >= 2) { okCount++; checks.push(`✅ 下線部に関する質問（? が${qMarks}個）がしっかり含まれています。`); }
+            else checks.push(`⚠ 準2級Eメールでは下線部に関する2つの質問が必要です（現在 ? が${qMarks}個）。`);
+          } else {
+            okCount++; checks.push("✅ 相手の2つの質問に漏れなく答えているか、下の解答例と見比べましょう。");
+          }
+          if (/\b(thank|thanks|glad|happy|great|fun|wonderful)\b/i.test(text)) {
+            okCount++; checks.push("✅ 友人への返信らしい自然なリアクションが入っています。");
+          } else {
+            checks.push("💡 冒頭に Thank you for your e-mail. や That sounds great! を入れるとさらに自然です。");
+          }
+        } else {
+          const hasContrast = /\b(however|yet|still|nevertheless|on the other hand|but)\b/i.test(text);
+          if (hasContrast) { okCount++; checks.push("✅ 利点と課題をつなぐ逆接表現（However 等）が使えています。"); }
+          else checks.push("⚠ 第2段落（利点）と第3段落（課題）の対比を However, ... などで示すと要約の構成が整います。");
+          okCount++;
+        }
+
+        // 3. 基本ミスチェック
+        const issues = [];
+        if (/(?:^|\s)i(?:\s|'m|'ve|'d|'ll)/.test(text)) issues.push("一人称の「i」は必ず大文字の「I」にしましょう。");
+        if (/\b(dont|cant|wont|didnt|doesnt|isnt|arent|im)\b/i.test(text)) issues.push("短縮形のアポストロフィ（don't / can't 等）が抜けています（英検では do not / cannot 推奨）。");
+        if (!/[.!?]$/.test(text)) issues.push("最後の文末にピリオド（.）やクエスチョンマーク（?）をつけましょう。");
+        if (/^[a-z]/.test(text)) issues.push("最初の文頭は大文字で始めましょう。");
+        if (issues.length === 0) {
+          okCount++;
+          checks.push("✅ 大文字・文末記号・基本表記に目立つミスはありません。");
+        } else {
+          issues.forEach(m => checks.push(`❌ 表記チェック：${m}`));
+        }
+
+        markDone(p.id);
+        el.feedbackPanel.classList.remove("hidden");
+        el.feedbackPanel.innerHTML =
+          `<div class="feedback-head">` +
+            `<strong>⚡ オフライン基本セルフチェック結果</strong>` +
+            `<span class="total-score-pill">クリア項目 ${okCount} / 4</span>` +
+          `</div>` +
+          `<div class="fb-block">` +
+            `<h4>チェック結果</h4>` +
+            `<ul class="fb-list">${checks.map(c => `<li>${escapeHtml(c)}</li>`).join("")}</ul>` +
+          `</div>` +
+          `<div class="fb-block" style="font-size:0.82rem;color:var(--text-muted);">` +
+            `💡 より詳しい文法添削・英検4観点採点（16点満点）・書き直し例を見たい場合は、上の「🔑 Gemini AI 添削設定」にAPIキーを設定して「🤖 AIに添削してもらう」を押してください。` +
+          `</div>`;
+        el.feedbackPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+
+      // ===== Gemini AI 本格添削 =====
+      function renderAiFeedback(data, p) {
+        const s = data.scores || {};
+        const items = [
+          { label: "内容 (Content)", val: Number(s.content) || 0 },
+          { label: "構成 (Structure)", val: Number(s.structure) || 0 },
+          { label: "語彙 (Vocabulary)", val: Number(s.vocabulary) || 0 },
+          { label: "文法 (Grammar)", val: Number(s.grammar) || 0 }
+        ];
+        const total = items.reduce((acc, x) => acc + x.val, 0);
+
+        const corrs = Array.isArray(data.corrections) ? data.corrections : [];
+        const corrHtml = corrs.length > 0
+          ? corrs.map(c =>
+              `<div class="corr-card">` +
+                `<div><span class="corr-orig">${escapeHtml(c.original || "")}</span> → <span class="corr-fix">${escapeHtml(c.corrected || "")}</span></div>` +
+                `<div class="corr-reason">${escapeHtml(c.reason || "")}</div>` +
+              `</div>`
+            ).join("")
+          : '<div style="color:#047857;font-weight:700;">大きな文法・語彙ミスはありません！とても正確に書けています。</div>';
+
+        const strengths = Array.isArray(data.strengths) ? data.strengths : [];
+        const improved = String(data.improvedEssay || "");
+        const improvedJa = String(data.improvedJa || "");
+
+        el.feedbackPanel.classList.remove("hidden");
+        el.feedbackPanel.innerHTML =
+          `<div class="feedback-head">` +
+            `<div><strong>🤖 Gemini AI 添削レポート（${escapeHtml(GRADE_LABELS[p.grade])} ${escapeHtml(p.taskType)}）</strong><div style="font-size:0.82rem;color:var(--text-muted);margin-top:2px;">${escapeHtml(data.overallComment || "")}</div></div>` +
+            `<span class="total-score-pill">合計 ${total} / 16点</span>` +
+          `</div>` +
+          `<div class="rubric-grid">` +
+            items.map(it =>
+              `<div class="rubric-item">` +
+                `<div class="rubric-top"><span>${it.label}</span><span>${it.val} / 4</span></div>` +
+                `<div class="rubric-bar"><div class="rubric-fill" style="width:${Math.min(100, Math.round((it.val / 4) * 100))}%"></div></div>` +
+              `</div>`
+            ).join("") +
+          `</div>` +
+          (strengths.length ? `<div class="fb-block"><h4>✨ 良かった点</h4><ul class="fb-list">${strengths.map(x => `<li>${escapeHtml(x)}</li>`).join("")}</ul></div>` : "") +
+          `<div class="fb-block"><h4>📝 具体的な添削ポイント</h4>${corrHtml}</div>` +
+          (improved ? `<div class="fb-block"><h4>🌟 あなたの意見を生かした満点レベルの書き直し例（${countWords(improved)}語）</h4><div class="model-en" style="margin-bottom:6px;">${escapeHtml(improved)}</div>${improvedJa ? `<div class="model-ja" style="margin-bottom:6px;"><strong>和訳：</strong>${escapeHtml(improvedJa)}</div>` : ""}<button type="button" class="btn-secondary" id="speakImprovedBtn" style="padding:5px 11px;font-size:0.78rem;">🔊 書き直し例を英語音声で聞く</button></div>` : "") +
+          (data.advice ? `<div class="fb-block"><h4>💡 次のレベルアップアドバイス</h4><div>${escapeHtml(data.advice)}</div></div>` : "");
+
+        const spBtn = document.getElementById("speakImprovedBtn");
+        if (spBtn) spBtn.addEventListener("click", () => speakEnglish(improved));
+      }
+
+      async function runAiGrade() {
+        const p = getCurrentPrompt();
+        const essay = el.essayInput.value.trim();
+        if (!essay) {
+          alert("まずは英文を入力してください！");
+          el.essayInput.focus();
+          return;
+        }
+        const apiKey = bank ? bank.getSharedApiKey() : "";
+        if (!apiKey) {
+          el.apiDrawer.open = true;
+          el.apiKeyInput.focus();
+          alert("AI添削を使うには「Gemini API キー」を設定してください。\n（※APIキーがない場合は「⚡ 基本セルフチェック」と「📖 解答例」をご利用いただけます）");
+          return;
+        }
+
+        const model = el.modelSelect.value || "gemini-2.5-flash";
+        el.btnAiGrade.disabled = true;
+        el.btnAiGrade.textContent = "🤖 AIが丁寧に添削中...";
+        el.feedbackPanel.classList.remove("hidden");
+        el.feedbackPanel.innerHTML = '<div style="text-align:center;padding:18px;font-weight:800;color:var(--accent-hover);">🤖 英検4観点（内容・構成・語彙・文法）で添削しています...</div>';
+
+        const sysPrompt = [
+          `あなたは日本の英検（${GRADE_LABELS[p.grade]}・${p.taskType}）の優しい英語添削講師です。`,
+          `生徒が書いた英作文を、英検公式の4観点（内容・構成・語彙・文法、各0〜4点の16点満点）で採点し、中学生・高校生にも分かりやすい日本語で丁寧に添削してください。`,
+          `【問題】\n${p.promptEn}`,
+          `【目安語数】${p.wordMin}〜${p.wordMax}語（生徒の実際の語数：${countWords(essay)}語）`,
+          `【生徒の解答】\n${essay}`,
+          `必ず以下のJSON形式のみを出力してください：`,
+          `{`,
+          `  "scores": { "content": 0-4の整数, "structure": 0-4の整数, "vocabulary": 0-4の整数, "grammar": 0-4の整数 },`,
+          `  "overallComment": "全体の講評と合格目安コメント（1〜2文）",`,
+          `  "strengths": ["良かった点1", "良かった点2"],`,
+          `  "corrections": [ { "original": "直すべき元の部分", "corrected": "自然な修正案", "reason": "日本語でのわかりやすい理由" } ],`,
+          `  "improvedEssay": "生徒の意見・主張を尊重した、${p.wordMin}〜${p.wordMax}語前後の満点レベルの書き直し英文",`,
+          `  "improvedJa": "書き直し英文の自然な日本語訳",`,
+          `  "advice": "次にもっと得点を伸ばすための具体的なアドバイス（1〜2文）"`,
+          `}`
+        ].join("\n");
+
+        try {
+          const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const res = await fetch(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{ role: "user", parts: [{ text: sysPrompt }] }],
+              generationConfig: {
+                temperature: 0.35,
+                responseMimeType: "application/json"
+              }
+            })
+          });
+          if (!res.ok) {
+            const errTxt = await res.text();
+            throw new Error(`APIエラー (${res.status}): ${errTxt.slice(0, 180)}`);
+          }
+          const json = await res.json();
+          const rawText = json.candidates && json.candidates[0] && json.candidates[0].content && json.candidates[0].content.parts
+            ? json.candidates[0].content.parts.map(pt => pt.text || "").join("")
+            : "";
+          const cleaned = rawText.replace(/^```json\s*/i, "").replace(/```$/i, "").trim();
+          const parsed = JSON.parse(cleaned);
+
+          saved.lastAi[p.id] = parsed;
+          markDone(p.id);
+          persistSaved();
+          renderAiFeedback(parsed, p);
+          el.feedbackPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        } catch (err) {
+          el.feedbackPanel.innerHTML =
+            `<div class="fb-block" style="border-color:var(--rose-border);background:var(--rose-soft);color:#9f1239;">` +
+              `<strong>⚠ AI添削の呼び出しに失敗しました</strong><br />` +
+              `${escapeHtml(err.message || String(err))}<br />` +
+              `<span style="font-size:0.8rem;">APIキーが正しいか・通信環境をご確認のうえ再試行するか、「⚡ 基本セルフチェック」と「📖 解答例」をご利用ください。</span>` +
+            `</div>`;
+        } finally {
+          el.btnAiGrade.disabled = false;
+          el.btnAiGrade.textContent = "🤖 AIに添削してもらう（4観点採点）";
+        }
+      }
+
+      // ===== イベント =====
+      el.gradeTabs.addEventListener("click", e => {
+        const tab = e.target.closest(".grade-tab");
+        if (!tab) return;
+        el.gradeTabs.querySelectorAll(".grade-tab").forEach(t => t.classList.remove("active"));
+        tab.classList.add("active");
+        currentGrade = tab.dataset.grade;
+        el.gradeNotice.classList.add("hidden");
+        refreshPromptList();
+      });
+
+      el.typeFilter.addEventListener("change", () => refreshPromptList());
+      el.promptSelect.addEventListener("change", () => {
+        curIdx = parseInt(el.promptSelect.value, 10) || 0;
+        renderCurrentPrompt();
+      });
+      el.btnPrevQ.addEventListener("click", () => {
+        if (!filtered.length) return;
+        curIdx = (curIdx - 1 + filtered.length) % filtered.length;
+        el.promptSelect.value = String(curIdx);
+        renderCurrentPrompt();
+      });
+      el.btnNextQ.addEventListener("click", () => {
+        if (!filtered.length) return;
+        curIdx = (curIdx + 1) % filtered.length;
+        el.promptSelect.value = String(curIdx);
+        renderCurrentPrompt();
+      });
+      el.btnRandQ.addEventListener("click", () => {
+        if (filtered.length <= 1) return;
+        let n = curIdx;
+        while (n === curIdx) n = Math.floor(Math.random() * filtered.length);
+        curIdx = n;
+        el.promptSelect.value = String(curIdx);
+        renderCurrentPrompt();
+      });
+
+      el.btnSaveApi.addEventListener("click", () => {
+        if (bank) {
+          bank.setSharedApiKey(el.apiKeyInput.value.trim());
+          bank.setPreferredModel(el.modelSelect.value);
+        }
+        syncApiUI();
+      });
+      el.btnClearApi.addEventListener("click", () => {
+        if (bank) bank.clearSharedApiKey();
+        syncApiUI();
+      });
+      el.modelSelect.addEventListener("change", () => {
+        if (bank) bank.setPreferredModel(el.modelSelect.value);
+        syncApiUI();
+      });
+
+      el.btnTogglePromptJa.addEventListener("click", () => {
+        const isHidden = el.promptJaBox.classList.toggle("hidden");
+        el.btnTogglePromptJa.textContent = isHidden ? "💡 問題文の日本語訳を見る" : "💡 日本語訳を隠す";
+      });
+      el.btnSpeakPrompt.addEventListener("click", () => {
+        const p = getCurrentPrompt();
+        if (p) speakEnglish(p.promptEn);
+      });
+      el.btnInsertTemplate.addEventListener("click", () => {
+        const p = getCurrentPrompt();
+        if (!p) return;
+        if (el.essayInput.value.trim() && !confirm("現在の入力の末尾に書き出しの型を追加しますか？")) return;
+        const tpl = getTemplateForPrompt(p);
+        el.essayInput.value = el.essayInput.value.trim() ? (el.essayInput.value.trim() + "\n" + tpl) : tpl;
+        el.essayInput.focus();
+        saveDraft();
+      });
+
+      el.essayInput.addEventListener("input", saveDraft);
+      el.btnClearDraft.addEventListener("click", () => {
+        if (!el.essayInput.value.trim()) return;
+        if (confirm("この問題の入力内容を消去しますか？")) {
+          el.essayInput.value = "";
+          saveDraft();
+        }
+      });
+
+      el.btnToggleModels.addEventListener("click", () => {
+        const p = getCurrentPrompt();
+        const isHidden = el.modelsPanel.classList.toggle("hidden");
+        el.btnToggleModels.textContent = isHidden
+          ? `📖 解答例を見る（${p ? p.models.length : 2}パターン）`
+          : "📖 解答例を隠す";
+      });
+
+      el.btnLocalCheck.addEventListener("click", runLocalCheck);
+      el.btnAiGrade.addEventListener("click", runAiGrade);
+
+      // ===== 初期化（3級以上限定チェック付き） =====
+      syncApiUI();
+      const params = new URLSearchParams(window.location.search);
+      const pLv = params.get("level");
+      if (pLv === "5" || pLv === "4") {
+        el.gradeNotice.classList.remove("hidden");
+        currentGrade = "3";
+      } else if (pLv === "3" || pLv === "pre2" || pLv === "2") {
+        currentGrade = pLv;
+      }
+      el.gradeTabs.querySelectorAll(".grade-tab").forEach(t => {
+        t.classList.toggle("active", t.dataset.grade === currentGrade);
+      });
+      refreshPromptList();
+    })();
+  </script>
+</body>
+</html>
