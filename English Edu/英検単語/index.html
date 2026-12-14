@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>英検対策 単語穴埋め（4級・3級・準2級・2級 各100問）｜英文法トレーニング</title>
+  <title>英検対策 単語穴埋め（5級・4級・3級・準2級・2級 各100問）｜英文法トレーニング</title>
   <link rel="icon" type="image/png" href="../../favicon.png" />
   <link rel="apple-touch-icon" href="../../favicon.png" />
   <style>
@@ -117,7 +117,7 @@
     }
     .grade-tabs {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
       gap: 7px;
     }
     .grade-tab {
@@ -410,8 +410,8 @@
       <div class="brand">
         <div class="brand-badge">英検</div>
         <div>
-          <h1 class="brand-title">英検対策 単語・熟語穴埋め（大問1形式・全400問）</h1>
-          <p class="brand-sub">英検 4級・3級・準2級・2級の各100問を本番さながらの4択穴埋め＆和訳・全語彙解説・英語音声で徹底対策</p>
+          <h1 class="brand-title">英検対策 単語・熟語穴埋め（大問1形式・全500問）</h1>
+          <p class="brand-sub">英検 5級・4級・3級・準2級・2級の各100問を本番さながらの4択穴埋め＆和訳・全語彙解説・英語音声で徹底対策</p>
         </div>
       </div>
       <nav class="header-links">
@@ -423,7 +423,8 @@
 
     <section class="control-bar">
       <div class="grade-tabs" id="gradeTabs">
-        <button type="button" class="grade-tab active" data-grade="4"><strong>英検 4級</strong><span>中学中級レベル（100問）</span></button>
+        <button type="button" class="grade-tab active" data-grade="5"><strong>英検 5級</strong><span>中学初級レベル（100問）</span></button>
+        <button type="button" class="grade-tab" data-grade="4"><strong>英検 4級</strong><span>中学中級レベル（100問）</span></button>
         <button type="button" class="grade-tab" data-grade="3"><strong>英検 3級</strong><span>中学卒業レベル（100問）</span></button>
         <button type="button" class="grade-tab adv-tab" data-grade="pre2"><strong>英検 準2級</strong><span>高校中級レベル（100問）</span></button>
         <button type="button" class="grade-tab adv-tab" data-grade="2"><strong>英検 2級</strong><span>高校卒業レベル（100問）</span></button>
@@ -455,14 +456,14 @@
         <div class="score-chips">
           <span class="chip">正解: <b id="statCorrect">0</b> / <b id="statAnswered">0</b></span>
           <span class="chip">連続: <b id="statStreak">0</b></span>
-          <span class="chip">クリア済: <b id="statSolvedTotal">0</b> / 400</span>
+          <span class="chip">クリア済: <b id="statSolvedTotal">0</b> / 500</span>
         </div>
       </div>
     </section>
 
     <details class="guide-drawer" id="guideDrawer">
       <summary class="guide-summary">
-        <span id="guideTitle">📘 英検 4級 大問1の攻略ポイント</span>
+        <span id="guideTitle">📘 英検 5級 大問1の攻略ポイント</span>
         <span>クリックで開閉 ▾</span>
       </summary>
       <div class="guide-body">
@@ -524,6 +525,7 @@
   </div>
 
   <script src="../audio-pref.js?v=20261212"></script>
+  <script src="./grade5.js?v=20261214"></script>
   <script src="./grade4.js?v=20261214"></script>
   <script src="./grade3.js?v=20261214"></script>
   <script src="./gradePre2.js?v=20261214"></script>
@@ -534,12 +536,18 @@
 
       const STORAGE_KEY = "english_eiken_vocab_state_v1";
       const ALL_Q = []
+        .concat(window.EIKEN_G5 || [])
         .concat(window.EIKEN_G4 || [])
         .concat(window.EIKEN_G3 || [])
         .concat(window.EIKEN_GPRE2 || [])
         .concat(window.EIKEN_G2 || []);
 
       const GRADE_META = {
+        "5": {
+          label: "英検 5級",
+          desc: "中学初級（中1）レベルの基本動詞・身近な名詞・形容詞・疑問詞（What / Who / Where / When / How）・前置詞・基本表現を中心に100問収録しています。",
+          tips: ["主語と動詞（am/is/are, do/does, can）の対応をチェック", "曜日＝on・時刻＝at・季節＝in の前置詞ルールを暗記", "会話文は B の答え（Yes, I can. など）から質問の語を逆算"]
+        },
         "4": {
           label: "英検 4級",
           desc: "中学1〜2年レベルの基本動詞・名詞・形容詞・基本熟語（get up, look for, take care of など）を中心に100問収録しています。",
@@ -601,7 +609,7 @@
         } catch (_) {}
       }
 
-      let currentGrade = "4";
+      let currentGrade = "5";
       let queue = [];
       let qIdx = 0;
       let answeredCount = 0;
@@ -669,7 +677,7 @@
       }
 
       function renderGuide() {
-        const meta = GRADE_META[currentGrade] || GRADE_META["4"];
+        const meta = GRADE_META[currentGrade] || GRADE_META["5"];
         el.guideTitle.textContent = `📘 ${meta.label} 大問1の攻略ポイント`;
         el.guideDesc.textContent = meta.desc;
         el.guideTips.innerHTML = meta.tips.map(t => `<span class="tip-pill">🔑 ${escapeHtml(t)}</span>`).join("");

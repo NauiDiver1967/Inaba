@@ -394,7 +394,7 @@
 
     // 英検単語の復元
     const evSettings = readJson(EV_SETTINGS_KEY, {});
-    const evLv = ["4", "3", "pre2", "2"].includes(String(evSettings.level)) ? String(evSettings.level) : "4";
+    const evLv = ["5", "4", "3", "pre2", "2"].includes(String(evSettings.level)) ? String(evSettings.level) : "5";
     const evLevelRadio = document.querySelector(`input[name="evLevel"][value="${evLv}"]`);
     if (evLevelRadio) evLevelRadio.checked = true;
     const evCnt = ["10", "20", "30", "all"].includes(String(evSettings.count)) ? String(evSettings.count) : "10";
@@ -467,7 +467,7 @@
     const pmLv = document.querySelector('input[name="pmLevel"]:checked')?.value || "1";
     const spLv = document.querySelector('input[name="spLevel"]:checked')?.value || "0";
     const wfLv = document.querySelector('input[name="wfLevel"]:checked')?.value || "1";
-    const evLv = document.querySelector('input[name="evLevel"]:checked')?.value || "4";
+    const evLv = document.querySelector('input[name="evLevel"]:checked')?.value || "5";
 
     const isExtraAiUnit = ["generalVerb", "presentPerfect", "progressive", "passive", "postModifier", "fivePatterns", "wordForms", "eikenVocab"].includes(unit);
     if (el.englishExtraAiPanel) {
@@ -516,7 +516,7 @@
       const wfNames = { "1": "複数形", "2": "三単現のs", "3": "〜ing形", "4": "過去分詞" };
       el.launchBtn.textContent = `▶ 書いて覚える語形変化（${wfNames[wfLv] || "Lv." + wfLv}）をスタート${aiSuffix}`;
     } else if (unit === "eikenVocab") {
-      const evNames = { "4": "4級", "3": "3級", "pre2": "準2級", "2": "2級" };
+      const evNames = { "5": "5級", "4": "4級", "3": "3級", "pre2": "準2級", "2": "2級" };
       el.launchBtn.textContent = `▶ 英検対策 単語（${evNames[evLv] || evLv}）をスタート${aiSuffix}`;
     } else {
       el.launchBtn.textContent = `▶ Be動詞 Level ${bLevel} をスタート`;
@@ -605,7 +605,7 @@
           lv = document.querySelector('input[name="wfLevel"]:checked')?.value || "1";
           cnt = document.querySelector('input[name="wfCount"]:checked')?.value || "10";
         } else if (unit === "eikenVocab") {
-          lv = document.querySelector('input[name="evLevel"]:checked')?.value || "4";
+          lv = document.querySelector('input[name="evLevel"]:checked')?.value || "5";
           cnt = document.querySelector('input[name="evCount"]:checked')?.value || "10";
         }
         const aiParams = new URLSearchParams({
@@ -741,7 +741,7 @@
     }
 
     if (unit === "eikenVocab") {
-      const evLevel = document.querySelector('input[name="evLevel"]:checked')?.value || "4";
+      const evLevel = document.querySelector('input[name="evLevel"]:checked')?.value || "5";
       const evCount = document.querySelector('input[name="evCount"]:checked')?.value || "10";
       writeJson(EV_SETTINGS_KEY, { level: evLevel, count: evCount });
       const params = new URLSearchParams({ level: evLevel, count: evCount });
