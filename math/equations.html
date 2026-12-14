@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>方程式の基礎スモールステップ＆手書き演習（全120問）｜数学トレーニング</title>
+  <title>方程式と不等式の基礎スモールステップ＆手書き演習（全170問）｜数学トレーニング</title>
   <link rel="icon" type="image/png" href="../favicon.png" />
   <link rel="apple-touch-icon" href="../favicon.png" />
   <link rel="stylesheet" href="./topic-common.css" />
@@ -664,10 +664,10 @@
   <div class="app-shell">
     <header class="app-header">
       <div class="brand">
-        <div class="brand-badge">＝</div>
+        <div class="brand-badge">＝＜</div>
         <div>
-          <h1 class="brand-title">方程式の基礎スモールステップ＆手書き演習（全120問）</h1>
-          <p class="brand-sub">等式の性質・移項して計算・両辺にx・カッコ・小数分数比例式・文章題をペン手書き＆1ステップずつ習得</p>
+          <h1 class="brand-title">方程式と不等式の基礎スモールステップ＆手書き演習（全170問）</h1>
+          <p class="brand-sub">方程式の基礎〜分数比例式・不等式の基礎（向き逆転）〜発展（連立・整数解）・文章題をペン手書き＆1ステップずつ習得</p>
         </div>
       </div>
       <nav class="header-links" aria-label="ナビゲーション">
@@ -683,7 +683,9 @@
         <button type="button" class="level-tab" data-level="3"><strong>Lv.3 両辺に x</strong><span>文字は左・数字は右（20問）</span></button>
         <button type="button" class="level-tab adv-tab" data-level="4"><strong>Lv.4 カッコのある式</strong><span>分配法則・負のカッコ（20問）</span></button>
         <button type="button" class="level-tab adv-tab" data-level="5"><strong>Lv.5 小数・分数・比例</strong><span>整数化＆分数解（20問）</span></button>
-        <button type="button" class="level-tab adv-tab" data-level="6"><strong>Lv.6 方程式の文章題</strong><span>立式→整理→解答（20問）</span></button>
+        <button type="button" class="level-tab adv-tab" data-level="6"><strong>Lv.6 不等式の基礎</strong><span>移項・負の数で向き逆転（20問）</span></button>
+        <button type="button" class="level-tab adv-tab" data-level="7"><strong>Lv.7 不等式の発展</strong><span>両辺x・連立・整数解（20問）</span></button>
+        <button type="button" class="level-tab adv-tab" data-level="8"><strong>Lv.8 方程式・不等式文章題</strong><span>立式→整理→解答（30問）</span></button>
         <button type="button" class="level-tab review-tab" data-level="wrong"><strong>復習リスト</strong><span id="wrongTabCount">ミス 0問</span></button>
       </div>
 
@@ -694,10 +696,10 @@
             <option value="5">5問（お試し）</option>
             <option value="10" selected>10問（標準）</option>
             <option value="15">15問（しっかり）</option>
-            <option value="all">全問（20問）</option>
+            <option value="all">全問（最大30問）</option>
             <option value="custom">自分で指定</option>
           </select>
-          <input type="number" id="customCount" class="limit-input" min="1" max="120" value="10" style="display:none;" aria-label="カスタム問題数" />
+          <input type="number" id="customCount" class="limit-input" min="1" max="170" value="10" style="display:none;" aria-label="カスタム問題数" />
           <div class="mode-switch-group" role="group" aria-label="解答スタイル">
             <button type="button" class="mode-switch-btn active" id="modeStepBtn" data-solve-mode="step">🪜 スモールステップ</button>
             <button type="button" class="mode-switch-btn" id="modeDirectBtn" data-solve-mode="direct">⚡ まとめて解答</button>
@@ -707,7 +709,7 @@
         <div class="score-chips">
           <span class="chip">正解: <b id="statCorrect">0</b> / <b id="statAnswered">0</b></span>
           <span class="chip">連続正解: <b id="statStreak">0</b></span>
-          <span class="chip">クリア済: <b id="statSolvedTotal">0</b> / 120</span>
+          <span class="chip">クリア済: <b id="statSolvedTotal">0</b> / 170</span>
         </div>
       </div>
     </section>
@@ -727,8 +729,9 @@
           <div class="sim-head">
             <span class="sim-title" id="simTitle">⚖️ 移項と方程式ステップシミュレーター</span>
             <div class="sim-mode-pills">
-              <button type="button" class="sim-mode-btn active" data-sim="balance">⚖️ 天秤＆移項ステップ</button>
+              <button type="button" class="sim-mode-btn active" data-sim="balance">⚖️ 天秤＆移項</button>
               <button type="button" class="sim-mode-btn" data-sim="transform">🔓 カッコ・小数・分数</button>
+              <button type="button" class="sim-mode-btn" data-sim="inequality">↔️ 不等号と数直線</button>
               <button type="button" class="sim-mode-btn" data-sim="handwriting">✍️ 手書き認識テスト</button>
             </div>
           </div>
@@ -755,7 +758,7 @@
         <p class="q-text" id="qPrompt" style="margin-top:14px;"></p>
 
         <div class="eq-hero-box" id="eqHeroBox" style="margin-top:10px;">
-          <span class="eq-hero-label">もとになる方程式</span>
+          <span class="eq-hero-label" id="eqHeroLabel">もとになる方程式</span>
           <div class="eq-hero-formula" id="eqHeroFormula"></div>
         </div>
 
@@ -924,7 +927,7 @@
   </div>
 
   <script src="./math-handwriting.js?v=20261214c"></script>
-  <script src="./equations-questions.js?v=20261214c"></script>
+  <script src="./equations-questions.js?v=20261214d"></script>
   <script>
     (() => {
       "use strict";
@@ -1178,6 +1181,7 @@
         progressFill: document.getElementById("progressFill"),
         qPrompt: document.getElementById("qPrompt"),
         eqHeroBox: document.getElementById("eqHeroBox"),
+        eqHeroLabel: document.getElementById("eqHeroLabel"),
         eqHeroFormula: document.getElementById("eqHeroFormula"),
         qDiagram: document.getElementById("qDiagram"),
         stepsNotebook: document.getElementById("stepsNotebook"),
@@ -1271,6 +1275,46 @@
         { title: "比例式", before: "(x − 2) : 6 ＝ 3 : 2", after: "2(x − 2) ＝ 18", tip: "「外側の積 ＝ 内側の積」ですぐに 1次方程式に変形できます。" }
       ];
 
+      const INEQ_SAMPLES = [
+        { title: "2x ＞ 6（正で割る）", orig: "2x ＞ 6", div: "＋2", sol: "x ＞ 3", bound: 3, dir: "right", closed: false, flipped: false, tip: "正の数 ＋2 で割るので、不等号の向きは ＞ のまま！ 3を含まない白丸 ○ から右へ伸びます。" },
+        { title: "−2x ＞ 6（負で割る！）", orig: "−2x ＞ 6", div: "−2", sol: "x ＜ −3", bound: -3, dir: "left", closed: false, flipped: true, tip: "負の数 −2 で割ると不等号の向きが ＞ → ＜ に逆転！ −3を含まない白丸 ○ から左へ伸びます。" },
+        { title: "3x ≦ 12（正・以下）", orig: "3x ≦ 12", div: "＋3", sol: "x ≦ 4", bound: 4, dir: "left", closed: true, flipped: false, tip: "正の数 ＋3 で割るので向きは ≦ のまま。4を含む黒丸 ● から左へ伸びます。" },
+        { title: "−3x ≦ 12（負・逆転！）", orig: "−3x ≦ 12", div: "−3", sol: "x ≧ −4", bound: -4, dir: "right", closed: true, flipped: true, tip: "負の数 −3 で割ると ≦ → ≧ に逆転！ −4を含む黒丸 ● から右へ伸びます。" }
+      ];
+      let simIneqIdx = 1;
+
+      function buildIneqSvg(sample) {
+        const minV = -6, maxV = 6;
+        const toX = v => 34 + ((v - minV) / (maxV - minV)) * 312;
+        const bx = toX(sample.bound);
+        const ticks = [];
+        for (let v = minV; v <= maxV; v++) {
+          const x = toX(v);
+          ticks.push(`<line x1="${x}" y1="86" x2="${x}" y2="96" stroke="#64748b" stroke-width="${v === 0 ? 2 : 1.2}"/>`);
+          if (v % 2 === 0 || v === sample.bound) {
+            ticks.push(`<text x="${x}" y="114" text-anchor="middle" font-size="11" font-weight="${v === sample.bound ? 900 : 700}" fill="${v === sample.bound ? "#1d4ed8" : "#475569"}">${v < 0 ? "−" + Math.abs(v) : v}</text>`);
+          }
+        }
+        const rayX2 = sample.dir === "right" ? 356 : 24;
+        const col = sample.flipped ? "#e11d48" : "#2563eb";
+        const fillCol = sample.flipped ? "rgba(225,29,72,0.14)" : "rgba(37,99,235,0.14)";
+        const rectX = Math.min(bx, rayX2);
+        const rectW = Math.abs(rayX2 - bx);
+        return `
+          <svg viewBox="0 0 380 144" width="365" height="138" role="img" aria-label="不等式の数直線図">
+            <text x="190" y="24" text-anchor="middle" font-size="13" font-weight="900" fill="#0f172a">${escapeHtml(sample.orig)}  →（両辺 ÷ ${escapeHtml(sample.div)}）→  ${escapeHtml(sample.sol)}</text>
+            <text x="190" y="44" text-anchor="middle" font-size="11.5" font-weight="800" fill="${col}">${sample.flipped ? "⚠️ 負の数で割ったので不等号の向きが逆転！" : "✅ 正の数で割ったので不等号の向きはそのまま"}</text>
+            <rect x="${rectX}" y="62" width="${rectW}" height="28" fill="${fillCol}"/>
+            <line x1="${bx}" y1="90" x2="${bx}" y2="62" stroke="${col}" stroke-width="2.5"/>
+            <line x1="${bx}" y1="62" x2="${rayX2}" y2="62" stroke="${col}" stroke-width="3.2"/>
+            <line x1="20" y1="90" x2="360" y2="90" stroke="#334155" stroke-width="2"/>
+            <polygon points="360,90 352,85 352,95" fill="#334155"/>
+            ${ticks.join("")}
+            <circle cx="${bx}" cy="90" r="6" fill="${sample.closed ? col : "#ffffff"}" stroke="${col}" stroke-width="2.5"/>
+          </svg>
+        `;
+      }
+
       function renderSimulator() {
         el.simModeBtns.forEach(btn => btn.classList.toggle("active", btn.dataset.sim === simMode));
 
@@ -1346,6 +1390,19 @@
           `;
           el.simControls.querySelectorAll("[data-tfi]").forEach(btn => {
             btn.addEventListener("click", () => { simTfIdx = parseInt(btn.dataset.tfi, 10); renderSimulator(); });
+          });
+        } else if (simMode === "inequality") {
+          el.simTitle.textContent = "↔️ 不等号の向き逆転＆数直線シミュレーター";
+          const s = INEQ_SAMPLES[simIneqIdx] || INEQ_SAMPLES[0];
+          el.simSvgWrap.innerHTML = buildIneqSvg(s);
+          el.simControls.innerHTML = `
+            <div class="sim-btn-row">
+              ${INEQ_SAMPLES.map((it, idx) => `<button type="button" class="sim-choice-btn ${idx === simIneqIdx ? "active" : ""}" data-ini="${idx}">${it.title}</button>`).join("")}
+            </div>
+            <div class="sim-readout"><strong>${s.orig} → ${s.sol}</strong><br/>${s.tip}</div>
+          `;
+          el.simControls.querySelectorAll("[data-ini]").forEach(btn => {
+            btn.addEventListener("click", () => { simIneqIdx = parseInt(btn.dataset.ini, 10); renderSimulator(); });
           });
         } else {
           el.simTitle.textContent = "✍️ 手書き文字認識 ためし書きパッド";
@@ -1476,15 +1533,27 @@
       // 現在の問題からアクティブなステップ一覧を取得（まとめて解答モード対応）
       function getEffectiveSteps(q) {
         if (solveMode === "direct") {
-          // Lv.6 は文章題なので最終答え x = □（単位つき）を直接解く
+          if (q.finalInputMode === "choice" && Array.isArray(q.directChoices)) {
+            return [{
+              label: "直接解答｜解の範囲を選ぼう",
+              instruction: q.equation ? `不等式「${q.equation}」の正しい解を選ぼう` : "正しい解を選ぼう",
+              inputMode: "choice",
+              choices: q.directChoices,
+              answer: q.finalAnswer,
+              hint: q.steps && q.steps[0] ? q.steps[0].hint : "それぞれの不等式を解いて共通範囲を考えよう！"
+            }];
+          }
+          const rel = q.finalRelation || "＝";
+          const isIneq = Boolean(q.isInequality || rel !== "＝");
+          const isWordMaxMin = Boolean(q.finalDisplay && !q.equation);
           return [{
-            label: "直接解答｜x の値を求めよう",
+            label: isIneq ? "直接解答｜答えを求めよう" : "直接解答｜x の値を求めよう",
             instruction: q.equation
-              ? `方程式 ${q.equation} の解 x を直接記入しよう`
-              : `問題文から方程式を立てて解き、答えを記入しよう`,
-            prefix: "x ＝ ",
+              ? `${isIneq ? "不等式" : "方程式"} ${q.equation} の解を直接記入しよう`
+              : `問題文から式を立てて解き、答えを記入しよう`,
+            prefix: isWordMaxMin ? "答え：" : `x ${rel} `,
             suffix: q.finalUnit ? ` ${q.finalUnit}` : "",
-            placeholder: q.finalInputMode === "fraction" ? "例：5/3" : "x の値",
+            placeholder: q.finalInputMode === "fraction" ? "例：5/3" : "答えの数",
             answer: q.finalAnswer,
             inputMode: q.finalInputMode || "number",
             hint: q.steps && q.steps[0] ? q.steps[0].hint : "移項して整理してみよう！",
@@ -1724,6 +1793,10 @@
         el.qPrompt.innerHTML = formatMathHtml(q.prompt);
         if (q.equation) {
           el.eqHeroBox.classList.remove("hidden");
+          if (el.eqHeroLabel) {
+            const isIneq = Boolean(q.isInequality || /[＜＞≦≧]/.test(q.equation));
+            el.eqHeroLabel.textContent = isIneq ? "もとになる不等式" : "もとになる方程式";
+          }
           el.eqHeroFormula.innerHTML = formatMathHtml(q.equation);
         } else {
           el.eqHeroBox.classList.add("hidden");
@@ -1949,8 +2022,11 @@
         updateStatsUi();
 
         el.expBox.className = `exp-box ${cleanPass ? "is-correct" : "is-wrong"}`;
+        const ansLabel = q.finalDisplay
+          ? q.finalDisplay
+          : `x ${q.finalRelation || "＝"} ${q.finalAnswer}${q.finalUnit || ""}`;
         el.expHead.textContent = cleanPass
-          ? `⭕ 完璧！全ステップをノーミスでクリアしました！（答え：x ＝ ${q.finalAnswer}${q.finalUnit || ""}）`
+          ? `⭕ 完璧！全ステップをノーミスでクリアしました！（答え：${ansLabel}）`
           : `✅ 最後まで解ききりました！（途中でミスがあったため復習リストに登録しました）`;
         el.expText.innerHTML = formatMathHtml(q.exp);
         el.expBox.style.display = "block";

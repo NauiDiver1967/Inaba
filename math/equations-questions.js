@@ -1,4 +1,4 @@
-// 方程式（基礎スモールステップ＆手書き演習）ガイド＋全120問データ（Lv1〜Lv6 各20問）
+// 方程式と不等式（基礎スモールステップ＆手書き演習）ガイド＋全170問データ（Lv1〜Lv7 各20問・Lv8 30問）
 window.EQUATIONS_GUIDES = {
   1: {
     badge: "Level 1｜等式の性質（超きほん・1ステップ）",
@@ -66,17 +66,43 @@ window.EQUATIONS_GUIDES = {
     simMode: "transform"
   },
   6: {
-    badge: "Level 6｜方程式の文章題（立式 → 整理 → 解答）",
-    catchcopy: "文章の中から「同じ量になる2つの表し方」を見つけて ＝ で結ぼう！",
-    story: "文章題は ①求める数量を x とおく → ②等しい量を見つけて方程式を立てる → ③移項して解く の3ステップで攻略できます。STEP 1 で正しい式を選び、STEP 2・3 で実際に手を動かして計算する流れを身につけましょう。",
-    flow: ["求める数を x とおく", "同じ量を2通りで表し ＝ で結ぶ", "移項・整理して ax ＝ b にする", "解を出して文章に合うか確認"],
+    badge: "Level 6｜不等式の基礎（移項＆負の数で向き逆転！）",
+    catchcopy: "基本は方程式とそっくり！ただ1つ「負の数を掛ける・割ると不等号の向きが逆転」だけ厳守！",
+    story: "1次不等式は「x ＞ □」「x ≦ □」のように x の範囲を求める問題です。移項のルール（＋ ⇔ −）と正の数での割り算は方程式とまったく同じ！たった1つの違いは、両辺を負の数（マイナス）で掛けたり割ったりした瞬間だけ、不等号の向き（＞ ⇔ ＜、≧ ⇔ ≦）がクルッと反転することです。",
+    flow: ["数字の項を右辺へ移項（向きそのまま）", "右辺を計算して ax ＞ b の形に", "正の数で割る → 向きそのまま", "負の数で割る → 不等号が逆転！"],
     keywords: [
-      "代金：単価 × 個数 ＝ 合計金額（おつり＝払った額−代金）",
-      "過不足：あまるは ＋、足りないは − で総数を ＝ で結ぶ",
-      "速さ：道のり ＝ 速さ × 時間、時間 ＝ [[道のり|速さ]]",
-      "割合：a％引き＝×(1−0.01a)、b割増し＝×(1＋0.1b)"
+      "x ＋ 4 ＞ 10 → 移項して x ＞ 6（移項では向きは変わらない）",
+      "3x ≦ 15 → 正の 3 で割って x ≦ 5（向きそのまま）",
+      "−2x ＞ 8 → 負の −2 で割ると向き逆転！ x ＜ −4",
+      "＜・＞は数直線で白丸 ○、≦・≧は黒丸 ●（その数を含む）"
     ],
-    simMode: "handwriting"
+    simMode: "inequality"
+  },
+  7: {
+    badge: "Level 7｜不等式の発展問題（両辺にx・カッコ・分数・連立・整数解）",
+    catchcopy: "両辺の移項・展開・分母払いに加え、連立不等式と「最大・最小の整数」まで完全攻略！",
+    story: "高校数学Ⅰのテストでも最頻出の発展パターンです。カッコ・小数・分数は方程式と同じく先に展開・整数化してから移項し、最後に負の係数で割るときだけ向きを逆転させます。連立不等式は2本を別々に解いて数直線で共通部分をとり、整数解の問題は境界の分数（例：13/3 ＝ 4.33...）を小数イメージで捉えるのがコツです。",
+    flow: ["展開・整数化 → 文字は左・数字は右", "負の係数で割るときだけ向き逆転", "連立不等式は2つの共通範囲をとる", "整数解は境界の大小を数直線で確認"],
+    keywords: [
+      "2x − 5 ＞ 5x ＋ 7 → −3x ＞ 12 → 向き逆転で x ＜ −4",
+      "連立：x ＞ 2 かつ x ≦ 5 → 共通範囲は 2 ＜ x ≦ 5",
+      "x ＜ [[13|3]]（＝4.33…）を満たす最大の整数は 4",
+      "x ≧ [[7|2]]（＝3.5）を満たす最小の整数は 4"
+    ],
+    simMode: "inequality"
+  },
+  8: {
+    badge: "Level 8｜方程式・不等式の文章題（立式 → 整理 → 解答）",
+    catchcopy: "「等しい」なら方程式（＝）、「〜以下・〜以上・より安い」なら不等式（≦・≧・＜）で立式！",
+    story: "文章題は ①求める数量を x とおく → ②等式（＝）か不等式（≦・≧・＜・＞）を立てる → ③移項して解く の3ステップで攻略できます。不等式の文章題では「1000円以下」→ ≦1000、「80点以上」→ ≧80、「団体券のほうが安い」→ 団体 ＜ 通常 と日本語を不等号に翻訳し、最後に整数条件（最大・最小）を確認しましょう。",
+    flow: ["求める数を x とおく", "「等しい」は＝ / 「以下・以上」は≦・≧", "移項・整理して x の値や範囲を求める", "最大・最小の整数や単位を確認"],
+    keywords: [
+      "代金・過不足・速さ・割合の方程式（＝で結ぶ）",
+      "「〜円以下・以内」は ≦、「〜以上」は ≧、「〜より安い・未満」は ＜",
+      "最大何個（x ≦ 6.4）→ 切り捨てて 6個",
+      "最小何人（x ＞ 12.5）→ 切り上げて 13人"
+    ],
+    simMode: "inequality"
   }
 };
 
@@ -105,6 +131,300 @@ window.EQUATIONS_GUIDES = {
   }
   function fmtMinusHtml(n) {
     return n < 0 ? `−${Math.abs(n)}` : `${n}`;
+  }
+  function flipIneq(op) {
+    const map = { "＞": "＜", "＜": "＞", "≧": "≦", "≦": "≧" };
+    return map[op] || op;
+  }
+
+  // Lv.6 パターンA: x + b op c (移項のみ)
+  function makeLv6IneqAddSub(id, b, op, c) {
+    const moved = -b;
+    const ans = c + moved;
+    const bStr = fmtSignedTerm(b);
+    const cStr = fmtMinusHtml(c);
+    const movedHtml = fmtSignedTerm(moved);
+    const eq = `x ${bStr} ${op} ${cStr}`;
+    return {
+      id, level: 6, isInequality: true,
+      topic: "不等式の移項（超きほん）",
+      ruleTag: `移項で符号反転・不等号 ${op} はそのまま`,
+      prompt: "次の1次不等式を移項して解きましょう（移項しても不等号の向きは変わりません）。",
+      equation: eq,
+      balance: null,
+      steps: [
+        {
+          label: "STEP 1｜移項する",
+          instruction: `左辺の「${bStr}」を右辺へ移項したときの項を符号つきで書こう`,
+          prefix: `x ${op} ${cStr} `,
+          suffix: "",
+          placeholder: moved >= 0 ? "例：+5" : "例：-5",
+          answer: fmtSignedAns(moved),
+          inputMode: "signed",
+          hint: `「${bStr}」を右辺へ移項すると「${fmtSignedAns(moved)}」になります（不等号は ${op} のまま）。`
+        },
+        {
+          label: "STEP 2｜右辺を計算して解く",
+          instruction: `${cStr} ${movedHtml} を計算して x の範囲を求めよう`,
+          prefix: `x ${op} `,
+          suffix: "",
+          placeholder: "答えの数",
+          answer: String(ans),
+          inputMode: "number",
+          hint: `${cStr} ${movedHtml} ＝ ${fmtMinusHtml(ans)} なので、x ${op} ${fmtMinusHtml(ans)} です。`
+        }
+      ],
+      finalAnswer: String(ans),
+      finalRelation: op,
+      finalInputMode: "number",
+      exp: `① 移項して x ${op} ${cStr} ${movedHtml} → ② 計算して x ${op} ${fmtMinusHtml(ans)} です。`
+    };
+  }
+
+  // Lv.6 パターンB: ax + b op c (a > 0, 移項→正の数で割る)
+  function makeLv6IneqPosAx(id, a, b, op, ans) {
+    const rhs = a * ans;
+    const c = rhs + b;
+    const moved = -b;
+    const bStr = fmtSignedTerm(b);
+    const cStr = fmtMinusHtml(c);
+    const movedHtml = fmtSignedTerm(moved);
+    const eq = `${fmtCoeffX(a)} ${bStr} ${op} ${cStr}`;
+    return {
+      id, level: 6, isInequality: true,
+      topic: "移項して正の数で割る（不等式）",
+      ruleTag: `正の ${a} で割る → 向き ${op} のまま`,
+      prompt: "移項して整理し、正の係数で割って1次不等式を解きましょう。",
+      equation: eq,
+      balance: null,
+      steps: [
+        {
+          label: "STEP 1｜数字の項を移項する",
+          instruction: `左辺の「${bStr}」を右辺へ移項して符号つきで書こう`,
+          prefix: `${fmtCoeffX(a)} ${op} ${cStr} `,
+          suffix: "",
+          placeholder: moved >= 0 ? "例：+4" : "例：-4",
+          answer: fmtSignedAns(moved),
+          inputMode: "signed",
+          hint: `「${bStr}」を移項すると「${fmtSignedAns(moved)}」になります。`
+        },
+        {
+          label: "STEP 2｜右辺を計算する",
+          instruction: `${cStr} ${movedHtml} を計算しよう`,
+          prefix: `${fmtCoeffX(a)} ${op} `,
+          suffix: "",
+          placeholder: "右辺の値",
+          answer: String(rhs),
+          inputMode: "number",
+          hint: `${cStr} ${movedHtml} ＝ ${fmtMinusHtml(rhs)} です。`
+        },
+        {
+          label: "STEP 3｜正の係数で割って解く",
+          instruction: `両辺を正の数 ${a} で割ろう（不等号は ${op} のまま！）`,
+          prefix: `x ${op} `,
+          suffix: "",
+          placeholder: "境界の数",
+          answer: String(ans),
+          inputMode: "number",
+          hint: `${fmtMinusHtml(rhs)} ÷ ${a} ＝ ${fmtMinusHtml(ans)} なので、x ${op} ${fmtMinusHtml(ans)} です。`
+        }
+      ],
+      finalAnswer: String(ans),
+      finalRelation: op,
+      finalInputMode: "number",
+      exp: `① ${fmtCoeffX(a)} ${op} ${cStr} ${movedHtml} → ② ${fmtCoeffX(a)} ${op} ${fmtMinusHtml(rhs)} → ③ 正の数 ${a} で割るので向きは変わらず x ${op} ${fmtMinusHtml(ans)} です。`
+    };
+  }
+
+  // Lv.6 パターンC: ax + b op c (a < 0, 負の数で割ると不等号逆転！)
+  function makeLv6IneqNegAx(id, a, b, op, ans) {
+    const rhs = a * ans;
+    const c = rhs + b;
+    const flipped = flipIneq(op);
+    const hasB = b !== 0;
+    const bStr = hasB ? ` ${fmtSignedTerm(b)}` : "";
+    const cStr = fmtMinusHtml(c);
+    const eq = `${fmtCoeffX(a)}${bStr} ${op} ${cStr}`;
+    const steps = [];
+    if (hasB) {
+      steps.push({
+        label: "STEP 1｜数字の項を移項して計算",
+        instruction: `${fmtSignedTerm(b)} を右辺へ移項して右辺の値を求めよう`,
+        prefix: `${fmtCoeffX(a)} ${op} `,
+        suffix: "",
+        placeholder: "右辺の値",
+        answer: String(rhs),
+        inputMode: "number",
+        hint: `${cStr} ${fmtSignedTerm(-b)} ＝ ${fmtMinusHtml(rhs)} です。`
+      });
+    }
+    const dirChoices = [
+      `x ${flipped} □（向きが逆転する）`,
+      `x ${op} □（向きはそのまま）`,
+      `x ＝ □（等号になる）`,
+      `x ${flipped === "＜" ? "≦" : flipped === "＞" ? "≧" : flipped === "≦" ? "＜" : "＞"} □（＝の有無が変わる）`
+    ];
+    steps.push({
+      label: hasB ? "STEP 2｜負の数で割る（不等号の向き！）" : "STEP 1｜負の数で割る（不等号の向き！）",
+      instruction: `${fmtCoeffX(a)} ${op} ${fmtMinusHtml(rhs)} の両辺を負の数 ${fmtMinusHtml(a)} で割ると、不等号の向きはどうなる？`,
+      inputMode: "choice",
+      choices: dirChoices,
+      answer: dirChoices[0],
+      hint: `負の数（${fmtMinusHtml(a)}）で割ると、不等号の向きが ${op} → ${flipped} に逆転します！`
+    });
+    steps.push({
+      label: hasB ? "STEP 3｜境界の数を求める" : "STEP 2｜境界の数を求める",
+      instruction: `${fmtMinusHtml(rhs)} ÷ (${fmtMinusHtml(a)}) を計算して x ${flipped} □ を完成させよう`,
+      prefix: `x ${flipped} `,
+      suffix: "",
+      placeholder: "境界の数",
+      answer: String(ans),
+      inputMode: "number",
+      hint: `${fmtMinusHtml(rhs)} ÷ (${fmtMinusHtml(a)}) ＝ ${fmtMinusHtml(ans)} なので、x ${flipped} ${fmtMinusHtml(ans)} です！`
+    });
+    return {
+      id, level: 6, isInequality: true,
+      topic: "負の数で割る（不等号の向き逆転！）",
+      ruleTag: `負の ${fmtMinusHtml(a)} で割る → ${op} が ${flipped} に逆転`,
+      prompt: "負の係数に注意して、1次不等式を1ステップずつ解きましょう。",
+      equation: eq,
+      balance: null,
+      steps,
+      finalAnswer: String(ans),
+      finalRelation: flipped,
+      finalInputMode: "number",
+      exp: `${hasB ? `① 移項して ${fmtCoeffX(a)} ${op} ${fmtMinusHtml(rhs)} → ` : ""}両辺を負の数 ${fmtMinusHtml(a)} で割ると不等号の向きが逆転し、x ${flipped} ${fmtMinusHtml(ans)} です。`
+    };
+  }
+
+  // Lv.7 パターンA: 両辺に x がある不等式 ax + b op cx + d
+  function makeLv7IneqBothX(id, a, b, op, c, ans) {
+    const coeff = a - c;
+    const rhs = coeff * ans;
+    const d = rhs + b;
+    const isNeg = coeff < 0;
+    const finalOp = isNeg ? flipIneq(op) : op;
+    const movedC = -c;
+    const eq = `${fmtCoeffX(a)} ${fmtSignedTerm(b)} ${op} ${fmtCoeffX(c)} ${fmtSignedTerm(d)}`;
+    const steps = [
+      {
+        label: "STEP 1｜x の項を左辺へ移項してまとめる",
+        instruction: `${fmtCoeffX(c)} を左辺へ移項し、${fmtCoeffX(a)} ${movedC > 0 ? "＋ " + fmtCoeffX(movedC) : "− " + fmtCoeffX(Math.abs(movedC))} を「数字＋文字」で書こう`,
+        prefix: "",
+        suffix: ` ${op} ${fmtMinusHtml(d)} ${fmtSignedTerm(-b)}`,
+        placeholder: "例：-2x",
+        answer: fmtCoeffXAns(coeff),
+        inputMode: "term",
+        hint: `${a} − (${c}) ＝ ${fmtMinusHtml(coeff)} なので「${fmtCoeffXAns(coeff)}」です！`
+      },
+      {
+        label: "STEP 2｜右辺を計算する",
+        instruction: `${fmtMinusHtml(d)} ${fmtSignedTerm(-b)} を計算しよう`,
+        prefix: `${fmtCoeffX(coeff)} ${op} `,
+        suffix: "",
+        placeholder: "右辺の値",
+        answer: String(rhs),
+        inputMode: "number",
+        hint: `${fmtMinusHtml(d)} ${fmtSignedTerm(-b)} ＝ ${fmtMinusHtml(rhs)} です。`
+      }
+    ];
+    if (isNeg) {
+      const dirChoices = [
+        `x ${finalOp} ${fmtMinusHtml(ans)}（向きが逆転）`,
+        `x ${op} ${fmtMinusHtml(ans)}（向きそのまま）`,
+        `x ${finalOp} ${fmtMinusHtml(-ans)}（符号ミス）`,
+        `x ${op} ${fmtMinusHtml(-ans)}（向きも符号も逆）`
+      ];
+      steps.push({
+        label: "STEP 3｜負の数で割って解を選ぶ（向き逆転！）",
+        instruction: `${fmtCoeffX(coeff)} ${op} ${fmtMinusHtml(rhs)} の両辺を ${fmtMinusHtml(coeff)} で割った正しい解を選ぼう`,
+        inputMode: "choice",
+        choices: dirChoices,
+        answer: dirChoices[0],
+        hint: `負の数 ${fmtMinusHtml(coeff)} で割るので ${op} → ${finalOp} に逆転、${fmtMinusHtml(rhs)} ÷ (${fmtMinusHtml(coeff)}) ＝ ${fmtMinusHtml(ans)}！`
+      });
+    } else {
+      steps.push({
+        label: "STEP 3｜正の係数で割って解く",
+        instruction: `両辺を正の ${coeff} で割って x ${finalOp} □ を求めよう`,
+        prefix: `x ${finalOp} `,
+        suffix: "",
+        placeholder: "境界の数",
+        answer: String(ans),
+        inputMode: "number",
+        hint: `${fmtMinusHtml(rhs)} ÷ ${coeff} ＝ ${fmtMinusHtml(ans)} です。`
+      });
+    }
+    return {
+      id, level: 7, isInequality: true,
+      topic: isNeg ? "両辺に x（負の係数で向き逆転）" : "両辺に x がある不等式",
+      ruleTag: isNeg ? `左辺が負 → ${op} が ${finalOp} に逆転` : "文字は左・数字は右へ移項",
+      prompt: "両辺に x がある1次不等式を解きましょう。",
+      equation: eq,
+      balance: null,
+      steps,
+      finalAnswer: String(ans),
+      finalRelation: finalOp,
+      finalInputMode: "number",
+      exp: `① ${fmtCoeffX(coeff)} ${op} ${fmtMinusHtml(rhs)} → ② 両辺を ${fmtMinusHtml(coeff)} で割って${isNeg ? "（負の数なので向き逆転！）" : ""} x ${finalOp} ${fmtMinusHtml(ans)} です。`
+    };
+  }
+
+  // Lv.7 パターンB: カッコのある不等式 a(x + b) op cx + d
+  function makeLv7IneqParen(id, a, b, op, c, ans) {
+    const ab = a * b;
+    const coeff = a - c;
+    const rhs = coeff * ans;
+    const d = rhs + ab;
+    const isNeg = coeff < 0;
+    const finalOp = isNeg ? flipIneq(op) : op;
+    const eq = `${a === -1 ? "−" : a}(x ${fmtSignedTerm(b)}) ${op} ${fmtCoeffX(c)} ${fmtSignedTerm(d)}`;
+    const expandedAns = `${fmtCoeffXAns(a)}${fmtSignedAns(ab)}`;
+    const steps = [
+      {
+        label: "STEP 1｜分配法則でカッコをはずす",
+        instruction: `左辺を展開した文字式（例：3x-6）を書いてみよう`,
+        prefix: "",
+        suffix: ` ${op} ${fmtCoeffX(c)} ${fmtSignedTerm(d)}`,
+        placeholder: "例：3x-6",
+        answer: expandedAns,
+        inputMode: "expr",
+        hint: `${fmtMinusHtml(a)}×x ＝ ${fmtCoeffX(a)}、${fmtMinusHtml(a)}×(${fmtMinusHtml(b)}) ＝ ${fmtMinusHtml(ab)} なので「${expandedAns}」！`
+      },
+      {
+        label: "STEP 2｜移項して右辺を整理する",
+        instruction: `${fmtCoeffX(c)} を左へ、${fmtSignedTerm(ab)} を右へ移項した右辺を計算しよう`,
+        prefix: `${fmtCoeffX(coeff)} ${op} `,
+        suffix: "",
+        placeholder: "右辺の値",
+        answer: String(rhs),
+        inputMode: "number",
+        hint: `${fmtMinusHtml(d)} ${fmtSignedTerm(-ab)} ＝ ${fmtMinusHtml(rhs)} です。`
+      },
+      {
+        label: isNeg ? "STEP 3｜負の数で割る（向き逆転！）" : "STEP 3｜係数で割って解く",
+        instruction: `両辺を ${fmtMinusHtml(coeff)} で割って x ${finalOp} □ を求めよう`,
+        prefix: `x ${finalOp} `,
+        suffix: "",
+        placeholder: "境界の数",
+        answer: String(ans),
+        inputMode: "number",
+        hint: `${fmtMinusHtml(rhs)} ÷ (${fmtMinusHtml(coeff)}) ＝ ${fmtMinusHtml(ans)}${isNeg ? `（負の数で割るので ${op} → ${finalOp} に逆転！）` : ""}`
+      }
+    ];
+    return {
+      id, level: 7, isInequality: true,
+      topic: "カッコのある不等式",
+      ruleTag: isNeg ? `展開 → 負の数で向き逆転（${finalOp}）` : "分配法則で展開 → 移項",
+      prompt: "まずカッコをはずしてから1次不等式を解きましょう。",
+      equation: eq,
+      balance: null,
+      steps,
+      finalAnswer: String(ans),
+      finalRelation: finalOp,
+      finalInputMode: "number",
+      exp: `① 展開して ${fmtCoeffX(a)} ${fmtSignedTerm(ab)} ${op} ${fmtCoeffX(c)} ${fmtSignedTerm(d)} → ② ${fmtCoeffX(coeff)} ${op} ${fmtMinusHtml(rhs)} → ③ x ${finalOp} ${fmtMinusHtml(ans)} です。`
+    };
   }
 
   // Lv.1 パターンD: 文字の移項入門（ax = cx + d で a - c = 1 の超基礎）
@@ -1059,9 +1379,180 @@ window.EQUATIONS_GUIDES = {
       exp: "6x − 2x ＝ 2 ＋ 5 → 4x ＝ 7 → x ＝ [[7|4]] です。"
     },
 
-    // ==================== Level 6 (20問)：方程式の文章題（立式 → 整理 → 解答） ====================
+    // ==================== Level 6 (20問)：不等式の基礎（移項・正の数・負の数で向き逆転） ====================
+    makeLv6IneqAddSub("eq6_01", 4, "＞", 10),
+    makeLv6IneqAddSub("eq6_02", -5, "＜", 3),
+    makeLv6IneqAddSub("eq6_03", 7, "≧", 2),
+    makeLv6IneqAddSub("eq6_04", -6, "≦", -1),
+    makeLv6IneqAddSub("eq6_05", 9, "＞", 4),
+    makeLv6IneqAddSub("eq6_06", -8, "≧", -5),
+    makeLv6IneqPosAx("eq6_07", 2, 3, "＞", 4),
+    makeLv6IneqPosAx("eq6_08", 3, -5, "≦", 4),
+    makeLv6IneqPosAx("eq6_09", 4, 6, "＜", -2),
+    makeLv6IneqPosAx("eq6_10", 5, -7, "≧", 3),
+    makeLv6IneqPosAx("eq6_11", 2, 9, "≦", -3),
+    makeLv6IneqPosAx("eq6_12", 6, -4, "＞", 2),
+    makeLv6IneqNegAx("eq6_13", -2, 0, "＞", -4),
+    makeLv6IneqNegAx("eq6_14", -3, 0, "≦", -5),
+    makeLv6IneqNegAx("eq6_15", -4, 0, "＜", 3),
+    makeLv6IneqNegAx("eq6_16", -1, 0, "≧", -6),
+    makeLv6IneqNegAx("eq6_17", -2, 5, "＞", -3),
+    makeLv6IneqNegAx("eq6_18", -3, -4, "≦", -4),
+    makeLv6IneqNegAx("eq6_19", -5, 8, "≧", 2),
+    makeLv6IneqNegAx("eq6_20", -4, -3, "＜", -2),
+
+    // ==================== Level 7 (20問)：不等式の発展問題（両辺にx・カッコ・小数分数・連立・整数解） ====================
+    makeLv7IneqBothX("eq7_01", 5, -3, "＞", 2, 4),
+    makeLv7IneqBothX("eq7_02", 2, 7, "≦", 5, -3),
+    makeLv7IneqBothX("eq7_03", 3, -4, "＜", 7, -2),
+    makeLv7IneqBothX("eq7_04", 4, 5, "≧", -2, -2),
+    makeLv7IneqBothX("eq7_05", 1, -6, "＞", 4, -5),
+    makeLv7IneqParen("eq7_06", 3, -2, "＞", 1, 5),
+    makeLv7IneqParen("eq7_07", 2, 4, "≦", 5, -2),
+    makeLv7IneqParen("eq7_08", -2, 3, "≧", 1, -4),
+    makeLv7IneqParen("eq7_09", 4, -1, "＜", 6, -3),
+    makeLv7IneqParen("eq7_10", -3, -2, "＞", -1, -5),
     {
-      id: "eq6_01", level: 6, topic: "代金とおつり", ruleTag: "代金 ＝ 出した額 − おつり",
+      id: "eq7_11", level: 7, isInequality: true,
+      topic: "小数を含む不等式①", ruleTag: "両辺×10 で整数化",
+      prompt: "両辺に 10 を掛けて整数にしてから不等式を解きましょう。",
+      equation: "0.3x − 1.2 ＞ 0.1x ＋ 0.4",
+      balance: null,
+      steps: [
+        { label: "STEP 1｜両辺を 10倍する", instruction: "両辺×10 で 3x − 12 ＞ x ＋ □。右辺の数字を書こう", prefix: "3x − 12 ＞ x ＋ ", suffix: "", placeholder: "0.4 × 10", answer: "4", inputMode: "number", hint: "0.4 × 10 ＝ 4 です。" },
+        { label: "STEP 2｜移項して整理する", instruction: "2x ＞ □ の右辺を計算しよう", prefix: "2x ＞ ", suffix: "", placeholder: "右辺の値", answer: "16", inputMode: "number", hint: "4 ＋ 12 ＝ 16 です。" },
+        { label: "STEP 3｜答えを求める", instruction: "両辺を 2 で割って解こう", prefix: "x ＞ ", suffix: "", placeholder: "境界の数", answer: "8", inputMode: "number", hint: "16 ÷ 2 ＝ 8 なので x ＞ 8 です。" }
+      ],
+      finalAnswer: "8", finalRelation: "＞", finalInputMode: "number",
+      exp: "両辺×10 で 3x − 12 ＞ x ＋ 4 → 2x ＞ 16 → x ＞ 8 です。"
+    },
+    {
+      id: "eq7_12", level: 7, isInequality: true,
+      topic: "小数を含む不等式②（向き逆転）", ruleTag: "×10 → 負の数で向き逆転",
+      prompt: "両辺を 10倍してから解き、負の係数に注意して答えましょう。",
+      equation: "0.2x ＋ 1.5 ≦ 0.5x − 0.3",
+      balance: null,
+      steps: [
+        { label: "STEP 1｜10倍して移項する", instruction: "2x ＋ 15 ≦ 5x − 3 を移項して −3x ≦ □ を求めよう", prefix: "−3x ≦ ", suffix: "", placeholder: "右辺の値", answer: "-18", inputMode: "number", hint: "−3 − 15 ＝ −18 です。" },
+        { label: "STEP 2｜負の −3 で割る（向き逆転！）", instruction: "−3x ≦ −18 の正しい解を選ぼう", inputMode: "choice", choices: ["x ≧ 6", "x ≦ 6", "x ≧ −6", "x ≦ −6"], answer: "x ≧ 6", hint: "負の数 −3 で割るので ≦ → ≧ に逆転！(−18) ÷ (−3) ＝ 6！" }
+      ],
+      finalAnswer: "6", finalRelation: "≧", finalInputMode: "number",
+      exp: "両辺×10 で 2x ＋ 15 ≦ 5x − 3 → −3x ≦ −18 → 向き逆転で x ≧ 6 です。"
+    },
+    {
+      id: "eq7_13", level: 7, isInequality: true,
+      topic: "分数を含む不等式①", ruleTag: "両辺×6 で分母を払う",
+      prompt: "分母の最小公倍数 6 を両辺に掛けて整数にしてから解きましょう。",
+      equation: "[[x ＋ 1|2]] − [[x − 2|3]] ≧ 2",
+      balance: null,
+      steps: [
+        { label: "STEP 1｜両辺に 6 を掛けて展開・整理", instruction: "3(x ＋ 1) − 2(x − 2) ≧ 12 → 3x ＋ 3 − 2x ＋ 4 ≧ 12。左辺の数字の和は？", prefix: "x ＋ ", suffix: " ≧ 12", placeholder: "3 ＋ 4", answer: "7", inputMode: "number", hint: "−2 × (−2) ＝ ＋4 に注意！3 ＋ 4 ＝ 7 です。" },
+        { label: "STEP 2｜移項して解く", instruction: "x ＋ 7 ≧ 12 から x の範囲を求めよう", prefix: "x ≧ ", suffix: "", placeholder: "境界の数", answer: "5", inputMode: "number", hint: "12 − 7 ＝ 5 なので x ≧ 5 です。" }
+      ],
+      finalAnswer: "5", finalRelation: "≧", finalInputMode: "number",
+      exp: "両辺×6 で 3(x＋1) − 2(x−2) ≧ 12 → x ＋ 7 ≧ 12 → x ≧ 5 です。"
+    },
+    {
+      id: "eq7_14", level: 7, isInequality: true,
+      topic: "分数を含む不等式②（分数解）", ruleTag: "両辺×12 → 既約分数で答える",
+      prompt: "分母を払って整理し、答えを分数（分子/分母）で求めましょう。",
+      equation: "[[2x − 1|3]] ＜ [[x ＋ 2|4]]",
+      balance: null,
+      steps: [
+        { label: "STEP 1｜両辺×12 で展開・移項", instruction: "4(2x − 1) ＜ 3(x ＋ 2) → 8x − 4 ＜ 3x ＋ 6 を整理して 5x ＜ □", prefix: "5x ＜ ", suffix: "", placeholder: "右辺の値", answer: "10", inputMode: "number", hint: "6 ＋ 4 ＝ 10 です。" },
+        { label: "STEP 2｜解を求める", instruction: "両辺を 5 で割って解こう", prefix: "x ＜ ", suffix: "", placeholder: "境界の数", answer: "2", inputMode: "number", hint: "10 ÷ 5 ＝ 2 なので x ＜ 2 です。" }
+      ],
+      finalAnswer: "2", finalRelation: "＜", finalInputMode: "number",
+      exp: "両辺×12 で 4(2x−1) ＜ 3(x＋2) → 8x − 4 ＜ 3x ＋ 6 → 5x ＜ 10 → x ＜ 2 です。"
+    },
+    {
+      id: "eq7_15", level: 7, isInequality: true,
+      topic: "連立1次不等式①（基本の共通範囲）", ruleTag: "2本をそれぞれ解いて共通範囲",
+      prompt: "次の連立不等式を解きましょう。",
+      equation: "2x − 1 ＞ 3 かつ 3x ＋ 2 ≦ 17",
+      balance: null,
+      steps: [
+        { label: "STEP 1｜1つ目の不等式を解く", instruction: "2x − 1 ＞ 3 を解いて x ＞ □ を求めよう", prefix: "x ＞ ", suffix: "", placeholder: "境界の数", answer: "2", inputMode: "number", hint: "2x ＞ 4 → x ＞ 2 です。" },
+        { label: "STEP 2｜2つ目の不等式を解く", instruction: "3x ＋ 2 ≦ 17 を解いて x ≦ □ を求めよう", prefix: "x ≦ ", suffix: "", placeholder: "境界の数", answer: "5", inputMode: "number", hint: "3x ≦ 15 → x ≦ 5 です。" },
+        { label: "STEP 3｜共通範囲を選ぶ", instruction: "x ＞ 2 と x ≦ 5 の共通範囲を選ぼう", inputMode: "choice", choices: ["2 ＜ x ≦ 5", "2 ≦ x ＜ 5", "x ＞ 5", "x ≦ 2"], answer: "2 ＜ x ≦ 5", hint: "2より大きく（白丸）、5以下（黒丸）なので 2 ＜ x ≦ 5！" }
+      ],
+      finalAnswer: "2 ＜ x ≦ 5", finalDisplay: "2 ＜ x ≦ 5", finalInputMode: "choice",
+      directChoices: ["2 ＜ x ≦ 5", "2 ≦ x ＜ 5", "x ＞ 5", "x ≦ 2"],
+      exp: "①より x ＞ 2、②より x ≦ 5。数直線で共通範囲をとると 2 ＜ x ≦ 5 です。"
+    },
+    {
+      id: "eq7_16", level: 7, isInequality: true,
+      topic: "連立1次不等式②（負の係数を含む）", ruleTag: "向き逆転＋共通範囲",
+      prompt: "次の連立不等式を解きましょう。",
+      equation: "−2x ＋ 5 ≦ 7 かつ 4x − 3 ＜ x ＋ 9",
+      balance: null,
+      steps: [
+        { label: "STEP 1｜1つ目の不等式を解く（向き逆転！）", instruction: "−2x ≦ 2 の両辺を −2 で割ると x ≧ □", prefix: "x ≧ ", suffix: "", placeholder: "境界の数", answer: "-1", inputMode: "number", hint: "負の数 −2 で割ると向き逆転！ x ≧ −1 です。" },
+        { label: "STEP 2｜2つ目の不等式を解く", instruction: "3x ＜ 12 より x ＜ □ を求めよう", prefix: "x ＜ ", suffix: "", placeholder: "境界の数", answer: "4", inputMode: "number", hint: "12 ÷ 3 ＝ 4 → x ＜ 4 です。" },
+        { label: "STEP 3｜共通範囲を選ぶ", instruction: "x ≧ −1 と x ＜ 4 の共通範囲を選ぼう", inputMode: "choice", choices: ["−1 ≦ x ＜ 4", "−1 ＜ x ≦ 4", "x ＜ −1", "x ≧ 4"], answer: "−1 ≦ x ＜ 4", hint: "−1以上（黒丸）かつ 4未満（白丸）なので −1 ≦ x ＜ 4！" }
+      ],
+      finalAnswer: "−1 ≦ x ＜ 4", finalDisplay: "−1 ≦ x ＜ 4", finalInputMode: "choice",
+      directChoices: ["−1 ≦ x ＜ 4", "−1 ＜ x ≦ 4", "x ＜ −1", "x ≧ 4"],
+      exp: "①より −2x ≦ 2 → x ≧ −1、②より 3x ＜ 12 → x ＜ 4。共通範囲は −1 ≦ x ＜ 4 です。"
+    },
+    {
+      id: "eq7_17", level: 7, isInequality: true,
+      topic: "連立1次不等式③（A ＜ B ＜ C 型）", ruleTag: "左と真ん中・真ん中と右に分ける",
+      prompt: "A ＜ B ≦ C の形は「左と真ん中」「真ん中と右」の2本に分けて解きましょう。",
+      equation: "−1 ＜ 2x − 3 ≦ 7",
+      balance: null,
+      steps: [
+        { label: "STEP 1｜左の2つ（−1 ＜ 2x − 3）を解く", instruction: "2 ＜ 2x より x ＞ □ を求めよう", prefix: "x ＞ ", suffix: "", placeholder: "境界の数", answer: "1", inputMode: "number", hint: "各辺に ＋3 してもOK！ 2 ＜ 2x ≦ 10 → 2で割って 1 ＜ x！" },
+        { label: "STEP 2｜右の2つ（2x − 3 ≦ 7）を解く", instruction: "2x ≦ 10 より x ≦ □ を求めよう", prefix: "x ≦ ", suffix: "", placeholder: "境界の数", answer: "5", inputMode: "number", hint: "10 ÷ 2 ＝ 5 → x ≦ 5 です。" },
+        { label: "STEP 3｜連立不等式の解を選ぶ", instruction: "−1 ＜ 2x − 3 ≦ 7 の解を選ぼう", inputMode: "choice", choices: ["1 ＜ x ≦ 5", "1 ≦ x ＜ 5", "−2 ＜ x ≦ 2", "2 ＜ x ≦ 10"], answer: "1 ＜ x ≦ 5", hint: "各辺に 3 を足して 2 ＜ 2x ≦ 10、各辺を 2 で割ると一発で 1 ＜ x ≦ 5！" }
+      ],
+      finalAnswer: "1 ＜ x ≦ 5", finalDisplay: "1 ＜ x ≦ 5", finalInputMode: "choice",
+      directChoices: ["1 ＜ x ≦ 5", "1 ≦ x ＜ 5", "−2 ＜ x ≦ 2", "2 ＜ x ≦ 10"],
+      exp: "各辺に 3 を足して 2 ＜ 2x ≦ 10、正の 2 で割って 1 ＜ x ≦ 5 です。"
+    },
+    {
+      id: "eq7_18", level: 7, isInequality: true,
+      topic: "不等式を満たす最大の整数", ruleTag: "分数を小数イメージで確認",
+      prompt: "次の1次不等式を満たす最大の整数 x を求めましょう。",
+      equation: "3x − 4 ＜ 9",
+      balance: null,
+      steps: [
+        { label: "STEP 1｜不等式を解く（分数）", instruction: "3x ＜ 13 の解を分数（分子/分母）で書こう", prefix: "x ＜ ", suffix: "", placeholder: "例：13/3", answer: "13/3", inputMode: "fraction", hint: "9 ＋ 4 ＝ 13 なので x ＜ 13/3 です。" },
+        { label: "STEP 2｜最大の整数を求める", instruction: "13/3 ＝ 4.33… より小さい最大の整数 x を書こう", prefix: "最大の整数 x ＝ ", suffix: "", placeholder: "整数", answer: "4", inputMode: "number", hint: "4 ＜ 4.33… ＜ 5 なので、最大の整数は 4 です！" }
+      ],
+      finalAnswer: "4", finalDisplay: "最大の整数 4", finalInputMode: "number",
+      exp: "3x ＜ 13 → x ＜ [[13|3]]（＝4.33…）。これを満たす最大の整数は 4 です。"
+    },
+    {
+      id: "eq7_19", level: 7, isInequality: true,
+      topic: "不等式を満たす最小の整数", ruleTag: "≦・≧ と ＜・＞ の境界に注意！",
+      prompt: "次の1次不等式を満たす最小の整数 x を求めましょう。",
+      equation: "5x − 2 ≧ 16",
+      balance: null,
+      steps: [
+        { label: "STEP 1｜不等式を解く（分数）", instruction: "5x ≧ 18 の解を分数（分子/分母）で書こう", prefix: "x ≧ ", suffix: "", placeholder: "例：18/5", answer: "18/5", inputMode: "fraction", hint: "16 ＋ 2 ＝ 18 なので x ≧ 18/5 です。" },
+        { label: "STEP 2｜最小の整数を求める", instruction: "18/5 ＝ 3.6 以上となる最小の整数 x を書こう", prefix: "最小の整数 x ＝ ", suffix: "", placeholder: "整数", answer: "4", inputMode: "number", hint: "3 ＜ 3.6 ＜ 4 なので、3.6以上の最小の整数は 4 です！" }
+      ],
+      finalAnswer: "4", finalDisplay: "最小の整数 4", finalInputMode: "number",
+      exp: "5x ≧ 18 → x ≧ [[18|5]]（＝3.6）。これを満たす最小の整数は 4 です。"
+    },
+    {
+      id: "eq7_20", level: 7, isInequality: true,
+      topic: "ちょうど割り切れる境界の整数解（ひっかけ注意！）", ruleTag: "＜ は境界を含まない！",
+      prompt: "次の1次不等式を満たす最大の整数 x を求めましょう（＝がつかないことに注意！）。",
+      equation: "−2x ＋ 15 ＞ 5",
+      balance: null,
+      steps: [
+        { label: "STEP 1｜負の係数で解く（向き逆転！）", instruction: "−2x ＞ −10 を解くと x ＜ □", prefix: "x ＜ ", suffix: "", placeholder: "境界の数", answer: "5", inputMode: "number", hint: "−2x ＞ −10 → 向き逆転で x ＜ 5 です。" },
+        { label: "STEP 2｜最大の整数を求める", instruction: "x ＜ 5（5は含まない！）を満たす最大の整数 x を書こう", prefix: "最大の整数 x ＝ ", suffix: "", placeholder: "整数", answer: "4", inputMode: "number", hint: "5 は含まれないので、最大の整数は 4 です！" }
+      ],
+      finalAnswer: "4", finalDisplay: "最大の整数 4", finalInputMode: "number",
+      exp: "−2x ＞ −10 → x ＜ 5。＜ は 5 を含まないため、最大の整数は 4 です。"
+    },
+
+    // ==================== Level 8 (30問)：方程式・不等式の文章題（方程式20問＋不等式10問） ====================
+    {
+      id: "eq8_01", level: 8, topic: "【方程式】代金とおつり", ruleTag: "代金 ＝ 出した額 − おつり",
       prompt: "1個 120円のりんごを x 個と 150円の箱を 1つ買って 1000円を出したところ、おつりが 130円でした。りんごは何個買いましたか？",
       equation: null, balance: null,
       steps: [
@@ -1073,7 +1564,7 @@ window.EQUATIONS_GUIDES = {
       exp: "120x ＋ 150 ＝ 870 → 120x ＝ 720 → x ＝ 6個です。"
     },
     {
-      id: "eq6_02", level: 6, topic: "2種類の買い物", ruleTag: "もう一方は (合計 − x)",
+      id: "eq8_02", level: 8, topic: "【方程式】2種類の買い物", ruleTag: "もう一方は (合計 − x)",
       prompt: "1個 80円のみかんと 1個 130円のりんごを合わせて 10個買い、代金は 1050円でした。りんごの個数を x 個として求めましょう。",
       equation: null, balance: null,
       steps: [
@@ -1085,7 +1576,7 @@ window.EQUATIONS_GUIDES = {
       exp: "130x ＋ 800 − 80x ＝ 1050 → 50x ＝ 250 → x ＝ 5個です。"
     },
     {
-      id: "eq6_03", level: 6, topic: "過不足の問題①（みかん）", ruleTag: "総数 ＝ 総数",
+      id: "eq8_03", level: 8, topic: "【方程式】過不足の問題①（みかん）", ruleTag: "総数 ＝ 総数",
       prompt: "生徒 x 人にみかんを 4個ずつ配ると 5個あまり、5個ずつ配ると 3個足りません。生徒は何人いますか？",
       equation: null, balance: null,
       steps: [
@@ -1097,7 +1588,7 @@ window.EQUATIONS_GUIDES = {
       exp: "4x ＋ 5 ＝ 5x − 3 → −x ＝ −8 → x ＝ 8人です。"
     },
     {
-      id: "eq6_04", level: 6, topic: "過不足の問題②（えんぴつ）", ruleTag: "総数 ＝ 総数",
+      id: "eq8_04", level: 8, topic: "【方程式】過不足の問題②（えんぴつ）", ruleTag: "総数 ＝ 総数",
       prompt: "子ども x 人にえんぴつを 3本ずつ配ると 12本あまり、5本ずつ配ると 4本足りません。子どもは何人いますか？",
       equation: null, balance: null,
       steps: [
@@ -1109,7 +1600,7 @@ window.EQUATIONS_GUIDES = {
       exp: "3x ＋ 12 ＝ 5x − 4 → −2x ＝ −16 → x ＝ 8人です。"
     },
     {
-      id: "eq6_05", level: 6, topic: "過不足の問題③（長いす）", ruleTag: "生徒の総数で ＝",
+      id: "eq8_05", level: 8, topic: "【方程式】過不足の問題③（長いす）", ruleTag: "生徒の総数で ＝",
       prompt: "長いす x 脚に 5人ずつ座ると 6人が座れず、6人ずつ座ると最後のいすに 2人だけ座り空のいすはありませんでした。長いすは何脚ですか？",
       equation: null, balance: null,
       steps: [
@@ -1121,7 +1612,7 @@ window.EQUATIONS_GUIDES = {
       exp: "5x ＋ 6 ＝ 6x − 6 ＋ 2 → 5x ＋ 6 ＝ 6x − 4 → −x ＝ −10 → x ＝ 10脚です。"
     },
     {
-      id: "eq6_06", level: 6, topic: "速さ①（追いつき）", ruleTag: "進んだ道のりが等しい",
+      id: "eq8_06", level: 8, topic: "【方程式】速さ①（追いつき）", ruleTag: "進んだ道のりが等しい",
       prompt: "弟が分速 60 m で家を出発してから 10分後に、兄が分速 180 m で追いかけました。兄が出発してから x 分後に追いつくとき、x を求めましょう。",
       equation: null, balance: null,
       steps: [
@@ -1133,7 +1624,7 @@ window.EQUATIONS_GUIDES = {
       exp: "60(x ＋ 10) ＝ 180x → 600 ＝ 120x → x ＝ 5分後です。"
     },
     {
-      id: "eq6_07", level: 6, topic: "速さ②（池のまわり・出会い）", ruleTag: "道のりの和 ＝ 1周",
+      id: "eq8_07", level: 8, topic: "【方程式】速さ②（池のまわり・出会い）", ruleTag: "道のりの和 ＝ 1周",
       prompt: "1周 1200 m の池を、Aさんは分速 70 m、Bさんは分速 80 m で同時に反対方向へ出発しました。2人が初めて出会うのは x 分後です。x を求めましょう。",
       equation: null, balance: null,
       steps: [
@@ -1145,7 +1636,7 @@ window.EQUATIONS_GUIDES = {
       exp: "70x ＋ 80x ＝ 1200 → 150x ＝ 1200 → x ＝ 8分後です。"
     },
     {
-      id: "eq6_08", level: 6, topic: "速さ③（往復の道のり）", ruleTag: "行き時間 ＋ 帰り時間 ＝ 合計時間",
+      id: "eq8_08", level: 8, topic: "【方程式】速さ③（往復の道のり）", ruleTag: "行き時間 ＋ 帰り時間 ＝ 合計時間",
       prompt: "家から駅まで往復するのに、行きは時速 4 km、帰りは時速 6 km で歩いたところ、合わせて 2.5時間（[[5|2]]時間）かかりました。片道を x km として求めましょう。",
       equation: null, balance: null,
       steps: [
@@ -1157,7 +1648,7 @@ window.EQUATIONS_GUIDES = {
       exp: "両辺×12 で 3x ＋ 2x ＝ 30 → 5x ＝ 30 → x ＝ 6 km です。"
     },
     {
-      id: "eq6_09", level: 6, topic: "年齢の問題", ruleTag: "x 年後は両方 ＋x 歳",
+      id: "eq8_09", level: 8, topic: "【方程式】年齢の問題", ruleTag: "x 年後は両方 ＋x 歳",
       prompt: "現在、父は 38歳、子は 10歳です。父の年齢が子の年齢のちょうど 3倍になるのは x 年後です。x を求めましょう。",
       equation: null, balance: null,
       steps: [
@@ -1169,7 +1660,7 @@ window.EQUATIONS_GUIDES = {
       exp: "38 ＋ x ＝ 30 ＋ 3x → −2x ＝ −8 → x ＝ 4年後です。"
     },
     {
-      id: "eq6_10", level: 6, topic: "連続する3つの整数", ruleTag: "真ん中を x とすると x−1, x, x＋1",
+      id: "eq8_10", level: 8, topic: "【方程式】連続する3つの整数", ruleTag: "真ん中を x とすると x−1, x, x＋1",
       prompt: "連続する 3つの整数の和が 57 になります。真ん中の整数を x として、x の値を求めましょう。",
       equation: null, balance: null,
       steps: [
@@ -1180,7 +1671,7 @@ window.EQUATIONS_GUIDES = {
       exp: "(x − 1) ＋ x ＋ (x ＋ 1) ＝ 57 → 3x ＝ 57 → x ＝ 19 です。"
     },
     {
-      id: "eq6_11", level: 6, topic: "長方形の周の長さ", ruleTag: "周 ＝ 2 × (縦 ＋ 横)",
+      id: "eq8_11", level: 8, topic: "【方程式】長方形の周の長さ", ruleTag: "周 ＝ 2 × (縦 ＋ 横)",
       prompt: "横の長さが縦より 4 cm 長い長方形があり、周の長さが 36 cm です。縦の長さを x cm として求めましょう。",
       equation: null, balance: null,
       steps: [
@@ -1192,7 +1683,7 @@ window.EQUATIONS_GUIDES = {
       exp: "2(2x ＋ 4) ＝ 36 → 4x ＋ 8 ＝ 36 → 4x ＝ 28 → x ＝ 7 cm です。"
     },
     {
-      id: "eq6_12", level: 6, topic: "ある数の計算（数の問題）", ruleTag: "文章をそのまま数式に翻訳",
+      id: "eq8_12", level: 8, topic: "【方程式】ある数の計算（数の問題）", ruleTag: "文章をそのまま数式に翻訳",
       prompt: "ある数 x を 4倍して 5を引いた数は、もとの数 x に 13を足した数と等しくなります。ある数 x を求めましょう。",
       equation: null, balance: null,
       steps: [
@@ -1204,7 +1695,7 @@ window.EQUATIONS_GUIDES = {
       exp: "4x − 5 ＝ x ＋ 13 → 3x ＝ 18 → x ＝ 6 です。"
     },
     {
-      id: "eq6_13", level: 6, topic: "所持金のやりとり", ruleTag: "もらう ＋x、あげる −x",
+      id: "eq8_13", level: 8, topic: "【方程式】所持金のやりとり", ruleTag: "もらう ＋x、あげる −x",
       prompt: "兄は 2400円、弟は 900円持っています。兄が弟に x 円渡したところ、兄の残金が弟の所持金のちょうど 2倍になりました。渡した金額 x を求めましょう。",
       equation: null, balance: null,
       steps: [
@@ -1216,7 +1707,7 @@ window.EQUATIONS_GUIDES = {
       exp: "2400 − x ＝ 1800 ＋ 2x → −3x ＝ −600 → x ＝ 200円です。"
     },
     {
-      id: "eq6_14", level: 6, topic: "割合と割引（％引き）", ruleTag: "20％引き ＝ 0.8倍",
+      id: "eq8_14", level: 8, topic: "【方程式】割合と割引（％引き）", ruleTag: "20％引き ＝ 0.8倍",
       prompt: "定価 x 円のシャツを 20％引きで買ったところ、代金は 1600円でした。定価 x 円を求めましょう。",
       equation: null, balance: null,
       steps: [
@@ -1227,7 +1718,7 @@ window.EQUATIONS_GUIDES = {
       exp: "0.8x ＝ 1600 → 8x ＝ 16000 → x ＝ 2000円です。"
     },
     {
-      id: "eq6_15", level: 6, topic: "原価と定価・利益", ruleTag: "売値 − 原価 ＝ 利益",
+      id: "eq8_15", level: 8, topic: "【方程式】原価と定価・利益", ruleTag: "売値 − 原価 ＝ 利益",
       prompt: "原価 x 円の品物に 3割の利益を見込んで定価をつけましたが、売れなかったので定価から 150円引きで売ったところ、利益は 90円でした。原価 x 円を求めましょう。",
       equation: null, balance: null,
       steps: [
@@ -1239,7 +1730,7 @@ window.EQUATIONS_GUIDES = {
       exp: "0.3x − 150 ＝ 90 → 0.3x ＝ 240 → 3x ＝ 2400 → x ＝ 800円です。"
     },
     {
-      id: "eq6_16", level: 6, topic: "平均点の問題", ruleTag: "合計点 ＝ 平均点 × 回数",
+      id: "eq8_16", level: 8, topic: "【方程式】平均点の問題", ruleTag: "合計点 ＝ 平均点 × 回数",
       prompt: "これまで 3回の数学テストの平均点が 72点でした。4回目に x 点をとって、4回の平均点をちょうど 75点にするには、4回目に何点とればよいですか？",
       equation: null, balance: null,
       steps: [
@@ -1250,7 +1741,7 @@ window.EQUATIONS_GUIDES = {
       exp: "216 ＋ x ＝ 300 → x ＝ 84点です。"
     },
     {
-      id: "eq6_17", level: 6, topic: "比例式の文章題（地図の縮尺・配合）", ruleTag: "比が等しい → 外×外＝内×内",
+      id: "eq8_17", level: 8, topic: "【方程式】比例式の文章題（配合）", ruleTag: "比が等しい → 外×外＝内×内",
       prompt: "コーヒーと牛乳を 2 : 3 の割合で混ぜてカフェオレを作ります。牛乳が 180 mL のとき、コーヒーを x mL として求めましょう。",
       equation: null, balance: null,
       steps: [
@@ -1262,7 +1753,7 @@ window.EQUATIONS_GUIDES = {
       exp: "x : 180 ＝ 2 : 3 → 3x ＝ 360 → x ＝ 120 mL です。"
     },
     {
-      id: "eq6_18", level: 6, topic: "食塩水の問題（水を加える）", ruleTag: "食塩の重さは変わらない",
+      id: "eq8_18", level: 8, topic: "【方程式】食塩水の問題（水を加える）", ruleTag: "食塩の重さは変わらない",
       prompt: "10％の食塩水 200 g に水を x g 加えて、8％の食塩水を作ります。加える水の量 x g を求めましょう。",
       equation: null, balance: null,
       steps: [
@@ -1274,7 +1765,7 @@ window.EQUATIONS_GUIDES = {
       exp: "0.08(200 ＋ x) ＝ 20 → 8(200 ＋ x) ＝ 2000 → 8x ＝ 400 → x ＝ 50 g です。"
     },
     {
-      id: "eq6_19", level: 6, topic: "カレンダーの数の和", ruleTag: "1週間後は ＋7",
+      id: "eq8_19", level: 8, topic: "【方程式】カレンダーの数の和", ruleTag: "1週間後は ＋7",
       prompt: "カレンダーで縦に並んだ 2つの日付の和が 31 になりました。上の日付を x 日として、x を求めましょう。",
       equation: null, balance: null,
       steps: [
@@ -1286,7 +1777,7 @@ window.EQUATIONS_GUIDES = {
       exp: "x ＋ (x ＋ 7) ＝ 31 → 2x ＝ 24 → x ＝ 12日です。"
     },
     {
-      id: "eq6_20", level: 6, topic: "入場料と人数（総合）", ruleTag: "おとな＋子ども＝合計",
+      id: "eq8_20", level: 8, topic: "【方程式】入場料と人数", ruleTag: "おとな＋子ども＝合計",
       prompt: "美術館の入場料は、おとな 1人 500円、子ども 1人 300円です。合わせて 12人入場し、入場料の合計は 4400円でした。おとなの人数を x 人として求めましょう。",
       equation: null, balance: null,
       steps: [
@@ -1296,6 +1787,137 @@ window.EQUATIONS_GUIDES = {
       ],
       finalAnswer: "4", finalUnit: "人", finalInputMode: "number",
       exp: "500x ＋ 3600 − 300x ＝ 4400 → 200x ＝ 800 → x ＝ 4人です。"
+    },
+
+    // ==================== Level 8 後半 (10問)：不等式の文章題 ====================
+    {
+      id: "eq8_21", level: 8, isInequality: true,
+      topic: "【不等式】予算以内で買える最大個数", ruleTag: "〜円以下 → ≦",
+      prompt: "1個 140円のパンを x 個と 180円の牛乳を 1本買って、代金の合計を 1000円以下にします。パンは最大何個買えますか？",
+      equation: null, balance: null,
+      steps: [
+        { label: "STEP 1｜不等式を立てる", instruction: "合計金額が 1000円以下になる正しい不等式を選ぼう", inputMode: "choice", choices: ["140x ＋ 180 ≦ 1000", "140x ＋ 180 ＜ 1000", "140x ＋ 180 ≧ 1000", "140(x ＋ 180) ≦ 1000"], answer: "140x ＋ 180 ≦ 1000", hint: "「以下」はその数を含むので ≦ を使います！" },
+        { label: "STEP 2｜移項して整理する", instruction: "140x ≦ 1000 − 180 の右辺を計算しよう", prefix: "140x ≦ ", suffix: "", placeholder: "右辺の値", answer: "820", inputMode: "number", hint: "1000 − 180 ＝ 820 です。" },
+        { label: "STEP 3｜最大の整数を求める", instruction: "x ≦ 820/140 ＝ 5.85… を満たす最大の個数を書こう", prefix: "最大 ", suffix: " 個", placeholder: "個数", answer: "5", inputMode: "number", hint: "5.85… 以下の最大の整数は 5個です（6個だと 1020円で予算オーバー！）。" }
+      ],
+      finalAnswer: "5", finalUnit: "個", finalDisplay: "最大 5個", finalInputMode: "number",
+      exp: "140x ＋ 180 ≦ 1000 → 140x ≦ 820 → x ≦ 5.85… より最大 5個です。"
+    },
+    {
+      id: "eq8_22", level: 8, isInequality: true,
+      topic: "【不等式】箱代とお菓子（2000円以内）", ruleTag: "〜円以内 → ≦",
+      prompt: "1個 160円のケーキを x 個買い、250円の箱に入れてもらいます。合計を 2000円以内にするとき、ケーキは最大何個買えますか？",
+      equation: null, balance: null,
+      steps: [
+        { label: "STEP 1｜不等式を立てる", instruction: "合計が 2000円以内になる不等式を選ぼう", inputMode: "choice", choices: ["160x ＋ 250 ≦ 2000", "160x ＋ 250 ≧ 2000", "160x − 250 ≦ 2000", "250x ＋ 160 ≦ 2000"], answer: "160x ＋ 250 ≦ 2000", hint: "ケーキ 160x 円 ＋ 箱代 250円 ≦ 2000円！" },
+        { label: "STEP 2｜移項して整理する", instruction: "160x ≦ 2000 − 250 を計算しよう", prefix: "160x ≦ ", suffix: "", placeholder: "右辺の値", answer: "1750", inputMode: "number", hint: "2000 − 250 ＝ 1750 です。" },
+        { label: "STEP 3｜最大の個数を求める", instruction: "1750 ÷ 160 ＝ 10.93… なので最大何個？", prefix: "最大 ", suffix: " 個", placeholder: "個数", answer: "10", inputMode: "number", hint: "10個で 1850円、11個だと 2010円なので最大 10個です。" }
+      ],
+      finalAnswer: "10", finalUnit: "個", finalDisplay: "最大 10個", finalInputMode: "number",
+      exp: "160x ＋ 250 ≦ 2000 → 160x ≦ 1750 → x ≦ 10.93… より最大 10個です。"
+    },
+    {
+      id: "eq8_23", level: 8, isInequality: true,
+      topic: "【不等式】おつりを一定額以上残す", ruleTag: "残金 ≧ 目標額",
+      prompt: "2000円持って買い物に行き、1冊 230円のノートを x 冊買います。手元に 500円以上残すには、ノートは最大何冊まで買えますか？",
+      equation: null, balance: null,
+      steps: [
+        { label: "STEP 1｜不等式を立てる", instruction: "残金 (2000 − 230x) 円が 500円以上になる不等式を選ぼう", inputMode: "choice", choices: ["2000 − 230x ≧ 500", "2000 − 230x ≦ 500", "230x ＋ 500 ≧ 2000", "2000 − 230x ＞ 500"], answer: "2000 − 230x ≧ 500", hint: "残金 ＝ 2000 − 230x、「500円以上」は ≧ 500！（230x ≦ 1500 と同じです）" },
+        { label: "STEP 2｜移項して整理する", instruction: "−230x ≧ −1500 の両辺を負の数で割る前に 230x ≦ □ としよう", prefix: "230x ≦ ", suffix: "", placeholder: "右辺の値", answer: "1500", inputMode: "number", hint: "2000 − 500 ＝ 1500円まで使えます。" },
+        { label: "STEP 3｜最大の冊数を求める", instruction: "1500 ÷ 230 ＝ 6.52… を満たす最大の整数を書こう", prefix: "最大 ", suffix: " 冊", placeholder: "冊数", answer: "6", inputMode: "number", hint: "6冊で 1380円（残り620円）、7冊だと 1610円（残り390円）なので最大 6冊です。" }
+      ],
+      finalAnswer: "6", finalUnit: "冊", finalDisplay: "最大 6冊", finalInputMode: "number",
+      exp: "2000 − 230x ≧ 500 → 230x ≦ 1500 → x ≦ 6.52… より最大 6冊です。"
+    },
+    {
+      id: "eq8_24", level: 8, isInequality: true,
+      topic: "【不等式】2種類の品物の組み合わせ", ruleTag: "もう一方は (合計 − x)",
+      prompt: "1個 180円のりんごを x 個と、1個 110円のみかんを合わせて 15個買い、代金の合計を 2100円以下にします。りんごは最大何個買えますか？",
+      equation: null, balance: null,
+      steps: [
+        { label: "STEP 1｜不等式を立てる", instruction: "りんご x 個、みかん (15 − x) 個として正しい不等式を選ぼう", inputMode: "choice", choices: ["180x ＋ 110(15 − x) ≦ 2100", "110x ＋ 180(15 − x) ≦ 2100", "180x ＋ 110(15 − x) ≧ 2100", "180x ＋ 110x ≦ 2100"], answer: "180x ＋ 110(15 − x) ≦ 2100", hint: "りんご 180x 円 ＋ みかん 110(15 − x) 円 ≦ 2100円！" },
+        { label: "STEP 2｜展開・移項して整理", instruction: "180x ＋ 1650 − 110x ≦ 2100 → 70x ≦ □ を求めよう", prefix: "70x ≦ ", suffix: "", placeholder: "右辺の値", answer: "450", inputMode: "number", hint: "2100 − 1650 ＝ 450 です。" },
+        { label: "STEP 3｜最大の個数を求める", instruction: "450 ÷ 70 ＝ 6.42… を満たす最大の個数を書こう", prefix: "最大 ", suffix: " 個", placeholder: "個数", answer: "6", inputMode: "number", hint: "6.42… 以下の最大の整数は 6個です。" }
+      ],
+      finalAnswer: "6", finalUnit: "個", finalDisplay: "最大 6個", finalInputMode: "number",
+      exp: "70x ＋ 1650 ≦ 2100 → 70x ≦ 450 → x ≦ 6.42… より最大 6個です。"
+    },
+    {
+      id: "eq8_25", level: 8, isInequality: true,
+      topic: "【不等式】テストの平均点を目標以上にする", ruleTag: "合計点 ≧ 目標平均 × 回数",
+      prompt: "これまで 3回の英語テストの得点は 74点、81点、79点でした。4回目に x 点をとって、4回の平均点を 80点以上にするには、最低何点とればよいですか？",
+      equation: null, balance: null,
+      steps: [
+        { label: "STEP 1｜不等式を立てる", instruction: "3回の合計は 234点。4回の平均が 80点以上になる式を選ぼう", inputMode: "choice", choices: ["234 ＋ x ≧ 80 × 4", "234 ＋ x ≦ 80 × 4", "234 ＋ x ＞ 80 × 3", "(234 ＋ x) ÷ 3 ≧ 80"], answer: "234 ＋ x ≧ 80 × 4", hint: "4回合計が 80 × 4 ＝ 320点以上になれば平均80点以上！" },
+        { label: "STEP 2｜最低点数を求める", instruction: "234 ＋ x ≧ 320 を移項して最小の点数を書こう", prefix: "最低 ", suffix: " 点", placeholder: "点数", answer: "86", inputMode: "number", hint: "320 − 234 ＝ 86点以上です！" }
+      ],
+      finalAnswer: "86", finalUnit: "点", finalDisplay: "最低 86点", finalInputMode: "number",
+      exp: "234 ＋ x ≧ 320 → x ≧ 86 より、最低 86点とれば平均80点以上になります。"
+    },
+    {
+      id: "eq8_26", level: 8, isInequality: true,
+      topic: "【不等式】団体割引の方がお得になる人数（超頻出！）", ruleTag: "団体料金 ＜ 通常料金",
+      prompt: "ある植物園の入園料は 1人 400円ですが、30人以上の団体になると全員 20％引きになります。30人未満のグループが、30人分の団体券を買ったほうが安くなるのは何人以上のときですか？",
+      equation: null, balance: null,
+      steps: [
+        { label: "STEP 1｜不等式を立てる", instruction: "30人団体券は 400×0.8×30 ＝ 9600円。通常料金 400x 円より安くなる式を選ぼう", inputMode: "choice", choices: ["9600 ＜ 400x", "9600 ＞ 400x", "9600 ≦ 400x", "400x ＋ 9600 ＜ 30"], answer: "9600 ＜ 400x", hint: "「団体券のほうが安い」＝ 団体(9600円) ＜ 通常(400x円)！（＝は入れない！）" },
+        { label: "STEP 2｜境界の人数を求める", instruction: "400x ＞ 9600 の両辺を 400 で割ろう", prefix: "x ＞ ", suffix: "", placeholder: "境界の数", answer: "24", inputMode: "number", hint: "9600 ÷ 400 ＝ 24 なので x ＞ 24 です。" },
+        { label: "STEP 3｜最小の人数を求める（24は含まない！）", instruction: "x ＞ 24 を満たす最小の人数を書こう", prefix: "", suffix: " 人以上", placeholder: "人数", answer: "25", inputMode: "number", hint: "24人だと同額（9600円）なので、安くなるのは 25人以上です！" }
+      ],
+      finalAnswer: "25", finalUnit: "人以上", finalDisplay: "25人以上", finalInputMode: "number",
+      exp: "400x ＞ 9600 → x ＞ 24。24人は同額なので、安くなるのは 25人以上のときです。"
+    },
+    {
+      id: "eq8_27", level: 8, isInequality: true,
+      topic: "【不等式】料金プランの比較（どちらがお得？）", ruleTag: "Bプラン ＜ Aプラン",
+      prompt: "レンタル自転車は、Aプランが 1回 350円、Bプランが月額 1200円＋1回 200円です。1か月に x 回利用するとき、Bプランの方が安くなるのは何回以上利用するときですか？",
+      equation: null, balance: null,
+      steps: [
+        { label: "STEP 1｜不等式を立てる", instruction: "Bプラン (1200 ＋ 200x) が Aプラン (350x) より安くなる式を選ぼう", inputMode: "choice", choices: ["1200 ＋ 200x ＜ 350x", "1200 ＋ 200x ＞ 350x", "1200 ＋ 200x ≦ 350x", "1200x ＋ 200 ＜ 350x"], answer: "1200 ＋ 200x ＜ 350x", hint: "B ＜ A なので 1200 ＋ 200x ＜ 350x！" },
+        { label: "STEP 2｜整理して境界を求める", instruction: "1200 ＜ 150x より x ＞ □ を求めよう", prefix: "x ＞ ", suffix: "", placeholder: "境界の数", answer: "8", inputMode: "number", hint: "1200 ÷ 150 ＝ 8 なので x ＞ 8 です。" },
+        { label: "STEP 3｜最小の回数を求める", instruction: "x ＞ 8 を満たす最小の回数を書こう", prefix: "", suffix: " 回以上", placeholder: "回数", answer: "9", inputMode: "number", hint: "8回は同額（2800円）なので、Bプランが安くなるのは 9回以上です！" }
+      ],
+      finalAnswer: "9", finalUnit: "回以上", finalDisplay: "9回以上", finalInputMode: "number",
+      exp: "1200 ＋ 200x ＜ 350x → 150x ＞ 1200 → x ＞ 8 より、9回以上のときです。"
+    },
+    {
+      id: "eq8_28", level: 8, isInequality: true,
+      topic: "【不等式】貯金と目標金額", ruleTag: "現在額 ＋ 毎月×x ≧ 目標額",
+      prompt: "現在 2400円貯金があり、これから毎月 700円ずつ貯金して、合計を 10000円以上にしたいです。目標を達成するのは最短で何か月後ですか？",
+      equation: null, balance: null,
+      steps: [
+        { label: "STEP 1｜不等式を立てる", instruction: "x か月後の貯金額が 10000円以上になる不等式を選ぼう", inputMode: "choice", choices: ["2400 ＋ 700x ≧ 10000", "2400 ＋ 700x ≦ 10000", "2400x ＋ 700 ≧ 10000", "700x − 2400 ≧ 10000"], answer: "2400 ＋ 700x ≧ 10000", hint: "現在 2400円 ＋ 700x 円 ≧ 10000円！" },
+        { label: "STEP 2｜移項して整理する", instruction: "700x ≧ 10000 − 2400 を計算しよう", prefix: "700x ≧ ", suffix: "", placeholder: "右辺の値", answer: "7600", inputMode: "number", hint: "10000 − 2400 ＝ 7600 です。" },
+        { label: "STEP 3｜最小の月数を求める", instruction: "7600 ÷ 700 ＝ 10.85… 以上を満たす最小の月数を書こう", prefix: "最短 ", suffix: " か月後", placeholder: "月数", answer: "11", inputMode: "number", hint: "10か月だと 9400円、11か月で 10100円なので最短 11か月後です。" }
+      ],
+      finalAnswer: "11", finalUnit: "か月後", finalDisplay: "最短 11か月後", finalInputMode: "number",
+      exp: "2400 ＋ 700x ≧ 10000 → 700x ≧ 7600 → x ≧ 10.85… より最短 11か月後です。"
+    },
+    {
+      id: "eq8_29", level: 8, isInequality: true,
+      topic: "【不等式】速さと時間（遅刻しないための走る距離）", ruleTag: "歩いた時間 ＋ 走った時間 ≦ 制限時間",
+      prompt: "家から 1600 m 離れた駅へ 20分以内に行きたいです。初め分速 60 m で歩き、途中から分速 140 m で走るとき、走る道のりを x m として、最低何 m 走ればよいですか？",
+      equation: null, balance: null,
+      steps: [
+        { label: "STEP 1｜不等式を立てる", instruction: "歩いた距離 (1600 − x) m、走った距離 x m で合計時間 ≦ 20分の式を選ぼう", inputMode: "choice", choices: ["[[1600 − x|60]] ＋ [[x|140]] ≦ 20", "[[x|60]] ＋ [[1600 − x|140]] ≦ 20", "60(1600 − x) ＋ 140x ≦ 20", "[[1600 − x|60]] ＋ [[x|140]] ≧ 20"], answer: "[[1600 − x|60]] ＋ [[x|140]] ≦ 20", hint: "時間 ＝ 道のり ÷ 速さ なので [[1600−x|60]] ＋ [[x|140]] ≦ 20！" },
+        { label: "STEP 2｜両辺×420 で整理する", instruction: "7(1600 − x) ＋ 3x ≦ 8400 → 11200 − 4x ≦ 8400 → 4x ≧ □", prefix: "4x ≧ ", suffix: "", placeholder: "11200 − 8400", answer: "2800", inputMode: "number", hint: "11200 − 8400 ＝ 2800 です。" },
+        { label: "STEP 3｜最低走る距離を求める", instruction: "両辺を 4 で割って x の最小値を求めよう", prefix: "最低 ", suffix: " m", placeholder: "距離", answer: "700", inputMode: "number", hint: "2800 ÷ 4 ＝ 700 m 以上走れば20分以内に着きます！" }
+      ],
+      finalAnswer: "700", finalUnit: "m", finalDisplay: "最低 700 m", finalInputMode: "number",
+      exp: "両辺×420 で 7(1600−x) ＋ 3x ≦ 8400 → 4x ≧ 2800 → x ≧ 700 m です。"
+    },
+    {
+      id: "eq8_30", level: 8, isInequality: true,
+      topic: "【不等式】長方形の周の長さ（最大整数値）", ruleTag: "2(縦 ＋ 横) ≦ 50",
+      prompt: "横が縦より 6 cm 長い長方形の周の長さを 50 cm 以下にします。縦の長さ x cm を整数にするとき、縦は最大何 cm にできますか？",
+      equation: null, balance: null,
+      steps: [
+        { label: "STEP 1｜不等式を立てる", instruction: "縦 x cm、横 (x ＋ 6) cm の周の長さが 50 cm 以下になる式を選ぼう", inputMode: "choice", choices: ["2{x ＋ (x ＋ 6)} ≦ 50", "x ＋ (x ＋ 6) ≦ 50", "2{x ＋ (x ＋ 6)} ≧ 50", "x(x ＋ 6) ≦ 50"], answer: "2{x ＋ (x ＋ 6)} ≦ 50", hint: "周の長さ ＝ 2(2x ＋ 6) ＝ 4x ＋ 12 ≦ 50！" },
+        { label: "STEP 2｜展開・移項して整理", instruction: "4x ＋ 12 ≦ 50 から ＋12 を移項しよう", prefix: "4x ≦ ", suffix: "", placeholder: "右辺の値", answer: "38", inputMode: "number", hint: "50 − 12 ＝ 38 です。" },
+        { label: "STEP 3｜最大の整数値を求める", instruction: "38 ÷ 4 ＝ 9.5 以下を満たす最大の整数を書こう", prefix: "最大 ", suffix: " cm", placeholder: "cm", answer: "9", inputMode: "number", hint: "9.5 以下の最大の整数は 9 cm です（周は 48 cm）。" }
+      ],
+      finalAnswer: "9", finalUnit: "cm", finalDisplay: "最大 9 cm", finalInputMode: "number",
+      exp: "4x ＋ 12 ≦ 50 → 4x ≦ 38 → x ≦ 9.5 より、最大の整数は 9 cm です。"
     }
   ];
 
