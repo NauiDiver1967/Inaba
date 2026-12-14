@@ -71,7 +71,7 @@
     ["I got a (     ) bike for my birthday. It is shiny and red.", ["new", "nice", "near", "noisy"], 0, "形容詞", "誕生日に新しい自転車をもらいました。ピカピカの赤です。", "new「新しい」。nice素敵な / near近い / noisyうるさい"],
     ["This temple is very (     ). People built it 500 years ago.", ["old", "open", "orange", "only"], 0, "形容詞", "このお寺はとても古いです。500年前に建てられました。", "old「古い・年をとった」。open開いた / orangeオレンジ色の"],
     ["My older brother is very (     ). He plays basketball.", ["tall", "tiny", "tired", "thick"], 0, "形容詞", "私の兄はとても背が高いです。バスケットボールをしています。", "tall「背が高い」。tinyとても小さい / tired疲れた / thick厚い"],
-    ["The Shinkansen is a very (     ) train.", ["fast", "fine", "full", "free"], 0, "形容詞", "新幹線はとても速い電車です。", "fast「速い」。fine元気な・晴れた / full満杯の / free自由な・無料の"],
+    ["The express train to Sendai is a very (     ) train.", ["fast", "fine", "full", "free"], 0, "形容詞", "仙台行きの特急電車はとても速い電車です。", "fast「速い」。fine元気な・晴れた / full満杯の / free自由な・無料の"],
     ["I am very (     ) because I got a puppy today.", ["happy", "hungry", "heavy", "healthy"], 0, "形容詞", "今日子犬をもらったのでとてもうれしいです。", "happy「うれしい・幸せな」。hungryお腹が空いた / heavy重い / healthy健康な"],
     ["I am very (     ). Let's eat lunch soon!", ["hungry", "happy", "hot", "high"], 0, "形容詞", "とてもお腹が空きました。早くお昼を食べましょう！", "hungry「お腹が空いた」。happyうれしい / hot暑い / high高い"],
     ["Ken walked for three hours, so he is very (     ).", ["tired", "tall", "true", "tidy"], 0, "形容詞", "ケンは3時間歩いたので、とても疲れています。", "tired「疲れた」。tall背が高い / true本当の / tidyきちんとした"],

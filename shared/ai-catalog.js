@@ -594,6 +594,18 @@
             { value: "pre2", label: "英検 準2級", desc: "高校中級レベル（100問）" },
             { value: "2", label: "英検 2級", desc: "高校卒業レベル（100問）" }
           ]
+        },
+        {
+          id: "eikenDialogue",
+          name: "英検対策 対話文（大問2・空所補充4択）",
+          icon: "💬",
+          levels: [
+            { value: "5", label: "英検 5級", desc: "中学初級レベル（50問）" },
+            { value: "4", label: "英検 4級", desc: "中学中級レベル（50問）" },
+            { value: "3", label: "英検 3級", desc: "中学卒業レベル（50問）" },
+            { value: "pre2", label: "英検 準2級", desc: "高校中級レベル（50問）" },
+            { value: "2", label: "英検 2級", desc: "高校卒業・実戦会話（50問）" }
+          ]
         }
       ]
     }

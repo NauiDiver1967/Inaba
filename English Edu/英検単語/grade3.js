@@ -10,9 +10,9 @@
     ["This museum (     ) many old paintings from Europe.", ["collects", "connects", "corrects", "continues"], 0, "動詞", "この美術館はヨーロッパの古い絵画をたくさん収集しています。", "collect「集める」。connectつなぐ / correct訂正する / continue続ける"],
     ["We should (     ) electricity by turning off unused lights.", ["save", "spend", "send", "sell"], 0, "動詞", "使っていない電気を消して電気を節約すべきです。", "save「節約する・救う」。spend費やす / send送る / sell売る"],
     ["Let's (     ) our plan before we talk to the teacher.", ["discuss", "discover", "disappear", "disagree"], 0, "動詞", "先生に話す前に私たちの計画を話し合いましょう。", "discuss「〜について話し合う」。discover発見する / disappear消える / disagree反対する"],
-    ["Alexander Graham Bell (     ) the telephone in 1876.", ["invented", "invited", "informed", "introduced"], 0, "動詞", "アレクサンダー・グラハム・ベルは1876年に電話を発明しました。", "invent「発明する」。invite招待する / inform知らせる / introduce紹介する"],
+    ["A young engineer (     ) a foldable solar lantern for camping.", ["invented", "invited", "informed", "introduced"], 0, "動詞", "若い技術者がキャンプ用の折りたたみ式ソーラーランタンを発明しました。", "invent「発明する」。invite招待する / inform知らせる / introduce紹介する"],
     ["The price of the tour (     ) hotel rooms and breakfast.", ["includes", "increases", "improves", "imagines"], 0, "動詞", "そのツアー料金にはホテルの部屋と朝食が含まれています。", "include「含む」。increase増える / improve改善する / imagine想像する"],
-    ["He (     ) to climb Mount Fuji with his friends next summer.", ["plans", "plants", "plays", "passes"], 0, "動詞", "彼は来年の夏、友だちと富士山に登る計画をしています。", "plan to〜「〜する計画を立てる」。plant植える / play遊ぶ / pass通る"],
+    ["Our hiking club (     ) to climb Mount Aso together next October.", ["plans", "plants", "plays", "passes"], 0, "動詞", "私たちのハイキング部は来年10月にみんなで阿蘇山に登る計画をしています。", "plan to〜「〜する計画を立てる」。plant植える / play遊ぶ / pass通る"],
     ["Can you (     ) me to your new friend from Australia?", ["introduce", "increase", "interview", "interrupt"], 0, "動詞", "オーストラリアから来た新しいお友達を私に紹介してくれますか？", "introduce A to B「AをBに紹介する」。increase増やす / interview面接する / interrupt邪魔する"],
     ["We should (     ) wild animals and their forests.", ["protect", "prepare", "prefer", "prevent"], 0, "動詞", "私たちは野生動物と彼らの森を守るべきです。", "protect「守る」。prepare準備する / prefer〜の方を好む / prevent防ぐ"],
     ["I (     ) tea to coffee in the morning.", ["prefer", "prepare", "provide", "present"], 0, "動詞", "私は朝はコーヒーより紅茶の方が好きです。", "prefer A to B「BよりAを好む」。prepare準備する / provide提供する / present贈る"],
@@ -89,7 +89,7 @@
 
     // 熟語・文法 (81-100)
     ["Many students took (     ) in the volunteer cleanup event.", ["part", "place", "care", "time"], 0, "熟語", "多くの生徒がボランティアの清掃イベントに参加しました。", "take part in「〜に参加する」。take place行われる / take care気をつける"],
-    ["The Olympic Games take (     ) every four years.", ["place", "part", "turn", "note"], 0, "熟語", "オリンピックは4年ごとに開催されます。", "take place「行われる・開催される」。"],
+    ["The town lantern festival takes (     ) on the second Saturday of October.", ["place", "part", "turn", "note"], 0, "熟語", "町のランタン祭りは10月の第2土曜日に開催されます。", "take place「行われる・開催される」。"],
     ["Whether we go on a picnic depends (     ) the weather.", ["on", "in", "at", "for"], 0, "熟語", "ピクニックに行くかどうかは天気次第です。", "depend on「〜次第である・〜に頼る」。"],
     ["Please make (     ) that all the windows are closed.", ["sure", "safe", "same", "some"], 0, "熟語", "すべての窓が閉まっていることを必ず確認してください。", "make sure that〜「〜を確かめる」。"],
     ["Don't give (     )! Keep trying and you will succeed.", ["up", "in", "out", "off"], 0, "熟語", "あきらめないで！挑戦し続ければ成功しますよ。", "give up「あきらめる」。"],

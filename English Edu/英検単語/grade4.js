@@ -101,7 +101,7 @@
     ["She is looking forward (     ) seeing her grandparents.", ["to", "for", "at", "in"], 0, "熟語", "彼女は祖父母に会うのを楽しみにしています。", "look forward to -ing「〜するのを楽しみに待つ」。"],
     ["A: (     ) I open the window? It's hot here.\nB: Sure, go ahead.", ["May", "Must", "Will", "Did"], 0, "助動詞", "A: 窓を開けてもいいですか？ここは暑いです。 B: もちろんどうぞ。", "May I〜?「〜してもいいですか（許可）」。"],
     ["You (     ) wear a helmet when you ride a bike here.", ["must", "may", "are", "were"], 0, "助動詞", "ここで自転車に乗るときはヘルメットをかぶらなければなりません。", "must「〜しなければならない」。"],
-    ["Mount Fuji is the (     ) mountain in Japan.", ["highest", "higher", "high", "highly"], 0, "文法", "富士山は日本で一番高い山です。", "the + 最上級（highest）in〜「〜で一番高い」。"],
+    ["Green Hill is the (     ) hill in our town.", ["highest", "higher", "high", "highly"], 0, "文法", "グリーンヒルは私たちの町で一番高い丘です。", "the + 最上級（highest）in〜「〜で一番高い」。"],
     ["This math problem is (     ) difficult than that one.", ["more", "most", "much", "many"], 0, "文法", "この数学の問題はあの問題より難しいです。", "more + 長い形容詞 + than「〜より…」。"],
     ["A: What (     ) you doing right now?\nB: I'm making lunch.", ["are", "do", "is", "were"], 0, "文法", "A: 今何をしているの？ B: 昼食を作っているよ。", "現在進行形 What are you doing?"],
     ["There (     ) many flowers in the garden in spring.", ["are", "is", "have", "has"], 0, "文法", "春には庭にたくさんの花が咲きます（あります）。", "There are + 複数名詞「〜がある」。"],

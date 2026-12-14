@@ -416,6 +416,7 @@
       </div>
       <nav class="header-links">
         <button type="button" id="audioToggleBtn" class="nav-pill">🔊 自動音声：ON</button>
+        <a href="../英検対話/index.html" id="crossPartLink" class="nav-pill">💬 大問2 対話文へ</a>
         <a href="../index.html" class="nav-pill">← 英語トップへ</a>
         <a href="../../index.html" class="nav-pill">🏠 ポータルへ</a>
       </nav>
@@ -521,7 +522,7 @@
       </div>
     </main>
 
-    <div class="kbd-hint">ショートカット：[1][2][3][4] で選択 ／ [H] で日本語訳ヒント ／ [Enter] で次の問題へ</div>
+    <div class="kbd-hint">ショートカット：[1][2][3][4] で選択 ／ [H] で日本語訳ヒント ／ [Enter] で次の問題へ<br />※収録問題はすべて過去問の転載ではなく、人物名・場所・時間等を独自に作成したオリジナル演習問題です。</div>
   </div>
 
   <script src="../audio-pref.js?v=20261212"></script>
@@ -620,6 +621,7 @@
 
       const el = {
         audioToggleBtn: document.getElementById("audioToggleBtn"),
+        crossPartLink: document.getElementById("crossPartLink"),
         gradeTabs: document.getElementById("gradeTabs"),
         wrongTabCount: document.getElementById("wrongTabCount"),
         posFilter: document.getElementById("posFilter"),
@@ -681,6 +683,10 @@
         el.guideTitle.textContent = `📘 ${meta.label} 大問1の攻略ポイント`;
         el.guideDesc.textContent = meta.desc;
         el.guideTips.innerHTML = meta.tips.map(t => `<span class="tip-pill">🔑 ${escapeHtml(t)}</span>`).join("");
+        if (el.crossPartLink) {
+          const g = currentGrade === "wrong" ? "5" : currentGrade;
+          el.crossPartLink.href = `../英検対話/index.html?level=${encodeURIComponent(g)}`;
+        }
       }
 
       function getTargetCount(avail) {

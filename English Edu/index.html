@@ -154,15 +154,15 @@
           </label>
 
           <label class="unit-card">
-            <input type="radio" name="studyUnit" value="eikenVocab" />
+            <input type="radio" name="studyUnit" value="eiken" />
             <div class="unit-card-body">
               <div class="unit-card-head">
                 <span class="unit-icon">🎓</span>
-                <strong>英検対策 単語（大問1）</strong>
-                <span class="unit-tag">5級〜2級 各100問・全500問</span>
+                <strong>英検対策</strong>
+                <span class="unit-tag unit-tag-be">5級〜2級・大問1＆大問2（全750問）</span>
               </div>
               <p class="unit-desc">
-                英検5級・4級・3級・準2級・2級の頻出単語・熟語を、本番の大問1と同じ文の穴埋め4択形式で徹底練習。品詞絞り込み・和訳ヒント・全語彙解説・音声再生付き。
+                英検5級・4級・3級・準2級・2級に対応。級を選んでから「単語・熟語（大問1対策・各100問）」「対話文（大問2対策・各50問）」を選択して学習できます（全問オリジナル問題・音声付き）。
               </p>
             </div>
           </label>
@@ -1072,53 +1072,73 @@
         </div>
       </section>
 
-      <!-- 2I-EV. 英検対策 単語（大問1）の設定パネル -->
-      <section id="eikenVocabOptionsPanel" class="panel hidden" aria-label="英検対策 単語の設定">
-        <h2 class="panel-title">2. 英検対策 単語（大問1）の級・出題数を選ぶ</h2>
+      <!-- 2I-EK. 英検対策（級 → 大問1/大問2 → 出題数）統合設定パネル -->
+      <section id="eikenOptionsPanel" class="panel hidden" aria-label="英検対策の設定">
+        <h2 class="panel-title">2. 英検対策：級と分野（大問1・大問2）を選ぶ</h2>
 
         <div class="sub-group">
-          <span class="sub-label">学習する級（各級100問・全500問）</span>
+          <span class="sub-label">STEP 1：学習する級を選ぶ（5級〜2級）</span>
           <div class="choice-row choice-row-3">
             <label class="option-card">
-              <input type="radio" name="evLevel" value="5" checked />
+              <input type="radio" name="eikenGrade" value="5" checked />
               <div>
                 <strong>英検 5級</strong>
-                <small>中学初級レベル（100問）</small>
+                <small>中学初級レベル（大問1:100問 / 大問2:50問）</small>
               </div>
             </label>
             <label class="option-card">
-              <input type="radio" name="evLevel" value="4" />
+              <input type="radio" name="eikenGrade" value="4" />
               <div>
                 <strong>英検 4級</strong>
-                <small>中学中級レベル（100問）</small>
+                <small>中学中級レベル（大問1:100問 / 大問2:50問）</small>
               </div>
             </label>
             <label class="option-card">
-              <input type="radio" name="evLevel" value="3" />
+              <input type="radio" name="eikenGrade" value="3" />
               <div>
                 <strong>英検 3級</strong>
-                <small>中学卒業レベル（100問）</small>
+                <small>中学卒業レベル（大問1:100問 / 大問2:50問）</small>
               </div>
             </label>
             <label class="option-card">
-              <input type="radio" name="evLevel" value="pre2" />
+              <input type="radio" name="eikenGrade" value="pre2" />
               <div>
                 <strong>英検 準2級</strong>
-                <small>高校中級レベル（100問）</small>
+                <small>高校中級レベル（大問1:100問 / 大問2:50問）</small>
               </div>
             </label>
             <label class="option-card">
-              <input type="radio" name="evLevel" value="2" />
+              <input type="radio" name="eikenGrade" value="2" />
               <div>
                 <strong>英検 2級</strong>
-                <small>高校卒業レベル（100問）</small>
+                <small>高校卒業レベル（大問1:100問 / 大問2:50問）</small>
               </div>
             </label>
           </div>
         </div>
 
         <div class="sub-group">
-          <span class="sub-label">1回の出題数</span>
+          <span class="sub-label">STEP 2：対策分野を選ぶ</span>
+          <div class="choice-row choice-row-2">
+            <label class="option-card">
+              <input type="radio" name="eikenPart" value="vocab" checked />
+              <div>
+                <strong>📝 単語・熟語（大問1対策）</strong>
+                <small>短文の空所補充4択・品詞別絞り込み（各級100問）</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="eikenPart" value="dialogue" />
+              <div>
+                <strong>💬 対話文の空所補充（大問2対策）</strong>
+                <small>吹き出し会話4択・話者交代音声付き（各級50問）</small>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="sub-group" id="eikenVocabCountGroup">
+          <span class="sub-label">STEP 3：1回の出題数（大問1：単語・熟語）</span>
           <div class="choice-row choice-row-4">
             <label class="option-card">
               <input type="radio" name="evCount" value="10" checked />
@@ -1146,6 +1166,40 @@
               <div>
                 <strong>全問（100問）</strong>
                 <small>この級の100問すべて</small>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="sub-group hidden" id="eikenDialogueCountGroup">
+          <span class="sub-label">STEP 3：1回の出題数（大問2：対話文）</span>
+          <div class="choice-row choice-row-4">
+            <label class="option-card">
+              <input type="radio" name="edCount" value="5" />
+              <div>
+                <strong>5問（大問2本番相当）</strong>
+                <small>本番と同じ5問に挑戦</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="edCount" value="10" checked />
+              <div>
+                <strong>10問（標準）</strong>
+                <small>毎日サクッと練習</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="edCount" value="20" />
+              <div>
+                <strong>20問（集中）</strong>
+                <small>しっかり集中演習</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="edCount" value="all" />
+              <div>
+                <strong>全問（50問）</strong>
+                <small>この級の50問すべて</small>
               </div>
             </label>
           </div>
@@ -1239,6 +1293,8 @@
           <a href="./語形変化/index.html">書いて覚える語形変化</a>
           <span>／</span>
           <a href="./英検単語/index.html">英検単語（5級〜2級）</a>
+          <span>／</span>
+          <a href="./英検対話/index.html">英検対話文（5級〜2級）</a>
         </div>
       </div>
     </main>
