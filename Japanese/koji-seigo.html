@@ -687,6 +687,249 @@
       .quiz-card { padding: 18px 16px; }
       .brand-title { font-size: 1.18rem; }
     }
+
+    /* ===== 訓読文・和訳 検索パネル ===== */
+    .search-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 10px rgba(45, 35, 20, 0.04);
+    }
+
+    .search-bar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .search-input-wrap {
+      position: relative;
+      flex: 1 1 260px;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      font-size: 0.95rem;
+      pointer-events: none;
+      opacity: 0.72;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 9px 36px 9px 36px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-strong);
+      background: #fff;
+      color: var(--ink-main);
+      font-family: var(--font-sans);
+      font-size: 0.92rem;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--accent-indigo);
+      box-shadow: 0 0 0 3px rgba(40, 75, 122, 0.12);
+    }
+
+    .search-clear-btn {
+      position: absolute;
+      right: 8px;
+      width: 24px;
+      height: 24px;
+      border: none;
+      border-radius: 50%;
+      background: var(--bg-subtle);
+      color: var(--ink-muted);
+      font-size: 0.8rem;
+      font-weight: 700;
+      display: none;
+      place-items: center;
+      padding: 0;
+    }
+
+    .search-clear-btn.visible {
+      display: grid;
+    }
+
+    .search-clear-btn:hover {
+      background: var(--border-strong);
+      color: var(--ink-main);
+    }
+
+    .search-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px 12px;
+      margin-top: 8px;
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+    }
+
+    .search-results-list {
+      display: none;
+      margin-top: 10px;
+      max-height: 280px;
+      overflow-y: auto;
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      background: #fdfbf7;
+      padding: 6px;
+      gap: 6px;
+      flex-direction: column;
+    }
+
+    .search-results-list.visible {
+      display: flex;
+    }
+
+    .search-result-item {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px 10px;
+      width: 100%;
+      text-align: left;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: var(--bg-card);
+      color: var(--ink-main);
+    }
+
+    .search-result-item:hover {
+      border-color: var(--accent-indigo);
+      background: #f4f7fb;
+    }
+
+    .search-result-item.active {
+      border-color: var(--accent-indigo);
+      background: #edf3fa;
+    }
+
+    .search-item-main {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .search-item-idiom {
+      font-family: var(--font-serif);
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .search-item-reading {
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+    }
+
+    .search-item-sub {
+      width: 100%;
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .search-match-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-gold-soft);
+      color: #7c5812;
+      flex-shrink: 0;
+    }
+
+    .search-match-tag.is-fuzzy {
+      background: var(--bg-subtle);
+      color: var(--ink-muted);
+    }
+
+    .search-empty {
+      padding: 14px 12px;
+      text-align: center;
+      font-size: 0.86rem;
+      color: var(--ink-muted);
+    }
+
+    .search-detail-card {
+      display: none;
+      margin-top: 12px;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid #d9cbb6;
+      background: #fffdf8;
+    }
+
+    .search-detail-card.visible {
+      display: block;
+    }
+
+    .search-detail-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px 12px;
+      margin-bottom: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px dashed var(--border-soft);
+    }
+
+    .search-detail-title {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 1.35rem;
+      font-weight: 700;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .search-detail-reading {
+      font-family: var(--font-sans);
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .search-detail-meta {
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .search-detail-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .search-meaning-box {
+      background: var(--bg-subtle);
+      border-radius: 8px;
+      padding: 9px 12px;
+      margin-bottom: 10px;
+      font-size: 0.88rem;
+      line-height: 1.65;
+    }
+
+    .search-meaning-box strong {
+      color: var(--accent-indigo);
+    }
   </style>
 </head>
 <body>
@@ -749,6 +992,48 @@
         <span class="stat-item">正答率 <strong id="statAccuracy">-</strong></span>
         <span class="stat-item stat-streak">連続正解 <strong id="statStreak">0</strong></span>
       </div>
+    </section>
+
+    <!-- 訓読文・和訳 検索パネル -->
+    <section class="search-panel" aria-label="訓読文・和訳を読みたい故事成語の検索">
+      <div class="search-bar-row">
+        <div class="search-input-wrap">
+          <span class="search-icon" aria-hidden="true">🔍</span>
+          <input
+            type="search"
+            id="idiomSearchInput"
+            class="search-input"
+            placeholder="訓読文・和訳を見たい故事成語を検索（漢字・読み・出典・キーワード／あいまい可）"
+            autocomplete="off"
+            aria-label="故事成語を検索"
+          >
+          <button type="button" id="btnClearSearch" class="search-clear-btn" title="検索をクリア" aria-label="検索をクリア">✕</button>
+        </div>
+        <button type="button" id="btnBrowseAllTexts" class="btn-pill" aria-expanded="false">
+          📚 一覧から探す
+        </button>
+      </div>
+      <div class="search-meta-row">
+        <span id="searchResultMeta">故事成語名・読み・出典・本文の一部の言葉など、完全一致でなくても検索できます（全100語）</span>
+      </div>
+      <div id="searchResultsList" class="search-results-list" role="listbox" aria-label="検索候補一覧"></div>
+      <article id="searchDetailCard" class="search-detail-card" aria-live="polite">
+        <div class="search-detail-head">
+          <div>
+            <h3 class="search-detail-title">
+              <span id="searchDetailIdiom"></span>
+              <span id="searchDetailReading" class="search-detail-reading"></span>
+            </h3>
+            <div id="searchDetailMeta" class="search-detail-meta"></div>
+          </div>
+          <div class="search-detail-actions">
+            <button type="button" id="btnJumpToQuiz" class="btn-pill">📝 この問題に挑戦</button>
+            <button type="button" id="btnCloseSearchDetail" class="btn-pill">✕ 閉じる</button>
+          </div>
+        </div>
+        <div id="searchDetailMeaning" class="search-meaning-box"></div>
+        <div id="searchClassicBox" class="classic-box visible"></div>
+      </article>
     </section>
 
     <!-- メイン問題カード -->
@@ -1955,6 +2240,7 @@
         completeTitle: document.getElementById("completeTitle"),
         completeDesc: document.getElementById("completeDesc"),
         btnResetCategory: document.getElementById("btnResetCategory"),
+        quizCard: document.getElementById("quizCard"),
         quizBody: document.getElementById("quizBody"),
         badgeLevel: document.getElementById("badgeLevel"),
         badgeRemaining: document.getElementById("badgeRemaining"),
@@ -1971,7 +2257,20 @@
         feedbackStory: document.getElementById("feedbackStory"),
         feedbackExample: document.getElementById("feedbackExample"),
         btnSkip: document.getElementById("btnSkip"),
-        btnNext: document.getElementById("btnNext")
+        btnNext: document.getElementById("btnNext"),
+        idiomSearchInput: document.getElementById("idiomSearchInput"),
+        btnClearSearch: document.getElementById("btnClearSearch"),
+        btnBrowseAllTexts: document.getElementById("btnBrowseAllTexts"),
+        searchResultMeta: document.getElementById("searchResultMeta"),
+        searchResultsList: document.getElementById("searchResultsList"),
+        searchDetailCard: document.getElementById("searchDetailCard"),
+        searchDetailIdiom: document.getElementById("searchDetailIdiom"),
+        searchDetailReading: document.getElementById("searchDetailReading"),
+        searchDetailMeta: document.getElementById("searchDetailMeta"),
+        searchDetailMeaning: document.getElementById("searchDetailMeaning"),
+        searchClassicBox: document.getElementById("searchClassicBox"),
+        btnJumpToQuiz: document.getElementById("btnJumpToQuiz"),
+        btnCloseSearchDetail: document.getElementById("btnCloseSearchDetail")
       };
 
       function loadState() {
@@ -2084,6 +2383,303 @@
         return { question: unseen[Math.floor(Math.random() * unseen.length)], remainingCount: unseen.length, totalCount: pool.length };
       }
 
+      // 訓読文・和訳DOMを指定ボックスに描画する共通ヘルパー（hasKundokuを返す）
+      function renderClassicContents(classicEntry, targetBox) {
+        targetBox.textContent = "";
+        if (!classicEntry || (!classicEntry.kundoku && !classicEntry.wayaku)) {
+          return { hasAny: false, hasKundoku: false };
+        }
+        const hasK = Boolean(classicEntry.kundoku);
+        if (hasK) {
+          const secK = document.createElement("div");
+          secK.className = "classic-sec";
+          const lblK = document.createElement("div");
+          lblK.className = "classic-label";
+          lblK.textContent = "【訓読文（書き下し文）】";
+          const pK = document.createElement("div");
+          pK.className = "classic-kundoku";
+          pK.innerHTML = String(classicEntry.kundoku)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/([一-龯々ヶ〆]+)《([^》]+)》/g, "<ruby>$1<rt>$2</rt></ruby>");
+          secK.appendChild(lblK);
+          secK.appendChild(pK);
+          targetBox.appendChild(secK);
+        }
+        if (classicEntry.wayaku) {
+          const secW = document.createElement("div");
+          secW.className = "classic-sec";
+          const lblW = document.createElement("div");
+          lblW.className = "classic-label";
+          lblW.textContent = "【和訳（出典の一節）】";
+          const pW = document.createElement("div");
+          pW.className = "classic-wayaku";
+          pW.textContent = classicEntry.wayaku;
+          secW.appendChild(lblW);
+          secW.appendChild(pW);
+          targetBox.appendChild(secW);
+        }
+        return { hasAny: true, hasKundoku: hasK };
+      }
+
+      // ===== 訓読文・和訳 検索（部分一致＆あいまい検索） =====
+      let isBrowseAllOpen = false;
+      let selectedSearchId = null;
+
+      function normalizeSearchText(str) {
+        return String(str || "")
+          .normalize("NFKC")
+          .replace(/[\u30a1-\u30f6]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0x60))
+          .toLowerCase()
+          .replace(/[\s・、。．，「」『』（）()【】《》\-〜～!?！？：:]/g, "");
+      }
+
+      function stripRubyMarkup(str) {
+        return String(str || "").replace(/《[^》]*》/g, "");
+      }
+
+      function extractRubyYomiText(str) {
+        return String(str || "").replace(/[一-龯々ヶ〆]+《([^》]+)》/g, "$1");
+      }
+
+      const SEARCH_INDEX = IDIOM_QUESTIONS.map((q) => {
+        const classic = (window.KOJI_SEIGO_TEXTS && window.KOJI_SEIGO_TEXTS[q.id]) || null;
+        return {
+          q,
+          classic,
+          idiomNorm: normalizeSearchText(q.idiom),
+          readingNorm: normalizeSearchText(q.reading),
+          originNorm: normalizeSearchText(q.origin),
+          meaningNorm: normalizeSearchText(q.choices && q.choices[0]),
+          storyNorm: normalizeSearchText((q.hint || "") + " " + (q.story || "")),
+          kundokuPlainNorm: normalizeSearchText(stripRubyMarkup(classic && classic.kundoku)),
+          kundokuYomiNorm: normalizeSearchText(extractRubyYomiText(classic && classic.kundoku)),
+          wayakuNorm: normalizeSearchText(classic && classic.wayaku)
+        };
+      });
+
+      function isSubsequence(needle, haystack) {
+        if (!needle || !haystack) return false;
+        let ni = 0;
+        for (let hi = 0; hi < haystack.length && ni < needle.length; hi++) {
+          if (haystack[hi] === needle[ni]) ni++;
+        }
+        return ni === needle.length;
+      }
+
+      function calcEditDistance(a, b) {
+        const la = a.length;
+        const lb = b.length;
+        if (la === 0) return lb;
+        if (lb === 0) return la;
+        let prev = new Array(lb + 1);
+        for (let j = 0; j <= lb; j++) prev[j] = j;
+        for (let i = 1; i <= la; i++) {
+          const curr = [i];
+          for (let j = 1; j <= lb; j++) {
+            const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+            curr[j] = Math.min(prev[j] + 1, curr[j - 1] + 1, prev[j - 1] + cost);
+          }
+          prev = curr;
+        }
+        return prev[lb];
+      }
+
+      // 部分一致・複数語AND検索・文字抜け/誤字のあいまい一致をスコア付きで判定する
+      function evaluateSearchMatch(entry, tokens, mergedNorm) {
+        let exactScore = 0;
+        let matchReason = "";
+        let allTokensMatched = tokens.length > 0;
+
+        for (const tk of tokens) {
+          let tkScore = 0;
+          let tkReason = "";
+          if (entry.idiomNorm === tk || entry.readingNorm === tk) {
+            tkScore = 100;
+            tkReason = "成語・読み一致";
+          } else if (entry.idiomNorm.startsWith(tk) || entry.readingNorm.startsWith(tk)) {
+            tkScore = 85;
+            tkReason = "成語・読み一致";
+          } else if (entry.idiomNorm.includes(tk) || entry.readingNorm.includes(tk)) {
+            tkScore = 72;
+            tkReason = "成語・読み一致";
+          } else if (entry.originNorm.includes(tk)) {
+            tkScore = 58;
+            tkReason = "出典一致";
+          } else if (entry.meaningNorm.includes(tk) || entry.storyNorm.includes(tk)) {
+            tkScore = 44;
+            tkReason = "意味・由来一致";
+          } else if (entry.kundokuPlainNorm.includes(tk) || entry.kundokuYomiNorm.includes(tk) || entry.wayakuNorm.includes(tk)) {
+            tkScore = 32;
+            tkReason = "訓読文・和訳一致";
+          }
+          if (tkScore === 0) {
+            allTokensMatched = false;
+            break;
+          }
+          exactScore += tkScore;
+          if (!matchReason || tkScore > 60) matchReason = tkReason;
+        }
+
+        if (allTokensMatched) {
+          return { matched: true, isFuzzy: false, score: exactScore, reason: matchReason };
+        }
+
+        // 完全/通常部分一致しない場合のあいまい検索（文字抜け・送り仮名違い・軽い誤字対応）
+        if (mergedNorm.length < 2) {
+          return { matched: false, isFuzzy: false, score: 0, reason: "" };
+        }
+
+        if (isSubsequence(mergedNorm, entry.idiomNorm) || isSubsequence(mergedNorm, entry.readingNorm)) {
+          return { matched: true, isFuzzy: true, score: 26, reason: "あいまい一致" };
+        }
+
+        const maxDist = mergedNorm.length <= 3 ? 1 : 2;
+        if (Math.abs(entry.idiomNorm.length - mergedNorm.length) <= maxDist && calcEditDistance(mergedNorm, entry.idiomNorm) <= maxDist) {
+          return { matched: true, isFuzzy: true, score: 22, reason: "あいまい一致" };
+        }
+        if (Math.abs(entry.readingNorm.length - mergedNorm.length) <= maxDist && calcEditDistance(mergedNorm, entry.readingNorm) <= maxDist) {
+          return { matched: true, isFuzzy: true, score: 20, reason: "あいまい一致" };
+        }
+
+        const coreChars = Array.from(mergedNorm).filter((ch) => !"のをにはがとてで".includes(ch));
+        const checkChars = coreChars.length >= 2 ? coreChars : Array.from(mergedNorm);
+        const targetCombo = entry.idiomNorm + " " + entry.readingNorm + " " + entry.meaningNorm + " " + entry.kundokuPlainNorm + " " + entry.wayakuNorm;
+        let hitChars = 0;
+        for (const ch of checkChars) {
+          if (targetCombo.includes(ch)) hitChars++;
+        }
+        const ratio = checkChars.length > 0 ? hitChars / checkChars.length : 0;
+        if (hitChars >= 2 && ratio >= 0.65) {
+          return { matched: true, isFuzzy: true, score: 10 + Math.round(ratio * 10), reason: "関連語あいまい一致" };
+        }
+
+        return { matched: false, isFuzzy: false, score: 0, reason: "" };
+      }
+
+      function renderSearchDetail(entry) {
+        if (!entry) {
+          selectedSearchId = null;
+          el.searchDetailCard.classList.remove("visible");
+          return;
+        }
+        const q = entry.q;
+        selectedSearchId = q.id;
+        el.searchDetailIdiom.textContent = q.idiom;
+        el.searchDetailReading.textContent = "（" + q.reading + "）";
+        el.searchDetailMeta.textContent = (LEVEL_LABELS[q.level] || "初級") + " ／ 出典：" + q.origin;
+        el.searchDetailMeaning.innerHTML = "";
+        const mStrong = document.createElement("strong");
+        mStrong.textContent = "意味：";
+        const mText = document.createTextNode((q.choices && q.choices[0]) || "");
+        const sBr = document.createElement("br");
+        const sText = document.createTextNode(q.story || "");
+        el.searchDetailMeaning.appendChild(mStrong);
+        el.searchDetailMeaning.appendChild(mText);
+        el.searchDetailMeaning.appendChild(sBr);
+        el.searchDetailMeaning.appendChild(sText);
+
+        const res = renderClassicContents(entry.classic, el.searchClassicBox);
+        if (!res.hasAny) {
+          el.searchClassicBox.textContent = "この故事成語の訓読文・和訳データは現在準備中です。";
+        }
+        el.searchDetailCard.classList.add("visible");
+        updateSearchListSelection();
+      }
+
+      function updateSearchListSelection() {
+        const items = el.searchResultsList.querySelectorAll(".search-result-item");
+        items.forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.id === selectedSearchId);
+        });
+      }
+
+      function updateSearchResults() {
+        const raw = el.idiomSearchInput.value.trim();
+        el.btnClearSearch.classList.toggle("visible", raw.length > 0);
+
+        if (!raw && !isBrowseAllOpen) {
+          el.searchResultsList.classList.remove("visible");
+          el.searchResultsList.innerHTML = "";
+          el.searchResultMeta.textContent = "故事成語名・読み・出典・本文の一部の言葉など、完全一致でなくても検索できます（全" + SEARCH_INDEX.length + "語）";
+          return;
+        }
+
+        let hits = [];
+        if (!raw && isBrowseAllOpen) {
+          hits = SEARCH_INDEX.map((entry) => ({ entry, isFuzzy: false, score: 1, reason: LEVEL_LABELS[entry.q.level] || "初級" }));
+          el.searchResultMeta.textContent = "全" + hits.length + "語を表示中（クリックすると訓読文・和訳が開きます）";
+        } else {
+          const tokens = raw.split(/[\s\u3000]+/).map(normalizeSearchText).filter(Boolean);
+          const mergedNorm = normalizeSearchText(raw);
+          const exactHits = [];
+          const fuzzyHits = [];
+          for (const entry of SEARCH_INDEX) {
+            const ev = evaluateSearchMatch(entry, tokens, mergedNorm);
+            if (!ev.matched) continue;
+            if (ev.isFuzzy) fuzzyHits.push({ entry, ...ev });
+            else exactHits.push({ entry, ...ev });
+          }
+          exactHits.sort((a, b) => b.score - a.score);
+          fuzzyHits.sort((a, b) => b.score - a.score);
+          hits = exactHits.length > 0 ? exactHits.concat(fuzzyHits.slice(0, 5)) : fuzzyHits.slice(0, 15);
+
+          if (hits.length === 0) {
+            el.searchResultMeta.textContent = "「" + raw + "」に近い故事成語が見つかりませんでした";
+          } else if (exactHits.length === 0) {
+            el.searchResultMeta.textContent = "「" + raw + "」のあいまい候補 " + hits.length + "件（クリックで訓読文・和訳を表示）";
+          } else {
+            el.searchResultMeta.textContent = "「" + raw + "」の検索結果 " + hits.length + "件（クリックで訓読文・和訳を表示）";
+          }
+        }
+
+        el.searchResultsList.innerHTML = "";
+        el.searchResultsList.classList.add("visible");
+
+        if (hits.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "search-empty";
+          empty.textContent = "一致する故事成語がありません。読み（ひらがな）や出典名、キーワードの一部分でもお試しください。";
+          el.searchResultsList.appendChild(empty);
+          return;
+        }
+
+        hits.forEach(({ entry, isFuzzy, reason }) => {
+          const q = entry.q;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "search-result-item";
+          btn.dataset.id = q.id;
+          if (q.id === selectedSearchId) btn.classList.add("active");
+
+          const main = document.createElement("div");
+          main.className = "search-item-main";
+          const idiomSp = document.createElement("span");
+          idiomSp.className = "search-item-idiom";
+          idiomSp.textContent = q.idiom;
+          const readSp = document.createElement("span");
+          readSp.className = "search-item-reading";
+          readSp.textContent = "（" + q.reading + "） " + q.origin;
+          main.appendChild(idiomSp);
+          main.appendChild(readSp);
+
+          const tag = document.createElement("span");
+          tag.className = "search-match-tag" + (isFuzzy ? " is-fuzzy" : "");
+          tag.textContent = reason;
+
+          const sub = document.createElement("div");
+          sub.className = "search-item-sub";
+          sub.textContent = (q.choices && q.choices[0]) || "";
+
+          btn.appendChild(main);
+          btn.appendChild(tag);
+          btn.appendChild(sub);
+          btn.addEventListener("click", () => renderSearchDetail(entry));
+          el.searchResultsList.appendChild(btn);
+        });
+      }
+
       function renderQuestion(q, meta) {
         state.currentQuestion = q;
         state.isAnswered = false;
@@ -2117,44 +2713,13 @@
 
         // 出典の訓読文・和訳データを現在の問題に合わせて更新する
         const classicEntry = (window.KOJI_SEIGO_TEXTS && window.KOJI_SEIGO_TEXTS[q.id]) || null;
-        el.classicBox.textContent = "";
         el.classicBox.classList.remove("visible");
         el.btnClassic.setAttribute("aria-expanded", "false");
-        if (classicEntry && (classicEntry.kundoku || classicEntry.wayaku)) {
-          const hasK = Boolean(classicEntry.kundoku);
-          el.btnClassic.dataset.hasKundoku = hasK ? "1" : "0";
+        const classicRes = renderClassicContents(classicEntry, el.classicBox);
+        if (classicRes.hasAny) {
+          el.btnClassic.dataset.hasKundoku = classicRes.hasKundoku ? "1" : "0";
           el.btnClassic.style.display = "inline-flex";
-          el.btnClassic.textContent = hasK ? "📜 訓読文・和訳を見る" : "📜 和訳を見る";
-          if (hasK) {
-            const secK = document.createElement("div");
-            secK.className = "classic-sec";
-            const lblK = document.createElement("div");
-            lblK.className = "classic-label";
-            lblK.textContent = "【訓読文（書き下し文）】";
-            const pK = document.createElement("div");
-            pK.className = "classic-kundoku";
-            pK.innerHTML = String(classicEntry.kundoku)
-              .replace(/&/g, "&amp;")
-              .replace(/</g, "&lt;")
-              .replace(/>/g, "&gt;")
-              .replace(/([一-龯々ヶ〆]+)《([^》]+)》/g, "<ruby>$1<rt>$2</rt></ruby>");
-            secK.appendChild(lblK);
-            secK.appendChild(pK);
-            el.classicBox.appendChild(secK);
-          }
-          if (classicEntry.wayaku) {
-            const secW = document.createElement("div");
-            secW.className = "classic-sec";
-            const lblW = document.createElement("div");
-            lblW.className = "classic-label";
-            lblW.textContent = "【和訳（出典の一節）】";
-            const pW = document.createElement("div");
-            pW.className = "classic-wayaku";
-            pW.textContent = classicEntry.wayaku;
-            secW.appendChild(lblW);
-            secW.appendChild(pW);
-            el.classicBox.appendChild(secW);
-          }
+          el.btnClassic.textContent = classicRes.hasKundoku ? "📜 訓読文・和訳を見る" : "📜 和訳を見る";
         } else {
           el.btnClassic.dataset.hasKundoku = "0";
           el.btnClassic.style.display = "none";
@@ -2353,6 +2918,57 @@
         });
         el.btnNext.addEventListener("click", loadNextQuestion);
         el.btnSkip.addEventListener("click", loadNextQuestion);
+
+        // 訓読文・和訳 検索イベント
+        el.idiomSearchInput.addEventListener("input", () => {
+          isBrowseAllOpen = false;
+          el.btnBrowseAllTexts.classList.remove("active");
+          el.btnBrowseAllTexts.setAttribute("aria-expanded", "false");
+          updateSearchResults();
+        });
+        el.idiomSearchInput.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" && !e.isComposing) {
+            const firstBtn = el.searchResultsList.querySelector(".search-result-item");
+            if (firstBtn) {
+              e.preventDefault();
+              firstBtn.click();
+            }
+          }
+        });
+        el.btnClearSearch.addEventListener("click", () => {
+          el.idiomSearchInput.value = "";
+          updateSearchResults();
+          el.idiomSearchInput.focus();
+        });
+        el.btnBrowseAllTexts.addEventListener("click", () => {
+          if (el.idiomSearchInput.value.trim()) {
+            el.idiomSearchInput.value = "";
+            isBrowseAllOpen = true;
+          } else {
+            isBrowseAllOpen = !isBrowseAllOpen;
+          }
+          el.btnBrowseAllTexts.classList.toggle("active", isBrowseAllOpen);
+          el.btnBrowseAllTexts.setAttribute("aria-expanded", String(isBrowseAllOpen));
+          updateSearchResults();
+        });
+        el.btnCloseSearchDetail.addEventListener("click", () => {
+          renderSearchDetail(null);
+        });
+        el.btnJumpToQuiz.addEventListener("click", () => {
+          const entry = SEARCH_INDEX.find((it) => it.q.id === selectedSearchId);
+          if (!entry) return;
+          state.levelFilter = "all";
+          el.levelTabs.forEach((t) => {
+            const isAll = t.dataset.level === "all";
+            t.classList.toggle("active", isAll);
+            t.setAttribute("aria-selected", String(isAll));
+          });
+          resetSessionProgress();
+          const pool = getFilteredPool();
+          const remainingCount = pool.filter((item) => !state.seenIds.includes(item.id)).length;
+          renderQuestion(entry.q, { remainingCount, totalCount: pool.length });
+          el.quizCard.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
 
         el.btnResetCategory.addEventListener("click", () => {
           if (state.questionLimit !== null) {
