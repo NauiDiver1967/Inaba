@@ -1502,10 +1502,12 @@
         </div>
 
         <div class="setting-group">
-          <span class="setting-label">出題モード</span>
+          <span class="setting-label">出題モード・問題数</span>
           <div class="chip-row" id="modeSelector">
             <button type="button" class="seg-btn active" data-mode="endless">エンドレス</button>
-            <button type="button" class="seg-btn" data-mode="challenge10">10問テスト</button>
+            <button type="button" class="seg-btn" data-mode="5">5問</button>
+            <button type="button" class="seg-btn" data-mode="10">10問</button>
+            <button type="button" class="seg-btn" data-mode="20">20問</button>
           </div>
         </div>
       </div>
@@ -1526,9 +1528,9 @@
       <button type="button" class="new-q-btn" id="skipBtn">別の問題にする ↻</button>
     </div>
 
-    <!-- 10問テスト完了サマリー -->
+    <!-- テスト完了サマリー -->
     <section class="summary-card" id="summaryCard" aria-live="polite">
-      <h2 style="margin:0; font-size:1.15rem;">10問テスト 結果発表</h2>
+      <h2 id="summaryTitle" style="margin:0; font-size:1.15rem;">テスト 結果発表</h2>
       <div class="summary-score" id="summaryScore">0 / 10</div>
       <p class="summary-msg" id="summaryMsg"></p>
       <button type="button" class="next-btn" id="restartChallengeBtn">もう1回チャレンジする</button>
@@ -1676,6 +1678,7 @@
         streakCount: document.getElementById('streakCount'),
         skipBtn: document.getElementById('skipBtn'),
         summaryCard: document.getElementById('summaryCard'),
+        summaryTitle: document.getElementById('summaryTitle'),
         summaryScore: document.getElementById('summaryScore'),
         summaryMsg: document.getElementById('summaryMsg'),
         restartChallengeBtn: document.getElementById('restartChallengeBtn'),
@@ -1790,33 +1793,6 @@
         return { answer: ans, order: 'left-first', intermediate: left };
       }
 
-      // ===== トランプカード生成 =====
-      function createRandomCard(maxRank, usedKeys) {
-        for (let i = 0; i < 60; i++) {
-          const suit = pickRandom(SUITS);
-          const rank = randInt(1, maxRank);
-          const key = `${suit.id}-${rank}`;
-          if (!usedKeys.has(key)) {
-            usedKeys.add(key);
-            return {
-              suit,
-              rank,
-              label: rankToLabel(rank),
-              value: suit.isPositive ? rank : -rank
-            };
-          }
-        }
-        // フォールバック
-        const suit = pickRandom(SUITS);
-        const rank = randInt(1, maxRank);
-        return {
-          suit,
-          rank,
-          label: rankToLabel(rank),
-          value: suit.isPositive ? rank : -rank
-        };
-      }
-
       // 割り算が単調（÷1 や 同数÷同数）になりすぎないかチェック
       function isTrivialDivision(values, ops, evalInfo) {
         if (values.length === 2 && ops[0] === '/') {
@@ -1836,71 +1812,196 @@
         return false;
       }
 
-      // ===== 問題生成 =====
+      // ===== 問題生成（クリックした順にカードを決定） =====
+      function getTargetQuestionLimit() {
+        if (state.quizMode === '5' || state.quizMode === '10' || state.quizMode === '20') {
+          return Number(state.quizMode);
+        }
+        return null;
+      }
+
+      function cardKey(card) {
+        return `${card.suit.id}-${card.rank}`;
+      }
+
+      function buildUsedCardKeys(cards) {
+        const set = new Set();
+        for (const c of cards) {
+          if (c) set.add(cardKey(c));
+        }
+        return set;
+      }
+
+      function countUnusedSuitsForValue(val, usedKeys) {
+        const rank = Math.abs(val);
+        const needPos = val > 0;
+        let count = 0;
+        for (const s of SUITS) {
+          if (s.isPositive === needPos && !usedKeys.has(`${s.id}-${rank}`)) {
+            count += 1;
+          }
+        }
+        return count;
+      }
+
+      // 未定スロットが残っていても割り切れる解が必ず存在するかを検証
+      function analyzePartialValues(partialValues, ops, maxRank, usedKeys) {
+        const hasDiv = ops.includes('/');
+        const emptyIndices = [];
+        for (let i = 0; i < partialValues.length; i++) {
+          if (partialValues[i] === null) emptyIndices.push(i);
+        }
+
+        if (emptyIndices.length === 0) {
+          const evalInfo = evaluateExpression(partialValues, ops);
+          if (!evalInfo) return { valid: false, nonTrivial: false, hasNegOption: false };
+          return {
+            valid: true,
+            nonTrivial: !hasDiv || !isTrivialDivision(partialValues, ops, evalInfo),
+            hasNegOption: !partialValues.every(v => v > 0)
+          };
+        }
+
+        if (emptyIndices.length === 1) {
+          const e0 = emptyIndices[0];
+          const testVals = partialValues.slice();
+          let valid = false;
+          let nonTrivial = false;
+          let hasNegOption = false;
+
+          for (let v = -maxRank; v <= maxRank; v++) {
+            if (v === 0 || countUnusedSuitsForValue(v, usedKeys) === 0) continue;
+            testVals[e0] = v;
+            const evalInfo = evaluateExpression(testVals, ops);
+            if (!evalInfo) continue;
+            valid = true;
+            if (!hasDiv || !isTrivialDivision(testVals, ops, evalInfo)) nonTrivial = true;
+            if (!testVals.every(x => x > 0)) hasNegOption = true;
+            if (valid && nonTrivial && hasNegOption) break;
+          }
+          return { valid, nonTrivial, hasNegOption };
+        }
+
+        // 空き枠が2つ（3枚問題の1枚目）でわり算が無い場合は常に任意のカードが成立
+        if (!hasDiv) {
+          return { valid: true, nonTrivial: true, hasNegOption: true };
+        }
+
+        const e0 = emptyIndices[0];
+        const e1 = emptyIndices[1];
+        const testVals = partialValues.slice();
+        let valid = false;
+        let nonTrivial = false;
+        let hasNegOption = false;
+
+        for (let v0 = -maxRank; v0 <= maxRank; v0++) {
+          if (v0 === 0 || countUnusedSuitsForValue(v0, usedKeys) === 0) continue;
+          testVals[e0] = v0;
+          for (let v1 = -maxRank; v1 <= maxRank; v1++) {
+            if (v1 === 0) continue;
+            const needSame = v1 === v0 ? 2 : 1;
+            if (countUnusedSuitsForValue(v1, usedKeys) < needSame) continue;
+            testVals[e1] = v1;
+            const evalInfo = evaluateExpression(testVals, ops);
+            if (!evalInfo) continue;
+            valid = true;
+            if (!isTrivialDivision(testVals, ops, evalInfo)) nonTrivial = true;
+            if (!testVals.every(x => x > 0)) hasNegOption = true;
+            if (valid && nonTrivial && hasNegOption) return { valid, nonTrivial, hasNegOption };
+          }
+        }
+        return { valid, nonTrivial, hasNegOption };
+      }
+
+      // クリックされた瞬間に、割り切れる条件を保ったままランダムに1枚を決定する
+      function pickCardForSlot(problem, idx) {
+        const usedKeys = buildUsedCardKeys(problem.cards);
+        const pool = [];
+        for (const suit of SUITS) {
+          for (let rank = 1; rank <= problem.maxRank; rank++) {
+            if (!usedKeys.has(`${suit.id}-${rank}`)) {
+              pool.push({
+                suit,
+                rank,
+                label: rankToLabel(rank),
+                value: suit.isPositive ? rank : -rank
+              });
+            }
+          }
+        }
+
+        const shuffled = shuffle(pool);
+        const hasDiv = problem.ops.includes('/');
+        const allowAllPos = Math.random() < 0.25;
+
+        let validFallback = null;
+        let trivialFallback = null;
+        let allPosFallback = null;
+
+        for (const cand of shuffled) {
+          const testValues = problem.values.slice();
+          testValues[idx] = cand.value;
+          const testKeys = new Set(usedKeys);
+          testKeys.add(cardKey(cand));
+
+          const check = analyzePartialValues(testValues, problem.ops, problem.maxRank, testKeys);
+          if (!check.valid) continue;
+
+          if (!validFallback) validFallback = cand;
+          if (hasDiv && !check.nonTrivial) {
+            if (!trivialFallback) trivialFallback = cand;
+            continue;
+          }
+          if (!check.hasNegOption && !allowAllPos) {
+            if (!allPosFallback) allPosFallback = cand;
+            continue;
+          }
+
+          problem.cards[idx] = cand;
+          problem.values[idx] = cand.value;
+          return cand;
+        }
+
+        const chosen = allPosFallback || trivialFallback || validFallback || shuffled[0];
+        problem.cards[idx] = chosen;
+        problem.values[idx] = chosen.value;
+        return chosen;
+      }
+
       function generateProblem() {
         const opsPool = Array.from(state.selectedOps);
         const cardCount = state.cardCountMode === 'random'
           ? (Math.random() < 0.5 ? 2 : 3)
           : Number(state.cardCountMode);
 
-        // 演算子を決定
+        // 開始時は枠と演算子だけを決め、カード数値はクリック時に決定する
         const ops = [];
         for (let i = 0; i < cardCount - 1; i++) {
           ops.push(pickRandom(opsPool));
         }
 
-        const hasDivision = ops.includes('/');
-        let fallbackCandidate = null;
+        return {
+          cards: Array(cardCount).fill(null),
+          values: Array(cardCount).fill(null),
+          ops,
+          maxRank: state.maxRank,
+          evalInfo: null,
+          answer: null,
+          choices: [],
+          mistakeMap: new Map(),
+          explanation: []
+        };
+      }
 
-        // 割り切れる＆バランスの良いカード組み合わせを探索
-        const maxAttempts = hasDivision ? 500 : 80;
-        for (let attempt = 0; attempt < maxAttempts; attempt++) {
-          const usedKeys = new Set();
-          const cards = [];
-          for (let i = 0; i < cardCount; i++) {
-            cards.push(createRandomCard(state.maxRank, usedKeys));
-          }
-          const values = cards.map(c => c.value);
-          const evalInfo = evaluateExpression(values, ops);
-          if (!evalInfo) continue;
-
-          // すべて正の数ばかりにならないよう、ある程度負の数が混ざる問題を優先（全正も25%は許容）
-          const allPositive = values.every(v => v > 0);
-          if (allPositive && attempt < 150 && Math.random() < 0.75) {
-            if (!fallbackCandidate) fallbackCandidate = { cards, values, ops, evalInfo };
-            continue;
-          }
-
-          // 割り算のとき、できれば非自明な割り算を優先
-          if (hasDivision && isTrivialDivision(values, ops, evalInfo) && attempt < 320) {
-            if (!fallbackCandidate) fallbackCandidate = { cards, values, ops, evalInfo };
-            continue;
-          }
-
-          return buildProblemObject(cards, values, ops, evalInfo);
-        }
-
-        // フォールバック（必ず成立する組み合わせを保証）
-        if (fallbackCandidate) {
-          return buildProblemObject(
-            fallbackCandidate.cards,
-            fallbackCandidate.values,
-            fallbackCandidate.ops,
-            fallbackCandidate.evalInfo
-          );
-        }
-
-        // 念のための安全網（例: 割り算×割り算など）
-        const safeRanks = cardCount === 2 ? [6, 2] : [8, 2, 2];
-        const usedKeys = new Set();
-        const cards = safeRanks.map(r => {
-          const suit = pickRandom(SUITS);
-          usedKeys.add(`${suit.id}-${r}`);
-          return { suit, rank: r, label: rankToLabel(r), value: suit.isPositive ? r : -r };
-        });
-        const values = cards.map(c => c.value);
-        const evalInfo = evaluateExpression(values, ops);
-        return buildProblemObject(cards, values, ops, evalInfo);
+      // 全カードが出揃った時点で答え・4択・解説を確定する
+      function finalizeProblemFromCards(problem) {
+        const evalInfo = evaluateExpression(problem.values, problem.ops);
+        const built = buildProblemObject(problem.cards, problem.values, problem.ops, evalInfo);
+        problem.evalInfo = built.evalInfo;
+        problem.answer = built.answer;
+        problem.choices = built.choices;
+        problem.mistakeMap = built.mistakeMap;
+        problem.explanation = built.explanation;
       }
 
       // ===== 間違えそうな誤答（ディストラクタ）生成 =====
@@ -2351,6 +2452,9 @@
         state.isAnimatingDraw = false;
         state.animatingSlotIndex = -1;
         state.revealedFlags[idx] = true;
+        if (areAllCardsRevealed() && state.currentProblem.answer === null) {
+          finalizeProblemFromCards(state.currentProblem);
+        }
         renderExpressionStage(state.currentProblem, true);
       }
 
@@ -2358,6 +2462,8 @@
         if (!state.currentProblem || state.answered || state.isAnimatingDraw) return;
         if (idx < 0 || idx >= state.currentProblem.cards.length || state.revealedFlags[idx]) return;
 
+        // このクリックの瞬間に、割り算条件等を満たすカード1枚をランダム決定
+        const card = state.currentProblem.cards[idx] || pickCardForSlot(state.currentProblem, idx);
         const targetSlot = el.expressionGrid.querySelector(`[data-slot-index="${idx}"]`);
         const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         const myToken = ++state.drawToken;
@@ -2379,7 +2485,6 @@
         targetSlot.classList.add('is-receiving');
         el.cardDeckBtn.setAttribute('aria-busy', 'true');
 
-        const card = state.currentProblem.cards[idx];
         const isFace = card.rank >= 11;
         const flyEl = document.createElement('div');
         flyEl.className = 'flying-card';
@@ -2468,7 +2573,7 @@
 
         // --- 上段：トランプカード（または空き枠） ---
         view.cards.forEach((card, idx) => {
-          const isRevealed = Boolean(state.revealedFlags[idx]);
+          const isRevealed = Boolean(state.revealedFlags[idx]) && Boolean(card);
           grid.appendChild(
             createPlayingCardElement(card, idx, view.convertedCardFlags[idx], skipDealAnim, isRevealed)
           );
@@ -2488,7 +2593,7 @@
 
         // --- 下段：プラス・マイナスの数字 と 間の四則記号 ---
         view.cards.forEach((card, idx) => {
-          const isRevealed = Boolean(state.revealedFlags[idx]);
+          const isRevealed = Boolean(state.revealedFlags[idx]) && Boolean(card);
           const isCardConverted = view.convertedCardFlags[idx];
           const numEl = document.createElement('div');
           if (isRevealed) {
@@ -2615,8 +2720,9 @@
           el.mistakeTip.textContent = '';
         }
 
-        // 10問テストの最終問題ならボタン文言を変更
-        if (state.quizMode === 'challenge10' && state.answeredCount >= 10) {
+        // 設定問題数の最終問題ならボタン文言を変更
+        const limit = getTargetQuestionLimit();
+        if (limit !== null && state.answeredCount >= limit) {
           el.nextBtn.textContent = '結果を見る →';
         } else {
           el.nextBtn.textContent = '次の問題へ →';
@@ -2668,9 +2774,10 @@
       }
 
       function updateStatsUI() {
-        if (state.quizMode === 'challenge10') {
-          const dispNum = Math.min(state.questionIndex, 10);
-          el.progressBadge.innerHTML = `第 <strong id="questionNum">${dispNum}</strong> / 10 問`;
+        const limit = getTargetQuestionLimit();
+        if (limit !== null) {
+          const dispNum = Math.min(state.questionIndex, limit);
+          el.progressBadge.innerHTML = `第 <strong id="questionNum">${dispNum}</strong> / ${limit} 問`;
         } else {
           el.progressBadge.innerHTML = `第 <strong id="questionNum">${state.questionIndex}</strong> 問`;
         }
@@ -2680,7 +2787,8 @@
       }
 
       function goToNextQuestion() {
-        if (state.quizMode === 'challenge10' && state.answeredCount >= 10) {
+        const limit = getTargetQuestionLimit();
+        if (limit !== null && state.answeredCount >= limit) {
           showChallengeSummary();
           return;
         }
@@ -2689,17 +2797,21 @@
       }
 
       function showChallengeSummary() {
+        cleanupFlyingCard();
+        const limit = getTargetQuestionLimit() || 10;
+        const rate = state.correctCount / limit;
         el.quizArea.style.display = 'none';
         el.skipBtn.style.display = 'none';
         el.summaryCard.classList.add('show');
-        el.summaryScore.textContent = `${state.correctCount} / 10`;
+        el.summaryTitle.textContent = `${limit}問テスト 結果発表`;
+        el.summaryScore.textContent = `${state.correctCount} / ${limit}`;
 
         let msg = '';
-        if (state.correctCount === 10) {
+        if (rate === 1) {
           msg = 'パーフェクト！正負の数の四則計算を完全にマスターしました！';
-        } else if (state.correctCount >= 8) {
+        } else if (rate >= 0.8) {
           msg = 'すばらしい成績です！細かい符号ミスに気をつければ満点もすぐそこ！';
-        } else if (state.correctCount >= 5) {
+        } else if (rate >= 0.5) {
           msg = 'いい調子です！間違えた問題の解説を見直してもう1回チャレンジしよう。';
         } else {
           msg = 'まずは「たし算・ひき算」や「2枚」にしぼって練習するのもおすすめです！';
@@ -2749,7 +2861,7 @@
           btn.classList.add('active');
         }
 
-        if (state.quizMode === 'challenge10') {
+        if (getTargetQuestionLimit() !== null) {
           resetSession(true);
         } else {
           renderProblem(generateProblem());
@@ -2762,7 +2874,7 @@
         if (!btn) return;
         state.cardCountMode = btn.dataset.count;
         el.cardCountSelector.querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('active', b === btn));
-        if (state.quizMode === 'challenge10') {
+        if (getTargetQuestionLimit() !== null) {
           resetSession(true);
         } else {
           renderProblem(generateProblem());
@@ -2775,7 +2887,7 @@
         if (!btn) return;
         state.maxRank = Number(btn.dataset.max);
         el.rankRangeSelector.querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('active', b === btn));
-        if (state.quizMode === 'challenge10') {
+        if (getTargetQuestionLimit() !== null) {
           resetSession(true);
         } else {
           renderProblem(generateProblem());
@@ -2863,10 +2975,10 @@
         });
       }
       const pCount = urlParams.get('count');
-      if (pCount === '10') {
-        state.quizMode = 'challenge10';
+      if (pCount === '5' || pCount === '10' || pCount === '20') {
+        state.quizMode = pCount;
         el.modeSelector.querySelectorAll('.seg-btn').forEach(b => {
-          b.classList.toggle('active', b.dataset.mode === 'challenge10');
+          b.classList.toggle('active', b.dataset.mode === pCount);
         });
         resetSession(true);
       } else {

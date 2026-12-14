@@ -188,16 +188,17 @@
           id: "trumpMath",
           name: "トランプ正負の計算ドリル",
           icon: "🃏",
-          tag: "四則計算＋AI",
+          tag: "四則計算・トランプ",
           tagStyle: "",
           desc: "黒を＋、赤を−に見立てたトランプカードと引き算→足し算変換ボタンで正負の計算を直感的に練習。",
           href: "./trump-math.html",
+          hideSource: true,
           levels: [
             { value: "addsub", label: "たし算・ひき算", desc: "正負の基礎計算" },
             { value: "muldiv", label: "かけ算・わり算", desc: "符号のルール" },
             { value: "mix", label: "四則混合", desc: "カッコ・累乗含む" }
           ],
-          counts: ["10", "15", "20", "all"]
+          counts: ["5", "10", "20"]
         },
         {
           id: "algebra",
