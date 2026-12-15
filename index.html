@@ -628,6 +628,9 @@
     }
 
     .tarot-game-done {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
       padding: 10px 12px;
       border-radius: var(--radius-sm);
       background: var(--game-soft);
@@ -640,6 +643,16 @@
 
     .tarot-game-done.hidden {
       display: none;
+    }
+
+    .is-game .tarot-game-review-btn {
+      background: linear-gradient(135deg, #5b21b6, #7c3aed);
+      color: #ffffff;
+    }
+
+    .is-game .tarot-game-review-btn:hover {
+      background: linear-gradient(135deg, #5b21b6, #7c3aed);
+      filter: brightness(1.08);
     }
 
     @media (max-width: 680px) {
@@ -905,7 +918,10 @@
             大アルカナ22枚を使用！クリックで好きな回数シャッフルし、1枚引き・3枚引き（過去・現在・未来）・5枚引きのスプレッドへ直感で配置して正位置／逆位置の本格鑑定が楽しめます。
           </p>
           <a class="card-open-btn" id="tarotGameBtn" href="./tarot/index.html">本格タロット占いを遊ぶ →</a>
-          <div class="tarot-game-done hidden" id="tarotGameDoneNote">✦ 本日のタロット鑑定は完了しました（0:00にリセット）</div>
+          <div class="tarot-game-done hidden" id="tarotGameDoneNote">
+            <div id="tarotGameDoneText">✦ 本日のタロット鑑定は完了しました（0:00にリセット）</div>
+            <a class="card-open-btn tarot-game-review-btn" id="tarotGameReviewBtn" href="./tarot/index.html">🔮 今日の占い結果を確認する →</a>
+          </div>
         </article>
       </div>
     </section>
@@ -998,16 +1014,20 @@
       const GAME_TAROT_STORAGE_KEY = "inaba_game_tarot_daily_v1";
       const tarotGameBtn = document.getElementById("tarotGameBtn");
       const tarotGameDoneNote = document.getElementById("tarotGameDoneNote");
+      const tarotGameDoneText = document.getElementById("tarotGameDoneText");
 
-      function isTodayGameTarotDone() {
+      function loadTodayGameTarotState() {
         const today = getLocalDateKey();
         try {
           const raw = localStorage.getItem(GAME_TAROT_STORAGE_KEY);
-          if (!raw) return false;
+          if (!raw) return null;
           const parsed = JSON.parse(raw);
-          return Boolean(parsed && parsed.date === today && Array.isArray(parsed.picked) && parsed.picked.length > 0);
+          if (parsed && parsed.date === today && Array.isArray(parsed.picked) && parsed.picked.length > 0) {
+            return parsed;
+          }
+          return null;
         } catch (_) {
-          return false;
+          return null;
         }
       }
 
@@ -1024,10 +1044,16 @@
           reopenBtn.classList.remove("hidden");
         }
 
-        const gameDone = isTodayGameTarotDone();
+        const todayGame = loadTodayGameTarotState();
+        const gameDone = Boolean(todayGame);
         if (tarotGameBtn && tarotGameDoneNote) {
           tarotGameBtn.classList.toggle("hidden", gameDone);
           tarotGameDoneNote.classList.toggle("hidden", !gameDone);
+          if (gameDone && tarotGameDoneText) {
+            tarotGameDoneText.textContent = todayGame.summaryLabel
+              ? `✦ 本日の結果：${todayGame.summaryLabel}（0:00にリセット）`
+              : "✦ 本日のタロット鑑定は完了しました（0:00にリセット）";
+          }
         }
       }
 

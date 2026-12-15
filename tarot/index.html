@@ -1072,6 +1072,10 @@
 
       function saveTodayGameReading() {
         try {
+          const summaryLabel = state.pickedSlots
+            .filter(Boolean)
+            .map((e) => `${e.card.nameJa}（${e.isReversed ? "逆" : "正"}）`)
+            .join("・");
           localStorage.setItem(
             GAME_TAROT_STORAGE_KEY,
             JSON.stringify({
@@ -1080,6 +1084,7 @@
               spreadKey: state.spreadKey,
               orientMode: state.orientMode,
               shuffleCount: state.shuffleCount,
+              summaryLabel,
               picked: state.pickedSlots.map((e) => ({ id: e.card.id, isReversed: Boolean(e.isReversed) }))
             })
           );
@@ -1535,6 +1540,8 @@
         el.spreadStage.classList.remove("hidden");
         renderSpreadSlots();
         updateSpreadGuideUI();
+        el.phaseStepPill.textContent = "本日の鑑定結果";
+        el.phaseGuide.textContent = "本日のタロット占いは完了済みです。出た結果は 0:00 のリセットまでいつでも確認できます";
       }
 
       // 初期化および 0:00 自動リセット監視
