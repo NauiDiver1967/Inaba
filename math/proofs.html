@@ -1,0 +1,1313 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>論理的思考・証明トレーニング（合同・背理法・対偶法・数学的帰納法）｜数学トレーニング</title>
+  <link rel="icon" type="image/png" href="../favicon.png" />
+  <link rel="apple-touch-icon" href="../favicon.png" />
+  <link rel="stylesheet" href="./topic-common.css" />
+  <style>
+    /* ===== 3ステップ大分類スイッチャー ===== */
+    .step-switcher {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 780px) {
+      .step-switcher { grid-template-columns: 1fr; }
+    }
+    .step-card-btn {
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: transform 0.12s, border-color 0.14s, background-color 0.14s, box-shadow 0.14s;
+    }
+    .step-card-btn:hover {
+      border-color: var(--primary);
+      background: var(--surface-subtle);
+      transform: translateY(-1px);
+    }
+    .step-card-btn.active {
+      border-color: var(--primary);
+      background: linear-gradient(135deg, #eff6ff, #f5f3ff);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+    .step-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .step-pill {
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      background: #e2e8f0;
+      color: #334155;
+    }
+    .step-card-btn.active .step-pill {
+      background: var(--primary);
+      color: #ffffff;
+    }
+    .step-card-title {
+      font-size: 0.96rem;
+      font-weight: 900;
+      color: var(--text);
+    }
+    .step-card-aim {
+      font-size: 0.77rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    /* 証明の型フォーマットボックス */
+    .proof-format-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: #ffffff;
+      border: 1.5px solid var(--primary-border);
+      font-size: 0.84rem;
+      font-weight: 800;
+    }
+    .pf-chip {
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+    .pf-reason { background: #eff6ff; color: #1d4ed8; border: 1px solid #93c5fd; }
+    .pf-cond { background: #ecfdf5; color: #047857; border: 1px solid #6ee7b7; }
+    .pf-concl { background: #f3e8ff; color: #6d28d9; border: 1px solid #c4b5fd; }
+
+    .sim-proof-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 100%;
+    }
+    .sim-svg-panel {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px;
+      display: flex;
+      justify-content: center;
+      overflow-x: auto;
+    }
+    .q-diagram svg, .sim-svg-panel svg {
+      max-width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* ドミノ倒しデモアニメーション */
+    .domino-stage {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 10px;
+      padding: 20px 12px 12px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      min-height: 120px;
+    }
+    .domino-tile {
+      width: 44px;
+      height: 76px;
+      border-radius: 7px;
+      background: linear-gradient(160deg, #2563eb, #1e40af);
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 0.78rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 4px;
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25);
+      transform-origin: bottom right;
+      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s, opacity 0.3s;
+    }
+    .domino-tile.is-gap {
+      background: transparent;
+      color: var(--text-muted);
+      box-shadow: none;
+      width: auto;
+      font-size: 1rem;
+      justify-content: center;
+    }
+    .domino-tile.is-off {
+      background: #cbd5e1;
+      color: #475569;
+      box-shadow: none;
+      border: 1.5px dashed #94a3b8;
+    }
+    .domino-tile.fallen {
+      transform: rotate(68deg);
+      background: linear-gradient(160deg, #059669, #047857);
+    }
+
+    /* ステップバイステップ証明ビルダー */
+    .step-proof-box {
+      background: linear-gradient(180deg, #f8fafc, #ffffff);
+      border: 1.5px solid #cbd5e1;
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .step-proof-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.84rem;
+      font-weight: 900;
+      color: var(--primary-hover);
+    }
+    .step-badge {
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: #dbeafe;
+      color: #1e40af;
+      font-size: 0.76rem;
+      font-weight: 900;
+    }
+    .proof-lines {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .proof-line {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      line-height: 1.45;
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      color: #64748b;
+    }
+    .proof-line.is-done {
+      background: #ecfdf5;
+      border-color: #6ee7b7;
+      color: #064e3b;
+      font-weight: 700;
+    }
+    .proof-line.is-active {
+      background: #eff6ff;
+      border: 1.5px dashed #2563eb;
+      color: #1e3a8a;
+      font-weight: 800;
+    }
+    .proof-line-tag {
+      flex-shrink: 0;
+      padding: 1px 7px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 900;
+      background: rgba(15, 23, 42, 0.08);
+      color: inherit;
+    }
+    .step-sub-prompt {
+      font-size: 0.92rem;
+      font-weight: 900;
+      color: var(--text);
+      padding: 6px 10px;
+      border-left: 4px solid var(--primary);
+      background: #eff6ff;
+      border-radius: 0 8px 8px 0;
+    }
+    .step-feedback {
+      font-size: 0.82rem;
+      font-weight: 800;
+      padding: 7px 10px;
+      border-radius: 8px;
+    }
+    .step-feedback.is-ok {
+      background: #ecfdf5;
+      color: #047857;
+      border: 1px solid #6ee7b7;
+    }
+    .step-feedback.is-err {
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fca5a5;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-badge">⚖️</div>
+        <div>
+          <h1 class="brand-title">論理的思考・証明トレーニング（全175問）</h1>
+          <p class="brand-sub">基礎の論理（三角形の合同・相似）→ 間接的な論理（背理法・対偶法）→ 無限を扱う論理（数学的帰納法）</p>
+        </div>
+      </div>
+      <nav class="header-links" aria-label="ナビゲーション">
+        <a href="./index.html" class="nav-pill">← 数学メニューへ</a>
+        <a href="../index.html" class="nav-pill">🏠 トップポータルへ</a>
+      </nav>
+    </header>
+
+    <!-- 1. 3つの論理ステップ選択 -->
+    <section class="step-switcher" id="stepSwitcher" role="tablist" aria-label="証明テーマ（3ステップ）">
+      <button type="button" class="step-card-btn active" data-step="step1" role="tab" aria-selected="true">
+        <div class="step-card-head">
+          <span class="step-pill">ステップ 1</span>
+          <span style="font-size:0.74rem;font-weight:800;color:var(--text-muted);">Lv.1〜5（125問）</span>
+        </div>
+        <div class="step-card-title">基礎の論理（三角形の合同・相似）</div>
+        <div class="step-card-aim">「根拠（定理）＋条件 → 結論」の型を、2つの三角形の図解から直感的に体得します。</div>
+      </button>
+
+      <button type="button" class="step-card-btn" data-step="step2" role="tab" aria-selected="false">
+        <div class="step-card-head">
+          <span class="step-pill">ステップ 2</span>
+          <span style="font-size:0.74rem;font-weight:800;color:var(--text-muted);">Lv.1〜5（25問）</span>
+        </div>
+        <div class="step-card-title">間接的な論理（背理法・対偶法）</div>
+        <div class="step-card-aim">視点を変え「一時的に仮定する」「対偶へ言い換える」証明のコツを身につけます。</div>
+      </button>
+
+      <button type="button" class="step-card-btn" data-step="step3" role="tab" aria-selected="false">
+        <div class="step-card-head">
+          <span class="step-pill">ステップ 3</span>
+          <span style="font-size:0.74rem;font-weight:800;color:var(--text-muted);">Lv.1〜5（25問）</span>
+        </div>
+        <div class="step-card-title">無限を扱う論理（数学的帰納法）</div>
+        <div class="step-card-aim">「ドミノ倒しの仕組み（n=1 と n=k → n=k+1 の橋渡し）」で無限を証明します。</div>
+      </button>
+    </section>
+
+    <!-- 2. Level 1〜5 タブ＆設定バー -->
+    <section class="control-bar" aria-label="レベルと出題設定">
+      <div class="level-tabs" id="levelTabs"></div>
+
+      <div class="control-subrow">
+        <div class="limit-wrap">
+          <label for="countSelect">出題数:</label>
+          <select id="countSelect" class="limit-select">
+            <option value="5">5問（後半40%＝2問が段階証明）</option>
+            <option value="10" selected>10問（後半40%＝4問が段階証明）</option>
+            <option value="15">15問（後半40%＝6問が段階証明）</option>
+            <option value="25">25問（レベル全問・後半10問が段階証明）</option>
+            <option value="all">ステップ全問（125問）</option>
+          </select>
+          <button type="button" id="btnRestart" class="btn-secondary">最初から / シャッフル</button>
+        </div>
+        <div class="score-chips">
+          <span class="chip">正解: <b id="statCorrect">0</b> / <b id="statAnswered">0</b></span>
+          <span class="chip">連続正解: <b id="statStreak">0</b></span>
+          <span class="chip">クリア済: <b id="statSolvedTotal">0</b> / <span id="statTotalPool">175</span></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. ステップ別ビジュアル解説シミュレーター -->
+    <details class="story-drawer" id="storyDrawer" open>
+      <summary class="story-summary">
+        <span id="storyTitle">📖 ステップ1：基礎の論理 ビジュアル解説</span>
+        <span>クリックで開閉 ▾</span>
+      </summary>
+      <div class="story-body" id="storyBody"></div>
+    </details>
+
+    <!-- 4. 問題カード -->
+    <main class="quiz-card" id="quizCard">
+      <div id="quizBody">
+        <div class="q-meta">
+          <div class="q-badges">
+            <span class="badge" id="qLevelBadge">Step1・Lv.1</span>
+            <span class="badge rule" id="qRuleBadge">合同条件</span>
+          </div>
+          <span class="q-num" id="qProgressText">1 / 5</span>
+        </div>
+        <div class="progress-track" style="margin-top:8px;"><div class="progress-fill" id="progressFill"></div></div>
+        <p class="q-text" id="qText" style="margin-top:14px;"></p>
+        <div class="q-diagram" id="qDiagram" style="display:none; margin-top:10px;"></div>
+        <div class="step-proof-box" id="stepProofBox" style="display:none; margin-top:12px;">
+          <div class="step-proof-head">
+            <span>📝 ステップバイステップ証明組み立て</span>
+            <span class="step-badge" id="stepSubBadge">ステップ 1 / 4</span>
+          </div>
+          <div class="proof-lines" id="proofLines"></div>
+          <div class="step-sub-prompt" id="stepSubPrompt"></div>
+          <div class="step-feedback" id="stepFeedback" style="display:none;"></div>
+        </div>
+        <div class="choices-list" id="choicesList" style="margin-top:14px;"></div>
+        <div class="action-row" style="margin-top:12px;">
+          <button type="button" class="btn-secondary" id="btnHint">💡 ヒントを見る (H)</button>
+          <button type="button" class="btn-primary" id="btnNext" style="display:none;">次の問題へ → (Enter)</button>
+        </div>
+        <div class="hint-box" id="hintBox" style="margin-top:10px;"></div>
+        <div class="exp-box" id="expBox" style="margin-top:10px;">
+          <div class="exp-head" id="expHead"></div>
+          <div id="expText"></div>
+        </div>
+      </div>
+
+      <div class="empty-box" id="emptyBox">このステップの復習リストにたまっている問題はありません！完璧です🎉<br />上のレベルタブから練習を続けましょう。</div>
+      <div class="result-box" id="resultBox">
+        <div class="result-score" id="resultScore">0 / 0</div>
+        <div class="result-msg" id="resultMsg"></div>
+        <div class="result-actions">
+          <button type="button" class="btn-primary" id="btnRetrySet">もう1回同じ条件で挑戦</button>
+          <button type="button" class="btn-secondary" id="btnNextLevel">次のレベルへ進む →</button>
+        </div>
+      </div>
+    </main>
+    <div class="kbd-hint">ショートカット：[A][B][C][D] または [1][2][3][4] で解答 ／ [H] でヒント ／ [Enter] で次の問題</div>
+  </div>
+
+  <script src="./proofs-questions.js"></script>
+  <script src="./topic-engine.js"></script>
+  <script>
+    (() => {
+      "use strict";
+
+      const STORAGE_KEY = "math_proofs_state_v1";
+      const STEPS = window.PROOFS_STEPS || {};
+      const ALL_Q = Array.isArray(window.PROOFS_QUESTIONS) ? window.PROOFS_QUESTIONS : [];
+      const fmt = window.MathFormat ? window.MathFormat.formatMathHtml : (s => String(s || ""));
+      const esc = window.MathFormat ? window.MathFormat.escapeHtml : (s => String(s || ""));
+
+      let saved = loadSaved();
+      let currentStep = "step1";
+      let currentLevel = "1"; // "1".."5" | "wrong"
+      let simKey = "sss";
+      let dominoStartOn = true;
+      let dominoLinkOn = true;
+
+      let queue = [];
+      let qIdx = 0;
+      let answeredCount = 0;
+      let correctCount = 0;
+      let streak = 0;
+      let hasAnswered = false;
+      let currentChoices = [];
+      let subIdx = 0;
+      let stepCompletedLines = [];
+      let stepHadMistake = false;
+
+      const el = {
+        stepSwitcher: document.getElementById("stepSwitcher"),
+        levelTabs: document.getElementById("levelTabs"),
+        countSelect: document.getElementById("countSelect"),
+        btnRestart: document.getElementById("btnRestart"),
+        statCorrect: document.getElementById("statCorrect"),
+        statAnswered: document.getElementById("statAnswered"),
+        statStreak: document.getElementById("statStreak"),
+        statSolvedTotal: document.getElementById("statSolvedTotal"),
+        statTotalPool: document.getElementById("statTotalPool"),
+        storyTitle: document.getElementById("storyTitle"),
+        storyBody: document.getElementById("storyBody"),
+        quizBody: document.getElementById("quizBody"),
+        emptyBox: document.getElementById("emptyBox"),
+        resultBox: document.getElementById("resultBox"),
+        qLevelBadge: document.getElementById("qLevelBadge"),
+        qRuleBadge: document.getElementById("qRuleBadge"),
+        qProgressText: document.getElementById("qProgressText"),
+        progressFill: document.getElementById("progressFill"),
+        qText: document.getElementById("qText"),
+        qDiagram: document.getElementById("qDiagram"),
+        stepProofBox: document.getElementById("stepProofBox"),
+        stepSubBadge: document.getElementById("stepSubBadge"),
+        proofLines: document.getElementById("proofLines"),
+        stepSubPrompt: document.getElementById("stepSubPrompt"),
+        stepFeedback: document.getElementById("stepFeedback"),
+        choicesList: document.getElementById("choicesList"),
+        btnHint: document.getElementById("btnHint"),
+        btnNext: document.getElementById("btnNext"),
+        hintBox: document.getElementById("hintBox"),
+        expBox: document.getElementById("expBox"),
+        expHead: document.getElementById("expHead"),
+        expText: document.getElementById("expText"),
+        resultScore: document.getElementById("resultScore"),
+        resultMsg: document.getElementById("resultMsg"),
+        btnRetrySet: document.getElementById("btnRetrySet"),
+        btnNextLevel: document.getElementById("btnNextLevel")
+      };
+
+      function loadSaved() {
+        try {
+          const p = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+          return {
+            solvedIds: Array.isArray(p.solvedIds) ? p.solvedIds : [],
+            wrongIds: Array.isArray(p.wrongIds) ? p.wrongIds : []
+          };
+        } catch (_) {
+          return { solvedIds: [], wrongIds: [] };
+        }
+      }
+      function persistSaved() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saved)); } catch (_) {}
+      }
+
+      function shuffle(arr) {
+        const c = arr.slice();
+        for (let i = c.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [c[i], c[j]] = [c[j], c[i]];
+        }
+        return c;
+      }
+
+      // =========================================================================
+      // SVG 図解レンダラー（2つの三角形・応用図形・論理フロー・ドミノ）
+      // =========================================================================
+      const MARK_COLORS = ["", "#2563eb", "#059669", "#7c3aed"];
+
+      function drawSingleTriangle(cx, cy, spec) {
+        const s = spec.scale || 1;
+        // 基準3頂点（上頂点 v0、左下 v1、右下 v2）
+        const rawPts = [
+          { x: -12, y: -56 * s },
+          { x: -64 * s, y: 46 * s },
+          { x: 64 * s, y: 46 * s }
+        ];
+        const rad = ((spec.rotDeg || 0) * Math.PI) / 180;
+        const cos = Math.cos(rad);
+        const sin = Math.sin(rad);
+        const flipSign = spec.flip ? -1 : 1;
+
+        const pts = rawPts.map(p => {
+          const fx = p.x * flipSign;
+          const fy = p.y;
+          return {
+            x: cx + fx * cos - fy * sin,
+            y: cy + fx * sin + fy * cos
+          };
+        });
+
+        const parts = [];
+        // 三角形本体
+        const ptsAttr = pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
+        parts.push(`<polygon points="${ptsAttr}" fill="#f8fbff" stroke="#1e293b" stroke-width="2.4" stroke-linejoin="round" />`);
+
+        // 角の弧マーク (v0, v1, v2)
+        const angleMarks = spec.angleMarks || [0, 0, 0];
+        const angleTexts = spec.angleTexts || ["", "", ""];
+        for (let i = 0; i < 3; i++) {
+          const mk = angleMarks[i];
+          const txt = angleTexts[i];
+          if (!mk && !txt) continue;
+          const p = pts[i];
+          const pPrev = pts[(i + 2) % 3];
+          const pNext = pts[(i + 1) % 3];
+          const a1 = Math.atan2(pPrev.y - p.y, pPrev.x - p.x);
+          const a2 = Math.atan2(pNext.y - p.y, pNext.x - p.x);
+          // 短いほうの内角方向へ補間
+          let diff = a2 - a1;
+          while (diff <= -Math.PI) diff += Math.PI * 2;
+          while (diff > Math.PI) diff -= Math.PI * 2;
+          const midA = a1 + diff / 2;
+          const col = MARK_COLORS[mk] || "#dc2626";
+          const r = 19;
+          const x1 = p.x + r * Math.cos(a1);
+          const y1 = p.y + r * Math.sin(a1);
+          const x2 = p.x + r * Math.cos(a2);
+          const y2 = p.y + r * Math.sin(a2);
+          const sweep = diff >= 0 ? 1 : 0;
+          if (mk) {
+            parts.push(`<path d="M ${p.x.toFixed(1)} ${p.y.toFixed(1)} L ${x1.toFixed(1)} ${y1.toFixed(1)} A ${r} ${r} 0 0 ${sweep} ${x2.toFixed(1)} ${y2.toFixed(1)} Z" fill="${col}" fill-opacity="0.16" />`);
+            parts.push(`<path d="M ${x1.toFixed(1)} ${y1.toFixed(1)} A ${r} ${r} 0 0 ${sweep} ${x2.toFixed(1)} ${y2.toFixed(1)}" fill="none" stroke="${col}" stroke-width="2.4" />`);
+            if (mk >= 2) {
+              const r2 = 24;
+              const bx1 = p.x + r2 * Math.cos(a1);
+              const by1 = p.y + r2 * Math.sin(a1);
+              const bx2 = p.x + r2 * Math.cos(a2);
+              const by2 = p.y + r2 * Math.sin(a2);
+              parts.push(`<path d="M ${bx1.toFixed(1)} ${by1.toFixed(1)} A ${r2} ${r2} 0 0 ${sweep} ${bx2.toFixed(1)} ${by2.toFixed(1)}" fill="none" stroke="${col}" stroke-width="2" />`);
+            }
+          }
+          if (txt) {
+            const tx = p.x + 33 * Math.cos(midA);
+            const ty = p.y + 33 * Math.sin(midA) + 4;
+            parts.push(`<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="800" fill="${col}">${esc(txt)}</text>`);
+          }
+        }
+
+        // 辺の等号ティック＆長さラベル (0: v0-v1, 1: v1-v2, 2: v2-v0)
+        const sideMarks = spec.sideMarks || [0, 0, 0];
+        const sideTexts = spec.sideTexts || ["", "", ""];
+        const triCenter = {
+          x: (pts[0].x + pts[1].x + pts[2].x) / 3,
+          y: (pts[0].y + pts[1].y + pts[2].y) / 3
+        };
+        for (let i = 0; i < 3; i++) {
+          const pA = pts[i];
+          const pB = pts[(i + 1) % 3];
+          const mx = (pA.x + pB.x) / 2;
+          const my = (pA.y + pB.y) / 2;
+          const dx = pB.x - pA.x;
+          const dy = pB.y - pA.y;
+          const dist = Math.hypot(dx, dy) || 1;
+          // 単位接線・法線（外向きになるように決定）
+          const ux = dx / dist;
+          const uy = dy / dist;
+          let nx = -uy;
+          let ny = ux;
+          if ((mx - triCenter.x) * nx + (my - triCenter.y) * ny < 0) {
+            nx = -nx;
+            ny = -ny;
+          }
+          const mk = sideMarks[i];
+          const col = MARK_COLORS[mk] || "#334155";
+          if (mk) {
+            parts.push(`<line x1="${pA.x.toFixed(1)}" y1="${pA.y.toFixed(1)}" x2="${pB.x.toFixed(1)}" y2="${pB.y.toFixed(1)}" stroke="${col}" stroke-width="3.2" />`);
+            const tickOffsets = mk === 1 ? [0] : (mk === 2 ? [-3.5, 3.5] : [-6, 0, 6]);
+            tickOffsets.forEach(off => {
+              const tx = mx + ux * off;
+              const ty = my + uy * off;
+              parts.push(`<line x1="${(tx - nx * 6).toFixed(1)}" y1="${(ty - ny * 6).toFixed(1)}" x2="${(tx + nx * 6).toFixed(1)}" y2="${(ty + ny * 6).toFixed(1)}" stroke="${col}" stroke-width="2.4" stroke-linecap="round" />`);
+            });
+          }
+          if (sideTexts[i]) {
+            const lx = mx + nx * 16;
+            const ly = my + ny * 16 + 4;
+            parts.push(`<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" font-size="12" font-weight="800" fill="${mk ? col : "#475569"}">${esc(sideTexts[i])}</text>`);
+          }
+        }
+
+        // 頂点ラベル（常に正立で見やすく外側に配置）
+        const labels = spec.labels || ["A", "B", "C"];
+        for (let i = 0; i < 3; i++) {
+          const p = pts[i];
+          const vx = p.x - triCenter.x;
+          const vy = p.y - triCenter.y;
+          const vLen = Math.hypot(vx, vy) || 1;
+          const lx = p.x + (vx / vLen) * 16;
+          const ly = p.y + (vy / vLen) * 16 + 4;
+          parts.push(`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.2" fill="#0f172a" />`);
+          parts.push(`<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" font-size="13.5" font-weight="900" fill="#0f172a">${esc(labels[i])}</text>`);
+        }
+        return parts.join("");
+      }
+
+      function renderAppliedSvg(variant) {
+        if (variant === "bowtie" || variant === "parallelBowtie") {
+          const isPar = variant === "parallelBowtie";
+          return `
+            <svg viewBox="0 0 420 200" width="420" height="200" role="img" aria-label="交差する三角形の図">
+              <polygon points="90,36 90,164 210,100" fill="#eff6ff" stroke="#1e293b" stroke-width="2.2" />
+              <polygon points="330,164 330,36 210,100" fill="#ecfdf5" stroke="#1e293b" stroke-width="2.2" />
+              <line x1="90" y1="36" x2="330" y2="164" stroke="#2563eb" stroke-width="2.8" />
+              <line x1="90" y1="164" x2="330" y2="36" stroke="${isPar ? "#475569" : "#059669"}" stroke-width="2.6" />
+              ${isPar ? `<line x1="90" y1="36" x2="90" y2="164" stroke="#7c3aed" stroke-width="3" />
+                         <line x1="330" y1="36" x2="330" y2="164" stroke="#7c3aed" stroke-width="3" />
+                         <text x="72" y="104" font-size="12" font-weight="800" fill="#7c3aed">//</text>
+                         <text x="340" y="104" font-size="12" font-weight="800" fill="#7c3aed">//</text>` : ""}
+              <circle cx="210" cy="100" r="3.5" fill="#dc2626" />
+              <path d="M188,88 A24,24 0 0,0 188,112" fill="none" stroke="#dc2626" stroke-width="2.4" />
+              <path d="M232,88 A24,24 0 0,1 232,112" fill="none" stroke="#dc2626" stroke-width="2.4" />
+              <text x="210" y="128" text-anchor="middle" font-size="12" font-weight="900" fill="#0f172a">O（対頂角）</text>
+              <text x="80" y="30" font-size="13" font-weight="900" fill="#0f172a">A</text>
+              <text x="80" y="180" font-size="13" font-weight="900" fill="#0f172a">${isPar ? "B" : "C"}</text>
+              <text x="336" y="30" font-size="13" font-weight="900" fill="#0f172a">${isPar ? "C" : "D"}</text>
+              <text x="336" y="180" font-size="13" font-weight="900" fill="#0f172a">${isPar ? "D" : "B"}</text>
+            </svg>`;
+        }
+        if (variant === "sharedDiag") {
+          return `
+            <svg viewBox="0 0 400 190" width="400" height="190" role="img" aria-label="対角線を共有する図">
+              <polygon points="95,45 305,45 275,150 65,150" fill="#f8fbff" stroke="#1e293b" stroke-width="2.3" />
+              <line x1="95" y1="45" x2="275" y2="150" stroke="#7c3aed" stroke-width="3.2" stroke-dasharray="6 3" />
+              <line x1="95" y1="45" x2="305" y2="45" stroke="#2563eb" stroke-width="3" />
+              <line x1="65" y1="150" x2="275" y2="150" stroke="#2563eb" stroke-width="3" />
+              <line x1="95" y1="45" x2="65" y2="150" stroke="#059669" stroke-width="3" />
+              <line x1="305" y1="45" x2="275" y2="150" stroke="#059669" stroke-width="3" />
+              <text x="195" y="92" font-size="12" font-weight="800" fill="#7c3aed">共通な辺 AC</text>
+              <text x="82" y="38" font-size="13.5" font-weight="900">A</text>
+              <text x="52" y="156" font-size="13.5" font-weight="900">B</text>
+              <text x="284" y="158" font-size="13.5" font-weight="900">C</text>
+              <text x="312" y="42" font-size="13.5" font-weight="900">D</text>
+            </svg>`;
+        }
+        if (variant === "isosceles") {
+          return `
+            <svg viewBox="0 0 380 195" width="380" height="195" role="img" aria-label="二等辺三角形の頂角の二等分線">
+              <polygon points="190,26 86,162 294,162" fill="#f8fbff" stroke="#1e293b" stroke-width="2.4" />
+              <line x1="190" y1="26" x2="190" y2="162" stroke="#7c3aed" stroke-width="2.8" />
+              <line x1="190" y1="26" x2="86" y2="162" stroke="#2563eb" stroke-width="3" />
+              <line x1="190" y1="26" x2="294" y2="162" stroke="#2563eb" stroke-width="3" />
+              <path d="M174,47 A26,26 0 0,0 190,52" fill="none" stroke="#dc2626" stroke-width="2.2" />
+              <path d="M190,52 A26,26 0 0,0 206,47" fill="none" stroke="#dc2626" stroke-width="2.2" />
+              <text x="190" y="18" text-anchor="middle" font-size="13.5" font-weight="900">A</text>
+              <text x="74" y="170" font-size="13.5" font-weight="900">B</text>
+              <text x="300" y="170" font-size="13.5" font-weight="900">C</text>
+              <text x="190" y="180" text-anchor="middle" font-size="13.5" font-weight="900" fill="#7c3aed">D</text>
+            </svg>`;
+        }
+        if (variant === "overlapCommonAngle") {
+          return `
+            <svg viewBox="0 0 380 198" width="380" height="198" role="img" aria-label="共通角Aをもつ重なる2つの三角形">
+              <polygon points="190,22 76,166 304,166" fill="#f8fbff" stroke="#1e293b" stroke-width="2.2" />
+              <line x1="122" y1="108" x2="304" y2="166" stroke="#2563eb" stroke-width="2.6" />
+              <line x1="258" y1="108" x2="76" y2="166" stroke="#059669" stroke-width="2.6" />
+              <path d="M174,43 A26,26 0 0,0 206,43" fill="rgba(220,38,38,0.14)" stroke="#dc2626" stroke-width="2.4" />
+              <text x="190" y="16" text-anchor="middle" font-size="13.5" font-weight="900">A（共通角）</text>
+              <text x="108" y="108" font-size="13" font-weight="900" fill="#2563eb">D</text>
+              <text x="266" y="108" font-size="13" font-weight="900" fill="#059669">E</text>
+              <text x="64" y="172" font-size="13.5" font-weight="900">B</text>
+              <text x="310" y="172" font-size="13.5" font-weight="900">C</text>
+            </svg>`;
+        }
+        if (variant === "sharedBase") {
+          return `
+            <svg viewBox="0 0 380 195" width="380" height="195" role="img" aria-label="底辺BCを共有して交差する2つの三角形">
+              <polygon points="126,38 82,158 298,158" fill="#eff6ff" fill-opacity="0.55" stroke="#2563eb" stroke-width="2.4" />
+              <polygon points="254,38 82,158 298,158" fill="#ecfdf5" fill-opacity="0.55" stroke="#059669" stroke-width="2.4" />
+              <line x1="82" y1="158" x2="298" y2="158" stroke="#7c3aed" stroke-width="3.4" />
+              <text x="190" y="178" text-anchor="middle" font-size="12" font-weight="800" fill="#7c3aed">共通な辺 BC</text>
+              <text x="116" y="32" font-size="13.5" font-weight="900" fill="#1e3a8a">A</text>
+              <text x="258" y="32" font-size="13.5" font-weight="900" fill="#065f46">D</text>
+              <text x="68" y="164" font-size="13.5" font-weight="900">B</text>
+              <text x="304" y="164" font-size="13.5" font-weight="900">C</text>
+            </svg>`;
+        }
+        // similarPyramid
+        return `
+          <svg viewBox="0 0 380 195" width="380" height="195" role="img" aria-label="相似なピラミッド型三角形">
+            <polygon points="190,26 82,164 298,164" fill="#f8fbff" stroke="#1e293b" stroke-width="2.4" />
+            <polygon points="190,26 136,95 244,95" fill="#eff6ff" fill-opacity="0.7" stroke="#2563eb" stroke-width="2.4" />
+            <line x1="136" y1="95" x2="244" y2="95" stroke="#059669" stroke-width="3" />
+            <line x1="82" y1="164" x2="298" y2="164" stroke="#059669" stroke-width="3" />
+            <text x="255" y="99" font-size="11.5" font-weight="800" fill="#059669">DE // BC</text>
+            <text x="190" y="18" text-anchor="middle" font-size="13.5" font-weight="900">A（共通）</text>
+            <text x="122" y="96" font-size="13" font-weight="900" fill="#2563eb">D</text>
+            <text x="248" y="96" font-size="13" font-weight="900" fill="#2563eb">E</text>
+            <text x="70" y="170" font-size="13.5" font-weight="900">B</text>
+            <text x="304" y="170" font-size="13.5" font-weight="900">C</text>
+          </svg>`;
+      }
+
+      function renderLogicFlowSvg(spec) {
+        const badgeColor = spec.mode === "contrapositive" ? "#059669" : (spec.mode === "negate" ? "#2563eb" : "#7c3aed");
+        const modeTitle = spec.mode === "contrapositive" ? "対偶法の視点切替" : (spec.mode === "negate" ? "否定のルール" : "背理法の思考フロー");
+        return `
+          <svg viewBox="0 0 480 170" width="480" height="170" role="img" aria-label="${esc(modeTitle)}">
+            <rect x="20" y="12" width="440" height="36" rx="10" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.8" />
+            <text x="240" y="35" text-anchor="middle" font-size="13" font-weight="800" fill="#1e3a8a">${esc(spec.top)}</text>
+            <text x="240" y="65" text-anchor="middle" font-size="15" font-weight="900" fill="${badgeColor}">↓</text>
+            <rect x="55" y="70" width="370" height="34" rx="10" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.8" />
+            <text x="240" y="92" text-anchor="middle" font-size="12.5" font-weight="800" fill="#92400e">${esc(spec.mid)}</text>
+            <text x="240" y="120" text-anchor="middle" font-size="15" font-weight="900" fill="${badgeColor}">↓</text>
+            <rect x="20" y="125" width="440" height="36" rx="10" fill="#f3e8ff" stroke="${badgeColor}" stroke-width="2" />
+            <text x="240" y="148" text-anchor="middle" font-size="13" font-weight="900" fill="${badgeColor}">${esc(spec.bot)}</text>
+          </svg>`;
+      }
+
+      function renderDominoSvg(mode) {
+        const tiles = mode === "start3"
+          ? ["n=3", "n=4", "n=5", "…", "n=k", "n=k+1"]
+          : (mode === "start5"
+            ? ["n=5", "n=6", "n=7", "…", "n=k", "n=k+1"]
+            : (mode === "twoStarts"
+              ? ["n=1", "n=2", "n=3", "…", "n=k,k+1", "n=k+2"]
+              : ["n=1", "n=2", "n=3", "…", "n=k", "n=k+1"]));
+        const startBroken = mode === "noStart";
+        let x = 24;
+        const nodes = tiles.map((lbl, idx) => {
+          if (lbl === "…") {
+            const out = `<text x="${x + 14}" y="72" text-anchor="middle" font-size="18" font-weight="900" fill="#64748b">…</text>`;
+            x += 34;
+            return out;
+          }
+          const isStart = idx === 0 || (mode === "twoStarts" && idx === 1);
+          const fill = (startBroken && isStart) ? "#cbd5e1" : (idx >= 4 ? "#7c3aed" : "#2563eb");
+          const tilt = (startBroken) ? 0 : (isStart ? 18 : 12);
+          const rx = x;
+          x += 66;
+          return `
+            <g transform="rotate(${tilt} ${rx + 22} 105)">
+              <rect x="${rx}" y="35" width="44" height="70" rx="6" fill="${fill}" />
+              <text x="${rx + 22}" y="74" text-anchor="middle" font-size="11" font-weight="900" fill="#ffffff">${esc(lbl)}</text>
+            </g>`;
+        });
+        const caption = startBroken
+          ? "⚠️ 1枚目を倒す確認 [I] がないと、ドミノはスタートしません！"
+          : (mode === "bridge"
+            ? "🔗 n=k の仮定を代入・変形して n=k+1 の式へ「橋渡し」する！"
+            : "✅ [I] スタートを倒す ＋ [II] k番目→k+1番目へ伝える ＝ ∞まで全部倒れる！");
+        return `
+          <svg viewBox="0 0 460 142" width="460" height="142" role="img" aria-label="数学的帰納法ドミノ図">
+            <line x1="16" y1="108" x2="444" y2="108" stroke="#cbd5e1" stroke-width="2" />
+            ${nodes.join("")}
+            <text x="230" y="132" text-anchor="middle" font-size="11.5" font-weight="800" fill="#334155">${esc(caption)}</text>
+          </svg>`;
+      }
+
+      function renderProofDiagram(spec) {
+        if (!spec) return "";
+        if (spec.type === "twoTriangles") {
+          const s1 = drawSingleTriangle(125, 108, spec.tri1);
+          const s2 = drawSingleTriangle(345, 108, spec.tri2);
+          return `<svg viewBox="0 0 470 212" width="470" height="212" role="img" aria-label="2つの三角形の図解">${s1}${s2}</svg>`;
+        }
+        if (spec.type === "applied") return renderAppliedSvg(spec.variant);
+        if (spec.type === "logicFlow") return renderLogicFlowSvg(spec);
+        if (spec.type === "domino") return renderDominoSvg(spec.mode);
+        return "";
+      }
+
+      // =========================================================================
+      // ステップ別インタラクティブ解説シミュレーター
+      // =========================================================================
+      function renderStoryDrawer() {
+        const s = STEPS[currentStep] || STEPS.step1;
+        el.storyTitle.textContent = `📖 ${s.badge}：${s.title} ビジュアル解説`;
+
+        if (currentStep === "step1") {
+          const defs = {
+            sss: {
+              title: "① 3組の辺がそれぞれ等しい（SSS）",
+              spec: {
+                type: "twoTriangles",
+                tri1: { labels: ["A", "B", "C"], rotDeg: 0, sideMarks: [1, 2, 3], sideTexts: ["5cm", "7cm", "6cm"] },
+                tri2: { labels: ["D", "E", "F"], rotDeg: 16, sideMarks: [1, 2, 3], sideTexts: ["5cm", "7cm", "6cm"] }
+              },
+              reason: "3組の辺がそれぞれ等しい",
+              cond: "AB=DE, BC=EF, CA=FD",
+              concl: "△ABC ≡ △DEF"
+            },
+            sas: {
+              title: "② 2組の辺とその間の角がそれぞれ等しい（SAS）",
+              spec: {
+                type: "twoTriangles",
+                tri1: { labels: ["A", "B", "C"], rotDeg: 0, sideMarks: [1, 2, 0], sideTexts: ["5cm", "7cm", ""], angleMarks: [0, 1, 0], angleTexts: ["", "60°", ""] },
+                tri2: { labels: ["D", "E", "F"], rotDeg: 18, flip: true, sideMarks: [1, 2, 0], sideTexts: ["5cm", "7cm", ""], angleMarks: [0, 1, 0], angleTexts: ["", "60°", ""] }
+              },
+              reason: "2組の辺とその間の角がそれぞれ等しい",
+              cond: "AB=DE, BC=EF, ∠B=∠E",
+              concl: "△ABC ≡ △DEF"
+            },
+            asa: {
+              title: "③ 1組の辺とその両端の角がそれぞれ等しい（ASA）",
+              spec: {
+                type: "twoTriangles",
+                tri1: { labels: ["A", "B", "C"], rotDeg: 0, sideMarks: [0, 1, 0], sideTexts: ["", "8cm", ""], angleMarks: [0, 1, 2], angleTexts: ["", "50°", "65°"] },
+                tri2: { labels: ["D", "E", "F"], rotDeg: -14, sideMarks: [0, 1, 0], sideTexts: ["", "8cm", ""], angleMarks: [0, 1, 2], angleTexts: ["", "50°", "65°"] }
+              },
+              reason: "1組の辺とその両端の角がそれぞれ等しい",
+              cond: "BC=EF, ∠B=∠E, ∠C=∠F",
+              concl: "△ABC ≡ △DEF"
+            },
+            ng: {
+              title: "⚠️ 合同と言えない例（間の角ではない！）",
+              spec: {
+                type: "twoTriangles",
+                tri1: { labels: ["A", "B", "C"], rotDeg: 0, sideMarks: [1, 2, 0], sideTexts: ["6cm", "5cm", ""], angleMarks: [0, 0, 2], angleTexts: ["", "", "50°"] },
+                tri2: { labels: ["D", "E", "F"], rotDeg: 0, sideMarks: [1, 2, 0], sideTexts: ["6cm", "5cm", ""], angleMarks: [0, 0, 2], angleTexts: ["", "", "50°"] }
+              },
+              reason: "間の角（∠B, ∠E）が等しくない",
+              cond: "AB=DE, BC=EF, ∠C=∠F（SSA）",
+              concl: "合同とは言えない！"
+            }
+          };
+          const cur = defs[simKey] || defs.sss;
+          el.storyBody.innerHTML = `
+            <div class="story-catch">ねらい：${esc(s.aim)}</div>
+            <div class="sim-box">
+              <div class="sim-head">
+                <span class="sim-title">📐 三角形の合同条件＆「根拠＋条件→結論」ビジュアライザー</span>
+                <div class="sim-mode-pills">
+                  <button type="button" class="sim-mode-btn${simKey === "sss" ? " active" : ""}" data-s1="sss">Lv.1 三辺 (SSS)</button>
+                  <button type="button" class="sim-mode-btn${simKey === "sas" ? " active" : ""}" data-s1="sas">Lv.2 2辺と間の角 (SAS)</button>
+                  <button type="button" class="sim-mode-btn${simKey === "asa" ? " active" : ""}" data-s1="asa">Lv.3 1辺と両端の角 (ASA)</button>
+                  <button type="button" class="sim-mode-btn${simKey === "ng" ? " active" : ""}" data-s1="ng">⚠️ NG例</button>
+                </div>
+              </div>
+              <div class="sim-proof-wrap">
+                <div class="sim-svg-panel">${renderProofDiagram(cur.spec)}</div>
+                <div class="proof-format-bar">
+                  <span class="pf-chip pf-cond">【条件】${esc(cur.cond)}</span>
+                  <span>＋</span>
+                  <span class="pf-chip pf-reason">【根拠】${esc(cur.reason)}</span>
+                  <span>→</span>
+                  <span class="pf-chip pf-concl">【結論】${esc(cur.concl)}</span>
+                </div>
+              </div>
+            </div>`;
+          el.storyBody.querySelectorAll("[data-s1]").forEach(b => {
+            b.addEventListener("click", () => { simKey = b.dataset.s1; renderStoryDrawer(); });
+          });
+          return;
+        }
+
+        if (currentStep === "step2") {
+          const isContra = simKey === "contra";
+          const spec = isContra
+            ? { type: "logicFlow", mode: "contrapositive", top: "元の命題：n²が偶数 ⇒ nは偶数（直接やりにくい）", mid: "対偶をとる：nが奇数 ⇒ n²は奇数（n=2k+1を代入！）", bot: "対偶が真なので、元の命題も真！" }
+            : { type: "logicFlow", mode: "contradict", top: "示したい：√2 は無理数である", mid: "一時的に逆を仮定：√2 = b/a（互いに素）とおく", bot: "a, b とも偶数になり矛盾！→ よって √2 は無理数" };
+          el.storyBody.innerHTML = `
+            <div class="story-catch">ねらい：${esc(s.aim)}</div>
+            <div class="sim-box">
+              <div class="sim-head">
+                <span class="sim-title">🔁 間接的な論理（対偶法 vs 背理法）フロー図</span>
+                <div class="sim-mode-pills">
+                  <button type="button" class="sim-mode-btn${!isContra ? " active" : ""}" data-s2="back">背理法（逆を仮定→矛盾）</button>
+                  <button type="button" class="sim-mode-btn${isContra ? " active" : ""}" data-s2="contra">対偶法（Q̄ ⇒ P̄ を示す）</button>
+                </div>
+              </div>
+              <div class="sim-svg-panel">${renderProofDiagram(spec)}</div>
+            </div>`;
+          el.storyBody.querySelectorAll("[data-s2]").forEach(b => {
+            b.addEventListener("click", () => { simKey = b.dataset.s2; renderStoryDrawer(); });
+          });
+          return;
+        }
+
+        // step3: ドミノ倒しシミュレーター
+        el.storyBody.innerHTML = `
+          <div class="story-catch">ねらい：${esc(s.aim)}</div>
+          <div class="sim-box">
+            <div class="sim-head">
+              <span class="sim-title">🁣 数学的帰納法「ドミノ倒し」シミュレーター</span>
+              <div class="sim-mode-pills">
+                <button type="button" class="sim-mode-btn${dominoStartOn ? " active" : ""}" id="toggleDomStart">[I] n=1を倒す：${dominoStartOn ? "ON" : "OFF"}</button>
+                <button type="button" class="sim-mode-btn${dominoLinkOn ? " active" : ""}" id="toggleDomLink">[II] k→k+1連鎖：${dominoLinkOn ? "ON" : "OFF"}</button>
+                <button type="button" class="btn-primary" style="padding:5px 12px;font-size:0.78rem;" id="playDominoBtn">▶ ドミノ実験を実行</button>
+              </div>
+            </div>
+            <div class="domino-stage" id="dominoStage">
+              <div class="domino-tile${dominoStartOn ? "" : " is-off"}" data-idx="0"><span>n=1</span><span>[I]</span></div>
+              <div class="domino-tile${dominoLinkOn ? "" : " is-off"}" data-idx="1"><span>n=2</span><span></span></div>
+              <div class="domino-tile${dominoLinkOn ? "" : " is-off"}" data-idx="2"><span>n=3</span><span></span></div>
+              <div class="domino-tile${dominoLinkOn ? "" : " is-off"}" data-idx="3"><span>n=4</span><span></span></div>
+              <div class="domino-tile is-gap"><span>…</span></div>
+              <div class="domino-tile${dominoLinkOn ? "" : " is-off"}" data-idx="4"><span>n=k</span><span>仮定</span></div>
+              <div class="domino-tile${dominoLinkOn ? "" : " is-off"}" data-idx="5"><span>k+1</span><span>[II]</span></div>
+              <div class="domino-tile is-gap"><span>→ ∞</span></div>
+            </div>
+            <div id="dominoStatus" style="font-size:0.82rem;font-weight:800;color:var(--primary-hover);text-align:center;">
+              「▶ ドミノ実験を実行」を押して、[I] と [II] のどちらか欠けるとどうなるか確かめよう！
+            </div>
+          </div>`;
+
+        document.getElementById("toggleDomStart").addEventListener("click", () => {
+          dominoStartOn = !dominoStartOn;
+          renderStoryDrawer();
+        });
+        document.getElementById("toggleDomLink").addEventListener("click", () => {
+          dominoLinkOn = !dominoLinkOn;
+          renderStoryDrawer();
+        });
+        document.getElementById("playDominoBtn").addEventListener("click", () => {
+          const tiles = Array.from(document.querySelectorAll("#dominoStage .domino-tile[data-idx]"));
+          tiles.forEach(t => t.classList.remove("fallen"));
+          const msg = document.getElementById("dominoStatus");
+          if (!dominoStartOn) {
+            msg.style.color = "#b91c1c";
+            msg.textContent = "⚠️ [I] n=1 を確認していないため、1枚目すら倒れず止まりました！";
+            return;
+          }
+          tiles[0].classList.add("fallen");
+          if (!dominoLinkOn) {
+            msg.style.color = "#b91c1c";
+            msg.textContent = "⚠️ n=1 だけ成り立っても、[II] n=k→n=k+1 の橋渡しがないため n=2 以降へ伝わりません！";
+            return;
+          }
+          msg.style.color = "#047857";
+          msg.textContent = "✅ n=1 が倒れ、k→k+1 の連結ルールにより無限（∞）まですべて倒れました！";
+          tiles.slice(1).forEach((t, i) => {
+            setTimeout(() => t.classList.add("fallen"), (i + 1) * 180);
+          });
+        });
+      }
+
+      // =========================================================================
+      // レベルタブ構築＆クイズ進行
+      // =========================================================================
+      function updateCountSelectUi() {
+        const isStep1 = currentStep === "step1";
+        const opts = Array.from(el.countSelect.options);
+        opts.forEach(opt => {
+          if (opt.value === "5") {
+            opt.textContent = isStep1 ? "5問（後半40%＝2問が段階証明）" : "5問（このレベル全問）";
+          } else if (opt.value === "10") {
+            opt.textContent = isStep1 ? "10問（後半40%＝4問が段階証明）" : "10問";
+          } else if (opt.value === "15") {
+            opt.textContent = isStep1 ? "15問（後半40%＝6問が段階証明）" : "15問";
+          } else if (opt.value === "25") {
+            opt.hidden = !isStep1;
+            opt.disabled = !isStep1;
+            opt.textContent = "25問（レベル全問・後半10問が段階証明）";
+          } else if (opt.value === "all") {
+            const totalStepCount = ALL_Q.filter(q => q.step === currentStep).length;
+            opt.textContent = isStep1 ? `ステップ全問（${totalStepCount}問・後半40%が段階証明）` : `ステップ全問（${totalStepCount}問）`;
+          }
+        });
+        if (!isStep1 && el.countSelect.value === "25") {
+          el.countSelect.value = "5";
+        }
+      }
+
+      function renderStepAndLevelUi() {
+        el.stepSwitcher.querySelectorAll(".step-card-btn").forEach(btn => {
+          const active = btn.dataset.step === currentStep;
+          btn.classList.toggle("active", active);
+          btn.setAttribute("aria-selected", String(active));
+        });
+        updateCountSelectUi();
+
+        const stepDef = STEPS[currentStep] || STEPS.step1;
+        const stepQIds = ALL_Q.filter(q => q.step === currentStep).map(q => q.id);
+        const stepWrongCount = saved.wrongIds.filter(id => stepQIds.includes(id)).length;
+
+        const lvHtml = ["1", "2", "3", "4", "5"].map(lv => {
+          const info = stepDef.levels[lv];
+          const isAdv = lv === "4" || lv === "5";
+          return `<button type="button" class="level-tab${isAdv ? " adv-tab" : ""}${currentLevel === lv ? " active" : ""}" data-level="${lv}"><strong>${esc(info.label)}</strong><span>${esc(info.desc)}</span></button>`;
+        }).join("") +
+        `<button type="button" class="level-tab review-tab${currentLevel === "wrong" ? " active" : ""}" data-level="wrong"><strong>復習リスト</strong><span id="wrongTabCount">ミス ${stepWrongCount}問</span></button>`;
+
+        el.levelTabs.innerHTML = lvHtml;
+        el.levelTabs.querySelectorAll(".level-tab").forEach(tab => {
+          tab.addEventListener("click", () => {
+            currentLevel = tab.dataset.level;
+            renderStepAndLevelUi();
+            buildSession();
+          });
+        });
+      }
+
+      function updateStats() {
+        el.statCorrect.textContent = String(correctCount);
+        el.statAnswered.textContent = String(answeredCount);
+        el.statStreak.textContent = String(streak);
+        el.statSolvedTotal.textContent = String(saved.solvedIds.length);
+        if (el.statTotalPool) el.statTotalPool.textContent = String(ALL_Q.length);
+        const stepQIds = ALL_Q.filter(q => q.step === currentStep).map(q => q.id);
+        const stepWrongCount = saved.wrongIds.filter(id => stepQIds.includes(id)).length;
+        const badge = document.getElementById("wrongTabCount");
+        if (badge) badge.textContent = `ミス ${stepWrongCount}問`;
+      }
+
+      function isStepProofQuestion(q) {
+        return Boolean(q && Array.isArray(q.steps) && q.steps.length > 0);
+      }
+
+      function buildSession() {
+        const stepPool = ALL_Q.filter(q => q.step === currentStep);
+        let pool;
+        if (currentLevel === "wrong") {
+          pool = stepPool.filter(q => saved.wrongIds.includes(q.id));
+        } else if (el.countSelect.value === "all") {
+          pool = stepPool;
+        } else {
+          pool = stepPool.filter(q => q.level === currentLevel);
+        }
+
+        const cntVal = el.countSelect.value;
+        const limit = cntVal === "all" ? pool.length : Math.min(parseInt(cntVal, 10) || 5, pool.length);
+
+        const normalPool = pool.filter(q => !isStepProofQuestion(q));
+        const proofPool = pool.filter(q => isStepProofQuestion(q));
+
+        // 段階証明問題と通常問題が両方含まれる場合、最後の40%がステップバイステップ証明になるよう編成
+        if (currentLevel !== "wrong" && normalPool.length > 0 && proofPool.length > 0 && limit > 0) {
+          const desiredProof = Math.min(proofPool.length, Math.max(1, Math.round(limit * 0.4)));
+          const desiredNormal = Math.min(normalPool.length, limit - desiredProof);
+          const actualProof = Math.min(proofPool.length, limit - desiredNormal);
+          queue = shuffle(normalPool).slice(0, desiredNormal).concat(shuffle(proofPool).slice(0, actualProof));
+        } else {
+          queue = shuffle(pool).slice(0, limit);
+        }
+
+        qIdx = 0;
+        answeredCount = 0;
+        correctCount = 0;
+        streak = 0;
+        updateStats();
+
+        if (queue.length === 0) {
+          el.quizBody.style.display = "none";
+          el.resultBox.style.display = "none";
+          el.emptyBox.style.display = "block";
+        } else {
+          el.emptyBox.style.display = "none";
+          el.resultBox.style.display = "none";
+          el.quizBody.style.display = "block";
+          renderQuestion();
+        }
+      }
+
+      function renderStepProofState(q) {
+        const totalSteps = q.steps.length;
+        const finishedAll = subIdx >= totalSteps;
+        el.stepSubBadge.textContent = finishedAll
+          ? `全 ${totalSteps} ステップ完了！`
+          : `ステップ ${subIdx + 1} / ${totalSteps}`;
+
+        el.proofLines.innerHTML = q.steps.map((st, idx) => {
+          const tag = st.tag || `手順${idx + 1}`;
+          if (idx < stepCompletedLines.length) {
+            return `<div class="proof-line is-done"><span class="proof-line-tag">✅ ${esc(tag)}</span><span>${fmt(stepCompletedLines[idx])}</span></div>`;
+          }
+          if (idx === subIdx && !finishedAll) {
+            return `<div class="proof-line is-active"><span class="proof-line-tag">▶ ${esc(tag)}</span><span>［ ここに入る文・式を下から選ぼう ］</span></div>`;
+          }
+          return `<div class="proof-line"><span class="proof-line-tag">${esc(tag)}</span><span>（次のステップで組み立てます）</span></div>`;
+        }).join("");
+
+        if (!finishedAll) {
+          const curStep = q.steps[subIdx];
+          el.stepSubPrompt.innerHTML = fmt(curStep.prompt);
+          el.hintBox.style.display = "none";
+          el.hintBox.innerHTML = `💡 ヒント：${fmt(curStep.hint || q.hint)}`;
+          renderChoicesFromList(curStep.choices);
+        } else {
+          el.stepSubPrompt.innerHTML = "🎉 すべてのステップがつながり、証明が完成しました！";
+        }
+      }
+
+      function renderChoicesFromList(rawChoices) {
+        currentChoices = shuffle(rawChoices.map((text, idx) => ({ text, ok: idx === 0 })));
+        const labels = ["A", "B", "C", "D"];
+        el.choicesList.innerHTML = "";
+        currentChoices.forEach((ch, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "choice-btn";
+          btn.innerHTML = `<span class="choice-key">${labels[idx] || idx + 1}</span><span>${fmt(ch.text)}</span>`;
+          btn.addEventListener("click", () => handleAnswer(idx));
+          el.choicesList.appendChild(btn);
+        });
+      }
+
+      function renderQuestion() {
+        const q = queue[qIdx];
+        hasAnswered = false;
+        subIdx = 0;
+        stepCompletedLines = [];
+        stepHadMistake = false;
+        const stepDef = STEPS[q.step] || STEPS.step1;
+        const lvInfo = (stepDef.levels && stepDef.levels[q.level]) || { badge: `Lv.${q.level}` };
+
+        el.qLevelBadge.textContent = isStepProofQuestion(q) ? `${lvInfo.badge}・段階証明` : lvInfo.badge;
+        el.qRuleBadge.textContent = q.rule;
+        el.qProgressText.textContent = `${qIdx + 1} / ${queue.length}`;
+        el.progressFill.style.width = `${Math.round((qIdx / queue.length) * 100)}%`;
+
+        el.qText.innerHTML = fmt(q.q).replace(/\n/g, "<br />");
+
+        const svgHtml = renderProofDiagram(q.diagram);
+        if (svgHtml) {
+          el.qDiagram.innerHTML = svgHtml;
+          el.qDiagram.style.display = "flex";
+        } else {
+          el.qDiagram.innerHTML = "";
+          el.qDiagram.style.display = "none";
+        }
+
+        el.expBox.style.display = "none";
+        el.expBox.className = "exp-box";
+        el.btnNext.style.display = "none";
+        el.stepFeedback.style.display = "none";
+
+        if (isStepProofQuestion(q)) {
+          el.stepProofBox.style.display = "flex";
+          renderStepProofState(q);
+        } else {
+          el.stepProofBox.style.display = "none";
+          renderChoicesFromList(q.choices);
+          el.hintBox.style.display = "none";
+          el.hintBox.innerHTML = `💡 ヒント：${fmt(q.hint)}`;
+        }
+      }
+
+      function finishQuestionResult(q, ok, customHeadOk, customHeadWrong) {
+        hasAnswered = true;
+        answeredCount += 1;
+        if (ok) {
+          correctCount += 1;
+          streak += 1;
+          if (!saved.solvedIds.includes(q.id)) saved.solvedIds.push(q.id);
+          saved.wrongIds = saved.wrongIds.filter(id => id !== q.id);
+          el.expBox.className = "exp-box is-correct";
+          el.expHead.textContent = customHeadOk || "⭕ 正解！論理の組み立てバッチリです";
+        } else {
+          streak = 0;
+          if (!saved.wrongIds.includes(q.id)) saved.wrongIds.push(q.id);
+          el.expBox.className = "exp-box is-wrong";
+          el.expHead.textContent = customHeadWrong || "❌ おしい！証明の流れを確認しよう";
+        }
+        persistSaved();
+        updateStats();
+
+        el.expText.innerHTML = fmt(q.exp).replace(/\n/g, "<br />");
+        el.expBox.style.display = "block";
+        el.btnNext.style.display = "inline-flex";
+        el.btnNext.textContent = qIdx + 1 < queue.length ? "次の問題へ → (Enter)" : "結果を見る → (Enter)";
+      }
+
+      function handleAnswer(idx) {
+        if (hasAnswered) return;
+        const q = queue[qIdx];
+        const chosen = currentChoices[idx];
+        const ok = Boolean(chosen && chosen.ok);
+        const btns = Array.from(el.choicesList.querySelectorAll(".choice-btn"));
+
+        // ステップバイステップ証明モード
+        if (isStepProofQuestion(q)) {
+          if (!ok) {
+            stepHadMistake = true;
+            if (btns[idx]) {
+              btns[idx].disabled = true;
+              btns[idx].classList.add("is-wrong");
+            }
+            el.stepFeedback.className = "step-feedback is-err";
+            el.stepFeedback.style.display = "block";
+            el.stepFeedback.textContent = "❌ おしい！このステップの図や条件を見直して、正しい選択肢を選ぼう（[H]でヒントが見られます）";
+            return;
+          }
+
+          stepCompletedLines.push(chosen.text);
+          if (subIdx + 1 < q.steps.length) {
+            const clearedNum = subIdx + 1;
+            subIdx += 1;
+            el.stepFeedback.className = "step-feedback is-ok";
+            el.stepFeedback.style.display = "block";
+            el.stepFeedback.textContent = `✅ ステップ${clearedNum}クリア！続けてステップ${subIdx + 1}を選ぼう。`;
+            renderStepProofState(q);
+            return;
+          }
+
+          // 最終ステップ完了
+          subIdx = q.steps.length;
+          btns.forEach((b, i) => {
+            b.disabled = true;
+            if (currentChoices[i].ok) b.classList.add("is-correct");
+          });
+          el.stepFeedback.style.display = "none";
+          renderStepProofState(q);
+          finishQuestionResult(
+            q,
+            !stepHadMistake,
+            "⭕ 証明完成！すべてのステップをノーミスで組み立てられました！",
+            "📝 証明完成！（途中でミスがあったため復習リストに追加しました）"
+          );
+          return;
+        }
+
+        // 通常1問1答モード
+        btns.forEach((b, i) => {
+          b.disabled = true;
+          if (currentChoices[i].ok) b.classList.add("is-correct");
+          else if (i === idx && !ok) b.classList.add("is-wrong");
+        });
+        finishQuestionResult(q, ok);
+      }
+
+      function showResult() {
+        el.progressFill.style.width = "100%";
+        el.quizBody.style.display = "none";
+        el.resultBox.style.display = "block";
+        const total = queue.length;
+        const pct = total ? Math.round((correctCount / total) * 100) : 0;
+        el.resultScore.textContent = `${correctCount} / ${total} 問正解（${pct}%）`;
+        el.resultMsg.textContent = pct >= 80
+          ? "論理的な組み立てがしっかり身についています！次のレベル・ステップにも挑戦してみましょう。"
+          : "「根拠＋条件→結論」の型を意識しながら、解説を見直してもう一度チャレンジしよう！";
+
+        const nextLv = String(Number(currentLevel) + 1);
+        const hasNextLv = currentLevel !== "wrong" && Number(currentLevel) < 5;
+        el.btnNextLevel.style.display = hasNextLv ? "inline-flex" : "none";
+        el.btnNextLevel.textContent = hasNextLv ? `Level ${nextLv} へ進む →` : "";
+      }
+
+      // ===== イベント =====
+      el.stepSwitcher.querySelectorAll(".step-card-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          currentStep = btn.dataset.step;
+          currentLevel = "1";
+          simKey = currentStep === "step1" ? "sss" : (currentStep === "step2" ? "back" : "dom");
+          renderStepAndLevelUi();
+          renderStoryDrawer();
+          buildSession();
+        });
+      });
+
+      el.countSelect.addEventListener("change", buildSession);
+      el.btnRestart.addEventListener("click", buildSession);
+      el.btnRetrySet.addEventListener("click", buildSession);
+      el.btnNextLevel.addEventListener("click", () => {
+        const n = Number(currentLevel);
+        if (n >= 1 && n < 5) {
+          currentLevel = String(n + 1);
+          renderStepAndLevelUi();
+          buildSession();
+        }
+      });
+      el.btnHint.addEventListener("click", () => { el.hintBox.style.display = "block"; });
+      el.btnNext.addEventListener("click", () => {
+        if (qIdx + 1 < queue.length) {
+          qIdx += 1;
+          renderQuestion();
+        } else {
+          showResult();
+        }
+      });
+
+      document.addEventListener("keydown", e => {
+        if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "SELECT")) return;
+        if (el.quizBody.style.display === "none") return;
+        const keyMap = { "1": 0, "2": 1, "3": 2, "4": 3, a: 0, A: 0, b: 1, B: 1, c: 2, C: 2, d: 3, D: 3 };
+        if (e.key in keyMap && !hasAnswered) {
+          const idx = keyMap[e.key];
+          const btns = el.choicesList.querySelectorAll(".choice-btn");
+          if (idx < currentChoices.length && btns[idx] && !btns[idx].disabled) handleAnswer(idx);
+        } else if ((e.key === "h" || e.key === "H") && !hasAnswered) {
+          el.hintBox.style.display = "block";
+        } else if (e.key === "Enter" && hasAnswered) {
+          e.preventDefault();
+          el.btnNext.click();
+        }
+      });
+
+      // ===== 初期化（ポータルURLパラメータ引き継ぎ） =====
+      const params = new URLSearchParams(window.location.search);
+      const pLv = params.get("level");
+      if (pLv === "step1" || pLv === "step2" || pLv === "step3") {
+        currentStep = pLv;
+        simKey = currentStep === "step1" ? "sss" : (currentStep === "step2" ? "back" : "dom");
+      }
+      if (currentStep !== "step1") {
+        el.countSelect.value = "5";
+      }
+      const pSub = params.get("sub");
+      if (pSub && ["1", "2", "3", "4", "5", "wrong"].includes(pSub)) {
+        currentLevel = pSub;
+      }
+      const pCnt = params.get("count");
+      if (pCnt && Array.from(el.countSelect.options).some(o => o.value === pCnt)) {
+        el.countSelect.value = pCnt;
+      }
+
+      renderStepAndLevelUi();
+      renderStoryDrawer();
+      buildSession();
+    })();
+  </script>
+</body>
+</html>
