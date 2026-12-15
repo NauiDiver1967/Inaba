@@ -847,6 +847,56 @@
       color: var(--text);
       border-top-left-radius: 3px;
     }
+    .yamachan-portal-thumb {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: #ffffff;
+      border: 1.5px solid #bae6fd;
+      object-fit: contain;
+      padding: 2px;
+      flex-shrink: 0;
+    }
+    .yamachan-hero-banner {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin: 4px 0 12px;
+    }
+    .yamachan-hero-img {
+      width: 92px;
+      height: 92px;
+      border-radius: 16px;
+      background: #ffffff;
+      border: 2px solid #bae6fd;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.12);
+      object-fit: contain;
+      padding: 4px;
+      flex-shrink: 0;
+    }
+    .suou-msg-teacher-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .yamachan-chat-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 1.5px solid #93c5fd;
+      object-fit: contain;
+      padding: 2px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    @media (max-width: 560px) {
+      .yamachan-hero-banner {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+      }
+    }
     .suou-msg.is-student .suou-bubble {
       background: linear-gradient(135deg, #2563eb, #1d4ed8);
       color: #ffffff;
@@ -1076,7 +1126,10 @@
 
         <button type="button" class="portal-choice-card is-suou" id="btnChooseSuou" data-tool="suou" role="tab" aria-selected="false">
           <div class="portal-choice-top">
-            <span class="portal-choice-title">🎓 AIやまちゃんの「進路診断&amp;記録表作成」</span>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <img src="./assets/ai-yamachan.png" alt="AIやまちゃん" class="yamachan-portal-thumb" />
+              <span class="portal-choice-title">🎓 AIやまちゃんの「進路診断&amp;記録表作成」</span>
+            </div>
             <span class="portal-choice-cta" id="ctaSuou">開く →</span>
           </div>
           <span class="portal-choice-desc">高校（工業・商業・情報・普通科）1年生対象。明るいAIやまちゃんとの一問一答対話から、性格・公務員・医療系も踏まえた進路提案と対話記録表を作成します。</span>
@@ -1101,9 +1154,12 @@
         </div>
         <span class="suou-teacher-pill">🏫 高校（工業・商業・情報・普通科）1年生対象</span>
       </div>
-      <p class="suou-desc">
-        明るくて少し天然ボケだけど超ポジティブな進路指導担当「<strong>AIやまちゃん</strong>」と一問一答で対話すると、なりたい職業や向いていることから進路を探り（未定でも興味から発見！）、性格・心理的適性や公務員・病院/動物病院・介護職なども踏まえた大分県・九州および関東以西の進学先・企業・資格提案と<strong>対話記録表（左に質問／右に回答）</strong>を作成してくれます。
-      </p>
+      <div class="yamachan-hero-banner">
+        <img src="./assets/ai-yamachan.png" alt="進路指導担当 AIやまちゃん" class="yamachan-hero-img" />
+        <p class="suou-desc" style="margin:0;">
+          明るくて少し天然ボケだけど超ポジティブな進路指導担当「<strong>AIやまちゃん</strong>」と一問一答で対話すると、なりたい職業や向いていることから進路を探り（未定でも興味から発見！）、性格・心理的適性や公務員・病院/動物病院・介護職なども踏まえた大分県・九州および関東以西の進学先・企業・資格提案と<strong>対話記録表（左に質問／右に回答）</strong>を作成してくれます。
+        </p>
+      </div>
 
       <!-- APIキー不要：外部AIでそのまま実行 -->
       <div class="suou-ext-bar">
@@ -2352,6 +2408,14 @@
         }
       }
 
+      function createYamachanAvatar() {
+        const av = document.createElement("img");
+        av.src = "./assets/ai-yamachan.png";
+        av.alt = "AIやまちゃん";
+        av.className = "yamachan-chat-avatar";
+        return av;
+      }
+
       function renderSuouChat() {
         el.suouChatLog.innerHTML = "";
         suouHistory.forEach((msg) => {
@@ -2372,7 +2436,15 @@
           }
 
           wrap.appendChild(roleLbl);
-          wrap.appendChild(bubble);
+          if (isTeacher) {
+            const row = document.createElement("div");
+            row.className = "suou-msg-teacher-row";
+            row.appendChild(createYamachanAvatar());
+            row.appendChild(bubble);
+            wrap.appendChild(row);
+          } else {
+            wrap.appendChild(bubble);
+          }
           el.suouChatLog.appendChild(wrap);
         });
         el.suouChatLog.scrollTop = el.suouChatLog.scrollHeight;
@@ -2465,7 +2537,7 @@
 
         const thinkingWrap = document.createElement("div");
         thinkingWrap.className = "suou-msg is-teacher";
-        thinkingWrap.innerHTML = '<div class="suou-msg-role">🎓 AIやまちゃん</div><div class="suou-bubble" style="color:var(--muted);">考えているよ…ちょっと待ってね！</div>';
+        thinkingWrap.innerHTML = '<div class="suou-msg-role">🎓 AIやまちゃん</div><div class="suou-msg-teacher-row"><img src="./assets/ai-yamachan.png" alt="AIやまちゃん" class="yamachan-chat-avatar" /><div class="suou-bubble" style="color:var(--muted);">考えているよ…ちょっと待ってね！</div></div>';
         el.suouChatLog.appendChild(thinkingWrap);
         el.suouChatLog.scrollTop = el.suouChatLog.scrollHeight;
 
