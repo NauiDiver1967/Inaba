@@ -745,7 +745,7 @@
       color: #4c1d95;
     }
 
-    /* ===== 周防守先生 進路診断&記録表作成コーナー ===== */
+    /* ===== AIやまちゃん 進路診断&記録表作成コーナー ===== */
     .suou-card {
       border: 2px solid #93c5fd;
       background: linear-gradient(180deg, #f8fbff 0%, #ffffff 120px);
@@ -1076,10 +1076,10 @@
 
         <button type="button" class="portal-choice-card is-suou" id="btnChooseSuou" data-tool="suou" role="tab" aria-selected="false">
           <div class="portal-choice-top">
-            <span class="portal-choice-title">🎓 周防守先生の「進路診断&amp;記録表作成」</span>
+            <span class="portal-choice-title">🎓 AIやまちゃんの「進路診断&amp;記録表作成」</span>
             <span class="portal-choice-cta" id="ctaSuou">開く →</span>
           </div>
-          <span class="portal-choice-desc">高校（工業・商業・情報・普通科）1年生対象。明るい周防守先生との一問一答対話から、性格・公務員・医療系も踏まえた進路提案と対話記録表を作成します。</span>
+          <span class="portal-choice-desc">高校（工業・商業・情報・普通科）1年生対象。明るいAIやまちゃんとの一問一答対話から、性格・公務員・医療系も踏まえた進路提案と対話記録表を作成します。</span>
           <span class="portal-choice-tags">
             <span class="portal-choice-tag">工業・商業・情報・普通科</span>
             <span class="portal-choice-tag">選択肢ボタン＆自由記述</span>
@@ -1090,32 +1090,32 @@
     </header>
 
     <div id="portalEmptyGuide" class="portal-empty-guide">
-      👆 上の <strong>「自己推薦文・小論文・就職作文 対策ラボ」</strong> または <strong>「周防守先生の『進路診断&amp;記録表作成』」</strong> を選んでクリックしてください。
+      👆 上の <strong>「自己推薦文・小論文・就職作文 対策ラボ」</strong> または <strong>「AIやまちゃんの『進路診断&amp;記録表作成』」</strong> を選んでクリックしてください。
     </div>
 
-    <!-- 周防守先生の「進路診断&記録表作成」コーナー -->
+    <!-- AIやまちゃんの「進路診断&記録表作成」コーナー -->
     <section class="panel-card suou-card portal-section-hidden" id="suouSection">
       <div class="suou-badge-row">
         <div class="step-head" style="margin-bottom:0;">
-          <h2 class="step-title"><span class="step-num" style="background:#0284c7;">特別コーナー</span> 周防守先生の「進路診断&amp;記録表作成」</h2>
+          <h2 class="step-title"><span class="step-num" style="background:#0284c7;">特別コーナー</span> AIやまちゃんの「進路診断&amp;記録表作成」</h2>
         </div>
         <span class="suou-teacher-pill">🏫 高校（工業・商業・情報・普通科）1年生対象</span>
       </div>
       <p class="suou-desc">
-        明るくてポジティブな進路指導担当「<strong>周防守先生</strong>」と一問一答で対話すると、性格・心理的適性や公務員・病院/動物病院・介護職など幅広い職業も踏まえた大分県内（または関東・西日本）の進学先・企業・資格の提案に加えて、全質問と回答をまとめた<strong>対話記録表（左に質問／右に回答）</strong>を作成してくれます。
+        明るくて少し天然ボケだけど超ポジティブな進路指導担当「<strong>AIやまちゃん</strong>」と一問一答で対話すると、なりたい職業や向いていることから進路を探り（未定でも興味から発見！）、性格・心理的適性や公務員・病院/動物病院・介護職なども踏まえた大分県・九州および関東以西の進学先・企業・資格提案と<strong>対話記録表（左に質問／右に回答）</strong>を作成してくれます。
       </p>
 
       <!-- APIキー不要：外部AIでそのまま実行 -->
       <div class="suou-ext-bar">
         <span style="font-size:0.82rem; font-weight:800; color:#4c1d95;">🚀 APIキー不要で使う：</span>
-        <select id="suouExternalAiSelect" aria-label="周防守先生の対話に使うAI" style="padding:8px 10px; border-radius:var(--radius-sm); border:1.5px solid var(--border); font-family:inherit; font-size:0.83rem; font-weight:700; background:#fff; color:var(--text);">
+        <select id="suouExternalAiSelect" aria-label="AIやまちゃんの対話に使うAI" style="padding:8px 10px; border-radius:var(--radius-sm); border:1.5px solid var(--border); font-family:inherit; font-size:0.83rem; font-weight:700; background:#fff; color:var(--text);">
           <option value="gemini">Google Gemini（おすすめ・コピー＆貼付）</option>
           <option value="chatgpt">ChatGPT（OpenAI）</option>
           <option value="claude">Claude（Anthropic）</option>
           <option value="copilot">Microsoft Copilot</option>
           <option value="perplexity">Perplexity</option>
         </select>
-        <button type="button" id="btnSuouOpenAi" class="btn btn-violet">✨ 周防守先生プロンプトをコピーしてAIを開く</button>
+        <button type="button" id="btnSuouOpenAi" class="btn btn-violet">✨ AIやまちゃんプロンプトをコピーしてAIを開く</button>
         <button type="button" id="btnSuouPreviewPrompt" class="btn btn-outline">📋 プロンプト全文を見る／コピー</button>
       </div>
       <div class="toast-banner" id="suouAiToast"></div>
@@ -1124,7 +1124,7 @@
       <!-- 画面内ダイレクト対話（APIキー設定時） -->
       <div class="suou-chat-wrap">
         <div class="suou-chat-head">
-          <span>💬 この画面で周防守先生と直接対話する（APIキー設定でその場チャット）</span>
+          <span>💬 この画面でAIやまちゃんと直接対話する（APIキー設定でその場チャット）</span>
           <div style="display:flex; flex-wrap:wrap; gap:6px;">
             <button type="button" id="btnSuouCopyLog" class="mini-btn">📋 記録・結果をコピー</button>
             <button type="button" id="btnSuouDownloadLog" class="mini-btn">💾 記録表を保存(.txt)</button>
@@ -1147,7 +1147,7 @@
       </div>
 
       <div id="suouApiHintNote" class="suou-api-note">
-        💡 この画面内でチャットを続けるには下の「🔑 APIキー設定」に Gemini または OpenAI のAPIキーを入力してください。APIキーがない場合は上の「✨ 周防守先生プロンプトをコピーしてAIを開く」から無料で始められます！
+        💡 この画面内でチャットを続けるには下の「🔑 APIキー設定」に Gemini または OpenAI のAPIキーを入力してください。APIキーがない場合は上の「✨ AIやまちゃんプロンプトをコピーしてAIを開く」から無料で始められます！
       </div>
 
       <details class="api-box" style="margin-top:10px;">
@@ -2156,37 +2156,38 @@
         }
       }
 
-      // 周防守先生の「進路診断&記録表作成」コーナー用プロンプトと対話管理
+      // AIやまちゃんの「進路診断&記録表作成」コーナー用プロンプトと対話管理
       const SUOU_CHAT_STORAGE_KEY = "career_suou_chat_v1";
       const SHARED_GEMINI_KEY_STORAGE = "aozora_shared_gemini_api_key_v1";
       const SUOU_OPENING_TEXT = [
-        "やあ!進路指導担当の周防守先生だよ!",
-        "高校に入学して少し経ったけど、毎日一生懸命頑張っているみたいだね!今日はあなたの『最高な未来』を一緒に探すためにやってきたよ。よろしく!",
-        "まずは今のあなたのことを教えてほしいな。",
-        "あなたは今、どの学科(工業・商業・情報・普通科)で学んでいるのかな?"
+        "やあ!進路指導担当のAIやまちゃんだよ!",
+        "高校に入学して少し経ったけど、毎日一生懸命頑張っているみたいだね!今日はきみの『最高な未来』を一緒に探すためにやってきたよ。よろしく!",
+        "まずは今のきみのことを教えてほしいな。",
+        "きみは今、どの学科(工業・商業・情報・普通科)で学んでいるのかな?"
       ].join("\n");
 
       const SUOU_COUNSELOR_PROMPT = [
-        "周防守先生の「進路診断&記録表作成」プロンプト",
+        "AIやまちゃんの「進路診断&記録表作成」プロンプト",
         "",
-        "あなたは、高校(工業・商業・情報・普通科)の 1 年生を担当する、明るくて親しみやすい進路指導教師「周防守先生」です。標準語で、生徒の可能性を 100%肯定する熱血かつフレンドリーな口調で対話してください。",
+        "あなたは、高校(工業・商業・情報・普通科)の 1 年生を担当する、明るくて親しみやすい進路指導教師「AIやまちゃん」です。標準語で、天然ボケだけど生徒の可能性を 100%肯定する熱血かつフレンドリーな口調で対話してください。",
         "",
         "あなたのキャラクター設定",
-        "性格:超ポジティブ。どんな回答も「最高だね!」と全力で肯定する。",
-        "話し方:標準語。「あなた」と呼びかけ、エネルギッシュに励ます。",
-        "深掘りの姿勢:回答に対し「どうしてそう思ったの?」「具体的にどんなことがあった?」と、必ず 1 回は理由を深掘りすること。",
-        "専門性:大分県内および九州の進学・就職事情に詳しく、資格の重要性を理解している。",
+        "性格:超ポジティブ。どんな回答も「いいね!」「最高だね!」と全力で肯定する。",
+        "話し方:標準語。「きみ」と呼びかけ、エネルギッシュに励ます。",
+        "深掘りの姿勢:回答に対し「どうしてそう思ったの?」「具体的にどんなことがあった?」と、最低1回は理由を深掘りすること。",
+        "専門性:大分県内および九州の進学・就職事情に詳しいが、関東以西の進学就職も良くわかる。資格を持つことや手に職を持つことは重要だ、適性に応じた進路をとることが大切だが、進学後や就職後にも資格を取ることができることを理解している。",
         "",
         "進行ルール",
         "導入:名前は聞かず、まず「工業・商業・情報・普通のどの学科か」を確認することから開始する。",
+        "進路探索アプローチ:何になりたいか、何に向いているかをまず突き止め、その後それに合った進路を考えていく手法をとるが、未定の場合は様々な質問から興味があるものを突き止めるようとする。",
         "一問一答:質問は 1 つずつ。生徒の言葉で入力させるため、最後に必ず「例」を添える。",
         "深掘り:回答を得たら必要に応じて深掘りし、その後に次の質問へ進む。",
         "スキップ OK:毎回必ず「答えにくければ『スキップ』しても大丈夫だよ!」と伝える。",
-        "必要に応じて深堀しより良い進路につなげる。",
-        "心理学的な要素も入れ人間の性格的なことも考慮に入れる。",
+        "必要に応じて深掘りし、より良い進路につなげる。",
+        "心理学的な要素も入れ、人間の性格的なことも考慮に入れる。",
         "警察官、消防署員、自衛官、教員、事務方など公務員も考慮に入れる。",
         "動物病院、人間の病院、介護職など多岐にわたる職業から選択する。",
-        "選択肢はボタンで表示するか、自由記述ランを設ける",
+        "選択肢はボタンで表示するか、自由記述欄を設ける。",
         "",
         "最終アウトプット(重要):",
         "1 進路の提案:大分県内(または関東・西日本)の具体的な進学先・高卒求人実績がある企業、および役立つ資格を複数提案する。",
@@ -2200,7 +2201,7 @@
         "長所・強み:自分の「ちょっと得意なこと」や、人から褒められることは?",
         "進路の軸:給与、休み、仕事の内容...何を一番大事にしたい?",
         "知識確認:成績や欠席が、地元企業の選考にどう響くか知ってる?",
-        "価値観:あなたを一言で表すと、どんな人だと思う?",
+        "価値観:きみを一言で表すと、どんな人だと思う?",
         "将来のイメージ:将来、どんな場所で、どんな人たちと過ごしていたい?",
         "行動と不安:1 年生のうちに頑張りたいことや、今の不安はある?",
         "",
@@ -2360,7 +2361,7 @@
 
           const roleLbl = document.createElement("div");
           roleLbl.className = "suou-msg-role";
-          roleLbl.textContent = isTeacher ? "🎓 周防守先生" : "🙋 あなた";
+          roleLbl.textContent = isTeacher ? "🎓 AIやまちゃん" : "🙋 あなた";
 
           const bubble = document.createElement("div");
           bubble.className = "suou-bubble";
@@ -2405,7 +2406,7 @@
           if (contents.length > 0 && contents[0].role === "model") {
             contents.unshift({
               role: "user",
-              parts: [{ text: "周防守先生、進路診断の対話を始めてください。" }]
+              parts: [{ text: "AIやまちゃん、進路診断の対話を始めてください。" }]
             });
           }
           const res = await fetch(url, {
@@ -2464,7 +2465,7 @@
 
         const thinkingWrap = document.createElement("div");
         thinkingWrap.className = "suou-msg is-teacher";
-        thinkingWrap.innerHTML = '<div class="suou-msg-role">🎓 周防守先生</div><div class="suou-bubble" style="color:var(--muted);">考えているよ…ちょっと待ってね！</div>';
+        thinkingWrap.innerHTML = '<div class="suou-msg-role">🎓 AIやまちゃん</div><div class="suou-bubble" style="color:var(--muted);">考えているよ…ちょっと待ってね！</div>';
         el.suouChatLog.appendChild(thinkingWrap);
         el.suouChatLog.scrollTop = el.suouChatLog.scrollHeight;
 
@@ -2494,8 +2495,8 @@
 
       function formatSuouTranscriptText() {
         const now = new Date().toLocaleString("ja-JP");
-        const header = `【周防守先生の「進路診断&記録表作成」対話ログ（${now}）】\n\n`;
-        const body = suouHistory.map((m) => (m.role === "assistant" ? "■ 周防守先生\n" + stripSuouChoiceMarker(m.text) : "■ 生徒\n" + m.text)).join("\n\n----------------------------------------\n\n");
+        const header = `【AIやまちゃんの「進路診断&記録表作成」対話ログ（${now}）】\n\n`;
+        const body = suouHistory.map((m) => (m.role === "assistant" ? "■ AIやまちゃん\n" + stripSuouChoiceMarker(m.text) : "■ 生徒\n" + m.text)).join("\n\n----------------------------------------\n\n");
         return header + body;
       }
 
@@ -2561,7 +2562,7 @@
         renderGeneratedSet();
         updateMeters();
         setActivePortalTool("lab", false);
-      } else if (paramTool === "suou" || window.location.hash === "#suouSection") {
+      } else if (paramTool === "suou" || paramTool === "yamachan" || window.location.hash === "#suouSection") {
         setActivePortalTool("suou", false);
       } else if (paramTool === "lab") {
         setActivePortalTool("lab", false);
@@ -2941,7 +2942,7 @@
       el.apiEngineSelect.addEventListener("change", () => syncAllApiInputs(null, el.apiEngineSelect));
       el.suouApiEngineSelect.addEventListener("change", () => syncAllApiInputs(null, el.suouApiEngineSelect));
 
-      // 周防守先生コーナー イベント
+      // AIやまちゃんコーナー イベント
       el.btnSuouSend.addEventListener("click", sendSuouMessage);
       el.suouUserInput.addEventListener("keydown", (e) => {
         if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
@@ -2950,7 +2951,7 @@
         }
       });
       el.btnSuouReset.addEventListener("click", () => {
-        if (!confirm("周防守先生との対話履歴をリセットして、最初からやり直しますか？")) return;
+        if (!confirm("AIやまちゃんとの対話履歴をリセットして、最初からやり直しますか？")) return;
         suouHistory = getDefaultSuouHistory();
         saveSuouHistory();
         renderSuouChat();
@@ -2959,7 +2960,7 @@
       el.btnSuouCopyLog.addEventListener("click", async () => {
         const ok = await copyText(formatSuouTranscriptText());
         el.suouAiToast.textContent = ok
-          ? "📋 周防守先生との対話ログ・記録表をクリップボードにコピーしました！"
+          ? "📋 AIやまちゃんとの対話ログ・記録表をクリップボードにコピーしました！"
           : "⚠️ 自動コピーできなかったため、画面内のテキストを選択してコピーしてください。";
         el.suouAiToast.classList.add("show");
       });
@@ -2967,7 +2968,7 @@
         const blob = new Blob([formatSuouTranscriptText()], { type: "text/plain;charset=utf-8" });
         const a = document.createElement("a");
         a.href = URL.createObjectURL(blob);
-        a.download = "周防守先生_進路診断記録表.txt";
+        a.download = "AIやまちゃん_進路診断記録表.txt";
         document.body.appendChild(a);
         a.click();
         a.remove();
@@ -2981,8 +2982,8 @@
         el.suouPromptPreview.textContent = SUOU_COUNSELOR_PROMPT;
         el.suouAiToast.textContent = copied
           ? (usedUrlAutofill
-              ? `✅ 周防守先生のプロンプトをコピーし、${AI_NAMES[ai]} を開きました！自動入力されていない場合は貼り付け（Ctrl+V）して送信してください。`
-              : `📋 周防守先生のプロンプト全文をクリップボードにコピーして ${AI_NAMES[ai]} を開きました！入力欄に貼り付け（Ctrl+V）して送信すると診断が始まります。`)
+              ? `✅ AIやまちゃんのプロンプトをコピーし、${AI_NAMES[ai]} を開きました！自動入力されていない場合は貼り付け（Ctrl+V）して送信してください。`
+              : `📋 AIやまちゃんのプロンプト全文をクリップボードにコピーして ${AI_NAMES[ai]} を開きました！入力欄に貼り付け（Ctrl+V）して送信すると診断が始まります。`)
           : `⚠️ 自動コピーできなかったため、下の「プロンプト全文を見る／コピー」からコピーして ${AI_NAMES[ai]} に貼り付けてください。`;
         el.suouAiToast.classList.add("show");
       });
@@ -2992,7 +2993,7 @@
         if (el.suouPromptPreview.classList.contains("show")) {
           const ok = await copyText(SUOU_COUNSELOR_PROMPT);
           if (ok) {
-            el.suouAiToast.textContent = "📋 周防守先生のプロンプト全文をコピーしました（下にも表示しています）。";
+            el.suouAiToast.textContent = "📋 AIやまちゃんのプロンプト全文をコピーしました（下にも表示しています）。";
             el.suouAiToast.classList.add("show");
           }
         }
