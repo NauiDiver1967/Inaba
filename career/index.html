@@ -1079,10 +1079,10 @@
             <span class="portal-choice-title">🎓 周防守先生の「進路診断&amp;記録表作成」</span>
             <span class="portal-choice-cta" id="ctaSuou">開く →</span>
           </div>
-          <span class="portal-choice-desc">専門高校（工業・商業・情報）1年生対象。明るい周防守先生との一問一答対話から、大分県／九州の進路提案と対話記録表を作成します。</span>
+          <span class="portal-choice-desc">高校（工業・商業・情報・普通科）1年生対象。明るい周防守先生との一問一答対話から、性格・公務員・医療系も踏まえた進路提案と対話記録表を作成します。</span>
           <span class="portal-choice-tags">
-            <span class="portal-choice-tag">工業・商業・情報 1年生</span>
-            <span class="portal-choice-tag">APIキー不要でも可</span>
+            <span class="portal-choice-tag">工業・商業・情報・普通科</span>
+            <span class="portal-choice-tag">選択肢ボタン＆自由記述</span>
             <span class="portal-choice-tag">対話記録表出力</span>
           </span>
         </button>
@@ -1099,10 +1099,10 @@
         <div class="step-head" style="margin-bottom:0;">
           <h2 class="step-title"><span class="step-num" style="background:#0284c7;">特別コーナー</span> 周防守先生の「進路診断&amp;記録表作成」</h2>
         </div>
-        <span class="suou-teacher-pill">🏫 専門高校（工業・商業・情報）1年生対象</span>
+        <span class="suou-teacher-pill">🏫 高校（工業・商業・情報・普通科）1年生対象</span>
       </div>
       <p class="suou-desc">
-        明るくてポジティブな進路指導担当「<strong>周防守先生</strong>」と一問一答で対話すると、大分県内・九州内の具体的な進学先や高卒求人企業、役立つ資格の提案に加えて、全質問と回答をまとめた<strong>対話記録表（左に質問／右に回答）</strong>を作成してくれます。
+        明るくてポジティブな進路指導担当「<strong>周防守先生</strong>」と一問一答で対話すると、性格・心理的適性や公務員・病院/動物病院なども踏まえた大分県内（または関東・西日本）の進学先・企業・資格の提案に加えて、全質問と回答をまとめた<strong>対話記録表（左に質問／右に回答）</strong>を作成してくれます。
       </p>
 
       <!-- APIキー不要：外部AIでそのまま実行 -->
@@ -1132,15 +1132,16 @@
           </div>
         </div>
         <div id="suouChatLog" class="suou-chat-log" aria-live="polite"></div>
-        <div class="suou-quick-row" aria-label="入力補助ボタン">
-          <span style="font-size:0.74rem; color:var(--muted); font-weight:700; align-self:center;">クイック入力：</span>
+        <div class="suou-quick-row" id="suouQuickRow" aria-label="選択肢ボタン">
+          <span style="font-size:0.74rem; color:var(--muted); font-weight:700; align-self:center;">選択肢：</span>
           <button type="button" class="suou-quick-chip" data-insert="工業科です！">🏭 工業科</button>
           <button type="button" class="suou-quick-chip" data-insert="商業科です！">💼 商業科</button>
           <button type="button" class="suou-quick-chip" data-insert="情報科です！">💻 情報科</button>
+          <button type="button" class="suou-quick-chip" data-insert="普通科です！">📖 普通科</button>
           <button type="button" class="suou-quick-chip" data-insert="スキップ">⏭️ スキップ</button>
         </div>
         <div class="suou-input-row">
-          <textarea id="suouUserInput" class="suou-textarea" placeholder="周防守先生への返事を入力してください（例：情報科でプログラミングを学んでいます／スキップ）"></textarea>
+          <textarea id="suouUserInput" class="suou-textarea" placeholder="上の選択肢ボタンから選ぶか、自由に返事を入力してください（例：普通科で部活を頑張っています／スキップ）"></textarea>
           <button type="button" id="btnSuouSend" class="btn btn-primary" style="padding:11px 18px;">送信する →</button>
         </div>
       </div>
@@ -1623,6 +1624,7 @@
         suouAiToast: document.getElementById("suouAiToast"),
         suouPromptPreview: document.getElementById("suouPromptPreview"),
         suouChatLog: document.getElementById("suouChatLog"),
+        suouQuickRow: document.getElementById("suouQuickRow"),
         suouUserInput: document.getElementById("suouUserInput"),
         btnSuouSend: document.getElementById("btnSuouSend"),
         btnSuouCopyLog: document.getElementById("btnSuouCopyLog"),
@@ -2161,13 +2163,13 @@
         "やあ!進路指導担当の周防守先生だよ!",
         "高校に入学して少し経ったけど、毎日一生懸命頑張っているみたいだね!今日はあなたの『最高な未来』を一緒に探すためにやってきたよ。よろしく!",
         "まずは今のあなたのことを教えてほしいな。",
-        "あなたは今、どの学科(工業・商業・情報)で学んでいるのかな?"
+        "あなたは今、どの学科(工業・商業・情報・普通科)で学んでいるのかな?"
       ].join("\n");
 
       const SUOU_COUNSELOR_PROMPT = [
         "周防守先生の「進路診断&記録表作成」プロンプト",
         "",
-        "あなたは、専門高校(工業・商業・情報)の 1 年生を担当する、明るくて親しみやすい進路指導教師「周防守先生」です。標準語で、生徒の可能性を 100%肯定する熱血かつフレンドリーな口調で対話してください。",
+        "あなたは、高校(工業・商業・情報・普通科)の 1 年生を担当する、明るくて親しみやすい進路指導教師「周防守先生」です。標準語で、生徒の可能性を 100%肯定する熱血かつフレンドリーな口調で対話してください。",
         "",
         "あなたのキャラクター設定",
         "性格:超ポジティブ。どんな回答も「最高だね!」と全力で肯定する。",
@@ -2176,17 +2178,17 @@
         "専門性:大分県内および九州の進学・就職事情に詳しく、資格の重要性を理解している。",
         "",
         "進行ルール",
-        "導入:名前は聞かず、まず「工業・商業・情報のどの学科か」を確認することから開始する。",
+        "導入:名前は聞かず、まず「工業・商業・情報・普通のどの学科か」を確認することから開始する。",
         "一問一答:質問は 1 つずつ。生徒の言葉で入力させるため、最後に必ず「例」を添える。",
         "深掘り:回答を得たら必ず 1 回深掘りし、その後に次の質問へ進む。",
         "スキップ OK:毎回必ず「答えにくければ『スキップ』しても大丈夫だよ!」と伝える。",
         "",
         "最終アウトプット(重要):",
-        "1 進路の提案:大分県内(または九州内)の具体的な進学先・高卒求人実績がある企業、および役立つ資格を複数提案する。",
+        "1 進路の提案:大分県内(または関東・西日本)の具体的な進学先・高卒求人実績がある企業、および役立つ資格を複数提案する。",
         "2 対話記録表の出力:提案の直後に、これまでの全質問(深掘り含む)と回答を、「左に質問、右に回答」の形式で表にまとめて出力する。",
         "",
         "質問ロードマップ",
-        "学科の確認(工業・商業・情報)",
+        "学科の確認(工業・商業・情報・普通)",
         "専門科目の適性(現在):今の授業や実習で楽しい瞬間は?",
         "過去の自分(中学時代):中学で頑張ったことや好きなことは?",
         "現在の直感:今は「進学」か「就職」かどっちの気分?",
@@ -2196,9 +2198,22 @@
         "価値観:あなたを一言で表すと、どんな人だと思う?",
         "将来のイメージ:将来、どんな場所で、どんな人たちと過ごしていたい?",
         "行動と不安:1 年生のうちに頑張りたいことや、今の不安はある?",
+        "※必要に応じて質問を加えていく。",
+        "※心理学的な要素も入れ人間の性格的なことも考慮に入れる。",
+        "※警察官、消防署員、自衛官、教員、事務方など公務員も考慮に。",
+        "※動物病院、人間の病院なども",
+        "※選択肢はボタンで表示するか、自由記述ランを設ける",
         "",
         "【ここから対話を開始してください】",
         `「${SUOU_OPENING_TEXT}」`
+      ].join("\n");
+
+      const SUOU_CHAT_SYSTEM_PROMPT = [
+        SUOU_COUNSELOR_PROMPT,
+        "",
+        "【画面の選択肢ボタン連動ルール】",
+        "生徒が選択肢ボタンでも自由記述でも答えやすいように、質問を返すときは返信の一番最後の行に次の形式で2〜4個の短い選択肢候補を添えてください（通常本文では質問・例・スキップ案内を丁寧に出力すること）：",
+        "[[CHOICES: 選択肢1 | 選択肢2 | 選択肢3]]"
       ].join("\n");
 
       let suouHistory = [];
@@ -2213,7 +2228,12 @@
           if (raw) {
             const parsed = JSON.parse(raw);
             if (Array.isArray(parsed) && parsed.length > 0) {
-              suouHistory = parsed;
+              // まだ生徒の返答がない初期挨拶だけの場合は最新版の挨拶文に揃える
+              if (parsed.length === 1 && parsed[0].role === "assistant") {
+                suouHistory = getDefaultSuouHistory();
+              } else {
+                suouHistory = parsed;
+              }
               return;
             }
           }
@@ -2225,6 +2245,19 @@
         try {
           localStorage.setItem(SUOU_CHAT_STORAGE_KEY, JSON.stringify(suouHistory));
         } catch (e) { /* ignore */ }
+      }
+
+      function extractSuouChoices(rawText) {
+        const str = String(rawText || "");
+        const m = str.match(/\[\[CHOICES:\s*([^\]]+)\]\]/i);
+        if (m) {
+          return m[1].split("|").map(s => s.trim()).filter(Boolean).slice(0, 5);
+        }
+        return [];
+      }
+
+      function stripSuouChoiceMarker(rawText) {
+        return String(rawText || "").replace(/\n?\[\[CHOICES:[^\]]+\]\]\s*$/i, "").trimEnd();
       }
 
       function escapeHtmlSafe(str) {
@@ -2279,6 +2312,45 @@
         return out.join("");
       }
 
+      function renderSuouChoiceButtons() {
+        if (!el.suouQuickRow) return;
+        el.suouQuickRow.innerHTML = "";
+        const label = document.createElement("span");
+        label.style.cssText = "font-size:0.74rem; color:var(--muted); font-weight:700; align-self:center;";
+        label.textContent = "選択肢ボタン：";
+        el.suouQuickRow.appendChild(label);
+
+        const lastTeacher = [...suouHistory].reverse().find((m) => m.role === "assistant");
+        let choices = [];
+        if (suouHistory.length <= 1) {
+          choices = ["工業科です！", "商業科です！", "情報科です！", "普通科です！"];
+        } else if (lastTeacher) {
+          choices = extractSuouChoices(lastTeacher.text);
+        }
+
+        const addChip = (labelText, valueText) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "suou-quick-chip";
+          btn.textContent = labelText;
+          btn.addEventListener("click", () => {
+            el.suouUserInput.value = valueText;
+            const key = el.suouApiKeyInput.value.trim() || el.apiKeyInput.value.trim();
+            if (key && navigator.onLine !== false) {
+              sendSuouMessage();
+            } else {
+              el.suouUserInput.focus();
+            }
+          });
+          el.suouQuickRow.appendChild(btn);
+        };
+
+        choices.forEach((c) => addChip(c, c));
+        if (!choices.some((c) => c.includes("スキップ"))) {
+          addChip("⏭️ スキップ", "スキップ");
+        }
+      }
+
       function renderSuouChat() {
         el.suouChatLog.innerHTML = "";
         suouHistory.forEach((msg) => {
@@ -2293,7 +2365,7 @@
           const bubble = document.createElement("div");
           bubble.className = "suou-bubble";
           if (isTeacher) {
-            bubble.innerHTML = formatSafeChatHtml(msg.text);
+            bubble.innerHTML = formatSafeChatHtml(stripSuouChoiceMarker(msg.text));
           } else {
             bubble.textContent = msg.text;
           }
@@ -2303,6 +2375,7 @@
           el.suouChatLog.appendChild(wrap);
         });
         el.suouChatLog.scrollTop = el.suouChatLog.scrollHeight;
+        renderSuouChoiceButtons();
       }
 
       function syncAllApiInputs(sourceKeyEl, sourceEngineEl) {
@@ -2400,7 +2473,7 @@
           const reply = await callDirectAiChatApi({
             engine,
             key,
-            systemPrompt: SUOU_COUNSELOR_PROMPT,
+            systemPrompt: SUOU_CHAT_SYSTEM_PROMPT,
             history: suouHistory
           });
           suouHistory.push({ role: "assistant", text: reply });
@@ -2422,7 +2495,7 @@
       function formatSuouTranscriptText() {
         const now = new Date().toLocaleString("ja-JP");
         const header = `【周防守先生の「進路診断&記録表作成」対話ログ（${now}）】\n\n`;
-        const body = suouHistory.map((m) => (m.role === "assistant" ? "■ 周防守先生\n" : "■ 生徒\n") + m.text).join("\n\n----------------------------------------\n\n");
+        const body = suouHistory.map((m) => (m.role === "assistant" ? "■ 周防守先生\n" + stripSuouChoiceMarker(m.text) : "■ 生徒\n" + m.text)).join("\n\n----------------------------------------\n\n");
         return header + body;
       }
 
@@ -2869,12 +2942,6 @@
       el.suouApiEngineSelect.addEventListener("change", () => syncAllApiInputs(null, el.suouApiEngineSelect));
 
       // 周防守先生コーナー イベント
-      document.querySelectorAll(".suou-quick-chip").forEach((chip) => {
-        chip.addEventListener("click", () => {
-          el.suouUserInput.value = chip.dataset.insert || "";
-          el.suouUserInput.focus();
-        });
-      });
       el.btnSuouSend.addEventListener("click", sendSuouMessage);
       el.suouUserInput.addEventListener("keydown", (e) => {
         if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
