@@ -1,41 +1,9 @@
 /**
  * 本格タロット占い 大アルカナ22枚（0〜XXI）マスターデータ
- * 実写・水彩ペン画アセット（card_XX.jpg）＋アンティーク水彩調ベクター補完図柄を収録。
+ * 全22枚に統一感のある水彩・インクペン画アセット（assets/card_XX.jpg）を収録。
  */
 (function () {
   "use strict";
-
-  const PAPER_DEFS = `
-    <defs>
-      <linearGradient id="tvPaper" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stop-color="#f6ebd3" />
-        <stop offset="55%" stop-color="#ebd9b4" />
-        <stop offset="100%" stop-color="#dec390" />
-      </linearGradient>
-      <linearGradient id="tvSkyWarm" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#f7dc88" />
-        <stop offset="65%" stop-color="#f3e6c2" />
-        <stop offset="100%" stop-color="#e3c994" />
-      </linearGradient>
-      <linearGradient id="tvSkyNight" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#15223d" />
-        <stop offset="65%" stop-color="#273e66" />
-        <stop offset="100%" stop-color="#485d7f" />
-      </linearGradient>
-      <linearGradient id="tvGold" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stop-color="#fef08a" />
-        <stop offset="50%" stop-color="#eab308" />
-        <stop offset="100%" stop-color="#a16207" />
-      </linearGradient>
-      <linearGradient id="tvCrimson" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#b91c1c" />
-        <stop offset="100%" stop-color="#7f1d1d" />
-      </linearGradient>
-    </defs>`;
-
-  function wrapSvg(inner) {
-    return `<svg viewBox="0 0 240 360" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${PAPER_DEFS}${inner}</svg>`;
-  }
 
   const CARDS = [
     {
@@ -82,29 +50,7 @@
     },
     {
       id: 2, roman: "II", nameJa: "女教皇", nameEn: "THE HIGH PRIESTESS",
-      image: null,
-      fallbackSvg: wrapSvg(`
-        <rect width="240" height="360" fill="url(#tvSkyNight)"/>
-        <rect x="34" y="42" width="172" height="278" fill="url(#tvPaper)" opacity="0.2"/>
-        <path d="M56 76 Q120 56 184 76 L184 274 L56 274 Z" fill="#1e293b" stroke="#94a3b8" stroke-width="2"/>
-        <circle cx="96" cy="118" r="7" fill="#dc2626"/><circle cx="144" cy="118" r="7" fill="#dc2626"/>
-        <circle cx="120" cy="146" r="7" fill="#dc2626"/><circle cx="88" cy="176" r="7" fill="#dc2626"/>
-        <circle cx="152" cy="176" r="7" fill="#dc2626"/>
-        <rect x="20" y="34" width="32" height="296" fill="#171d29" stroke="#475569" stroke-width="2"/>
-        <rect x="188" y="34" width="32" height="296" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="2"/>
-        <text x="36" y="188" text-anchor="middle" fill="#e2e8f0" font-size="22" font-family="serif" font-weight="bold">B</text>
-        <text x="204" y="188" text-anchor="middle" fill="#1e293b" font-size="22" font-family="serif" font-weight="bold">J</text>
-        <path d="M120 96 C98 96 86 122 86 154 L76 286 L164 286 L154 154 C154 122 142 96 120 96 Z" fill="#2563eb" stroke="#1e293b" stroke-width="2.5"/>
-        <path d="M98 156 L142 156 L136 278 L104 278 Z" fill="#dbeafe" stroke="#1e3a8a" stroke-width="1.5"/>
-        <ellipse cx="120" cy="122" rx="14" ry="17" fill="#fde6d2" stroke="#292018" stroke-width="2"/>
-        <path d="M92 98 Q106 84 120 98 Q134 84 148 98" fill="none" stroke="url(#tvGold)" stroke-width="4"/>
-        <circle cx="120" cy="92" r="9" fill="url(#tvGold)" stroke="#292018" stroke-width="1.5"/>
-        <rect x="96" y="178" width="48" height="32" rx="5" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
-        <line x1="104" y1="188" x2="136" y2="188" stroke="#92400e" stroke-width="2"/>
-        <line x1="104" y1="198" x2="130" y2="198" stroke="#92400e" stroke-width="2"/>
-        <path d="M88 308 A34 34 0 0 0 152 308 A28 28 0 0 1 88 308 Z" fill="#fde047" stroke="#292018" stroke-width="2"/>
-        <path d="M0 326 L240 326 L240 360 L0 360 Z" fill="#1e3a8a" opacity="0.65"/>
-      `),
+      image: "./assets/card_02.jpg",
       motif: "白黒の二柱の間で三日月の冠と巻物を携える静謐な知恵の守護者",
       keywordsUp: ["直感", "深い知性", "冷静な洞察"],
       keywordsRev: ["神経過敏", "秘密主義", "頭でっかち"],
@@ -188,31 +134,7 @@
     },
     {
       id: 6, roman: "VI", nameJa: "恋人", nameEn: "THE LOVERS",
-      image: null,
-      fallbackSvg: wrapSvg(`
-        <rect width="240" height="360" fill="url(#tvSkyWarm)"/>
-        <circle cx="120" cy="64" r="34" fill="#fde047" stroke="#d97706" stroke-width="2"/>
-        <g stroke="#f59e0b" stroke-width="2" opacity="0.7">
-          <line x1="120" y1="16" x2="120" y2="26"/><line x1="72" y1="34" x2="82" y2="42"/>
-          <line x1="168" y1="34" x2="158" y2="42"/><line x1="56" y1="64" x2="72" y2="64"/>
-          <line x1="184" y1="64" x2="168" y2="64"/>
-        </g>
-        <path d="M22 104 Q72 64 114 96 Q120 62 126 96 Q168 64 218 104 L182 146 Q120 124 58 146 Z" fill="#fef08a" stroke="#292018" stroke-width="2"/>
-        <path d="M96 92 C96 70 144 70 144 92 L152 152 L88 152 Z" fill="url(#tvCrimson)" stroke="#292018" stroke-width="2"/>
-        <circle cx="120" cy="70" r="14" fill="#fde6d2" stroke="#292018" stroke-width="2"/>
-        <path d="M24 148 Q120 128 216 148 L240 180 L0 180 Z" fill="#e2e8f0" opacity="0.85"/>
-        <path d="M0 248 Q120 226 240 248 L240 360 L0 360 Z" fill="#86efac" stroke="#166534" stroke-width="2"/>
-        <path d="M72 224 L120 202 L168 224 L190 250 L50 250 Z" fill="#94a3b8" stroke="#334155" stroke-width="2"/>
-        <rect x="24" y="218" width="12" height="98" fill="#78350f"/><circle cx="30" cy="204" r="28" fill="#15803d" stroke="#292018" stroke-width="2"/>
-        <circle cx="22" cy="196" r="4" fill="#ef4444"/><circle cx="38" cy="208" r="4" fill="#ef4444"/><circle cx="30" cy="190" r="4" fill="#ef4444"/>
-        <rect x="204" y="218" width="12" height="98" fill="#78350f"/>
-        <path d="M188 214 Q210 164 232 214 Z" fill="#f97316" stroke="#b91c1c" stroke-width="2"/>
-        <path d="M58 238 Q76 232 90 252 L94 328 L54 328 Z" fill="#3b82f6" stroke="#1e293b" stroke-width="2"/>
-        <circle cx="74" cy="222" r="12" fill="#fde6d2" stroke="#292018" stroke-width="2"/>
-        <path d="M150 252 Q164 232 182 238 L186 328 L146 328 Z" fill="#ec4899" stroke="#1e293b" stroke-width="2"/>
-        <circle cx="166" cy="222" r="12" fill="#fde6d2" stroke="#292018" stroke-width="2"/>
-        <path d="M120 264 C120 264 106 254 106 244 C106 238 112 234 117 238 C119 240 120 242 120 242 C120 242 121 240 123 238 C128 234 134 238 134 244 C134 254 120 264 120 264 Z" fill="#e11d48" stroke="#fef08a" stroke-width="1.5"/>
-      `),
+      image: "./assets/card_06.jpg",
       motif: "祝福の天使と太陽の下、花咲く楽園で心を通わせ合う二人の調和",
       keywordsUp: ["調和", "心からの選択", "良縁"],
       keywordsRev: ["迷い", "誘惑", "不一致"],
@@ -254,23 +176,7 @@
     },
     {
       id: 8, roman: "VIII", nameJa: "力", nameEn: "STRENGTH",
-      image: null,
-      fallbackSvg: wrapSvg(`
-        <rect width="240" height="360" fill="url(#tvSkyWarm)"/>
-        <path d="M0 220 L58 176 L104 202 L168 164 L240 212 L240 360 L0 360 Z" fill="#93c5fd" opacity="0.55"/>
-        <path d="M0 244 Q120 224 240 244 L240 360 L0 360 Z" fill="#86efac" stroke="#15803d" stroke-width="2"/>
-        <path d="M90 54 C90 38 112 38 120 54 C128 70 150 70 150 54 C150 38 128 38 120 54 C112 70 90 70 90 54 Z" fill="none" stroke="url(#tvGold)" stroke-width="4"/>
-        <circle cx="152" cy="252" r="46" fill="#d97706" stroke="#292018" stroke-width="2.5"/>
-        <circle cx="152" cy="248" r="30" fill="#fbbf24" stroke="#78350f" stroke-width="2"/>
-        <circle cx="141" cy="240" r="3.5" fill="#1e293b"/><circle cx="163" cy="240" r="3.5" fill="#1e293b"/>
-        <path d="M144 258 Q152 266 160 258" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>
-        <path d="M74 136 Q102 124 114 168 L118 308 L54 308 L58 172 Z" fill="#ffffff" stroke="#292018" stroke-width="2.5"/>
-        <circle cx="88" cy="114" r="16" fill="#fde6d2" stroke="#292018" stroke-width="2"/>
-        <path d="M72 104 Q88 90 104 104" fill="none" stroke="#15803d" stroke-width="4"/>
-        <circle cx="78" cy="100" r="3.5" fill="#ef4444"/><circle cx="96" cy="100" r="3.5" fill="#ef4444"/>
-        <path d="M104 174 L138 226 M96 190 L132 256" stroke="#fde6d2" stroke-width="7" stroke-linecap="round"/>
-        <path d="M62 204 Q112 222 146 270" fill="none" stroke="#dc2626" stroke-width="5" stroke-dasharray="6 4"/>
-      `),
+      image: "./assets/card_08.jpg",
       motif: "∞の光の下で激しい獅子を優しく抱き鎮める柔らかな内なる強さ",
       keywordsUp: ["粘り強さ", "優しさの強さ", "克己心"],
       keywordsRev: ["弱気", "疲れ", "感情の揺れ"],
@@ -312,24 +218,7 @@
     },
     {
       id: 10, roman: "X", nameJa: "運命の輪", nameEn: "WHEEL OF FORTUNE",
-      image: null,
-      fallbackSvg: wrapSvg(`
-        <rect width="240" height="360" fill="url(#tvSkyWarm)"/>
-        <path d="M18 80 Q50 56 84 82 Q48 96 18 80 Z" fill="#fef3c7" stroke="#94a3b8" stroke-width="1.5"/>
-        <path d="M156 80 Q190 56 222 82 Q190 96 156 80 Z" fill="#fef3c7" stroke="#94a3b8" stroke-width="1.5"/>
-        <path d="M18 288 Q50 264 84 290 Q48 304 18 288 Z" fill="#fef3c7" stroke="#94a3b8" stroke-width="1.5"/>
-        <path d="M156 288 Q190 264 222 290 Q190 304 156 288 Z" fill="#fef3c7" stroke="#94a3b8" stroke-width="1.5"/>
-        <circle cx="120" cy="184" r="68" fill="#fef08a" stroke="#b45309" stroke-width="4"/>
-        <circle cx="120" cy="184" r="48" fill="#f59e0b" stroke="#78350f" stroke-width="2.5"/>
-        <circle cx="120" cy="184" r="24" fill="#fef3c7" stroke="#78350f" stroke-width="2"/>
-        <g stroke="#78350f" stroke-width="3">
-          <line x1="120" y1="116" x2="120" y2="252"/><line x1="52" y1="184" x2="188" y2="184"/>
-          <line x1="72" y1="136" x2="168" y2="232"/><line x1="168" y1="136" x2="72" y2="232"/>
-        </g>
-        <path d="M104 116 L120 82 L136 116 Z" fill="#3b82f6" stroke="#1e293b" stroke-width="2"/>
-        <path d="M168 238 Q196 200 184 156" fill="none" stroke="#dc2626" stroke-width="6" stroke-linecap="round"/>
-        <path d="M72 132 Q44 176 56 226" fill="none" stroke="#ca8a04" stroke-width="5" stroke-linecap="round"/>
-      `),
+      image: "./assets/card_10.jpg",
       motif: "天上の雲間に回転し、巡り合わせの刻を告げる黄金の運命の車輪",
       keywordsUp: ["好機到来", "幸運な変化", "追い風"],
       keywordsRev: ["タイミングずれ", "停滞", "空回り"],
@@ -350,26 +239,7 @@
     },
     {
       id: 11, roman: "XI", nameJa: "正義", nameEn: "JUSTICE",
-      image: null,
-      fallbackSvg: wrapSvg(`
-        <rect width="240" height="360" fill="url(#tvPaper)"/>
-        <rect x="20" y="30" width="26" height="300" fill="#94a3b8" stroke="#334155" stroke-width="2"/>
-        <rect x="194" y="30" width="26" height="300" fill="#94a3b8" stroke="#334155" stroke-width="2"/>
-        <rect x="46" y="42" width="148" height="220" fill="#581c87" opacity="0.88"/>
-        <path d="M72 128 L168 128 L184 316 L56 316 Z" fill="url(#tvCrimson)" stroke="#292018" stroke-width="2.5"/>
-        <path d="M84 128 L120 154 L156 128" fill="none" stroke="#15803d" stroke-width="10"/>
-        <circle cx="120" cy="96" r="16" fill="#fde6d2" stroke="#292018" stroke-width="2"/>
-        <polygon points="98,84 106,66 120,76 134,66 142,84" fill="url(#tvGold)" stroke="#78350f" stroke-width="1.5"/>
-        <line x1="68" y1="74" x2="68" y2="212" stroke="#e2e8f0" stroke-width="6" stroke-linecap="round"/>
-        <polygon points="68,58 75,78 61,78" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/>
-        <line x1="54" y1="184" x2="82" y2="184" stroke="url(#tvGold)" stroke-width="5"/>
-        <line x1="176" y1="158" x2="176" y2="206" stroke="url(#tvGold)" stroke-width="3"/>
-        <line x1="150" y1="172" x2="202" y2="172" stroke="url(#tvGold)" stroke-width="3"/>
-        <path d="M150 172 L140 206 L160 206 Z" fill="none" stroke="#78350f" stroke-width="1.5"/>
-        <path d="M202 172 L192 206 L212 206 Z" fill="none" stroke="#78350f" stroke-width="1.5"/>
-        <path d="M138 206 Q150 218 162 206 Z" fill="url(#tvGold)"/>
-        <path d="M190 206 Q202 218 214 206 Z" fill="url(#tvGold)"/>
-      `),
+      image: "./assets/card_11.jpg",
       motif: "真理を断つ両刃の剣と公平に釣り合う黄金の天秤を掲げる守護者",
       keywordsUp: ["公平", "正しい判断", "努力の正当な報い"],
       keywordsRev: ["偏見", "不均衡", "判断ミス"],
@@ -390,19 +260,7 @@
     },
     {
       id: 12, roman: "XII", nameJa: "吊るされた男", nameEn: "THE HANGED MAN",
-      image: null,
-      fallbackSvg: wrapSvg(`
-        <rect width="240" height="360" fill="url(#tvSkyWarm)"/>
-        <rect x="28" y="42" width="184" height="18" rx="4" fill="#78350f" stroke="#292018" stroke-width="2"/>
-        <rect x="112" y="42" width="16" height="270" fill="#78350f" stroke="#292018" stroke-width="2"/>
-        <circle cx="46" cy="40" r="10" fill="#15803d"/><circle cx="196" cy="40" r="10" fill="#15803d"/>
-        <line x1="120" y1="60" x2="120" y2="112" stroke="#b45309" stroke-width="4"/>
-        <path d="M120 112 L106 164 L134 150" fill="none" stroke="#dc2626" stroke-width="11" stroke-linecap="round"/>
-        <path d="M98 164 L142 164 L138 230 L102 230 Z" fill="#2563eb" stroke="#1e293b" stroke-width="2"/>
-        <path d="M98 228 L120 250 L142 228" fill="none" stroke="#2563eb" stroke-width="7" stroke-linecap="round"/>
-        <circle cx="120" cy="264" r="24" fill="#fde047" opacity="0.55"/>
-        <circle cx="120" cy="264" r="14" fill="#fde6d2" stroke="#292018" stroke-width="2"/>
-      `),
+      image: "./assets/card_12.jpg",
       motif: "芽吹く木から逆さに吊るされながら穏やかに光輪を放つ悟りの姿",
       keywordsUp: ["発想の転換", "忍耐の意味", "深い気づき"],
       keywordsRev: ["徒労感", "意地っ張り", "停滞"],
@@ -423,23 +281,7 @@
     },
     {
       id: 13, roman: "XIII", nameJa: "死神", nameEn: "DEATH",
-      image: null,
-      fallbackSvg: wrapSvg(`
-        <rect width="240" height="360" fill="url(#tvSkyWarm)"/>
-        <rect x="44" y="164" width="26" height="92" fill="#94a3b8" stroke="#334155" stroke-width="2"/>
-        <rect x="170" y="164" width="26" height="92" fill="#94a3b8" stroke="#334155" stroke-width="2"/>
-        <path d="M78 256 A42 42 0 0 1 162 256 Z" fill="#fde047" stroke="#d97706" stroke-width="2"/>
-        <path d="M0 256 L240 256 L240 360 L0 360 Z" fill="#86efac" stroke="#15803d" stroke-width="2"/>
-        <path d="M0 292 Q120 278 240 292 L240 360 L0 360 Z" fill="#38bdf8" opacity="0.65"/>
-        <ellipse cx="118" cy="222" rx="48" ry="26" fill="#f8fafc" stroke="#334155" stroke-width="2.5"/>
-        <circle cx="164" cy="194" r="14" fill="#f8fafc" stroke="#334155" stroke-width="2"/>
-        <rect x="100" y="156" width="32" height="54" rx="8" fill="#1e293b" stroke="#94a3b8" stroke-width="2"/>
-        <circle cx="116" cy="140" r="12" fill="#334155" stroke="#cbd5e1" stroke-width="2"/>
-        <line x1="76" y1="74" x2="76" y2="210" stroke="#475569" stroke-width="4"/>
-        <rect x="76" y="76" width="66" height="44" fill="#0f172a" stroke="#94a3b8" stroke-width="1.5"/>
-        <circle cx="109" cy="98" r="12" fill="none" stroke="#f8fafc" stroke-width="2.5"/>
-        <circle cx="109" cy="98" r="4" fill="#fde047"/>
-      `),
+      image: "./assets/card_13.jpg",
       motif: "白馬の騎士が進む彼方、二本の塔の間から昇る黄金の再生の朝日",
       keywordsUp: ["一新", "再生", "新章の始まり"],
       keywordsRev: ["変化への恐れ", "未練", "切り替え難"],
@@ -481,22 +323,7 @@
     },
     {
       id: 15, roman: "XV", nameJa: "悪魔", nameEn: "THE DEVIL",
-      image: null,
-      fallbackSvg: wrapSvg(`
-        <rect width="240" height="360" fill="url(#tvSkyNight)"/>
-        <rect x="64" y="218" width="112" height="114" fill="#334155" stroke="#64748b" stroke-width="2"/>
-        <path d="M52 104 L92 140 L84 188 L42 152 Z" fill="#475569" stroke="#1e293b" stroke-width="2"/>
-        <path d="M188 104 L148 140 L156 188 L198 152 Z" fill="#475569" stroke="#1e293b" stroke-width="2"/>
-        <rect x="92" y="132" width="56" height="86" rx="8" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
-        <circle cx="120" cy="108" r="20" fill="#334155" stroke="#94a3b8" stroke-width="2"/>
-        <path d="M104 92 Q90 66 78 72 M136 92 Q150 66 162 72" fill="none" stroke="#cbd5e1" stroke-width="5" stroke-linecap="round"/>
-        <polygon points="120,66 125,80 140,80 128,88 132,102 120,94 108,102 112,88 100,80 115,80" fill="none" stroke="#fde047" stroke-width="2"/>
-        <line x1="72" y1="138" x2="72" y2="210" stroke="#94a3b8" stroke-width="4"/>
-        <path d="M72 96 Q88 118 72 136 Q56 118 72 96 Z" fill="#f97316" stroke="#fde047" stroke-width="2"/>
-        <ellipse cx="86" cy="276" rx="20" ry="10" fill="none" stroke="#cbd5e1" stroke-width="3"/>
-        <ellipse cx="120" cy="284" rx="20" ry="10" fill="none" stroke="#cbd5e1" stroke-width="3" stroke-dasharray="22 8"/>
-        <ellipse cx="154" cy="276" rx="20" ry="10" fill="none" stroke="#cbd5e1" stroke-width="3"/>
-      `),
+      image: "./assets/card_15.jpg",
       motif: "松明の炎と足元のゆるい鎖が示す「情熱の制御と執着からの解放」",
       keywordsUp: ["強い執着・情熱", "誘惑の試練", "本能"],
       keywordsRev: ["解放", "悪習慣克服", "目覚め"],
@@ -538,25 +365,7 @@
     },
     {
       id: 17, roman: "XVII", nameJa: "星", nameEn: "THE STAR",
-      image: null,
-      fallbackSvg: wrapSvg(`
-        <rect width="240" height="360" fill="url(#tvSkyNight)"/>
-        <polygon points="120,38 130,84 176,94 130,104 120,150 110,104 64,94 110,84" fill="#fde047"/>
-        <polygon points="120,56 126,88 158,94 126,100 120,132 114,100 82,94 114,88" fill="#fef9c3" transform="rotate(45 120 94)"/>
-        <circle cx="48" cy="54" r="5" fill="#fef08a"/><circle cx="192" cy="54" r="5" fill="#fef08a"/>
-        <circle cx="34" cy="112" r="4" fill="#bae6fd"/><circle cx="206" cy="112" r="4" fill="#bae6fd"/>
-        <circle cx="62" cy="154" r="4" fill="#fef08a"/><circle cx="178" cy="154" r="4" fill="#fef08a"/>
-        <circle cx="120" cy="176" r="4" fill="#bae6fd"/>
-        <path d="M0 248 Q120 226 240 248 L240 360 L0 360 Z" fill="#15803d" opacity="0.72"/>
-        <path d="M0 282 Q120 264 240 282 L240 360 L0 360 Z" fill="#0284c7" stroke="#7dd3fc" stroke-width="2"/>
-        <path d="M18 308 Q64 298 112 310 Q162 322 222 308" fill="none" stroke="#bae6fd" stroke-width="3"/>
-        <path d="M104 202 C114 196 132 214 132 246 L108 266 L88 242 Z" fill="#fef3c7" stroke="#292018" stroke-width="2"/>
-        <circle cx="110" cy="190" r="11" fill="#fde6d2" stroke="#292018" stroke-width="2"/>
-        <path d="M76 226 L94 236 L88 250 L70 240 Z" fill="#d97706"/>
-        <path d="M132 226 L150 236 L144 250 L126 240 Z" fill="#d97706"/>
-        <path d="M74 244 Q70 264 66 284" fill="none" stroke="#7dd3fc" stroke-width="4" stroke-linecap="round"/>
-        <path d="M148 244 Q158 262 168 278" fill="none" stroke="#7dd3fc" stroke-width="4" stroke-linecap="round"/>
-      `),
+      image: "./assets/card_17.jpg",
       motif: "夜空でひときわ輝く八芒星と七つの星の下、澄んだ水を注ぐ希望の女神",
       keywordsUp: ["希望", "インスピレーション", "純粋な願い"],
       keywordsRev: ["理想とのギャップ", "気落ち", "自信不足"],
@@ -619,24 +428,7 @@
     },
     {
       id: 20, roman: "XX", nameJa: "審判", nameEn: "JUDGEMENT",
-      image: null,
-      fallbackSvg: wrapSvg(`
-        <rect width="240" height="360" fill="url(#tvSkyWarm)"/>
-        <path d="M18 96 Q70 64 120 88 Q170 64 222 96 L204 124 Q120 106 36 124 Z" fill="#e2e8f0" stroke="#64748b" stroke-width="1.5"/>
-        <path d="M52 72 Q96 48 118 82 Q120 44 122 82 Q144 48 188 72 L162 114 L78 114 Z" fill="#f87171" stroke="#292018" stroke-width="2"/>
-        <circle cx="120" cy="64" r="16" fill="#fde6d2" stroke="#292018" stroke-width="2"/>
-        <path d="M98 84 L142 84 L138 142 L102 142 Z" fill="#bfdbfe" stroke="#1e293b" stroke-width="2"/>
-        <polygon points="120,104 134,196 106,196" fill="url(#tvGold)" stroke="#78350f" stroke-width="2"/>
-        <rect x="98" y="156" width="44" height="32" fill="#ffffff" stroke="#64748b" stroke-width="1.5"/>
-        <line x1="120" y1="156" x2="120" y2="188" stroke="#dc2626" stroke-width="5"/>
-        <line x1="98" y1="172" x2="142" y2="172" stroke="#dc2626" stroke-width="5"/>
-        <g stroke="#fde047" stroke-width="2" opacity="0.8">
-          <line x1="120" y1="196" x2="72" y2="262"/><line x1="120" y1="196" x2="120" y2="268"/><line x1="120" y1="196" x2="168" y2="262"/>
-        </g>
-        <path d="M0 264 L78 232 L134 252 L192 228 L240 254 L240 360 L0 360 Z" fill="#94a3b8" stroke="#334155" stroke-width="2"/>
-        <path d="M0 288 Q120 272 240 288 L240 360 L0 360 Z" fill="#3b82f6" opacity="0.78"/>
-        <path d="M34 316 Q120 302 206 316" fill="none" stroke="#dbeafe" stroke-width="3"/>
-      `),
+      image: "./assets/card_20.jpg",
       motif: "雲間から鳴り響く黄金のラッパが眠っていた可能性を呼び覚ます再生の時",
       keywordsUp: ["覚醒", "再挑戦の成功", "吉報"],
       keywordsRev: ["決断の先延ばし", "後悔", "自信不足"],
@@ -657,25 +449,7 @@
     },
     {
       id: 21, roman: "XXI", nameJa: "世界", nameEn: "THE WORLD",
-      image: null,
-      fallbackSvg: wrapSvg(`
-        <rect width="240" height="360" fill="url(#tvSkyWarm)"/>
-        <circle cx="44" cy="56" r="24" fill="#fef3c7" stroke="#94a3b8" stroke-width="1.5"/>
-        <circle cx="196" cy="56" r="24" fill="#fef3c7" stroke="#94a3b8" stroke-width="1.5"/>
-        <circle cx="44" cy="304" r="24" fill="#fef3c7" stroke="#94a3b8" stroke-width="1.5"/>
-        <circle cx="196" cy="304" r="24" fill="#fef3c7" stroke="#94a3b8" stroke-width="1.5"/>
-        <circle cx="44" cy="56" r="10" fill="#93c5fd"/><circle cx="196" cy="56" r="10" fill="#fde047"/>
-        <circle cx="44" cy="304" r="10" fill="#f59e0b"/><circle cx="196" cy="304" r="10" fill="#fb923c"/>
-        <ellipse cx="120" cy="180" rx="66" ry="102" fill="none" stroke="#15803d" stroke-width="16" stroke-dasharray="14 6"/>
-        <ellipse cx="120" cy="180" rx="66" ry="102" fill="none" stroke="url(#tvGold)" stroke-width="3"/>
-        <path d="M98 76 Q120 92 142 76" fill="none" stroke="#dc2626" stroke-width="8" stroke-linecap="round"/>
-        <path d="M98 284 Q120 268 142 284" fill="none" stroke="#dc2626" stroke-width="8" stroke-linecap="round"/>
-        <path d="M120 116 L132 162 L114 214" fill="none" stroke="#fde6d2" stroke-width="12" stroke-linecap="round"/>
-        <circle cx="120" cy="108" r="12" fill="#fde6d2" stroke="#292018" stroke-width="2"/>
-        <path d="M92 152 Q120 184 148 158 Q138 206 102 198 Z" fill="#9333ea" stroke="#581c87" stroke-width="2"/>
-        <line x1="84" y1="132" x2="104" y2="152" stroke="#fde047" stroke-width="3.5" stroke-linecap="round"/>
-        <line x1="156" y1="132" x2="136" y2="152" stroke="#fde047" stroke-width="3.5" stroke-linecap="round"/>
-      `),
+      image: "./assets/card_21.jpg",
       motif: "四方の守護者が祝福し、完成の月桂樹リースの中で舞う永遠の調和",
       keywordsUp: ["大成就", "完成", "完全なる調和"],
       keywordsRev: ["あと一歩", "未完成", "仕上げの時"],
