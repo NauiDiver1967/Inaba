@@ -938,6 +938,110 @@
     .suou-api-note.show {
       display: block;
     }
+
+    /* ===== 進路ポータル 2ツール選択メニュー ===== */
+    .portal-choice-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .portal-choice-card {
+      text-align: left;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border);
+      background: #ffffff;
+      cursor: pointer;
+      font-family: inherit;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: transform 0.12s, border-color 0.15s, box-shadow 0.15s, background 0.15s;
+    }
+    .portal-choice-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.12);
+    }
+    .portal-choice-card.is-suou:hover {
+      border-color: #0284c7;
+      box-shadow: 0 8px 20px rgba(2, 132, 199, 0.14);
+    }
+    .portal-choice-card.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+    .portal-choice-card.is-suou.active {
+      background: #e0f2fe;
+      border-color: #0284c7;
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.16);
+    }
+    .portal-choice-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+    }
+    .portal-choice-title {
+      font-size: 1rem;
+      font-weight: 900;
+      color: var(--text);
+    }
+    .portal-choice-cta {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      background: #e2e8f0;
+      color: #334155;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .portal-choice-card.active .portal-choice-cta {
+      background: var(--primary);
+      color: #ffffff;
+    }
+    .portal-choice-card.is-suou.active .portal-choice-cta {
+      background: #0284c7;
+      color: #ffffff;
+    }
+    .portal-choice-desc {
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.55;
+      font-weight: 600;
+    }
+    .portal-choice-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 2px;
+    }
+    .portal-choice-tag {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: #f1f5f9;
+      color: #475569;
+    }
+    .portal-empty-guide {
+      text-align: center;
+      padding: 24px 18px;
+      border-radius: var(--radius-lg);
+      border: 2px dashed #cbd5e1;
+      background: rgba(255, 255, 255, 0.75);
+      color: #475569;
+      font-size: 0.92rem;
+      font-weight: 700;
+      margin-bottom: 18px;
+    }
+    .portal-section-hidden {
+      display: none !important;
+    }
   </style>
 </head>
 <body>
@@ -950,36 +1054,47 @@
     <header class="hero-card">
       <div class="hero-top">
         <div>
-          <span class="hero-badge">Career &amp; Entrance Exam Prep / 進学・就職対策</span>
-          <h1 class="hero-title">自己推薦文・小論文・就職作文 対策ラボ</h1>
-          <p class="hero-sub">志望の大学名・学部・学科（または就職先）を入力すると過去の出題傾向から関連練習問題を出題。ネット環境があれば好きなAIを指定して添削できます。</p>
+          <span class="hero-badge">Career &amp; Entrance Exam Portal / 進学・就職対策ポータル</span>
+          <h1 class="hero-title">進学・就職 対策ポータル</h1>
+          <p class="hero-sub">使いたい進路ツールを下から選んでください。クリックするとすぐ下に画面が開き、いつでも切り替えられます。</p>
         </div>
       </div>
 
-      <div class="mode-tabs" id="modeTabs">
-        <button type="button" class="mode-tab active" data-mode="essay">
-          📝 小論文対策
-          <span>大学・短大・看護医療・専門学校の課題論述</span>
+      <div class="portal-choice-grid" id="portalChoiceGrid" role="tablist" aria-label="進路ツールの選択">
+        <button type="button" class="portal-choice-card" id="btnChooseLab" data-tool="lab" role="tab" aria-selected="false">
+          <div class="portal-choice-top">
+            <span class="portal-choice-title">📝 自己推薦文・小論文・就職作文 対策ラボ</span>
+            <span class="portal-choice-cta" id="ctaLab">開く →</span>
+          </div>
+          <span class="portal-choice-desc">志望大学・学部・学科（または就職先）の過去問傾向出題、アドミッション・ポリシー確認、手書き写真添削、AIお手本生成に対応。</span>
+          <span class="portal-choice-tags">
+            <span class="portal-choice-tag">小論文対策</span>
+            <span class="portal-choice-tag">自己推薦文・志望理由書</span>
+            <span class="portal-choice-tag">就職・公務員作文</span>
+          </span>
         </button>
-        <button type="button" class="mode-tab" data-mode="selfrec">
-          🌟 自己推薦文・志望理由書
-          <span>総合型選抜・学校推薦・高校/就職PR向け</span>
+
+        <button type="button" class="portal-choice-card is-suou" id="btnChooseSuou" data-tool="suou" role="tab" aria-selected="false">
+          <div class="portal-choice-top">
+            <span class="portal-choice-title">🎓 周防守先生の「進路診断&amp;記録表作成」</span>
+            <span class="portal-choice-cta" id="ctaSuou">開く →</span>
+          </div>
+          <span class="portal-choice-desc">専門高校（工業・商業・情報）1年生対象。明るい周防守先生との一問一答対話から、大分県／九州の進路提案と対話記録表を作成します。</span>
+          <span class="portal-choice-tags">
+            <span class="portal-choice-tag">工業・商業・情報 1年生</span>
+            <span class="portal-choice-tag">APIキー不要でも可</span>
+            <span class="portal-choice-tag">対話記録表出力</span>
+          </span>
         </button>
-        <button type="button" class="mode-tab" data-mode="job">
-          💼 就職作文・公務員対策
-          <span>高卒就職・企業試験・公務員テーマ作文</span>
-        </button>
-      </div>
-      <div style="margin-top:12px; display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
-        <a href="#suouSection" class="btn btn-primary" style="padding:7px 14px; font-size:0.83rem; text-decoration:none;">
-          🎓 周防守先生の「進路診断&amp;記録表作成」コーナーへ ↓
-        </a>
-        <span style="font-size:0.79rem; color:var(--muted); font-weight:600;">専門高校（工業・商業・情報）1年生向け・大分県／九州の進路提案＆対話記録表を作成できます</span>
       </div>
     </header>
 
+    <div id="portalEmptyGuide" class="portal-empty-guide">
+      👆 上の <strong>「自己推薦文・小論文・就職作文 対策ラボ」</strong> または <strong>「周防守先生の『進路診断&amp;記録表作成』」</strong> を選んでクリックしてください。
+    </div>
+
     <!-- 周防守先生の「進路診断&記録表作成」コーナー -->
-    <section class="panel-card suou-card" id="suouSection">
+    <section class="panel-card suou-card portal-section-hidden" id="suouSection">
       <div class="suou-badge-row">
         <div class="step-head" style="margin-bottom:0;">
           <h2 class="step-title"><span class="step-num" style="background:#0284c7;">特別コーナー</span> 周防守先生の「進路診断&amp;記録表作成」</h2>
@@ -1055,7 +1170,29 @@
       </details>
     </section>
 
-    <!-- STEP 1: 志望先入力＆問題生成 -->
+    <!-- 自己推薦文・小論文・就職作文 対策ラボ本体 -->
+    <div id="essayLabWrap" class="portal-section-hidden">
+      <section class="panel-card" style="padding:16px 20px;">
+        <div class="step-head" style="margin-bottom:8px;">
+          <h2 class="step-title"><span class="step-num" style="background:var(--primary);">ラボ選択</span> 対策する作文・論文の種類を選んでください</h2>
+        </div>
+        <div class="mode-tabs" id="modeTabs" style="margin-top:4px;">
+          <button type="button" class="mode-tab active" data-mode="essay">
+            📝 小論文対策
+            <span>大学・短大・看護医療・専門学校の課題論述</span>
+          </button>
+          <button type="button" class="mode-tab" data-mode="selfrec">
+            🌟 自己推薦文・志望理由書
+            <span>総合型選抜・学校推薦・高校/就職PR向け</span>
+          </button>
+          <button type="button" class="mode-tab" data-mode="job">
+            💼 就職作文・公務員対策
+            <span>高卒就職・企業試験・公務員テーマ作文</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- STEP 1: 志望先入力＆問題生成 -->
     <section class="panel-card">
       <div class="step-head">
         <h2 class="step-title"><span class="step-num">STEP 1</span> 志望先を入力して関連練習問題を出題する</h2>
@@ -1351,6 +1488,7 @@
         <div class="api-result" id="apiResultBox"></div>
       </details>
     </section>
+    </div>
   </div>
 
   <script src="./prompts-db.js"></script>
@@ -1392,6 +1530,13 @@
 
       const el = {
         netBadge: document.getElementById("netBadge"),
+        btnChooseLab: document.getElementById("btnChooseLab"),
+        btnChooseSuou: document.getElementById("btnChooseSuou"),
+        ctaLab: document.getElementById("ctaLab"),
+        ctaSuou: document.getElementById("ctaSuou"),
+        portalEmptyGuide: document.getElementById("portalEmptyGuide"),
+        suouSection: document.getElementById("suouSection"),
+        essayLabWrap: document.getElementById("essayLabWrap"),
         modeTabs: document.querySelectorAll(".mode-tab"),
         schoolInput: document.getElementById("schoolInput"),
         facultyInput: document.getElementById("facultyInput"),
@@ -2281,6 +2426,31 @@
         return header + body;
       }
 
+      let activePortalTool = null;
+
+      function setActivePortalTool(toolKey, shouldScroll) {
+        activePortalTool = (toolKey === "lab" || toolKey === "suou") ? toolKey : null;
+        const isLab = activePortalTool === "lab";
+        const isSuou = activePortalTool === "suou";
+
+        el.btnChooseLab.classList.toggle("active", isLab);
+        el.btnChooseLab.setAttribute("aria-selected", String(isLab));
+        el.ctaLab.textContent = isLab ? "表示中 ✓" : "開く →";
+
+        el.btnChooseSuou.classList.toggle("active", isSuou);
+        el.btnChooseSuou.setAttribute("aria-selected", String(isSuou));
+        el.ctaSuou.textContent = isSuou ? "表示中 ✓" : "開く →";
+
+        el.portalEmptyGuide.classList.toggle("portal-section-hidden", Boolean(activePortalTool));
+        el.essayLabWrap.classList.toggle("portal-section-hidden", !isLab);
+        el.suouSection.classList.toggle("portal-section-hidden", !isSuou);
+
+        if (shouldScroll && activePortalTool) {
+          const targetEl = isSuou ? el.suouSection : el.essayLabWrap;
+          targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      }
+
       // 初期化
       loadSaved();
       loadSuouHistory();
@@ -2307,6 +2477,27 @@
       renderGeneratedSet();
       updateMeters();
       updateNetworkUi();
+
+      const urlParams = new URLSearchParams(window.location.search);
+      const paramTool = urlParams.get("tool");
+      const paramMode = urlParams.get("mode");
+      if (paramMode && ["essay", "selfrec", "job"].includes(paramMode)) {
+        state.mode = paramMode;
+        state.selectedPromptIdx = 0;
+        updateLabelsForMode();
+        renderGeneratedSet();
+        updateMeters();
+        setActivePortalTool("lab", false);
+      } else if (paramTool === "suou" || window.location.hash === "#suouSection") {
+        setActivePortalTool("suou", false);
+      } else if (paramTool === "lab") {
+        setActivePortalTool("lab", false);
+      } else {
+        setActivePortalTool(null, false);
+      }
+
+      el.btnChooseLab.addEventListener("click", () => setActivePortalTool("lab", true));
+      el.btnChooseSuou.addEventListener("click", () => setActivePortalTool("suou", true));
 
       window.addEventListener("online", updateNetworkUi);
       window.addEventListener("offline", updateNetworkUi);
