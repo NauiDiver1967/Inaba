@@ -1,0 +1,1681 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>運転免許 学科試験〇×トレーニング（スマホ専用・仮免100問＋本免100問）</title>
+  <link rel="icon" type="image/png" href="../favicon.png" />
+  <link rel="apple-touch-icon" href="../favicon.png" />
+  <style>
+    :root {
+      --bg-outer: #0f172a;
+      --bg-app: #f1f5f9;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --karimen: #0284c7;
+      --karimen-soft: #e0f2fe;
+      --honmen: #7c3aed;
+      --honmen-soft: #f3e8ff;
+      --accent: #0284c7;
+      --accent-soft: #e0f2fe;
+      --ok: #059669;
+      --ok-soft: #ecfdf5;
+      --ok-border: #6ee7b7;
+      --ng: #e11d48;
+      --ng-soft: #fff1f2;
+      --ng-border: #fda4af;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --radius-lg: 18px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--bg-outer);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif;
+      touch-action: manipulation;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+    }
+
+    /* 携帯電話専用シェル（PC閲覧時もスマホ幅450pxで表示） */
+    .phone-shell {
+      width: 100%;
+      max-width: 450px;
+      min-height: 100dvh;
+      background: var(--bg-app);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .phone-shell.mode-honmen {
+      --accent: var(--honmen);
+      --accent-soft: var(--honmen-soft);
+    }
+
+    /* スティッキートップバー */
+    .app-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .top-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .top-title-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      min-width: 0;
+    }
+
+    .top-title {
+      font-size: 0.92rem;
+      font-weight: 900;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .top-sub {
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .phone-pill {
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 900;
+      background: var(--accent-soft);
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    /* ビュー切り替え */
+    .view {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+    }
+    .view.active {
+      display: flex;
+    }
+
+    /* ===== ホーム画面 ===== */
+    .home-scroll {
+      padding: 14px 14px calc(24px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* 仮免用 / 本免用 切り替えスイッチ */
+    .exam-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: #e2e8f0;
+      padding: 5px;
+      border-radius: 16px;
+    }
+
+    .exam-tab-btn {
+      border: none;
+      background: transparent;
+      border-radius: 12px;
+      padding: 11px 8px;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      color: #475569;
+      transition: background 0.16s, color 0.16s, box-shadow 0.16s;
+    }
+
+    .exam-tab-btn strong {
+      font-size: 0.96rem;
+      font-weight: 900;
+    }
+
+    .exam-tab-btn span {
+      font-size: 0.7rem;
+      font-weight: 700;
+    }
+
+    .exam-tab-btn.active {
+      background: var(--surface);
+      color: var(--accent);
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.12);
+    }
+
+    /* 進捗ステータスカード */
+    .stats-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .stats-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .stats-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.88rem;
+      font-weight: 900;
+      color: var(--accent);
+    }
+
+    .stats-pass-note {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--ok-soft);
+      color: var(--ok);
+    }
+
+    .stats-desc {
+      margin: 0;
+      font-size: 0.79rem;
+      line-height: 1.5;
+      color: var(--text-muted);
+    }
+
+    .progress-bar-track {
+      height: 10px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), #10b981);
+      transition: width 0.3s ease;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .stat-mini {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 6px;
+      text-align: center;
+    }
+
+    .stat-mini b {
+      display: block;
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: var(--text);
+    }
+
+    .stat-mini span {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    /* 分野フィルタチップ */
+    .cat-strip-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .section-label {
+      font-size: 0.76rem;
+      font-weight: 900;
+      color: var(--text-muted);
+      padding-left: 2px;
+    }
+
+    .cat-chips {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .cat-chips::-webkit-scrollbar { display: none; }
+
+    .cat-chip {
+      flex-shrink: 0;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .cat-chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    /* 出題モードボタン群（親指で押しやすい大カード） */
+    .mode-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .mode-btn {
+      width: 100%;
+      text-align: left;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      border-radius: var(--radius-md);
+      padding: 14px 15px;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+      transition: transform 0.1s, border-color 0.15s;
+    }
+
+    .mode-btn:active {
+      transform: scale(0.985);
+    }
+
+    .mode-btn.is-primary {
+      background: linear-gradient(135deg, var(--accent), #2563eb);
+      border-color: transparent;
+      color: #ffffff;
+      box-shadow: 0 8px 20px rgba(2, 132, 199, 0.28);
+    }
+
+    .phone-shell.mode-honmen .mode-btn.is-primary {
+      background: linear-gradient(135deg, #7c3aed, #4f46e5);
+      box-shadow: 0 8px 20px rgba(124, 58, 237, 0.28);
+    }
+
+    .mode-btn.is-disabled {
+      opacity: 0.55;
+    }
+
+    .mode-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      flex-shrink: 0;
+    }
+
+    .mode-btn.is-primary .mode-icon {
+      background: rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+    }
+
+    .mode-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .mode-title {
+      font-size: 0.98rem;
+      font-weight: 900;
+      margin-bottom: 2px;
+    }
+
+    .mode-desc {
+      font-size: 0.75rem;
+      line-height: 1.4;
+      color: var(--text-muted);
+    }
+
+    .mode-btn.is-primary .mode-desc {
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .mode-arrow {
+      font-size: 1.1rem;
+      font-weight: 900;
+      opacity: 0.7;
+    }
+
+    .home-footer-actions {
+      display: flex;
+      justify-content: center;
+      padding-top: 6px;
+    }
+
+    .reset-link-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-decoration: underline;
+      cursor: pointer;
+      padding: 6px 12px;
+    }
+
+    /* ===== クイズ画面（親指操作特化） ===== */
+    .quiz-topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .quiz-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .quiz-quit-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .quiz-counters {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      font-weight: 900;
+    }
+
+    .quiz-timer {
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-variant-numeric: tabular-nums;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .quiz-scroll {
+      flex: 1;
+      padding: 14px 14px 160px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+    }
+
+    .q-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .q-tags {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .q-cat-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.74rem;
+      font-weight: 900;
+    }
+
+    .q-id-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+
+    .q-visual {
+      display: flex;
+      justify-content: center;
+      padding: 8px;
+      background: var(--surface-soft);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+
+    .q-text {
+      margin: 0;
+      font-size: 1.07rem;
+      font-weight: 800;
+      line-height: 1.65;
+      color: var(--text);
+      letter-spacing: 0.01em;
+    }
+
+    /* 解答後の解説カード */
+    .answer-feedback {
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      animation: popIn 0.18s ease-out;
+    }
+
+    .answer-feedback.show {
+      display: flex;
+    }
+
+    .answer-feedback.is-ok {
+      background: var(--ok-soft);
+      border: 1.5px solid var(--ok-border);
+    }
+
+    .answer-feedback.is-ng {
+      background: var(--ng-soft);
+      border: 1.5px solid var(--ng-border);
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .fb-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.96rem;
+      font-weight: 900;
+    }
+
+    .answer-feedback.is-ok .fb-head { color: var(--ok); }
+    .answer-feedback.is-ng .fb-head { color: var(--ng); }
+
+    .trap-pill {
+      font-size: 0.68rem;
+      font-weight: 900;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--warn-soft);
+      color: var(--warn);
+      border: 1px solid #fcd34d;
+    }
+
+    .fb-exp {
+      margin: 0;
+      font-size: 0.87rem;
+      line-height: 1.6;
+      color: #1e293b;
+      font-weight: 600;
+    }
+
+    /* 親指固定ボトムバー（スマホ片手操作） */
+    .thumb-dock {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 450px;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      padding: 12px 14px calc(14px + env(safe-area-inset-bottom));
+      z-index: 30;
+      box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    .ox-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .ox-btn {
+      height: 70px;
+      border-radius: 16px;
+      border: 2px solid transparent;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      transition: transform 0.08s, box-shadow 0.12s;
+    }
+
+    .ox-btn:active {
+      transform: scale(0.96);
+    }
+
+    .ox-btn.btn-maru {
+      background: linear-gradient(180deg, #eff6ff, #dbeafe);
+      border-color: #3b82f6;
+      color: #1d4ed8;
+    }
+
+    .ox-btn.btn-batsu {
+      background: linear-gradient(180deg, #fff1f2, #ffe4e6);
+      border-color: #f43f5e;
+      color: #be123c;
+    }
+
+    .ox-symbol {
+      font-size: 1.7rem;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .ox-label {
+      font-size: 0.78rem;
+      font-weight: 900;
+    }
+
+    .next-btn {
+      width: 100%;
+      height: 60px;
+      border-radius: 16px;
+      border: none;
+      background: linear-gradient(135deg, var(--accent), #2563eb);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 1.04rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 6px 18px rgba(2, 132, 199, 0.3);
+    }
+
+    .phone-shell.mode-honmen .next-btn {
+      background: linear-gradient(135deg, #7c3aed, #4f46e5);
+      box-shadow: 0 6px 18px rgba(124, 58, 237, 0.3);
+    }
+
+    .next-btn.show {
+      display: flex;
+    }
+
+    /* ===== 結果画面 ===== */
+    .result-scroll {
+      padding: 16px 14px calc(28px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .result-hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px 16px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+    }
+
+    .pass-stamp {
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 900;
+    }
+
+    .pass-stamp.is-pass {
+      background: var(--ok-soft);
+      color: var(--ok);
+      border: 1.5px solid var(--ok-border);
+    }
+
+    .pass-stamp.is-fail {
+      background: var(--warn-soft);
+      color: var(--warn);
+      border: 1.5px solid #fcd34d;
+    }
+
+    .result-big-score {
+      font-size: 2.3rem;
+      font-weight: 900;
+      color: var(--text);
+      line-height: 1.1;
+    }
+
+    .result-sub {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .result-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .wrong-review-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .wrong-item {
+      background: var(--surface);
+      border: 1px solid var(--ng-border);
+      border-left: 4px solid var(--ng);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .wrong-item-q {
+      font-size: 0.86rem;
+      font-weight: 800;
+      line-height: 1.5;
+    }
+
+    .wrong-item-ans {
+      font-size: 0.76rem;
+      font-weight: 900;
+      color: var(--ng);
+    }
+
+    .wrong-item-exp {
+      font-size: 0.78rem;
+      line-height: 1.5;
+      color: #334155;
+    }
+  </style>
+</head>
+<body>
+  <div class="phone-shell" id="phoneShell">
+    <!-- ===== 1. ホーム画面 ===== -->
+    <div class="view active" id="homeView">
+      <header class="app-topbar">
+        <a href="../index.html" class="top-back">← ポータル</a>
+        <div class="top-title-wrap">
+          <span class="top-title">運転免許 学科〇×</span>
+          <span class="top-sub" id="topExamSub">仮免用（100問）</span>
+        </div>
+        <span class="phone-pill">📱 スマホ専用</span>
+      </header>
+
+      <main class="home-scroll">
+        <!-- 仮免用・本免用の完全切替タブ -->
+        <div class="exam-tabs" id="examTabs" role="tablist" aria-label="試験区分">
+          <button type="button" class="exam-tab-btn active" data-exam="karimen" role="tab" aria-selected="true">
+            <strong>🔰 仮免用</strong>
+            <span>内蔵 120問・模擬50問</span>
+          </button>
+          <button type="button" class="exam-tab-btn" data-exam="honmen" role="tab" aria-selected="false">
+            <strong>🚗 本免用</strong>
+            <span>内蔵 120問・模擬100問</span>
+          </button>
+        </div>
+
+        <!-- 進捗カード -->
+        <section class="stats-card" aria-label="学習進捗">
+          <div class="stats-head">
+            <span class="stats-badge" id="statsBadge">🔰 仮免許学科対策</span>
+            <span class="stats-pass-note">合格ライン 90%</span>
+          </div>
+          <p class="stats-desc" id="statsDesc"></p>
+          <div class="progress-bar-track">
+            <div class="progress-bar-fill" id="homeProgressFill"></div>
+          </div>
+          <div class="stats-grid">
+            <div class="stat-mini"><b id="statSolved">0 / 100</b><span>クリア済</span></div>
+            <div class="stat-mini"><b id="statWrong">0問</b><span>ミス復習</span></div>
+            <div class="stat-mini"><b id="statBest">-</b><span>模擬ベスト</span></div>
+          </div>
+        </section>
+
+        <!-- 分野絞り込み -->
+        <div class="cat-strip-wrap">
+          <span class="section-label">📚 出題分野（シャッフル設定）</span>
+          <div class="cat-chips" id="catChips"></div>
+        </div>
+
+        <!-- 挑戦メニュー -->
+        <div class="cat-strip-wrap">
+          <span class="section-label">🎯 挑戦コースを選ぶ（何度でもチャレンジ可）</span>
+          <div class="mode-list">
+            <button type="button" class="mode-btn is-primary" id="btnQuick10">
+              <div class="mode-icon">⚡</div>
+              <div class="mode-body">
+                <div class="mode-title">スキマ時間 10問チャレンジ</div>
+                <div class="mode-desc">毎回ランダム出題！1問ずつ解説を確認できます</div>
+              </div>
+              <span class="mode-arrow">→</span>
+            </button>
+
+            <button type="button" class="mode-btn" id="btnMockExam">
+              <div class="mode-icon">📝</div>
+              <div class="mode-body">
+                <div class="mode-title" id="mockBtnTitle">仮免 本番形式 50問テスト</div>
+                <div class="mode-desc" id="mockBtnDesc">90%（45問以上）で合格判定！制限時間目安つき</div>
+              </div>
+              <span class="mode-arrow">→</span>
+            </button>
+
+            <button type="button" class="mode-btn" id="btnSigns20">
+              <div class="mode-icon">🪧</div>
+              <div class="mode-body">
+                <div class="mode-title">標識・標示イラスト特訓（20問）</div>
+                <div class="mode-desc">道路標識や路面標示の図柄を見て〇×を判断します</div>
+              </div>
+              <span class="mode-arrow">→</span>
+            </button>
+
+            <button type="button" class="mode-btn" id="btnTrap20">
+              <div class="mode-icon">⚠️</div>
+              <div class="mode-body">
+                <div class="mode-title">ひっかけ問題 重点20問</div>
+                <div class="mode-desc">試験で落としやすい「ひっかけ・例外」を集中演習</div>
+              </div>
+              <span class="mode-arrow">→</span>
+            </button>
+
+            <button type="button" class="mode-btn" id="btnUnseenAll">
+              <div class="mode-icon">🎯</div>
+              <div class="mode-body">
+                <div class="mode-title" id="unseenBtnTitle">未クリア優先 25問特訓</div>
+                <div class="mode-desc">まだ正解していない問題を優先して出題します</div>
+              </div>
+              <span class="mode-arrow">→</span>
+            </button>
+
+            <button type="button" class="mode-btn" id="btnReviewWrong">
+              <div class="mode-icon">🔁</div>
+              <div class="mode-body">
+                <div class="mode-title">間違えた問題だけ復習（<span id="reviewCountLabel">0</span>問）</div>
+                <div class="mode-desc">正解すると復習リストから自動で卒業します</div>
+              </div>
+              <span class="mode-arrow">→</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="home-footer-actions">
+          <button type="button" class="reset-link-btn" id="btnResetProgress">この区分（仮免／本免）の記録をリセット</button>
+        </div>
+      </main>
+    </div>
+
+    <!-- ===== 2. クイズ画面 ===== -->
+    <div class="view" id="quizView">
+      <div class="quiz-topbar">
+        <div class="quiz-meta-row">
+          <button type="button" class="quiz-quit-btn" id="btnQuitQuiz">✕ やめる</button>
+          <div class="quiz-counters">
+            <span id="qModeBadge" style="color:var(--accent);">仮免用</span>
+            <span id="qCounter">1 / 10</span>
+            <span style="color:var(--ok);" id="qLiveOk">⭕ 0</span>
+          </div>
+          <span class="quiz-timer" id="qTimer">00:00</span>
+        </div>
+        <div class="progress-bar-track" style="height:6px;">
+          <div class="progress-bar-fill" id="qProgressFill"></div>
+        </div>
+      </div>
+
+      <main class="quiz-scroll" id="quizScroll">
+        <article class="q-card">
+          <div class="q-tags">
+            <span class="q-cat-pill" id="qCatPill">信号・標識</span>
+            <span class="q-id-label" id="qIdLabel">#k001</span>
+          </div>
+          <div class="q-visual" id="qVisual" style="display:none;"></div>
+          <p class="q-text" id="qText"></p>
+        </article>
+
+        <div class="answer-feedback" id="answerFeedback">
+          <div class="fb-head">
+            <span id="fbTitle">⭕ 正解！</span>
+            <span class="trap-pill" id="fbTrapBadge" style="display:none;">⚠️ ひっかけ注意</span>
+          </div>
+          <p class="fb-exp" id="fbExp"></p>
+        </div>
+      </main>
+
+      <!-- 片手親指ボトムドック -->
+      <div class="thumb-dock">
+        <div class="ox-grid" id="oxGrid">
+          <button type="button" class="ox-btn btn-maru" id="btnMaru">
+            <span class="ox-symbol">〇</span>
+            <span class="ox-label">正しい</span>
+          </button>
+          <button type="button" class="ox-btn btn-batsu" id="btnBatsu">
+            <span class="ox-symbol">×</span>
+            <span class="ox-label">誤り</span>
+          </button>
+        </div>
+        <button type="button" class="next-btn" id="btnNextQ">次の問題へ →</button>
+      </div>
+    </div>
+
+    <!-- ===== 3. 結果画面 ===== -->
+    <div class="view" id="resultView">
+      <header class="app-topbar">
+        <button type="button" class="top-back" id="btnResultHome">← メニュー</button>
+        <div class="top-title-wrap">
+          <span class="top-title">採点結果</span>
+          <span class="top-sub" id="resExamSub">仮免用</span>
+        </div>
+        <span class="phone-pill">90%合格</span>
+      </header>
+
+      <main class="result-scroll">
+        <section class="result-hero">
+          <span class="pass-stamp is-pass" id="resStamp">🎉 合格ライン突破！</span>
+          <div class="result-big-score" id="resScore">9 / 10（90%）</div>
+          <p class="result-sub" id="resSubText">経過時間 01:24 ／ よくできました！</p>
+        </section>
+
+        <div class="result-actions">
+          <button type="button" class="mode-btn is-primary" id="btnRetryWrongOnly" style="display:none;">
+            <div class="mode-icon">🔁</div>
+            <div class="mode-body">
+              <div class="mode-title" id="resWrongBtnTitle">今回ミスした問題だけ今すぐ解き直す</div>
+              <div class="mode-desc">記憶が新しいうちに弱点を潰しましょう</div>
+            </div>
+            <span class="mode-arrow">→</span>
+          </button>
+
+          <button type="button" class="mode-btn" id="btnRetryShuffle">
+            <div class="mode-icon">🎲</div>
+            <div class="mode-body">
+              <div class="mode-title">同じコースをシャッフルして再挑戦</div>
+              <div class="mode-desc">毎回問題順が変わるので何度でも実力試しできます</div>
+            </div>
+            <span class="mode-arrow">→</span>
+          </button>
+
+          <button type="button" class="mode-btn" id="btnBackHome">
+            <div class="mode-icon">🏠</div>
+            <div class="mode-body">
+              <div class="mode-title">メニュー（仮免／本免切替）へ戻る</div>
+              <div class="mode-desc">別コースや別分野に挑戦する</div>
+            </div>
+            <span class="mode-arrow">→</span>
+          </button>
+        </div>
+
+        <div class="cat-strip-wrap" id="resWrongSection" style="display:none;">
+          <span class="section-label">❌ 今回間違えた問題の確認</span>
+          <div class="wrong-review-list" id="resWrongList"></div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="./questions.js"></script>
+  <script>
+    (() => {
+      "use strict";
+
+      const STORAGE_KEY = "driving_license_mobile_v1";
+      const META = window.DRIVING_EXAM_META || {};
+      const ALL_Q = Array.isArray(window.DRIVING_QUESTIONS) ? window.DRIVING_QUESTIONS : [];
+
+      let state = loadState();
+      let currentExam = "karimen"; // "karimen" | "honmen"
+      let currentCat = "all";
+      let lastLaunchMode = "quick10";
+
+      let queue = [];
+      let qIdx = 0;
+      let okCount = 0;
+      let sessionWrongs = [];
+      let answered = false;
+      let startTs = 0;
+      let timerId = null;
+
+      const el = {
+        phoneShell: document.getElementById("phoneShell"),
+        homeView: document.getElementById("homeView"),
+        quizView: document.getElementById("quizView"),
+        resultView: document.getElementById("resultView"),
+        examTabs: document.getElementById("examTabs"),
+        topExamSub: document.getElementById("topExamSub"),
+        statsBadge: document.getElementById("statsBadge"),
+        statsDesc: document.getElementById("statsDesc"),
+        homeProgressFill: document.getElementById("homeProgressFill"),
+        statSolved: document.getElementById("statSolved"),
+        statWrong: document.getElementById("statWrong"),
+        statBest: document.getElementById("statBest"),
+        catChips: document.getElementById("catChips"),
+        btnQuick10: document.getElementById("btnQuick10"),
+        btnMockExam: document.getElementById("btnMockExam"),
+        mockBtnTitle: document.getElementById("mockBtnTitle"),
+        mockBtnDesc: document.getElementById("mockBtnDesc"),
+        btnSigns20: document.getElementById("btnSigns20"),
+        btnTrap20: document.getElementById("btnTrap20"),
+        btnUnseenAll: document.getElementById("btnUnseenAll"),
+        btnReviewWrong: document.getElementById("btnReviewWrong"),
+        reviewCountLabel: document.getElementById("reviewCountLabel"),
+        btnResetProgress: document.getElementById("btnResetProgress"),
+        btnQuitQuiz: document.getElementById("btnQuitQuiz"),
+        qModeBadge: document.getElementById("qModeBadge"),
+        qCounter: document.getElementById("qCounter"),
+        qLiveOk: document.getElementById("qLiveOk"),
+        qTimer: document.getElementById("qTimer"),
+        qProgressFill: document.getElementById("qProgressFill"),
+        quizScroll: document.getElementById("quizScroll"),
+        qCatPill: document.getElementById("qCatPill"),
+        qIdLabel: document.getElementById("qIdLabel"),
+        qVisual: document.getElementById("qVisual"),
+        qText: document.getElementById("qText"),
+        answerFeedback: document.getElementById("answerFeedback"),
+        fbTitle: document.getElementById("fbTitle"),
+        fbTrapBadge: document.getElementById("fbTrapBadge"),
+        fbExp: document.getElementById("fbExp"),
+        oxGrid: document.getElementById("oxGrid"),
+        btnMaru: document.getElementById("btnMaru"),
+        btnBatsu: document.getElementById("btnBatsu"),
+        btnNextQ: document.getElementById("btnNextQ"),
+        btnResultHome: document.getElementById("btnResultHome"),
+        resExamSub: document.getElementById("resExamSub"),
+        resStamp: document.getElementById("resStamp"),
+        resScore: document.getElementById("resScore"),
+        resSubText: document.getElementById("resSubText"),
+        btnRetryWrongOnly: document.getElementById("btnRetryWrongOnly"),
+        resWrongBtnTitle: document.getElementById("resWrongBtnTitle"),
+        btnRetryShuffle: document.getElementById("btnRetryShuffle"),
+        btnBackHome: document.getElementById("btnBackHome"),
+        resWrongSection: document.getElementById("resWrongSection"),
+        resWrongList: document.getElementById("resWrongList")
+      };
+
+      function emptyBucket() {
+        return { solvedIds: [], wrongIds: [], bestMockPct: null };
+      }
+
+      function loadState() {
+        try {
+          const p = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+          return {
+            karimen: Object.assign(emptyBucket(), p.karimen || {}),
+            honmen: Object.assign(emptyBucket(), p.honmen || {})
+          };
+        } catch (_) {
+          return { karimen: emptyBucket(), honmen: emptyBucket() };
+        }
+      }
+
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+      }
+
+      function shuffle(arr) {
+        const c = arr.slice();
+        for (let i = c.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [c[i], c[j]] = [c[j], c[i]];
+        }
+        return c;
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function formatTime(sec) {
+        const m = Math.floor(sec / 60);
+        const s = sec % 60;
+        return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+      }
+
+      function showView(viewEl) {
+        [el.homeView, el.quizView, el.resultView].forEach(v => v.classList.remove("active"));
+        viewEl.classList.add("active");
+        window.scrollTo(0, 0);
+      }
+
+      // 道路標識・道路標示・信号機SVGビジュアル
+      function renderIconSvg(icon) {
+        if (!icon) return "";
+        // --- 規制標識・指示標識 ---
+        if (icon === "sign-stop") {
+          return `<svg width="96" height="86" viewBox="0 0 100 90" role="img" aria-label="一時停止標識">
+            <polygon points="10,12 90,12 50,82" fill="#dc2626" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" />
+            <text x="50" y="34" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="900">止まれ</text>
+            <text x="50" y="49" text-anchor="middle" fill="#ffffff" font-size="9" font-weight="800">STOP</text>
+          </svg>`;
+        }
+        if (icon === "sign-slow") {
+          return `<svg width="96" height="86" viewBox="0 0 100 90" role="img" aria-label="徐行標識">
+            <polygon points="10,12 90,12 50,82" fill="#ffffff" stroke="#dc2626" stroke-width="8" stroke-linejoin="round" />
+            <text x="50" y="38" text-anchor="middle" fill="#1d4ed8" font-size="15" font-weight="900">徐行</text>
+          </svg>`;
+        }
+        if (icon === "sign-noentry") {
+          return `<svg width="86" height="86" viewBox="0 0 90 90" role="img" aria-label="車両進入禁止標識">
+            <circle cx="45" cy="45" r="38" fill="#dc2626" stroke="#ffffff" stroke-width="3" />
+            <rect x="17" y="38" width="56" height="14" rx="2" fill="#ffffff" />
+          </svg>`;
+        }
+        if (icon === "sign-novehicle") {
+          return `<svg width="86" height="86" viewBox="0 0 90 90" role="img" aria-label="車両通行止め標識">
+            <circle cx="45" cy="45" r="38" fill="#ffffff" stroke="#dc2626" stroke-width="9" />
+            <line x1="20" y1="20" x2="70" y2="70" stroke="#dc2626" stroke-width="9" />
+          </svg>`;
+        }
+        if (icon === "sign-closed") {
+          return `<svg width="86" height="86" viewBox="0 0 90 90" role="img" aria-label="通行止め標識">
+            <circle cx="45" cy="45" r="38" fill="#ffffff" stroke="#dc2626" stroke-width="9" />
+            <line x1="20" y1="20" x2="70" y2="70" stroke="#dc2626" stroke-width="8" />
+            <line x1="70" y1="20" x2="20" y2="70" stroke="#dc2626" stroke-width="8" />
+          </svg>`;
+        }
+        if (icon === "sign-no-crossing") {
+          return `<svg width="86" height="86" viewBox="0 0 90 90" role="img" aria-label="車両横断禁止標識">
+            <circle cx="45" cy="45" r="38" fill="#ffffff" stroke="#dc2626" stroke-width="8" />
+            <path d="M 32 67 L 32 45 Q 32 37 40 37 L 60 37" fill="none" stroke="#1e293b" stroke-width="6.5" stroke-linecap="round" />
+            <polygon points="56,28 69,37 56,46" fill="#1e293b" />
+            <line x1="20" y1="20" x2="70" y2="70" stroke="#dc2626" stroke-width="7.5" />
+          </svg>`;
+        }
+        if (icon === "sign-no-uturn") {
+          return `<svg width="86" height="86" viewBox="0 0 90 90" role="img" aria-label="転回禁止標識">
+            <circle cx="45" cy="45" r="38" fill="#ffffff" stroke="#dc2626" stroke-width="8" />
+            <path d="M 33 64 L 33 38 A 12 12 0 0 1 57 38 L 57 57" fill="none" stroke="#1e293b" stroke-width="6.5" stroke-linecap="round" />
+            <polygon points="49,54 57,66 65,54" fill="#1e293b" />
+            <line x1="20" y1="20" x2="70" y2="70" stroke="#dc2626" stroke-width="7.5" />
+          </svg>`;
+        }
+        if (icon === "sign-no-pass-center" || icon === "sign-no-overtake") {
+          const hasSub = icon === "sign-no-overtake";
+          return `<svg width="96" height="${hasSub ? 116 : 88}" viewBox="0 0 100 ${hasSub ? 122 : 90}" role="img" aria-label="${hasSub ? "追越し禁止標識" : "追越しのための右側部分はみ出し通行禁止標識"}">
+            <circle cx="50" cy="45" r="38" fill="#ffffff" stroke="#dc2626" stroke-width="8" />
+            <line x1="39" y1="68" x2="39" y2="30" stroke="#1e293b" stroke-width="5.5" stroke-linecap="round" />
+            <polygon points="32,33 39,21 46,33" fill="#1e293b" />
+            <path d="M 59 68 L 59 54 C 59 44 69 44 69 36 L 69 30" fill="none" stroke="#1e293b" stroke-width="5.5" stroke-linecap="round" />
+            <polygon points="62,33 69,21 76,33" fill="#1e293b" />
+            <line x1="24" y1="19" x2="76" y2="71" stroke="#dc2626" stroke-width="7.5" />
+            ${hasSub ? `<rect x="14" y="89" width="72" height="27" rx="3" fill="#ffffff" stroke="#1e293b" stroke-width="2" />
+              <text x="50" y="107" text-anchor="middle" fill="#1e293b" font-size="11.5" font-weight="900">追越し禁止</text>` : ""}
+          </svg>`;
+        }
+        if (icon === "sign-max-speed" || icon === "sign-min-speed") {
+          const isMin = icon === "sign-min-speed";
+          return `<svg width="86" height="86" viewBox="0 0 90 90" role="img" aria-label="${isMin ? "最低速度50標識" : "最高速度40標識"}">
+            <circle cx="45" cy="45" r="38" fill="#ffffff" stroke="#dc2626" stroke-width="8.5" />
+            <text x="45" y="${isMin ? 54 : 56}" text-anchor="middle" fill="#1d4ed8" font-size="32" font-weight="900">${isMin ? "50" : "40"}</text>
+            ${isMin ? `<line x1="23" y1="62" x2="67" y2="62" stroke="#1d4ed8" stroke-width="4.5" stroke-linecap="round" />` : ""}
+          </svg>`;
+        }
+        if (icon === "sign-no-parking" || icon === "sign-no-stopping") {
+          const isStop = icon === "sign-no-stopping";
+          return `<svg width="86" height="86" viewBox="0 0 90 90" role="img" aria-label="${isStop ? "駐停車禁止標識" : "駐車禁止標識"}">
+            <circle cx="45" cy="45" r="38" fill="#1d4ed8" stroke="#dc2626" stroke-width="9" />
+            <line x1="20" y1="20" x2="70" y2="70" stroke="#dc2626" stroke-width="8" />
+            ${isStop ? `<line x1="70" y1="20" x2="20" y2="70" stroke="#dc2626" stroke-width="8" />` : ""}
+          </svg>`;
+        }
+        if (icon === "sign-pedestrian-only") {
+          return `<svg width="86" height="86" viewBox="0 0 90 90" role="img" aria-label="歩行者専用標識">
+            <circle cx="45" cy="45" r="38" fill="#1d4ed8" stroke="#ffffff" stroke-width="3" />
+            <circle cx="38" cy="24" r="5.5" fill="#ffffff" />
+            <path d="M 38 30 L 38 49 L 30 67 M 38 49 L 46 67 M 29 40 L 47 36" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="56" cy="36" r="4.2" fill="#ffffff" />
+            <path d="M 56 41 L 56 55 L 51 67 M 56 55 L 61 67 M 48 45 L 62 46" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" />
+          </svg>`;
+        }
+        if (icon === "sign-bike-ped") {
+          return `<svg width="86" height="86" viewBox="0 0 90 90" role="img" aria-label="自転車及び歩行者専用標識">
+            <circle cx="45" cy="45" r="38" fill="#1d4ed8" stroke="#ffffff" stroke-width="3" />
+            <circle cx="30" cy="60" r="7.5" fill="none" stroke="#ffffff" stroke-width="3" />
+            <circle cx="48" cy="60" r="7.5" fill="none" stroke="#ffffff" stroke-width="3" />
+            <path d="M 30 60 L 38 49 L 48 60 M 38 49 L 45 45 L 48 60" fill="none" stroke="#ffffff" stroke-width="2.8" />
+            <circle cx="60" cy="25" r="4.5" fill="#ffffff" />
+            <path d="M 60 31 L 60 47 L 54 64 M 60 47 L 66 64 M 53 38 L 67 38" fill="none" stroke="#ffffff" stroke-width="3.8" stroke-linecap="round" />
+          </svg>`;
+        }
+        if (icon === "sign-dir-only") {
+          return `<svg width="86" height="86" viewBox="0 0 90 90" role="img" aria-label="指定方向外進行禁止標識">
+            <circle cx="45" cy="45" r="38" fill="#1d4ed8" stroke="#ffffff" stroke-width="3" />
+            <line x1="48" y1="70" x2="48" y2="28" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round" />
+            <polygon points="40,30 48,17 56,30" fill="#ffffff" />
+            <path d="M 48 52 L 26 52" fill="none" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round" />
+            <polygon points="29,44 17,52 29,60" fill="#ffffff" />
+          </svg>`;
+        }
+        if (icon === "sign-two-stage" || icon === "sign-small-turn") {
+          const isTwo = icon === "sign-two-stage";
+          return `<svg width="86" height="86" viewBox="0 0 90 90" role="img" aria-label="${isTwo ? "原付二段階右折標識" : "原付小回り右折標識"}">
+            <circle cx="45" cy="45" r="38" fill="#1d4ed8" stroke="#ffffff" stroke-width="3" />
+            ${isTwo
+              ? `<path d="M 27 65 L 27 29 L 61 29" fill="none" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
+                 <polygon points="57,21 71,29 57,37" fill="#ffffff" />`
+              : `<path d="M 27 66 L 27 50 Q 27 32 45 32 L 60 32" fill="none" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round" />
+                 <polygon points="57,24 71,32 57,40" fill="#ffffff" />`}
+          </svg>`;
+        }
+        if (icon === "sign-oneway") {
+          return `<svg width="86" height="86" viewBox="0 0 90 90" role="img" aria-label="一方通行標識">
+            <rect x="14" y="10" width="62" height="70" rx="6" fill="#1d4ed8" stroke="#ffffff" stroke-width="3" />
+            <rect x="38" y="34" width="14" height="36" fill="#ffffff" />
+            <polygon points="24,38 45,16 66,38" fill="#ffffff" />
+          </svg>`;
+        }
+        if (icon === "sign-crosswalk") {
+          return `<svg width="86" height="86" viewBox="0 0 90 90" role="img" aria-label="横断歩道標識">
+            <polygon points="45,10 80,32 74,80 16,80 10,32" fill="#1d4ed8" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" />
+            <circle cx="44" cy="27" r="5" fill="#ffffff" />
+            <path d="M 44 33 L 44 49 L 36 62 M 44 49 L 52 62 M 35 41 L 53 39" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" />
+            <rect x="23" y="66" width="12" height="5" fill="#ffffff" />
+            <rect x="39" y="66" width="12" height="5" fill="#ffffff" />
+            <rect x="55" y="66" width="12" height="5" fill="#ffffff" />
+          </svg>`;
+        }
+        if (icon === "sign-safety-zone") {
+          return `<svg width="108" height="70" viewBox="0 0 112 72" role="img" aria-label="安全地帯標識">
+            <rect x="6" y="8" width="100" height="56" rx="6" fill="#1d4ed8" stroke="#ffffff" stroke-width="3" />
+            <polygon points="18,22 94,22 56,52" fill="#ffffff" />
+            <polygon points="34,27 78,27 56,44" fill="#1d4ed8" />
+          </svg>`;
+        }
+        if (icon === "sign-priority-road") {
+          return `<svg width="88" height="88" viewBox="0 0 92 92" role="img" aria-label="優先道路標識">
+            <polygon points="46,6 86,46 46,86 6,46" fill="#ffffff" stroke="#1e293b" stroke-width="2.5" stroke-linejoin="round" />
+            <polygon points="46,18 74,46 46,74 18,46" fill="#facc15" stroke="#1e293b" stroke-width="2" />
+          </svg>`;
+        }
+        // --- 警戒標識 ---
+        if (icon.startsWith("warn-")) {
+          let inner = "";
+          if (icon === "warn-school") {
+            inner = `<circle cx="38" cy="34" r="4.5" fill="#1e293b" />
+              <path d="M 38 39 L 38 52 L 33 63 M 38 52 L 43 63 M 32 44 L 44 43" fill="none" stroke="#1e293b" stroke-width="3.4" stroke-linecap="round" />
+              <circle cx="54" cy="39" r="4" fill="#1e293b" />
+              <path d="M 54 44 L 54 55 L 50 63 M 54 55 L 58 63 M 48 48 L 59 48" fill="none" stroke="#1e293b" stroke-width="3" stroke-linecap="round" />`;
+          } else if (icon === "warn-signal") {
+            inner = `<rect x="38" y="23" width="16" height="44" rx="5" fill="#1e293b" />
+              <circle cx="46" cy="32" r="4.2" fill="#ef4444" />
+              <circle cx="46" cy="45" r="4.2" fill="#facc15" />
+              <circle cx="46" cy="58" r="4.2" fill="#22c55e" />`;
+          } else if (icon === "warn-railroad") {
+            inner = `<rect x="31" y="29" width="30" height="30" rx="5" fill="#1e293b" />
+              <rect x="36" y="34" width="20" height="10" rx="2" fill="#facc15" />
+              <circle cx="38" cy="52" r="2.6" fill="#facc15" />
+              <circle cx="54" cy="52" r="2.6" fill="#facc15" />
+              <line x1="33" y1="64" x2="59" y2="64" stroke="#1e293b" stroke-width="3" />`;
+          } else if (icon === "warn-slippery") {
+            inner = `<rect x="34" y="27" width="24" height="14" rx="4" fill="#1e293b" />
+              <path d="M 34 45 C 28 52 40 57 32 64" fill="none" stroke="#1e293b" stroke-width="3.2" stroke-linecap="round" />
+              <path d="M 58 45 C 50 52 62 57 52 64" fill="none" stroke="#1e293b" stroke-width="3.2" stroke-linecap="round" />`;
+          } else if (icon === "warn-crosswind") {
+            inner = `<line x1="28" y1="65" x2="28" y2="27" stroke="#1e293b" stroke-width="4" stroke-linecap="round" />
+              <polygon points="30,30 66,35 64,44 30,43" fill="#1e293b" />
+              <line x1="42" y1="32" x2="42" y2="43" stroke="#facc15" stroke-width="3" />
+              <line x1="54" y1="34" x2="54" y2="44" stroke="#facc15" stroke-width="3" />`;
+          } else if (icon === "warn-merge") {
+            inner = `<line x1="41" y1="67" x2="41" y2="28" stroke="#1e293b" stroke-width="6.5" stroke-linecap="round" />
+              <polygon points="34,31 41,20 48,31" fill="#1e293b" />
+              <path d="M 60 58 L 43 41" fill="none" stroke="#1e293b" stroke-width="5.5" stroke-linecap="round" />`;
+          } else if (icon === "warn-curve") {
+            inner = `<path d="M 36 66 L 36 53 C 36 45 56 45 56 37 L 56 29" fill="none" stroke="#1e293b" stroke-width="6.5" stroke-linecap="round" />
+              <polygon points="49,31 56,20 63,31" fill="#1e293b" />`;
+          }
+          return `<svg width="92" height="92" viewBox="0 0 92 92" role="img" aria-label="警戒標識">
+            <polygon points="46,5 87,46 46,87 5,46" fill="#facc15" stroke="#1e293b" stroke-width="4.5" stroke-linejoin="round" />
+            ${inner}
+          </svg>`;
+        }
+        // --- 道路標示（路面ペイント） ---
+        if (icon.startsWith("mark-")) {
+          let paint = "";
+          if (icon === "mark-yellow-center") {
+            paint = `<line x1="90" y1="6" x2="90" y2="94" stroke="#facc15" stroke-width="5.5" />
+              <line x1="16" y1="6" x2="16" y2="94" stroke="#ffffff" stroke-width="3" />
+              <line x1="164" y1="6" x2="164" y2="94" stroke="#ffffff" stroke-width="3" />
+              <text x="52" y="55" text-anchor="middle" fill="#e2e8f0" font-size="12" font-weight="800">↑</text>
+              <text x="128" y="55" text-anchor="middle" fill="#e2e8f0" font-size="12" font-weight="800">↓</text>`;
+          } else if (icon === "mark-yellow-lane") {
+            paint = `<line x1="90" y1="6" x2="90" y2="94" stroke="#facc15" stroke-width="5" />
+              <line x1="16" y1="6" x2="16" y2="94" stroke="#ffffff" stroke-width="3" />
+              <line x1="164" y1="6" x2="164" y2="94" stroke="#ffffff" stroke-width="3" />
+              <text x="52" y="55" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="900">↑</text>
+              <text x="128" y="55" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="900">↑</text>`;
+          } else if (icon === "mark-diamond") {
+            paint = `<line x1="20" y1="6" x2="20" y2="94" stroke="#ffffff" stroke-width="3" />
+              <line x1="160" y1="6" x2="160" y2="94" stroke="#ffffff" stroke-width="3" />
+              <polygon points="90,14 108,50 90,86 72,50" fill="none" stroke="#ffffff" stroke-width="6" />`;
+          } else if (icon === "mark-stop-prohibit") {
+            paint = `<rect x="26" y="14" width="128" height="72" fill="none" stroke="#ffffff" stroke-width="4.5" />
+              <line x1="34" y1="86" x2="72" y2="14" stroke="#ffffff" stroke-width="4" />
+              <line x1="64" y1="86" x2="102" y2="14" stroke="#ffffff" stroke-width="4" />
+              <line x1="94" y1="86" x2="132" y2="14" stroke="#ffffff" stroke-width="4" />
+              <line x1="124" y1="86" x2="152" y2="34" stroke="#ffffff" stroke-width="4" />`;
+          } else if (icon === "mark-zebra") {
+            paint = `<line x1="36" y1="84" x2="74" y2="16" stroke="#ffffff" stroke-width="7" />
+              <line x1="66" y1="84" x2="104" y2="16" stroke="#ffffff" stroke-width="7" />
+              <line x1="96" y1="84" x2="134" y2="16" stroke="#ffffff" stroke-width="7" />
+              <line x1="126" y1="84" x2="154" y2="34" stroke="#ffffff" stroke-width="7" />`;
+          } else if (icon === "mark-no-enter-orange") {
+            paint = `<polygon points="36,14 144,14 156,86 24,86" fill="none" stroke="#f59e0b" stroke-width="5" />
+              <line x1="42" y1="84" x2="78" y2="16" stroke="#ffffff" stroke-width="5.5" />
+              <line x1="72" y1="84" x2="108" y2="16" stroke="#ffffff" stroke-width="5.5" />
+              <line x1="102" y1="84" x2="138" y2="16" stroke="#ffffff" stroke-width="5.5" />`;
+          } else if (icon === "mark-giveway-tri") {
+            paint = `<line x1="20" y1="6" x2="20" y2="94" stroke="#ffffff" stroke-width="3" />
+              <line x1="160" y1="6" x2="160" y2="94" stroke="#ffffff" stroke-width="3" />
+              <polygon points="56,22 124,22 90,80" fill="none" stroke="#ffffff" stroke-width="6" stroke-linejoin="round" />`;
+          } else if (icon === "mark-roadside-ped") {
+            paint = `<line x1="24" y1="6" x2="24" y2="94" stroke="#ffffff" stroke-width="5" />
+              <line x1="40" y1="6" x2="40" y2="94" stroke="#ffffff" stroke-width="5" />
+              <text x="110" y="55" text-anchor="middle" fill="#cbd5e1" font-size="12" font-weight="800">車道（白実線2本）</text>`;
+          } else if (icon === "mark-roadside-nopark") {
+            paint = `<line x1="24" y1="6" x2="24" y2="94" stroke="#ffffff" stroke-width="5" />
+              <line x1="40" y1="6" x2="40" y2="94" stroke="#ffffff" stroke-width="5" stroke-dasharray="10 8" />
+              <text x="110" y="55" text-anchor="middle" fill="#cbd5e1" font-size="12" font-weight="800">車道（実線＋破線）</text>`;
+          } else if (icon === "mark-stop-line") {
+            paint = `<line x1="18" y1="22" x2="162" y2="22" stroke="#ffffff" stroke-width="8" />
+              <text x="90" y="68" text-anchor="middle" fill="#ffffff" font-size="22" font-weight="900" letter-spacing="4">止まれ</text>`;
+          }
+          return `<svg width="180" height="100" viewBox="0 0 180 100" role="img" aria-label="道路標示図">
+            <rect x="2" y="2" width="176" height="96" rx="10" fill="#475569" stroke="#1e293b" stroke-width="2" />
+            ${paint}
+          </svg>`;
+        }
+        // --- 信号機 ---
+        if (icon.startsWith("signal-")) {
+          const isYellow = icon.includes("yellow");
+          const isRed = icon.includes("red") || icon === "signal-arrow";
+          const isBlink = icon.includes("blink");
+          const isArrow = icon === "signal-arrow";
+          return `<svg width="160" height="62" viewBox="0 0 160 62" role="img" aria-label="信号機図">
+            <rect x="10" y="8" width="140" height="46" rx="23" fill="#1e293b" />
+            <circle cx="42" cy="31" r="14" fill="#334155" />
+            <circle cx="80" cy="31" r="14" fill="${isYellow ? "#facc15" : "#334155"}" />
+            <circle cx="118" cy="31" r="14" fill="${isRed ? "#ef4444" : "#334155"}" />
+            ${isBlink ? `<text x="80" y="12" text-anchor="middle" fill="#fbbf24" font-size="10" font-weight="900">点滅</text>` : ""}
+            ${isArrow ? `<text x="118" y="36" text-anchor="middle" fill="#22c55e" font-size="17" font-weight="900">→</text>` : ""}
+          </svg>`;
+        }
+        return "";
+      }
+
+      // ホーム画面描画
+      function renderHome() {
+        const meta = META[currentExam] || META.karimen;
+        const examPool = ALL_Q.filter(q => q.exam === currentExam);
+        const bucket = state[currentExam];
+
+        el.phoneShell.classList.toggle("mode-honmen", currentExam === "honmen");
+        el.examTabs.querySelectorAll(".exam-tab-btn").forEach(btn => {
+          const active = btn.dataset.exam === currentExam;
+          btn.classList.toggle("active", active);
+          btn.setAttribute("aria-selected", String(active));
+        });
+
+        el.topExamSub.textContent = `${meta.label}（${examPool.length}問）`;
+        el.statsBadge.textContent = `${meta.badge}対策`;
+        el.statsDesc.textContent = meta.desc;
+
+        const solvedCnt = bucket.solvedIds.filter(id => examPool.some(q => q.id === id)).length;
+        const wrongCnt = bucket.wrongIds.filter(id => examPool.some(q => q.id === id)).length;
+        const pct = examPool.length ? Math.round((solvedCnt / examPool.length) * 100) : 0;
+
+        el.homeProgressFill.style.width = `${pct}%`;
+        el.statSolved.textContent = `${solvedCnt} / ${examPool.length}`;
+        el.statWrong.textContent = `${wrongCnt}問`;
+        el.statBest.textContent = bucket.bestMockPct !== null ? `${bucket.bestMockPct}%` : "-";
+
+        el.mockBtnTitle.textContent = `${meta.label} 本番形式 ${meta.mockCount}問テスト`;
+        el.mockBtnDesc.textContent = `90%（${Math.ceil(meta.mockCount * 0.9)}問以上）で合格判定！毎回シャッフル出題`;
+        el.reviewCountLabel.textContent = String(wrongCnt);
+        el.btnReviewWrong.classList.toggle("is-disabled", wrongCnt === 0);
+
+        // 分野チップ生成
+        const cats = ["all", ...Array.from(new Set(examPool.map(q => q.cat)))];
+        if (!cats.includes(currentCat)) currentCat = "all";
+        el.catChips.innerHTML = cats.map(c => {
+          const cnt = c === "all" ? examPool.length : examPool.filter(q => q.cat === c).length;
+          const label = c === "all" ? `全分野 (${cnt})` : `${c} (${cnt})`;
+          return `<button type="button" class="cat-chip${currentCat === c ? " active" : ""}" data-cat="${escapeHtml(c)}">${escapeHtml(label)}</button>`;
+        }).join("");
+
+        el.catChips.querySelectorAll(".cat-chip").forEach(chip => {
+          chip.addEventListener("click", () => {
+            currentCat = chip.dataset.cat;
+            renderHome();
+          });
+        });
+      }
+
+      // セッション開始
+      function startSession(mode, customQueue) {
+        lastLaunchMode = mode;
+        const meta = META[currentExam] || META.karimen;
+        const bucket = state[currentExam];
+        const examPool = ALL_Q.filter(q => q.exam === currentExam);
+        const catPool = currentCat === "all" ? examPool : examPool.filter(q => q.cat === currentCat);
+
+        if (Array.isArray(customQueue)) {
+          queue = shuffle(customQueue);
+        } else if (mode === "quick10") {
+          queue = shuffle(catPool).slice(0, Math.min(10, catPool.length));
+        } else if (mode === "mock") {
+          queue = shuffle(examPool).slice(0, Math.min(meta.mockCount, examPool.length));
+        } else if (mode === "signs20") {
+          const withIcon = catPool.filter(q => Boolean(q.icon));
+          const noIcon = catPool.filter(q => !q.icon && q.cat === "信号・標識");
+          const source = withIcon.length >= 10 ? withIcon : withIcon.concat(noIcon);
+          queue = shuffle(source.length ? source : catPool).slice(0, Math.min(20, (source.length ? source : catPool).length));
+        } else if (mode === "trap20") {
+          const traps = catPool.filter(q => q.trap);
+          const others = catPool.filter(q => !q.trap);
+          queue = shuffle(traps).concat(shuffle(others)).slice(0, Math.min(20, catPool.length));
+        } else if (mode === "unseen") {
+          const unseen = catPool.filter(q => !bucket.solvedIds.includes(q.id));
+          const seen = catPool.filter(q => bucket.solvedIds.includes(q.id));
+          queue = shuffle(unseen).concat(shuffle(seen)).slice(0, Math.min(25, catPool.length));
+        } else if (mode === "wrong") {
+          const wrongs = examPool.filter(q => bucket.wrongIds.includes(q.id));
+          if (wrongs.length === 0) {
+            alert("現在、復習リストにたまっているミス問題はありません！");
+            return;
+          }
+          queue = shuffle(wrongs);
+        }
+
+        if (queue.length === 0) {
+          alert("該当する問題が見つかりませんでした。");
+          return;
+        }
+
+        qIdx = 0;
+        okCount = 0;
+        sessionWrongs = [];
+        startTs = Date.now();
+        clearInterval(timerId);
+        el.qTimer.textContent = "00:00";
+        timerId = setInterval(() => {
+          const elapsed = Math.floor((Date.now() - startTs) / 1000);
+          el.qTimer.textContent = formatTime(elapsed);
+        }, 1000);
+
+        el.qModeBadge.textContent = meta.label;
+        showView(el.quizView);
+        renderQuestion();
+      }
+
+      function renderQuestion() {
+        const q = queue[qIdx];
+        answered = false;
+
+        el.qCounter.textContent = `${qIdx + 1} / ${queue.length}`;
+        el.qLiveOk.textContent = `⭕ ${okCount}`;
+        el.qProgressFill.style.width = `${Math.round((qIdx / queue.length) * 100)}%`;
+
+        el.qCatPill.textContent = q.cat;
+        el.qIdLabel.textContent = `#${q.id}`;
+        el.qText.textContent = q.q;
+
+        const svg = renderIconSvg(q.icon);
+        if (svg) {
+          el.qVisual.innerHTML = svg;
+          el.qVisual.style.display = "flex";
+        } else {
+          el.qVisual.innerHTML = "";
+          el.qVisual.style.display = "none";
+        }
+
+        el.answerFeedback.className = "answer-feedback";
+        el.fbTrapBadge.style.display = "none";
+        el.oxGrid.style.display = "grid";
+        el.btnNextQ.classList.remove("show");
+        el.quizScroll.scrollTo(0, 0);
+      }
+
+      function submitAnswer(userAns) {
+        if (answered) return;
+        answered = true;
+
+        const q = queue[qIdx];
+        const isCorrect = userAns === q.ans;
+        const bucket = state[currentExam];
+
+        if (isCorrect) {
+          okCount += 1;
+          if (!bucket.solvedIds.includes(q.id)) bucket.solvedIds.push(q.id);
+          bucket.wrongIds = bucket.wrongIds.filter(id => id !== q.id);
+          el.answerFeedback.className = "answer-feedback show is-ok";
+          el.fbTitle.textContent = `⭕ 正解！（答え：${q.ans ? "〇" : "×"}）`;
+        } else {
+          sessionWrongs.push(q);
+          if (!bucket.wrongIds.includes(q.id)) bucket.wrongIds.push(q.id);
+          el.answerFeedback.className = "answer-feedback show is-ng";
+          el.fbTitle.textContent = `❌ 不正解…（正解は ${q.ans ? "〇" : "×"}）`;
+        }
+
+        saveState();
+        el.qLiveOk.textContent = `⭕ ${okCount}`;
+        el.fbTrapBadge.style.display = q.trap ? "inline-block" : "none";
+        el.fbExp.textContent = q.exp;
+
+        el.oxGrid.style.display = "none";
+        el.btnNextQ.textContent = qIdx + 1 < queue.length ? "次の問題へ →" : "採点結果を見る →";
+        el.btnNextQ.classList.add("show");
+      }
+
+      function showResult() {
+        clearInterval(timerId);
+        const total = queue.length;
+        const pct = total ? Math.round((okCount / total) * 100) : 0;
+        const elapsed = Math.floor((Date.now() - startTs) / 1000);
+        const meta = META[currentExam] || META.karimen;
+        const bucket = state[currentExam];
+
+        if (lastLaunchMode === "mock") {
+          bucket.bestMockPct = bucket.bestMockPct === null ? pct : Math.max(bucket.bestMockPct, pct);
+          saveState();
+        }
+
+        const passed = pct >= 90;
+        el.resExamSub.textContent = `${meta.label}（${total}問）`;
+        el.resStamp.className = `pass-stamp ${passed ? "is-pass" : "is-fail"}`;
+        el.resStamp.textContent = passed ? "🎉 合格ライン突破！（90%以上）" : "💪 惜しい！合格ライン90%まであと一歩";
+        el.resScore.textContent = `${okCount} / ${total} 問（${pct}%）`;
+        el.resSubText.textContent = `タイム ${formatTime(elapsed)} ／ ミス ${sessionWrongs.length}問`;
+
+        if (sessionWrongs.length > 0) {
+          el.btnRetryWrongOnly.style.display = "flex";
+          el.resWrongBtnTitle.textContent = `今回ミスした ${sessionWrongs.length}問だけ今すぐ解き直す`;
+          el.resWrongSection.style.display = "flex";
+          el.resWrongList.innerHTML = sessionWrongs.map(wq => `
+            <div class="wrong-item">
+              <div class="wrong-item-ans">正解：${wq.ans ? "〇（正しい）" : "×（誤り）"}｜${escapeHtml(wq.cat)}</div>
+              <div class="wrong-item-q">${escapeHtml(wq.q)}</div>
+              <div class="wrong-item-exp">${escapeHtml(wq.exp)}</div>
+            </div>
+          `).join("");
+        } else {
+          el.btnRetryWrongOnly.style.display = "none";
+          el.resWrongSection.style.display = "none";
+          el.resWrongList.innerHTML = "";
+        }
+
+        showView(el.resultView);
+      }
+
+      // イベント登録
+      el.examTabs.querySelectorAll(".exam-tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          currentExam = btn.dataset.exam;
+          currentCat = "all";
+          const params = new URLSearchParams(window.location.search);
+      const pExam = params.get("exam");
+      if (pExam === "karimen" || pExam === "honmen") {
+        currentExam = pExam;
+      }
+
+      renderHome();
+        });
+      });
+
+      el.btnQuick10.addEventListener("click", () => startSession("quick10"));
+      el.btnMockExam.addEventListener("click", () => startSession("mock"));
+      el.btnSigns20.addEventListener("click", () => startSession("signs20"));
+      el.btnTrap20.addEventListener("click", () => startSession("trap20"));
+      el.btnUnseenAll.addEventListener("click", () => startSession("unseen"));
+      el.btnReviewWrong.addEventListener("click", () => startSession("wrong"));
+
+      el.btnResetProgress.addEventListener("click", () => {
+        const label = (META[currentExam] || META.karimen).label;
+        if (!confirm(`${label} のクリア記録と復習リストをリセットしますか？`)) return;
+        state[currentExam] = emptyBucket();
+        saveState();
+        renderHome();
+      });
+
+      el.btnMaru.addEventListener("click", () => submitAnswer(true));
+      el.btnBatsu.addEventListener("click", () => submitAnswer(false));
+      el.btnNextQ.addEventListener("click", () => {
+        if (qIdx + 1 < queue.length) {
+          qIdx += 1;
+          renderQuestion();
+        } else {
+          showResult();
+        }
+      });
+
+      el.btnQuitQuiz.addEventListener("click", () => {
+        clearInterval(timerId);
+        renderHome();
+        showView(el.homeView);
+      });
+
+      el.btnRetryWrongOnly.addEventListener("click", () => {
+        if (sessionWrongs.length > 0) startSession("wrongRetry", sessionWrongs.slice());
+      });
+      el.btnRetryShuffle.addEventListener("click", () => {
+        startSession(lastLaunchMode === "wrongRetry" ? "quick10" : lastLaunchMode);
+      });
+      [el.btnBackHome, el.btnResultHome].forEach(b => {
+        b.addEventListener("click", () => {
+          renderHome();
+          showView(el.homeView);
+        });
+      });
+
+      // PC確認用ショートカット
+      document.addEventListener("keydown", e => {
+        if (!el.quizView.classList.contains("active")) return;
+        if (!answered && (e.key === "o" || e.key === "O" || e.key === "1")) submitAnswer(true);
+        else if (!answered && (e.key === "x" || e.key === "X" || e.key === "2")) submitAnswer(false);
+        else if (answered && e.key === "Enter") el.btnNextQ.click();
+      });
+
+      const params = new URLSearchParams(window.location.search);
+      const pExam = params.get("exam");
+      if (pExam === "karimen" || pExam === "honmen") {
+        currentExam = pExam;
+      }
+
+      renderHome();
+    })();
+  </script>
+</body>
+</html>
