@@ -13,7 +13,11 @@
     <header class="top-header">
       <div class="top-nav-row">
         <a href="../index.html" class="portal-back-link">← トップポータルに戻る</a>
-        <button type="button" id="audioToggleBtn" class="audio-toggle-pill" aria-pressed="true">🔊 解答後の自動音声：ON</button>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="inaba-btn-save" data-backup-export="1">💾 データを保存</button>
+          <button type="button" class="inaba-btn-restore" data-backup-import="1">📂 データを復元</button>
+          <button type="button" id="audioToggleBtn" class="audio-toggle-pill" aria-pressed="true">🔊 解答後の自動音声：ON</button>
+        </div>
       </div>
       <div class="top-brand">
         <span class="brand-badge">English Grammar</span>
@@ -1511,6 +1515,7 @@
 
   <script defer src="../shared/ai-catalog.js?v=20261214"></script>
   <script defer src="../shared/ai-bank.js?v=20261211"></script>
+  <script defer src="../shared/backup-manager.js?v=20261216"></script>
   <script defer src="audio-pref.js?v=20261212"></script>
   <script defer src="top.js?v=20261216"></script>
 </body>

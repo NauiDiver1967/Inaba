@@ -63,6 +63,32 @@
       flex-wrap: wrap;
     }
 
+    .portal-backup-bar {
+      background: linear-gradient(135deg, #f0f9ff 0%, #ecfdf5 100%);
+      border: 1.5px solid #7dd3fc;
+      border-radius: var(--radius-lg);
+      padding: 13px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.08);
+    }
+
+    .portal-backup-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-size: 0.82rem;
+      color: #334155;
+    }
+
+    .portal-backup-info strong {
+      font-size: 0.94rem;
+      color: #0c4a6e;
+    }
+
     .portal-title {
       margin: 0 0 4px;
       font-size: 1.5rem;
@@ -734,6 +760,18 @@
       </div>
     </header>
 
+    <!-- データ保存・復元クイックバー -->
+    <section class="portal-backup-bar" aria-label="進捗データの保存と復元">
+      <div class="portal-backup-info">
+        <strong>💾 学習進捗・栽培データの端末保存と復元</strong>
+        <span>栽培中の野菜・結末図鑑・各教科やゲームの記録をファイル保存し、別端末や消えた時の復元に備えられます（<span data-backup-status="1"></span>）</span>
+      </div>
+      <div class="inaba-backup-actions">
+        <button type="button" class="inaba-btn-save" data-backup-export="1">💾 データを保存</button>
+        <button type="button" class="inaba-btn-restore" data-backup-import="1">📂 データを復元</button>
+      </div>
+    </section>
+
     <!-- 教科＋進学・就職対策一覧 -->
     <section id="studySection" class="category-section" data-category="study">
       <h2 class="section-heading">
@@ -956,6 +994,7 @@
     </footer>
   </div>
 
+  <script src="./shared/backup-manager.js?v=20261216"></script>
   <script src="./shared/tarot-fortune.js"></script>
   <script>
     (function () {

@@ -292,6 +292,18 @@
 
       if (pct === 100) {
         el.resultMsg.textContent = "全問正解！このレベルの内容をしっかりマスターしました！";
+        const lvTitle = (cfg.levels && cfg.levels[currentLevel] && cfg.levels[currentLevel].title) || `Level ${currentLevel}`;
+        const mText = `${cfg.title || "学習単元"}（${lvTitle}）を全問正解でクリアしました！`;
+        if (window.INABA_BACKUP) {
+          window.INABA_BACKUP.notifyMilestone(mText);
+        } else {
+          try {
+            const rawMeta = localStorage.getItem("inaba_backup_meta_v1");
+            const meta = rawMeta ? JSON.parse(rawMeta) : {};
+            meta.pendingMilestone = { reason: mText, at: Date.now() };
+            localStorage.setItem("inaba_backup_meta_v1", JSON.stringify(meta));
+          } catch (_) { /* ignore */ }
+        }
       } else if (pct >= 70) {
         el.resultMsg.textContent = "よくできました！間違えた問題は「復習リスト」で定着させましょう。";
       } else {

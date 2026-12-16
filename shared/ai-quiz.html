@@ -446,6 +446,7 @@
 
   <script src="./ai-catalog.js"></script>
   <script src="./ai-bank.js"></script>
+  <script src="./backup-manager.js"></script>
   <script>
     (() => {
       const SUBJECT_PORTAL_PATHS = {
@@ -643,6 +644,9 @@
         setView("result");
         const pct = queue.length > 0 ? Math.round((correctCount / queue.length) * 100) : 0;
         el.resultScore.textContent = `${correctCount} / ${queue.length} 問正解（${pct}%）`;
+        if (pct === 100 && window.INABA_BACKUP) {
+          window.INABA_BACKUP.notifyMilestone(`${unit.name}（${levelObj.label}）を全問正解でクリアしました！`);
+        }
         el.resultMsg.textContent = pct === 100
           ? "全問正解！お見事です！"
           : (pct >= 70 ? "よくできました！間違えた問題を確認してさらに定着させましょう。" : "解説を見直してもう一度チャレンジしてみましょう！");

@@ -1004,6 +1004,7 @@
     </div>
   </div>
 
+  <script src="../shared/backup-manager.js"></script>
   <script src="./questions.js"></script>
   <script>
     (() => {
@@ -1574,6 +1575,14 @@
         }
 
         const passed = pct >= 90;
+        if (window.INABA_BACKUP) {
+          const totalForExam = ALL_Q.filter(q => q.exam === currentExam).length;
+          if (totalForExam > 0 && bucket.solvedIds.length >= totalForExam) {
+            window.INABA_BACKUP.notifyMilestone(`${meta.label} 全${totalForExam}問を制覇しました！`);
+          } else if (lastLaunchMode === "mock" && passed) {
+            window.INABA_BACKUP.notifyMilestone(`${meta.label} 模擬試験に合格しました！（${pct}%）`);
+          }
+        }
         el.resExamSub.textContent = `${meta.label}（${total}問）`;
         el.resStamp.className = `pass-stamp ${passed ? "is-pass" : "is-fail"}`;
         el.resStamp.textContent = passed ? "🎉 合格ライン突破！（90%以上）" : "💪 惜しい！合格ライン90%まであと一歩";

@@ -342,5 +342,11 @@
     renderUnits();
     renderOptionsPanel();
     syncApiKeyUi("normal");
+    if (window.INABA_BACKUP) {
+      const navRight = document.querySelector(".top-nav-row > span:last-child");
+      if (navRight) {
+        window.INABA_BACKUP.mountButtons(navRight, { showStatus: false });
+      }
+    }
   };
 })();

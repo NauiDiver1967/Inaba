@@ -559,10 +559,18 @@
       </div>
       <div class="header-actions">
         <button type="button" id="btnOpenZukan" class="btn-pill purple">📖 結末図鑑 (<span id="zukanCountText">0 / 9</span>)</button>
+        <button type="button" class="inaba-btn-save" data-backup-export="1">💾 データを保存</button>
+        <button type="button" class="inaba-btn-restore" data-backup-import="1">📂 データを復元</button>
         <button type="button" id="btnBackToSetup" class="btn-pill" style="display:none;">↺ 最初からやり直す</button>
         <a href="../index.html" class="btn-pill">← トップポータルに戻る</a>
       </div>
     </header>
+
+    <!-- データ自動保存安心バー -->
+    <div id="farmSaveNotice" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; padding:8px 14px; border-radius:12px; background:#eff6ff; border:1px solid #bfdbfe; font-size:0.8rem; color:#1e3a8a; font-weight:700;">
+      <span>🌱 育成中の野菜・結末図鑑はブラウザに自動保存されます（端末移動や長期保管には「💾 データを保存」がおすすめ）</span>
+      <span class="inaba-backup-meta" data-backup-status="1"></span>
+    </div>
 
     <!-- 1. セットアップ画面 -->
     <section id="setupScreen" class="panel">
@@ -749,9 +757,11 @@
   </div>
 
   <script src="./farm-data.js"></script>
+  <script src="../shared/backup-manager.js"></script>
   <script>
     (() => {
       const STORAGE_KEY = "farm_sim_zukan_v1";
+      const ACTIVE_GAME_KEY = "farm_sim_active_v1";
       const SOILS = window.FARM_SOILS || [];
       const AMENDMENTS = window.FARM_AMENDMENTS || [];
       const FERTILIZERS = window.FARM_FERTILIZERS || [];
@@ -893,6 +903,120 @@
         zukanCountText.textContent = `${zukan.unlockedEndings.length} / ${ENDINGS_CATALOG.length}`;
       }
 
+      // 育成途中の状態をブラウザへ自動保存（リロード・離脱対策）
+      function saveActiveGame() {
+        if (!game || !game.crop) return;
+        try {
+          const payload = {
+            cropId: game.crop.id,
+            cropName: game.crop.name,
+            week: game.week,
+            ph: game.ph,
+            drainage: game.drainage,
+            retention: game.retention,
+            moisture: game.moisture,
+            ec: game.ec,
+            n: game.n,
+            p: game.p,
+            k: game.k,
+            health: game.health,
+            fruitCountMod: game.fruitCountMod,
+            sizeMod: game.sizeMod,
+            sweetMod: game.sweetMod,
+            qualityMod: game.qualityMod,
+            tsurubokeScore: game.tsurubokeScore,
+            diseasePoints: game.diseasePoints,
+            hasScab: game.hasScab,
+            hasBlossomRot: game.hasBlossomRot,
+            mgGood: game.mgGood,
+            deathCause: game.deathCause,
+            weather: game.weather,
+            nextWeather: game.nextWeather,
+            logs: game.logs,
+            weekWater,
+            weekFertiId,
+            weekAmendId,
+            weekActionId,
+            customNpk: { n: sliderN.value, p: sliderP.value, k: sliderK.value },
+            selCropId,
+            selSoilId,
+            selStartAmendId,
+            updatedAt: Date.now()
+          };
+          localStorage.setItem(ACTIVE_GAME_KEY, JSON.stringify(payload));
+        } catch (e) { /* ignore */ }
+      }
+
+      function clearActiveGame() {
+        try {
+          localStorage.removeItem(ACTIVE_GAME_KEY);
+        } catch (e) { /* ignore */ }
+      }
+
+      function loadActiveGame() {
+        try {
+          const raw = localStorage.getItem(ACTIVE_GAME_KEY);
+          if (!raw) return false;
+          const p = JSON.parse(raw);
+          if (!p || !p.cropId) return false;
+          const crop = CROPS.find(c => c.id === p.cropId);
+          if (!crop) return false;
+
+          game = {
+            crop,
+            week: Number(p.week) || 1,
+            ph: Number(p.ph) || crop.idealPh[0],
+            drainage: Number(p.drainage) || 60,
+            retention: Number(p.retention) || 60,
+            moisture: Number(p.moisture) || 50,
+            ec: Number(p.ec) || 15,
+            n: Number(p.n) || 10,
+            p: Number(p.p) || 10,
+            k: Number(p.k) || 10,
+            health: Number(p.health) || 90,
+            fruitCountMod: Number(p.fruitCountMod) || 1.0,
+            sizeMod: Number(p.sizeMod) || 1.0,
+            sweetMod: Number(p.sweetMod) || 1.0,
+            qualityMod: Number(p.qualityMod) || 1.0,
+            tsurubokeScore: Number(p.tsurubokeScore) || 0,
+            diseasePoints: Number(p.diseasePoints) || 0,
+            hasScab: Boolean(p.hasScab),
+            hasBlossomRot: Boolean(p.hasBlossomRot),
+            mgGood: Boolean(p.mgGood),
+            deathCause: p.deathCause || "",
+            weather: p.weather || pickWeather(1, crop.totalWeeks),
+            nextWeather: p.nextWeather || pickWeather(2, crop.totalWeeks),
+            logs: Array.isArray(p.logs) ? p.logs : []
+          };
+
+          weekWater = typeof p.weekWater === "number" ? p.weekWater : 2;
+          weekFertiId = p.weekFertiId || (crop.isLeafCrop ? "leaf" : "balance");
+          weekAmendId = p.weekAmendId || "none";
+          weekActionId = p.weekActionId || "observe";
+          if (p.customNpk) {
+            sliderN.value = p.customNpk.n ?? "1";
+            sliderP.value = p.customNpk.p ?? "1";
+            sliderK.value = p.customNpk.k ?? "1";
+            valCustomN.textContent = sliderN.value;
+            valCustomP.textContent = sliderP.value;
+            valCustomK.textContent = sliderK.value;
+          }
+          if (p.selCropId) selCropId = p.selCropId;
+          if (p.selSoilId) selSoilId = p.selSoilId;
+          if (p.selStartAmendId) selStartAmendId = p.selStartAmendId;
+
+          setupScreen.style.display = "none";
+          resultScreen.style.display = "none";
+          zukanScreen.style.display = "none";
+          playScreen.style.display = "block";
+          btnBackToSetup.style.display = "inline-flex";
+          renderPlayScreen();
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
       function pickWeather(week, totalWeeks) {
         const roll = Math.random();
         if (week === 1) return WEATHERS.find(w => w.id === "mild") || WEATHERS[0];
@@ -1013,6 +1137,7 @@
         playScreen.style.display = "block";
         btnBackToSetup.style.display = "inline-flex";
 
+        saveActiveGame();
         renderPlayScreen();
       }
 
@@ -1200,7 +1325,7 @@
           </button>
         `).join("");
         waterOptions.querySelectorAll("[data-water]").forEach(b => {
-          b.addEventListener("click", () => { weekWater = parseInt(b.dataset.water, 10); renderPlayScreen(); });
+          b.addEventListener("click", () => { weekWater = parseInt(b.dataset.water, 10); saveActiveGame(); renderPlayScreen(); });
         });
 
         // 肥料ボタン
@@ -1210,7 +1335,7 @@
           </button>
         `).join("");
         fertiOptions.querySelectorAll("[data-ferti]").forEach(b => {
-          b.addEventListener("click", () => { weekFertiId = b.dataset.ferti; renderPlayScreen(); });
+          b.addEventListener("click", () => { weekFertiId = b.dataset.ferti; saveActiveGame(); renderPlayScreen(); });
         });
 
         const curFerti = FERTILIZERS.find(f => f.id === weekFertiId);
@@ -1224,7 +1349,7 @@
           </button>
         `).join("");
         amendOptions.querySelectorAll("[data-amend]").forEach(b => {
-          b.addEventListener("click", () => { weekAmendId = b.dataset.amend; renderPlayScreen(); });
+          b.addEventListener("click", () => { weekAmendId = b.dataset.amend; saveActiveGame(); renderPlayScreen(); });
         });
 
         // お手入れアクション
@@ -1234,7 +1359,7 @@
           </button>
         `).join("");
         actionOptions.querySelectorAll("[data-act]").forEach(b => {
-          b.addEventListener("click", () => { weekActionId = b.dataset.act; renderPlayScreen(); });
+          b.addEventListener("click", () => { weekActionId = b.dataset.act; saveActiveGame(); renderPlayScreen(); });
         });
 
         btnAdvanceWeek.textContent = g.week < c.totalWeeks
@@ -1255,6 +1380,7 @@
           valCustomN.textContent = sliderN.value;
           valCustomP.textContent = sliderP.value;
           valCustomK.textContent = sliderK.value;
+          saveActiveGame();
         });
       });
 
@@ -1475,6 +1601,7 @@
           g.weather = g.nextWeather;
           g.nextWeather = pickWeather(g.week + 1, c.totalWeeks);
           weekAmendId = "none";
+          saveActiveGame();
           renderPlayScreen();
         }
       }
@@ -1534,8 +1661,10 @@
         const totalWeightG = Math.round(countResult * unitWeight);
         const brix = isDead ? 0 : Number(clamp((c.isLeafCrop ? 4.5 : 8.5) * g.sweetMod, 3.0, 18.5).toFixed(1));
 
-        // 図鑑へ保存
-        if (!zukan.unlockedEndings.includes(endingId)) {
+        // 図鑑へ保存＆育成中オートセーブを終了
+        clearActiveGame();
+        const isNewEnding = !zukan.unlockedEndings.includes(endingId);
+        if (isNewEnding) {
           zukan.unlockedEndings.push(endingId);
         }
         if (!isDead) {
@@ -1547,6 +1676,15 @@
           };
         }
         saveZukan();
+
+        // 節目の保存リマインダー通知（新図鑑解放または収穫完了時）
+        if (window.INABA_BACKUP) {
+          if (isNewEnding) {
+            window.INABA_BACKUP.notifyMilestone(`${c.icon} ${c.name}で新図鑑「${ending.name}」を解放しました！`);
+          } else if (!isDead) {
+            window.INABA_BACKUP.notifyMilestone(`${c.icon} ${c.name}を収穫しました！（合計 ${totalWeightG}g）`);
+          }
+        }
 
         // リザルト描画
         playScreen.style.display = "none";
@@ -1607,6 +1745,12 @@
       btnAdvanceWeek.addEventListener("click", advanceWeek);
 
       btnBackToSetup.addEventListener("click", () => {
+        if (playScreen.style.display === "block") {
+          const ok = confirm("現在育てている作物をリセットして最初から選び直しますか？");
+          if (!ok) return;
+        }
+        clearActiveGame();
+        game = null;
         playScreen.style.display = "none";
         resultScreen.style.display = "none";
         zukanScreen.style.display = "none";
@@ -1627,9 +1771,14 @@
         zukanScreen.style.display = "none";
       });
 
-      // 初期描画
+      // 初期描画（育成中のデータがあれば自動再開）
       saveZukan();
-      renderSetup();
+      if (!loadActiveGame()) {
+        renderSetup();
+      }
+      if (window.INABA_BACKUP) {
+        window.INABA_BACKUP.bindDataAttributes();
+      }
     })();
   </script>
 </body>
