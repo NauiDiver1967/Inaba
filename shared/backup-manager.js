@@ -6,6 +6,9 @@
  */
 (function () {
   const META_KEY = "inaba_backup_meta_v1";
+  const DB_NAME = "inaba_backup_fs_v1";
+  const STORE_NAME = "handles";
+  const HANDLE_KEY = "backupFile";
   const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
   const DISMISS_COOLDOWN_MS = 24 * 60 * 60 * 1000;
   const RECENT_SAVE_GRACE_MS = 10 * 60 * 1000;
@@ -60,13 +63,61 @@
     return `${y}/${m}/${day} ${hh}:${mm}`;
   }
 
-  function formatFileDate(d) {
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, "0");
-    const day = String(d.getDate()).padStart(2, "0");
-    const hh = String(d.getHours()).padStart(2, "0");
-    const mm = String(d.getMinutes()).padStart(2, "0");
-    return `${y}-${m}-${day}_${hh}${mm}`;
+  // IndexedDB に保存先ファイルハンドルを記憶し、2回目以降は自動で同じファイルへ上書き保存する
+  function openHandleDb() {
+    return new Promise((resolve, reject) => {
+      if (!window.indexedDB) {
+        reject(new Error("IndexedDB unavailable"));
+        return;
+      }
+      const req = window.indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(STORE_NAME)) {
+          db.createObjectStore(STORE_NAME);
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error || new Error("IndexedDB error"));
+    });
+  }
+
+  async function getSavedFileHandle() {
+    try {
+      const db = await openHandleDb();
+      return await new Promise((resolve) => {
+        const tx = db.transaction(STORE_NAME, "readonly");
+        const req = tx.objectStore(STORE_NAME).get(HANDLE_KEY);
+        req.onsuccess = () => { db.close(); resolve(req.result || null); };
+        req.onerror = () => { db.close(); resolve(null); };
+      });
+    } catch (_) {
+      return null;
+    }
+  }
+
+  async function setSavedFileHandle(handle) {
+    try {
+      const db = await openHandleDb();
+      await new Promise((resolve) => {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        tx.objectStore(STORE_NAME).put(handle, HANDLE_KEY);
+        tx.oncomplete = () => { db.close(); resolve(); };
+        tx.onerror = () => { db.close(); resolve(); };
+      });
+    } catch (_) { /* ignore */ }
+  }
+
+  async function clearSavedFileHandle() {
+    try {
+      const db = await openHandleDb();
+      await new Promise((resolve) => {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        tx.objectStore(STORE_NAME).delete(HANDLE_KEY);
+        tx.oncomplete = () => { db.close(); resolve(); };
+        tx.onerror = () => { db.close(); resolve(); };
+      });
+    } catch (_) { /* ignore */ }
   }
 
   /**
@@ -146,7 +197,41 @@
     return { count, farmActive, farmZukan };
   }
 
-  function exportToFile(options = {}) {
+  function finishSaveSuccess(toastMessage, savedFileName) {
+    const now = Date.now();
+    const patch = {
+      lastBackupAt: now,
+      pendingMilestone: null,
+      lastRemindDismissedAt: 0
+    };
+    if (savedFileName !== undefined) {
+      patch.savedFileName = savedFileName;
+    }
+    writeMeta(patch);
+    updateStatusLabels();
+    hideReminderBanner();
+    showToast(toastMessage);
+  }
+
+  function fallbackDownloadFile(jsonStr, fileName) {
+    const blob = new Blob([jsonStr], { type: "application/json;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  async function writeTextToHandle(handle, text) {
+    const writable = await handle.createWritable();
+    await writable.write(text);
+    await writable.close();
+  }
+
+  async function exportToFile(options = {}) {
     const payload = collectExportPayload();
     if (payload.summary.keyCount === 0) {
       alert("現在保存されているゲームや学習の進捗データはまだありません。\n少しプレイ・学習してから保存してください。");
@@ -154,26 +239,54 @@
     }
 
     const jsonStr = JSON.stringify(payload, null, 2);
-    const blob = new Blob([jsonStr], { type: "application/json;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    const prefix = options.filePrefix || "inaba_progress_backup";
-    a.href = url;
-    a.download = `${prefix}_${formatFileDate(new Date())}.json`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    const fileName = `${options.filePrefix || "inaba_progress_backup"}.json`;
 
-    const now = Date.now();
-    writeMeta({
-      lastBackupAt: now,
-      pendingMilestone: null,
-      lastRemindDismissedAt: 0
-    });
-    updateStatusLabels();
-    hideReminderBanner();
-    showToast("✅ 進捗データを端末に保存しました！（ダウンロードフォルダをご確認ください）");
+    // File System Access API（Chrome / Edge 等）対応時は同じファイルへ直接上書き保存
+    if (typeof window.showSaveFilePicker === "function") {
+      try {
+        if (!options.forcePicker) {
+          const savedHandle = await getSavedFileHandle();
+          if (savedHandle) {
+            try {
+              let perm = await savedHandle.queryPermission({ mode: "readwrite" });
+              if (perm !== "granted") {
+                perm = await savedHandle.requestPermission({ mode: "readwrite" });
+              }
+              if (perm === "granted") {
+                await writeTextToHandle(savedHandle, jsonStr);
+                finishSaveSuccess(`✅ 「${savedHandle.name}」へ自動で上書き保存しました！`, savedHandle.name);
+                return true;
+              }
+            } catch (handleErr) {
+              if (handleErr && handleErr.name === "AbortError") return false;
+              // 保存先ファイルが移動・削除された場合はハンドルをリセットして選び直す
+              await clearSavedFileHandle();
+            }
+          }
+        }
+
+        const handle = await window.showSaveFilePicker({
+          suggestedName: fileName,
+          id: "inaba_backup",
+          types: [{
+            description: "バックアップJSONファイル",
+            accept: { "application/json": [".json"] }
+          }]
+        });
+        await writeTextToHandle(handle, jsonStr);
+        await setSavedFileHandle(handle);
+        finishSaveSuccess(`✅ 「${handle.name}」に保存しました！（次回からこのファイルを自動上書きします）`, handle.name);
+        return true;
+      } catch (err) {
+        if (err && err.name === "AbortError") {
+          return false;
+        }
+        // file:// 直接起動等で SecurityError / NotSupportedError の場合は標準ダウンロードへフォールバック
+      }
+    }
+
+    fallbackDownloadFile(jsonStr, fileName);
+    finishSaveSuccess("✅ 進捗データを端末に保存しました！（ダウンロードフォルダをご確認ください）", "");
     return true;
   }
 
@@ -385,9 +498,12 @@
 
   function updateStatusLabels() {
     const meta = readMeta();
-    const label = meta.lastBackupAt
-      ? `最終ファイル保存：${formatDateJp(meta.lastBackupAt)}`
-      : "まだファイル保存していません";
+    let label = "まだファイル保存していません";
+    if (meta.lastBackupAt) {
+      label = meta.savedFileName
+        ? `最終ファイル保存：${formatDateJp(meta.lastBackupAt)}（自動上書き先：${meta.savedFileName}）`
+        : `最終ファイル保存：${formatDateJp(meta.lastBackupAt)}`;
+    }
     registeredMetaEls.forEach((el) => {
       if (el) el.textContent = label;
     });
@@ -574,6 +690,7 @@
 
   window.INABA_BACKUP = {
     exportToFile,
+    chooseSaveLocation: (options = {}) => exportToFile({ ...options, forcePicker: true }),
     triggerImportPicker,
     importFromFile,
     notifyMilestone,
