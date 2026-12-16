@@ -8,7 +8,7 @@
   const META_KEY = "inaba_backup_meta_v1";
   const DB_NAME = "inaba_backup_fs_v1";
   const STORE_NAME = "handles";
-  const HANDLE_KEY = "backupFile";
+  const HANDLE_KEY = "backupFile_SuoLearningPage";
   const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
   const DISMISS_COOLDOWN_MS = 24 * 60 * 60 * 1000;
   const RECENT_SAVE_GRACE_MS = 10 * 60 * 1000;
@@ -239,7 +239,7 @@
     }
 
     const jsonStr = JSON.stringify(payload, null, 2);
-    const fileName = `${options.filePrefix || "inaba_progress_backup"}.json`;
+    const fileName = `${options.filePrefix || "SuoLearningPage"}.json`;
 
     // File System Access API（Chrome / Edge 等）対応時は同じファイルへ直接上書き保存
     if (typeof window.showSaveFilePicker === "function") {
