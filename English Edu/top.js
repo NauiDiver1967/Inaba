@@ -74,7 +74,112 @@
     deviceKeyBannerText: document.getElementById("deviceKeyBannerText"),
     deleteDeviceApiKeyBtn: document.getElementById("deleteDeviceApiKeyBtn"),
     audioToggleBtn: document.getElementById("audioToggleBtn"),
-    launchBtn: document.getElementById("launchBtn")
+    launchBtn: document.getElementById("launchBtn"),
+    selectedPrintUnitName: document.getElementById("selectedPrintUnitName"),
+    selectedPrintDocxBtn: document.getElementById("selectedPrintDocxBtn"),
+    selectedAnswerDocxBtn: document.getElementById("selectedAnswerDocxBtn")
+  };
+
+  // 各単元の印刷用Wordプリント(.docx)対応表
+  const PRINT_DOCX_MAP = {
+    pronoun: {
+      label: "01. 代名詞（A4・2ページ 類似問題）",
+      printHref: "./worksheets/01_pronoun_print.docx",
+      printName: "01_代名詞_類似問題プリント(A4・2ページ).docx",
+      ansHref: "./worksheets/01_pronoun_answer.docx",
+      ansName: "01_代名詞_解答解説.docx"
+    },
+    beVerb: {
+      label: "02. Be動詞（A4・2ページ 類似問題）",
+      printHref: "./worksheets/02_be_verb_print.docx",
+      printName: "02_Be動詞_類似問題プリント(A4・2ページ).docx",
+      ansHref: "./worksheets/02_be_verb_answer.docx",
+      ansName: "02_Be動詞_解答解説.docx"
+    },
+    generalVerb: {
+      label: "03. 一般動詞（A4・2ページ 類似問題）",
+      printHref: "./worksheets/03_general_verb_print.docx",
+      printName: "03_一般動詞_類似問題プリント(A4・2ページ).docx",
+      ansHref: "./worksheets/03_general_verb_answer.docx",
+      ansName: "03_一般動詞_解答解説.docx"
+    },
+    presentPerfect: {
+      label: "04. 現在完了形（A4・2ページ 類似問題）",
+      printHref: "./worksheets/04_present_perfect_print.docx",
+      printName: "04_現在完了形_類似問題プリント(A4・2ページ).docx",
+      ansHref: "./worksheets/04_present_perfect_answer.docx",
+      ansName: "04_現在完了形_解答解説.docx"
+    },
+    progressive: {
+      label: "05. 進行形（A4・2ページ 類似問題）",
+      printHref: "./worksheets/05_progressive_print.docx",
+      printName: "05_進行形_類似問題プリント(A4・2ページ).docx",
+      ansHref: "./worksheets/05_progressive_answer.docx",
+      ansName: "05_進行形_解答解説.docx"
+    },
+    passive: {
+      label: "06. 受動態（A4・2ページ 類似問題）",
+      printHref: "./worksheets/06_passive_print.docx",
+      printName: "06_受動態_類似問題プリント(A4・2ページ).docx",
+      ansHref: "./worksheets/06_passive_answer.docx",
+      ansName: "06_受動態_解答解説.docx"
+    },
+    postModifier: {
+      label: "07. 後置修飾（A4・2ページ 類似問題）",
+      printHref: "./worksheets/07_post_modifier_print.docx",
+      printName: "07_後置修飾_類似問題プリント(A4・2ページ).docx",
+      ansHref: "./worksheets/07_post_modifier_answer.docx",
+      ansName: "07_後置修飾_解答解説.docx"
+    },
+    fivePatterns: {
+      label: "08. 5文型（A4・2ページ 類似問題）",
+      printHref: "./worksheets/08_five_patterns_print.docx",
+      printName: "08_5文型_類似問題プリント(A4・2ページ).docx",
+      ansHref: "./worksheets/08_five_patterns_answer.docx",
+      ansName: "08_5文型_解答解説.docx"
+    },
+    wordForms: {
+      label: "09. 書いて覚える語形変化（A4・2ページ 類似問題）",
+      printHref: "./worksheets/09_word_forms_print.docx",
+      printName: "09_語形変化_類似問題プリント(A4・2ページ).docx",
+      ansHref: "./worksheets/09_word_forms_answer.docx",
+      ansName: "09_語形変化_解答解説.docx"
+    },
+    eiken_5: {
+      label: "10. 英検5級 総合（A4・2ページ 類似問題）",
+      printHref: "./worksheets/10_eiken_5_print.docx",
+      printName: "10_英検5級_類似問題プリント(A4・2ページ).docx",
+      ansHref: "./worksheets/10_eiken_5_answer.docx",
+      ansName: "10_英検5級_解答解説.docx"
+    },
+    eiken_4: {
+      label: "11. 英検4級 総合（A4・2ページ 類似問題）",
+      printHref: "./worksheets/11_eiken_4_print.docx",
+      printName: "11_英検4級_類似問題プリント(A4・2ページ).docx",
+      ansHref: "./worksheets/11_eiken_4_answer.docx",
+      ansName: "11_英検4級_解答解説.docx"
+    },
+    eiken_3: {
+      label: "12. 英検3級 総合（A4・2ページ 類似問題）",
+      printHref: "./worksheets/12_eiken_3_print.docx",
+      printName: "12_英検3級_類似問題プリント(A4・2ページ).docx",
+      ansHref: "./worksheets/12_eiken_3_answer.docx",
+      ansName: "12_英検3級_解答解説.docx"
+    },
+    eiken_pre2: {
+      label: "13. 英検準2級 総合（A4・2ページ 類似問題）",
+      printHref: "./worksheets/13_eiken_pre2_print.docx",
+      printName: "13_英検準2級_類似問題プリント(A4・2ページ).docx",
+      ansHref: "./worksheets/13_eiken_pre2_answer.docx",
+      ansName: "13_英検準2級_解答解説.docx"
+    },
+    eiken_2: {
+      label: "14. 英検2級 総合（A4・2ページ 類似問題）",
+      printHref: "./worksheets/14_eiken_2_print.docx",
+      printName: "14_英検2級_類似問題プリント(A4・2ページ).docx",
+      ansHref: "./worksheets/14_eiken_2_answer.docx",
+      ansName: "14_英検2級_解答解説.docx"
+    }
   };
 
   function readJson(key, fallback) {
@@ -565,6 +670,20 @@
     } else {
       el.launchBtn.textContent = `▶ Be動詞 Level ${bLevel} をスタート`;
     }
+
+    // 選択中単元に対応するWordプリントダウンロードUIを同期（英検は選択級ごと）
+    const printKey = unit === "eiken" ? `eiken_${ekGrade}` : unit;
+    const printMeta = PRINT_DOCX_MAP[printKey];
+    if (printMeta && el.selectedPrintUnitName && el.selectedPrintDocxBtn && el.selectedAnswerDocxBtn) {
+      el.selectedPrintUnitName.textContent = printMeta.label;
+      el.selectedPrintDocxBtn.href = printMeta.printHref;
+      el.selectedPrintDocxBtn.setAttribute("download", printMeta.printName);
+      el.selectedAnswerDocxBtn.href = printMeta.ansHref;
+      el.selectedAnswerDocxBtn.setAttribute("download", printMeta.ansName);
+    }
+    document.querySelectorAll("#printDownloadGrid .print-card").forEach((card) => {
+      card.classList.toggle("is-current", card.dataset.printUnit === printKey);
+    });
   }
 
   // 選択した単元ページへ設定を引き継いで遷移

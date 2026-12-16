@@ -6,7 +6,7 @@
   <title>英文法トレーニング｜トップページ</title>
   <link rel="icon" type="image/png" href="../favicon.png" />
   <link rel="apple-touch-icon" href="../favicon.png" />
-  <link rel="stylesheet" href="styles.css?v=20261214" />
+  <link rel="stylesheet" href="styles.css?v=20261216" />
 </head>
 <body>
   <div class="top-shell">
@@ -1313,12 +1313,205 @@
           <a href="./英検作文/index.html">英検英作文（3級〜2級）</a>
         </div>
       </div>
+
+      <!-- 印刷用 Word プリントダウンロード -->
+      <section id="wordPrintPanel" class="panel print-panel" aria-label="印刷用Wordプリントダウンロード">
+        <h2 class="panel-title">🖨️ 印刷用 Wordプリント（A4・2ページ／類似問題）ダウンロード</h2>
+        <p class="print-panel-lead">
+          各単元の文法ポイントに沿って独自に作成した、<strong>A4・2ページ構成（表面：基礎／裏面：標準〜応用）</strong>の練習プリントと<strong>解答・解説</strong>を Microsoft Word（<code>.docx</code>）形式でダウンロードできます。
+        </p>
+
+        <div class="selected-print-bar">
+          <div class="selected-print-info">
+            <span class="selected-print-badge">現在選択中の項目</span>
+            <strong id="selectedPrintUnitName">01. 代名詞（A4・2ページ 類似問題）</strong>
+          </div>
+          <div class="selected-print-actions">
+            <a id="selectedPrintDocxBtn" class="btn-docx" href="./worksheets/01_pronoun_print.docx" download="01_代名詞_類似問題プリント(A4・2ページ).docx">📄 問題プリント (.docx)</a>
+            <a id="selectedAnswerDocxBtn" class="btn-docx btn-docx-answer" href="./worksheets/01_pronoun_answer.docx" download="01_代名詞_解答解説.docx">✅ 解答・解説 (.docx)</a>
+          </div>
+        </div>
+
+        <div class="print-grid" id="printDownloadGrid">
+          <div class="print-card" data-print-unit="pronoun">
+            <div class="print-card-head">
+              <strong>👤 01. 代名詞</strong>
+              <span class="print-card-tag">A4・2ページ</span>
+            </div>
+            <p class="print-card-desc">人称代名詞の変化表・主格/所有格/目的格・所有代名詞・再帰代名詞・書き換え</p>
+            <div class="print-card-actions">
+              <a class="btn-docx" href="./worksheets/01_pronoun_print.docx" download="01_代名詞_類似問題プリント(A4・2ページ).docx">📄 問題 (.docx)</a>
+              <a class="btn-docx btn-docx-answer" href="./worksheets/01_pronoun_answer.docx" download="01_代名詞_解答解説.docx">✅ 解答 (.docx)</a>
+            </div>
+          </div>
+
+          <div class="print-card" data-print-unit="beVerb">
+            <div class="print-card-head">
+              <strong>📘 02. Be動詞</strong>
+              <span class="print-card-tag">A4・2ページ</span>
+            </div>
+            <p class="print-card-desc">Be動詞と一般動詞の見分け・現在形(am/is/are)・過去(was/were)・未来(will be)</p>
+            <div class="print-card-actions">
+              <a class="btn-docx" href="./worksheets/02_be_verb_print.docx" download="02_Be動詞_類似問題プリント(A4・2ページ).docx">📄 問題 (.docx)</a>
+              <a class="btn-docx btn-docx-answer" href="./worksheets/02_be_verb_answer.docx" download="02_Be動詞_解答解説.docx">✅ 解答 (.docx)</a>
+            </div>
+          </div>
+
+          <div class="print-card" data-print-unit="generalVerb">
+            <div class="print-card-head">
+              <strong>🧩 03. 一般動詞</strong>
+              <span class="print-card-tag">A4・2ページ</span>
+            </div>
+            <p class="print-card-desc">基本語順並べ替え・三単現の -s/-es/-ies・現在/過去/未来の時制・条件書き換え</p>
+            <div class="print-card-actions">
+              <a class="btn-docx" href="./worksheets/03_general_verb_print.docx" download="03_一般動詞_類似問題プリント(A4・2ページ).docx">📄 問題 (.docx)</a>
+              <a class="btn-docx btn-docx-answer" href="./worksheets/03_general_verb_answer.docx" download="03_一般動詞_解答解説.docx">✅ 解答 (.docx)</a>
+            </div>
+          </div>
+
+          <div class="print-card" data-print-unit="presentPerfect">
+            <div class="print-card-head">
+              <strong>⏳ 04. 現在完了形</strong>
+              <span class="print-card-tag">A4・2ページ</span>
+            </div>
+            <p class="print-card-desc">過去形との見分け・不規則過去分詞・継続/経験/完了の3用法・been to / gone to</p>
+            <div class="print-card-actions">
+              <a class="btn-docx" href="./worksheets/04_present_perfect_print.docx" download="04_現在完了形_類似問題プリント(A4・2ページ).docx">📄 問題 (.docx)</a>
+              <a class="btn-docx btn-docx-answer" href="./worksheets/04_present_perfect_answer.docx" download="04_現在完了形_解答解説.docx">✅ 解答 (.docx)</a>
+            </div>
+          </div>
+
+          <div class="print-card" data-print-unit="progressive">
+            <div class="print-card-head">
+              <strong>🏃 05. 進行形</strong>
+              <span class="print-card-tag">A4・2ページ</span>
+            </div>
+            <p class="print-card-desc">現在形との見分け・-ingつづり・過去進行形・状態動詞の注意点・近い未来</p>
+            <div class="print-card-actions">
+              <a class="btn-docx" href="./worksheets/05_progressive_print.docx" download="05_進行形_類似問題プリント(A4・2ページ).docx">📄 問題 (.docx)</a>
+              <a class="btn-docx btn-docx-answer" href="./worksheets/05_progressive_answer.docx" download="05_進行形_解答解説.docx">✅ 解答 (.docx)</a>
+            </div>
+          </div>
+
+          <div class="print-card" data-print-unit="passive">
+            <div class="print-card-head">
+              <strong>🔄 06. 受動態</strong>
+              <span class="print-card-tag">A4・2ページ</span>
+            </div>
+            <p class="print-card-desc">能動vs受動・現在/過去/助動詞の受動態・by以外の前置詞・第4文型/進行・完了受動</p>
+            <div class="print-card-actions">
+              <a class="btn-docx" href="./worksheets/06_passive_print.docx" download="06_受動態_類似問題プリント(A4・2ページ).docx">📄 問題 (.docx)</a>
+              <a class="btn-docx btn-docx-answer" href="./worksheets/06_passive_answer.docx" download="06_受動態_解答解説.docx">✅ 解答 (.docx)</a>
+            </div>
+          </div>
+
+          <div class="print-card" data-print-unit="postModifier">
+            <div class="print-card-head">
+              <strong>🏷️ 07. 後置修飾</strong>
+              <span class="print-card-tag">A4・2ページ</span>
+            </div>
+            <p class="print-card-desc">現在分詞/過去分詞・関係代名詞(who/which/that/省略/whose/what)・関係副詞入門</p>
+            <div class="print-card-actions">
+              <a class="btn-docx" href="./worksheets/07_post_modifier_print.docx" download="07_後置修飾_類似問題プリント(A4・2ページ).docx">📄 問題 (.docx)</a>
+              <a class="btn-docx btn-docx-answer" href="./worksheets/07_post_modifier_answer.docx" download="07_後置修飾_解答解説.docx">✅ 解答 (.docx)</a>
+            </div>
+          </div>
+
+          <div class="print-card" data-print-unit="fivePatterns">
+            <div class="print-card-head">
+              <strong>📐 08. 5文型</strong>
+              <span class="print-card-tag">A4・2ページ</span>
+            </div>
+            <p class="print-card-desc">S/V/O/C/Mの識別・SV/SVC/SVO判別・SVOO(to/for書き換え)・SVOCと使役知覚</p>
+            <div class="print-card-actions">
+              <a class="btn-docx" href="./worksheets/08_five_patterns_print.docx" download="08_5文型_類似問題プリント(A4・2ページ).docx">📄 問題 (.docx)</a>
+              <a class="btn-docx btn-docx-answer" href="./worksheets/08_five_patterns_answer.docx" download="08_5文型_解答解説.docx">✅ 解答 (.docx)</a>
+            </div>
+          </div>
+
+          <div class="print-card" data-print-unit="wordForms">
+            <div class="print-card-head">
+              <strong>✍️ 09. 書いて覚える語形変化</strong>
+              <span class="print-card-tag">A4・2ページ</span>
+            </div>
+            <p class="print-card-desc">名詞の複数形・三単現の -s・〜ing形・過去分詞(p.p.)の書き込み演習＆文脈適用</p>
+            <div class="print-card-actions">
+              <a class="btn-docx" href="./worksheets/09_word_forms_print.docx" download="09_語形変化_類似問題プリント(A4・2ページ).docx">📄 問題 (.docx)</a>
+              <a class="btn-docx btn-docx-answer" href="./worksheets/09_word_forms_answer.docx" download="09_語形変化_解答解説.docx">✅ 解答 (.docx)</a>
+            </div>
+          </div>
+
+          <div class="print-card" data-print-unit="eiken_5">
+            <div class="print-card-head">
+              <strong>🎓 10. 英検 5級 総合</strong>
+              <span class="print-card-tag">A4・2ページ</span>
+            </div>
+            <p class="print-card-desc">大問1（単語・熟語12問）・大問2（対話文12問）・並べ替え5問・基本文5問</p>
+            <div class="print-card-actions">
+              <a class="btn-docx" href="./worksheets/10_eiken_5_print.docx" download="10_英検5級_類似問題プリント(A4・2ページ).docx">📄 問題 (.docx)</a>
+              <a class="btn-docx btn-docx-answer" href="./worksheets/10_eiken_5_answer.docx" download="10_英検5級_解答解説.docx">✅ 解答 (.docx)</a>
+            </div>
+          </div>
+
+          <div class="print-card" data-print-unit="eiken_4">
+            <div class="print-card-head">
+              <strong>🎓 11. 英検 4級 総合</strong>
+              <span class="print-card-tag">A4・2ページ</span>
+            </div>
+            <p class="print-card-desc">大問1（語彙・比較・不定詞12問）・大問2（対話8問）・並べ替え5問・読解4問</p>
+            <div class="print-card-actions">
+              <a class="btn-docx" href="./worksheets/11_eiken_4_print.docx" download="11_英検4級_類似問題プリント(A4・2ページ).docx">📄 問題 (.docx)</a>
+              <a class="btn-docx btn-docx-answer" href="./worksheets/11_eiken_4_answer.docx" download="11_英検4級_解答解説.docx">✅ 解答 (.docx)</a>
+            </div>
+          </div>
+
+          <div class="print-card" data-print-unit="eiken_3">
+            <div class="print-card-head">
+              <strong>🎓 12. 英検 3級 総合</strong>
+              <span class="print-card-tag">A4・2ページ</span>
+            </div>
+            <p class="print-card-desc">大問1（語彙・完了/関係詞12問）・対話6問・Eメール読解＆語順・3級英作文2題</p>
+            <div class="print-card-actions">
+              <a class="btn-docx" href="./worksheets/12_eiken_3_print.docx" download="12_英検3級_類似問題プリント(A4・2ページ).docx">📄 問題 (.docx)</a>
+              <a class="btn-docx btn-docx-answer" href="./worksheets/12_eiken_3_answer.docx" download="12_英検3級_解答解説.docx">✅ 解答 (.docx)</a>
+            </div>
+          </div>
+
+          <div class="print-card" data-print-unit="eiken_pre2">
+            <div class="print-card-head">
+              <strong>🎓 13. 英検 準2級 総合</strong>
+              <span class="print-card-tag">A4・2ページ</span>
+            </div>
+            <p class="print-card-desc">大問1（語彙・仮定法/分詞12問）・対話6問・読解4問・準2級英作文(意見&Eメール)</p>
+            <div class="print-card-actions">
+              <a class="btn-docx" href="./worksheets/13_eiken_pre2_print.docx" download="13_英検準2級_類似問題プリント(A4・2ページ).docx">📄 問題 (.docx)</a>
+              <a class="btn-docx btn-docx-answer" href="./worksheets/13_eiken_pre2_answer.docx" download="13_英検準2級_解答解説.docx">✅ 解答 (.docx)</a>
+            </div>
+          </div>
+
+          <div class="print-card" data-print-unit="eiken_2">
+            <div class="print-card-head">
+              <strong>🎓 14. 英検 2級 総合</strong>
+              <span class="print-card-tag">A4・2ページ</span>
+            </div>
+            <p class="print-card-desc">大問1（語彙・構文12問）・パッセージ空所4問・長文読解4問・2級要約＆意見論述</p>
+            <div class="print-card-actions">
+              <a class="btn-docx" href="./worksheets/14_eiken_2_print.docx" download="14_英検2級_類似問題プリント(A4・2ページ).docx">📄 問題 (.docx)</a>
+              <a class="btn-docx btn-docx-answer" href="./worksheets/14_eiken_2_answer.docx" download="14_英検2級_解答解説.docx">✅ 解答 (.docx)</a>
+            </div>
+          </div>
+        </div>
+
+        <p class="print-copyright-note">
+          ⚖️ <strong>著作権への配慮について：</strong>各Word（<code>.docx</code>）プリントの問題・例文・対話文・英作文テーマは、英検過去問題・市販問題集・教科書本文を一切転載・複製せず、各単元の文法項目に沿ってすべて独自に新規作成したオリジナル類似問題です。学校授業での印刷配布やご家庭での学習に安心してご利用ください（商用目的での無断再配布は不可）。
+        </p>
+      </section>
     </main>
   </div>
 
   <script defer src="../shared/ai-catalog.js?v=20261214"></script>
   <script defer src="../shared/ai-bank.js?v=20261211"></script>
   <script defer src="audio-pref.js?v=20261212"></script>
-  <script defer src="top.js?v=20261214"></script>
+  <script defer src="top.js?v=20261216"></script>
 </body>
 </html>

@@ -528,10 +528,161 @@ body {
   line-height: 1.6;
 }
 
+/* Word印刷プリントダウンロードセクション */
+.print-panel {
+  border-color: #bfdbfe;
+  background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+}
+
+.print-panel-lead {
+  margin: 0 0 12px;
+  font-size: 0.86rem;
+  color: var(--text-muted);
+  line-height: 1.55;
+}
+
+.selected-print-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid #93c5fd;
+  background: #eff6ff;
+}
+
+.selected-print-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.selected-print-badge {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: #1d4ed8;
+}
+
+.selected-print-info strong {
+  font-size: 0.96rem;
+  color: #0f172a;
+}
+
+.selected-print-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.print-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.print-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 11px 12px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border);
+  background: #ffffff;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.print-card.is-current {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+  background: #f8fbff;
+}
+
+.print-card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.print-card-head strong {
+  font-size: 0.92rem;
+  color: #0f172a;
+}
+
+.print-card-tag {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #1e40af;
+  background: #dbeafe;
+  padding: 2px 7px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.print-card-desc {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+.print-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.btn-docx {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 11px;
+  border-radius: 8px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-decoration: none;
+  border: 1px solid #2563eb;
+  background: #2563eb;
+  color: #ffffff;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+
+.btn-docx:hover {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+}
+
+.btn-docx.btn-docx-answer {
+  background: #ecfdf5;
+  color: #047857;
+  border-color: #6ee7b7;
+}
+
+.btn-docx.btn-docx-answer:hover {
+  background: #d1fae5;
+  border-color: #10b981;
+}
+
+.print-copyright-note {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  font-size: 0.77rem;
+  color: #475569;
+  line-height: 1.55;
+}
+
 @media (max-width: 700px) {
   .unit-grid,
   .choice-row-2,
-  .choice-row-3 {
+  .choice-row-3,
+  .print-grid {
     grid-template-columns: 1fr;
   }
 
