@@ -251,6 +251,86 @@
       color: #b91c1c;
       border: 1px solid #fca5a5;
     }
+
+    /* 条件1つずつ積み上げUI */
+    .stacked-cond-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .stacked-cond-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 7px;
+      background: #dbeafe;
+      color: #1e40af;
+      border: 1px solid #93c5fd;
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+    .cond-stack-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+    }
+    @media (max-width: 560px) {
+      .cond-stack-grid { grid-template-columns: 1fr; }
+    }
+    .cond-card-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: border-color 0.12s, background-color 0.12s, transform 0.1s;
+    }
+    .cond-card-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: #eff6ff;
+      transform: translateY(-1px);
+    }
+    .cond-card-btn.is-stacked {
+      background: #ecfdf5;
+      border-color: #34d399;
+      color: #065f46;
+      cursor: default;
+    }
+    .cond-card-btn.is-wrong {
+      background: #fef2f2;
+      border-color: #f87171;
+      color: #b91c1c;
+      cursor: default;
+      opacity: 0.85;
+    }
+    .btn-confirm-conds {
+      width: 100%;
+      margin-top: 10px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    }
+    .btn-confirm-conds:hover {
+      filter: brightness(1.05);
+    }
   </style>
 </head>
 <body>
@@ -355,6 +435,7 @@
           <div class="step-feedback" id="stepFeedback" style="display:none;"></div>
         </div>
         <div class="choices-list" id="choicesList" style="margin-top:14px;"></div>
+        <button type="button" class="btn-confirm-conds" id="btnConfirmConds" style="display:none;">✅ 条件が揃ったので根拠・次へ進む → (Enter)</button>
         <div class="action-row" style="margin-top:12px;">
           <button type="button" class="btn-secondary" id="btnHint">💡 ヒントを見る (H)</button>
           <button type="button" class="btn-primary" id="btnNext" style="display:none;">次の問題へ → (Enter)</button>
@@ -376,7 +457,7 @@
         </div>
       </div>
     </main>
-    <div class="kbd-hint">ショートカット：[A][B][C][D] または [1][2][3][4] で解答 ／ [H] でヒント ／ [Enter] で次の問題</div>
+    <div class="kbd-hint">ショートカット：[A]〜[F] または [1]〜[6] で選択・積み上げ ／ [H] でヒント ／ [Enter] で条件確定・次の問題</div>
   </div>
 
   <script src="./proofs-questions.js"></script>
@@ -408,6 +489,11 @@
       let subIdx = 0;
       let stepCompletedLines = [];
       let stepHadMistake = false;
+      let stackEnteredSubIdx = -1;
+      let stackCandidates = [];
+      let stackedConds = [];
+      let stackLockedDone = new Set();
+      let stackWrongDone = new Set();
 
       const el = {
         stepSwitcher: document.getElementById("stepSwitcher"),
@@ -436,6 +522,7 @@
         stepSubPrompt: document.getElementById("stepSubPrompt"),
         stepFeedback: document.getElementById("stepFeedback"),
         choicesList: document.getElementById("choicesList"),
+        btnConfirmConds: document.getElementById("btnConfirmConds"),
         btnHint: document.getElementById("btnHint"),
         btnNext: document.getElementById("btnNext"),
         hintBox: document.getElementById("hintBox"),
@@ -1055,6 +1142,23 @@
       function renderStepProofState(q) {
         const totalSteps = q.steps.length;
         const finishedAll = subIdx >= totalSteps;
+        const curStep = !finishedAll ? q.steps[subIdx] : null;
+        const isCondStack = Boolean(curStep && curStep.type === "condStack");
+
+        if (isCondStack && stackEnteredSubIdx !== subIdx) {
+          stackEnteredSubIdx = subIdx;
+          stackedConds = [];
+          stackLockedDone = new Set();
+          stackWrongDone = new Set();
+          const reqList = Array.isArray(curStep.required) ? curStep.required : [];
+          const distList = Array.isArray(curStep.distractors) ? curStep.distractors : [];
+          stackCandidates = shuffle(
+            reqList.map(text => ({ text, ok: true })).concat(distList.map(text => ({ text, ok: false })))
+          );
+        } else if (!isCondStack) {
+          stackEnteredSubIdx = -1;
+        }
+
         el.stepSubBadge.textContent = finishedAll
           ? `全 ${totalSteps} ステップ完了！`
           : `ステップ ${subIdx + 1} / ${totalSteps}`;
@@ -1065,25 +1169,118 @@
             return `<div class="proof-line is-done"><span class="proof-line-tag">✅ ${esc(tag)}</span><span>${fmt(stepCompletedLines[idx])}</span></div>`;
           }
           if (idx === subIdx && !finishedAll) {
+            if (st.type === "condStack") {
+              const stackHtml = stackedConds.length
+                ? stackedConds.map((c, ci) => `<span class="stacked-cond-chip">＋ 条件${ci + 1}：${fmt(c)}</span>`).join("")
+                : `<span>（下のカードから必要な条件を1つずつクリックして積み上げよう）</span>`;
+              return `<div class="proof-line is-active"><span class="proof-line-tag">🧱 ${esc(tag)}（${stackedConds.length}個）</span><div class="stacked-cond-list">${stackHtml}</div></div>`;
+            }
             return `<div class="proof-line is-active"><span class="proof-line-tag">▶ ${esc(tag)}</span><span>［ ここに入る文・式を下から選ぼう ］</span></div>`;
           }
           return `<div class="proof-line"><span class="proof-line-tag">${esc(tag)}</span><span>（次のステップで組み立てます）</span></div>`;
         }).join("");
 
         if (!finishedAll) {
-          const curStep = q.steps[subIdx];
           el.stepSubPrompt.innerHTML = fmt(curStep.prompt);
           el.hintBox.style.display = "none";
           el.hintBox.innerHTML = `💡 ヒント：${fmt(curStep.hint || q.hint)}`;
-          renderChoicesFromList(curStep.choices);
+          if (isCondStack) {
+            renderCondStackChoices(q);
+          } else {
+            el.btnConfirmConds.style.display = "none";
+            el.choicesList.className = "choices-list";
+            renderChoicesFromList(curStep.choices);
+          }
         } else {
+          el.btnConfirmConds.style.display = "none";
           el.stepSubPrompt.innerHTML = "🎉 すべてのステップがつながり、証明が完成しました！";
+        }
+      }
+
+      function renderCondStackChoices(q) {
+        const labels = ["A", "B", "C", "D", "E", "F"];
+        el.choicesList.className = "cond-stack-grid";
+        el.choicesList.innerHTML = "";
+        stackCandidates.forEach((cand, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          const done = stackLockedDone.has(idx);
+          const wrong = stackWrongDone.has(idx);
+          btn.className = `cond-card-btn${done ? " is-stacked" : (wrong ? " is-wrong" : "")}`;
+          btn.disabled = done || wrong;
+          const mark = done ? "✓" : (wrong ? "✕" : (labels[idx] || idx + 1));
+          const prefix = done || wrong ? "" : "＋ ";
+          btn.innerHTML = `<span class="choice-key">${mark}</span><span>${prefix}${fmt(cand.text)}</span>`;
+          btn.addEventListener("click", () => handleCondStackPick(idx, q));
+          el.choicesList.appendChild(btn);
+        });
+        el.btnConfirmConds.style.display = "block";
+      }
+
+      function handleCondStackPick(idx, q) {
+        if (hasAnswered) return;
+        const cand = stackCandidates[idx];
+        if (!cand || stackLockedDone.has(idx) || stackWrongDone.has(idx)) return;
+
+        if (cand.ok) {
+          stackLockedDone.add(idx);
+          stackedConds.push(cand.text);
+          el.stepFeedback.className = "step-feedback is-ok";
+          el.stepFeedback.style.display = "block";
+          el.stepFeedback.textContent = `✅ 「${cand.text}」を積み上げました！（現在 ${stackedConds.length} 個）続けて次の条件を積むか、揃ったら下の確定ボタンを押そう。`;
+        } else {
+          stepHadMistake = true;
+          stackWrongDone.add(idx);
+          el.stepFeedback.className = "step-feedback is-err";
+          el.stepFeedback.style.display = "block";
+          el.stepFeedback.textContent = `❌ 「${cand.text}」はこの証明の条件に使えません（図の印・仮定・結論の違いを確認しよう）`;
+        }
+        renderStepProofState(q);
+      }
+
+      function confirmCondStackStep() {
+        if (hasAnswered) return;
+        const q = queue[qIdx];
+        if (!isStepProofQuestion(q)) return;
+        const curStep = q.steps[subIdx];
+        if (!curStep || curStep.type !== "condStack") return;
+
+        const needed = Array.isArray(curStep.required) ? curStep.required.length : 0;
+        if (stackedConds.length < needed) {
+          stepHadMistake = true;
+          el.stepFeedback.className = "step-feedback is-err";
+          el.stepFeedback.style.display = "block";
+          el.stepFeedback.textContent = `⚠️ まだ条件が足りません！（現在 ${stackedConds.length} 個）合同を言うために必要な条件をさらに積み上げよう。`;
+          return;
+        }
+
+        stepCompletedLines.push(stackedConds.join("、 "));
+        el.btnConfirmConds.style.display = "none";
+        el.choicesList.className = "choices-list";
+        if (subIdx + 1 < q.steps.length) {
+          const clearedNum = subIdx + 1;
+          subIdx += 1;
+          el.stepFeedback.className = "step-feedback is-ok";
+          el.stepFeedback.style.display = "block";
+          el.stepFeedback.textContent = `✅ ステップ${clearedNum}（条件${stackedConds.length}個積み上げ）クリア！続けてステップ${subIdx + 1}を選ぼう。`;
+          renderStepProofState(q);
+        } else {
+          subIdx = q.steps.length;
+          el.stepFeedback.style.display = "none";
+          renderStepProofState(q);
+          finishQuestionResult(
+            q,
+            !stepHadMistake,
+            "⭕ 証明完成！すべてのステップをノーミスで組み立てられました！",
+            "📝 証明完成！（途中でミスがあったため復習リストに追加しました）"
+          );
         }
       }
 
       function renderChoicesFromList(rawChoices) {
         currentChoices = shuffle(rawChoices.map((text, idx) => ({ text, ok: idx === 0 })));
         const labels = ["A", "B", "C", "D"];
+        el.choicesList.className = "choices-list";
         el.choicesList.innerHTML = "";
         currentChoices.forEach((ch, idx) => {
           const btn = document.createElement("button");
@@ -1101,6 +1298,10 @@
         subIdx = 0;
         stepCompletedLines = [];
         stepHadMistake = false;
+        stackEnteredSubIdx = -1;
+        stackedConds = [];
+        stackCandidates = [];
+        el.btnConfirmConds.style.display = "none";
         const stepDef = STEPS[q.step] || STEPS.step1;
         const lvInfo = (stepDef.levels && stepDef.levels[q.level]) || { badge: `Lv.${q.level}` };
 
@@ -1259,6 +1460,7 @@
           buildSession();
         }
       });
+      el.btnConfirmConds.addEventListener("click", confirmCondStackStep);
       el.btnHint.addEventListener("click", () => { el.hintBox.style.display = "block"; });
       el.btnNext.addEventListener("click", () => {
         if (qIdx + 1 < queue.length) {
@@ -1272,16 +1474,28 @@
       document.addEventListener("keydown", e => {
         if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "SELECT")) return;
         if (el.quizBody.style.display === "none") return;
-        const keyMap = { "1": 0, "2": 1, "3": 2, "4": 3, a: 0, A: 0, b: 1, B: 1, c: 2, C: 2, d: 3, D: 3 };
+        const q = queue[qIdx];
+        const curStep = isStepProofQuestion(q) && subIdx < q.steps.length ? q.steps[subIdx] : null;
+        const isCondStack = Boolean(curStep && curStep.type === "condStack");
+        const keyMap = { "1": 0, "2": 1, "3": 2, "4": 3, "5": 4, "6": 5, a: 0, A: 0, b: 1, B: 1, c: 2, C: 2, d: 3, D: 3, e: 4, E: 4, f: 5, F: 5 };
         if (e.key in keyMap && !hasAnswered) {
           const idx = keyMap[e.key];
-          const btns = el.choicesList.querySelectorAll(".choice-btn");
-          if (idx < currentChoices.length && btns[idx] && !btns[idx].disabled) handleAnswer(idx);
+          if (isCondStack) {
+            if (idx < stackCandidates.length) handleCondStackPick(idx, q);
+          } else {
+            const btns = el.choicesList.querySelectorAll(".choice-btn");
+            if (idx < currentChoices.length && btns[idx] && !btns[idx].disabled) handleAnswer(idx);
+          }
         } else if ((e.key === "h" || e.key === "H") && !hasAnswered) {
           el.hintBox.style.display = "block";
-        } else if (e.key === "Enter" && hasAnswered) {
-          e.preventDefault();
-          el.btnNext.click();
+        } else if (e.key === "Enter") {
+          if (hasAnswered) {
+            e.preventDefault();
+            el.btnNext.click();
+          } else if (isCondStack) {
+            e.preventDefault();
+            confirmCondStackStep();
+          }
         }
       });
 

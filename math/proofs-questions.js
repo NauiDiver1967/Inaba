@@ -328,16 +328,18 @@
           hint: "A↔D, B↔E, C↔F の順に対応します。"
         },
         {
-          tag: "② 条件",
-          prompt: "図から読み取れる等しい3組の辺（条件）をすべて挙げたものはどれ？",
-          choices: ["AB=DE, BC=EF, CA=FD", "AB=DF, BC=DE, CA=EF", "AB=DE, BC=EF, ∠B=∠E", "∠A=∠D, ∠B=∠E, ∠C=∠F"],
-          hint: "4cm(AB,DE), 7cm(BC,EF), 5cm(CA,FD) を対応順に並べます。"
+          type: "condStack",
+          tag: "② 条件を積む",
+          prompt: "図から言える条件を「必要なだけ1つずつ」クリックして積み上げよう。",
+          required: ["AB = DE", "BC = EF", "CA = FD"],
+          distractors: ["∠B = ∠E", "∠A = ∠D", "AB = DF"],
+          hint: "4cm(AB,DE), 7cm(BC,EF), 5cm(CA,FD) を1つずつ積み上げます。角の条件はありません。"
         },
         {
           tag: "③ 根拠",
-          prompt: "3組の条件が揃ったので、合同の「根拠」となる定理を選ぼう。",
+          prompt: "条件が揃ったので、合同の「根拠」となる定理を選ぼう。",
           choices: ["3組の辺がそれぞれ等しいので", "2組の辺とその間の角がそれぞれ等しいので", "1組の辺とその両端の角がそれぞれ等しいので", "対頂角は等しいので"],
-          hint: "挙げた条件がすべて「辺」の等式であることに注目！"
+          hint: "積み上げた条件がすべて「辺」の等式であることに注目！"
         },
         {
           tag: "④ 結論",
@@ -365,14 +367,16 @@
           hint: "辺6(PQ=XY) と 辺5(RP=ZX) が交わる P に X が対応します。"
         },
         {
-          tag: "② 条件",
-          prompt: "図からわかる3組の辺の条件を正しく表しているものはどれ？",
-          choices: ["PQ=XY, QR=YZ, RP=ZX", "PQ=YZ, QR=XY, RP=ZX", "PQ=XY, ∠Q=∠Y, QR=YZ", "PR=XY, QR=XZ, PQ=YZ"],
-          hint: "長さ 6, 9, 5 の辺どうしを等号で結びましょう。"
+          type: "condStack",
+          tag: "② 条件を積む",
+          prompt: "図からわかる条件を「必要なだけ1つずつ」積み上げよう。",
+          required: ["PQ = XY", "QR = YZ", "RP = ZX"],
+          distractors: ["PQ = YZ", "∠Q = ∠Y", "PR = XY"],
+          hint: "長さ 6, 9, 5 の対応する辺を1つずつ積み上げます。"
         },
         {
           tag: "③ 根拠",
-          prompt: "ここまでの条件から言える合同条件（根拠）を選ぼう。",
+          prompt: "積み上げた条件から言える合同条件（根拠）を選ぼう。",
           choices: ["3組の辺がそれぞれ等しいので", "2組の辺とその間の角がそれぞれ等しいので", "1組の辺とその両端の角がそれぞれ等しいので", "3組の角がそれぞれ等しいので"],
           hint: "3本の辺の長さがすべて等しいことが根拠です。"
         },
@@ -402,10 +406,12 @@
           hint: "辺5と辺7が集まる点 A に対応するのは Y、辺5と辺8が集まる B に対応するのは X です。"
         },
         {
-          tag: "② 条件",
-          prompt: "3組の辺の条件を対応順に並べたものはどれ？",
-          choices: ["AB=YX, BC=XZ, CA=ZY", "AB=XY, BC=YZ, CA=ZX", "AB=XZ, BC=YX, CA=ZY", "AB=ZY, BC=YX, CA=XZ"],
-          hint: "図で同じマーク・長さ（5, 8, 7）の辺どうしを結びます。"
+          type: "condStack",
+          tag: "② 条件を積む",
+          prompt: "対応する条件を「必要なだけ1つずつ」積み上げよう。",
+          required: ["AB = YX", "BC = XZ", "CA = ZY"],
+          distractors: ["AB = XZ", "BC = YX", "∠B = ∠X"],
+          hint: "同じ長さ（5, 8, 7）の辺どうしを1つずつ選びます。"
         },
         {
           tag: "③ 根拠",
@@ -439,22 +445,24 @@
           hint: "三角形の周の長さ＝3つの辺の和です。"
         },
         {
-          tag: "② 条件",
-          prompt: "△ABC と △DEF において、揃った3つの条件をまとめよう。",
-          choices: ["AB=DE=5cm, BC=EF=7cm, CA=FD=6cm", "AB=DE=5cm, BC=EF=7cm, ∠B=∠E", "AB=DF=5cm, BC=EF=7cm", "∠A=∠D, ∠B=∠E, ∠C=∠F"],
-          hint: "求めた 6cm も含めて3組の辺を並べます。"
+          tag: "② 対象",
+          prompt: "調べる2つの三角形を宣言しよう。",
+          choices: ["△ABC と △DEF において", "△ABC と △EFD において", "△ACB と △DEF において", "辺 AB と DE において"],
+          hint: "A↔D, B↔E, C↔F です。"
         },
         {
-          tag: "③ 根拠",
-          prompt: "この3つの条件に合う根拠を選ぼう。",
-          choices: ["3組の辺がそれぞれ等しいので", "2組の辺とその間の角がそれぞれ等しいので", "1組の辺とその両端の角がそれぞれ等しいので", "直角三角形の斜辺と他の1辺が等しいので"],
+          type: "condStack",
+          tag: "③ 条件を積む",
+          prompt: "手順①で求めた辺も含めて、条件を1つずつ必要なだけ積み上げよう。",
+          required: ["AB = DE (=5cm)", "BC = EF (=7cm)", "CA = FD (=6cm)"],
+          distractors: ["∠B = ∠E", "AB = DF", "∠A = ∠D"],
+          hint: "5cm, 7cm と計算した 6cm の3本の辺を1つずつ積み上げます。"
+        },
+        {
+          tag: "④ 根拠・結論",
+          prompt: "根拠と合同の結論を選ぼう。",
+          choices: ["3組の辺がそれぞれ等しいので、△ABC ≡ △DEF", "2組の辺とその間の角がそれぞれ等しいので、△ABC ≡ △DEF", "1組の辺とその両端の角がそれぞれ等しいので、△ABC ≡ △DEF", "3組の辺がそれぞれ等しいので、△ABC ≡ △DFE"],
           hint: "3本の辺がすべて等しくなりました。"
-        },
-        {
-          tag: "④ 結論",
-          prompt: "合同の結論を選ぼう。",
-          choices: ["△ABC ≡ △DEF である", "△ABC ≡ △EFD である", "△ABC ≡ △FDE である", "合同とは言えない"],
-          hint: "A↔D, B↔E, C↔F の順です。"
         }
       ],
       hint: "隠れていた3本目の辺（6cm）を計算で出してから SSS に持ち込みます。",
@@ -470,28 +478,30 @@
       },
       steps: [
         {
-          tag: "① 対象・条件",
-          prompt: "△ABC と △PQR において、図から言える条件はどれ？",
-          choices: ["AB=PQ, BC=QR, CA=RP", "∠A=∠P, AB=PQ, BC=QR", "AB=PR, BC=PQ, CA=QR", "∠B=∠Q, ∠C=∠R"],
-          hint: "今はまだ ∠A=∠P はゴールなので使えません！辺の条件だけを使います。"
-        },
-        {
-          tag: "② 根拠",
-          prompt: "△ABC ≡ △PQR を言うための合同条件はどれ？",
-          choices: ["3組の辺がそれぞれ等しいので", "2組の辺とその間の角がそれぞれ等しいので", "1組の辺とその両端の角がそれぞれ等しいので", "対頂角は等しいので"],
-          hint: "3本の辺（5, 7, 6）が等しいことを使います。"
-        },
-        {
-          tag: "③ 合同",
-          prompt: "合同条件から言える2つの三角形の関係はどれ？",
-          choices: ["△ABC ≡ △PQR", "△ABC ≡ △PRQ", "△ABC ≡ △QRP", "△ABC ∽ △PQR のみ"],
+          tag: "① 対象",
+          prompt: "まず調べる2つの三角形を宣言しよう。",
+          choices: ["△ABC と △PQR において", "△ABC と △PRQ において", "△ABC と △QRP において", "∠A と ∠P において"],
           hint: "A↔P, B↔Q, C↔R の順です。"
         },
         {
+          type: "condStack",
+          tag: "② 条件を積む",
+          prompt: "図から使える条件を1つずつ必要なだけ積み上げよう（結論は入れないこと！）。",
+          required: ["AB = PQ", "BC = QR", "CA = RP"],
+          distractors: ["∠A = ∠P（これから示す結論）", "∠B = ∠Q", "AB = PR"],
+          hint: "∠A=∠P はゴールなので条件に使えません！辺（5, 7, 6）だけ積みます。"
+        },
+        {
+          tag: "③ 根拠・合同",
+          prompt: "根拠となる合同条件と合同式の組み合わせを選ぼう。",
+          choices: ["3組の辺がそれぞれ等しいので、△ABC ≡ △PQR", "2組の辺とその間の角がそれぞれ等しいので、△ABC ≡ △PQR", "1組の辺とその両端の角がそれぞれ等しいので、△ABC ≡ △PQR", "3組の辺がそれぞれ等しいので、△ABC ≡ △PRQ"],
+          hint: "3本の辺（5, 7, 6）が等しいことを使います。"
+        },
+        {
           tag: "④ 最終結論",
-          prompt: "合同が言えたあと、∠A = ∠P を導く最終ステップの理由と結論はどれ？",
+          prompt: "合同が言えたあと、∠A = ∠P を導く最終ステップを選ぼう。",
           choices: ["合同な図形の対応する角は等しいので、∠A = ∠P", "合同な図形の対応する辺は等しいので、∠A = ∠P", "三角形の内角の和より、∠A = ∠P", "二等辺三角形の底角より、∠A = ∠P"],
-          hint: "合同になったあと「辺」ではなく「角」が等しい理由を選びます。"
+          hint: "合同になったあと「角」が等しい理由を選びます。"
         }
       ],
       hint: "結論（∠A=∠P）は最後のステップ！途中に ∠A=∠P を混ぜないのが証明の鉄則です。",
@@ -513,10 +523,12 @@
           hint: "KL=RS, LM=ST, MK=TR なので K↔R, L↔S, M↔T です。"
         },
         {
-          tag: "② 条件",
-          prompt: "仮定の条件を3本揃えて並べよう。",
-          choices: ["KL=RS, LM=ST, MK=TR", "KL=ST, LM=TR, MK=RS", "KL=RS, LM=ST, ∠L=∠S", "∠K=∠R, ∠L=∠S, ∠M=∠T"],
-          hint: "9, 11, 8 の各ペアを結びます。"
+          type: "condStack",
+          tag: "② 条件を積む",
+          prompt: "仮定の条件を1つずつ必要なだけ積み上げよう。",
+          required: ["KL = RS", "LM = ST", "MK = TR"],
+          distractors: ["KL = ST", "∠L = ∠S", "MK = RS"],
+          hint: "9, 11, 8 の各ペアを1つずつ積みます。"
         },
         {
           tag: "③ 根拠",
@@ -550,10 +562,12 @@
           hint: "辺5と辺7の交点 A↔D、辺5と辺6の交点 B↔F、辺6と辺7の交点 C↔E です。"
         },
         {
-          tag: "② 条件",
-          prompt: "対応順に沿った3つの辺の等式を選ぼう。",
-          choices: ["AB=DF, BC=FE, CA=ED", "AB=DE, BC=EF, CA=FD", "AB=FE, BC=DF, CA=ED", "AB=ED, BC=DE, CA=EF"],
-          hint: "5=5, 6=6, 7=7 となる組み合わせです。"
+          type: "condStack",
+          tag: "② 条件を積む",
+          prompt: "対応順に沿った辺の等式を1つずつ積み上げよう。",
+          required: ["AB = DF", "BC = FE", "CA = ED"],
+          distractors: ["AB = DE", "BC = EF", "∠B = ∠F"],
+          hint: "5=5, 6=6, 7=7 となる組み合わせを1つずつ積みます。"
         },
         {
           tag: "③ 根拠",
@@ -587,10 +601,12 @@
           hint: "まず △ABC と △PQR を並べます。"
         },
         {
-          tag: "② 条件",
-          prompt: "正三角形の性質より、3辺について言える条件はどれ？",
-          choices: ["AB=PQ=6cm, BC=QR=6cm, CA=RP=6cm", "AB=PQ=6cm のみ", "∠A=60°, ∠B=60°, ∠C=60° のみ", "AB // PQ, BC // QR"],
-          hint: "SSS を使うには3組の辺の等式をすべて書きます。"
+          type: "condStack",
+          tag: "② 条件を積む",
+          prompt: "正三角形の辺の情報から SSS に必要な条件を1つずつ積み上げよう。",
+          required: ["AB = PQ (=6cm)", "BC = QR (=6cm)", "CA = RP (=6cm)"],
+          distractors: ["AB // PQ", "∠A + ∠B = 120°", "BC = PR × 2"],
+          hint: "SSS を証明するには3本の辺をすべて1つずつ積み上げます。"
         },
         {
           tag: "③ 根拠・合同",
@@ -624,10 +640,12 @@
           hint: "a=GH=UV, b=HI=VW, c=IG=WU より G↔U, H↔V, I↔W です。"
         },
         {
-          tag: "② 条件",
-          prompt: "図の文字から揃う3つの条件はどれ？",
-          choices: ["GH=UV, HI=VW, IG=WU", "GH=VW, HI=WU, IG=UV", "GH=a, HI=b, ∠H=∠V", "a+b=c"],
-          hint: "同じ文字（a, b, c）の辺どうしを等号で結びます。"
+          type: "condStack",
+          tag: "② 条件を積む",
+          prompt: "文字で表された等しい辺の条件を1つずつ積み上げよう。",
+          required: ["GH = UV (=a)", "HI = VW (=b)", "IG = WU (=c)"],
+          distractors: ["GH = VW", "∠H = ∠V", "a + b = c"],
+          hint: "同じ文字（a, b, c）の辺どうしを1つずつ選びます。"
         },
         {
           tag: "③ 根拠",
@@ -661,10 +679,12 @@
           hint: "5(AB=DE), 8(BC=EF), 6(AC=DF) で A↔D, B↔E, C↔F です。"
         },
         {
-          tag: "② 既知＋追加条件",
-          prompt: "AB=DE, BC=EF に加えて、SSS を完成させる3つ目の辺の式を含んだ組はどれ？",
-          choices: ["AB=DE, BC=EF, AC=DF", "AB=DE, BC=EF, ∠B=∠E", "AB=DE, BC=EF, ∠A=∠D", "AB=DF, BC=EF, AC=DE"],
-          hint: "「後から判明した AC=DF=6」を加えた3辺の組を選びます。"
+          type: "condStack",
+          tag: "② 条件を積む",
+          prompt: "AB=DE, BC=EF と判明した AC=DF を1つずつ必要なだけ積み上げよう。",
+          required: ["AB = DE", "BC = EF", "AC = DF"],
+          distractors: ["∠B = ∠E", "∠A = ∠D", "AB = DF"],
+          hint: "3本の辺（5, 8, 6）を1つずつ選びます。"
         },
         {
           tag: "③ 根拠",
@@ -956,19 +976,15 @@
           hint: "A↔D, B↔E, C↔F の対応順です。"
         },
         {
-          tag: "② 2辺",
-          prompt: "仮定より等しい「2組の辺」の式を選ぼう。",
-          choices: ["AB=DE, BC=EF", "AB=EF, BC=DE", "AB=DE, AC=DF", "BC=EF, AC=DF"],
-          hint: "5cm(AB,DE) と 7cm(BC,EF) を選びます。"
+          type: "condStack",
+          tag: "② 条件を積む",
+          prompt: "図から言える「2辺」と「間の角」を1つずつ必要なだけ積み上げよう。",
+          required: ["AB = DE", "BC = EF", "∠B = ∠E"],
+          distractors: ["AC = DF", "∠A = ∠D", "∠C = ∠F"],
+          hint: "5cm(AB,DE), 7cm(BC,EF) とその間の 60°(∠B,∠E) を1つずつ積みます。"
         },
         {
-          tag: "③ 間の角",
-          prompt: "その2辺に挟まれた「間の角」の条件を追加しよう。",
-          choices: ["∠B = ∠E", "∠A = ∠D", "∠C = ∠F", "∠B = ∠F"],
-          hint: "AB と BC の間にある角は ∠B、DE と EF の間は ∠E です。"
-        },
-        {
-          tag: "④ 根拠・結論",
+          tag: "③ 根拠・結論",
           prompt: "根拠となる合同条件と結論のセットを選ぼう。",
           choices: ["2組の辺とその間の角がそれぞれ等しいので、△ABC ≡ △DEF", "3組の辺がそれぞれ等しいので、△ABC ≡ △DEF", "1組の辺とその両端の角がそれぞれ等しいので、△ABC ≡ △DEF", "2組の角がそれぞれ等しいので、△ABC ≡ △DEF"],
           hint: "2辺と間の角（SAS）が揃いました。"
@@ -993,19 +1009,15 @@
           hint: "45°の A↔D、6cmの B↔E、8cmの C↔F です。"
         },
         {
-          tag: "② 2辺",
-          prompt: "図からわかる2組の辺の条件はどれ？",
-          choices: ["AB=DE, AC=DF", "AB=DE, BC=EF", "AC=DF, BC=EF", "AB=DF, AC=DE"],
-          hint: "6cm と 8cm がついている辺を確認しよう。"
+          type: "condStack",
+          tag: "② 条件を積む",
+          prompt: "図からわかる2組の辺と間の角を1つずつ必要なだけ積み上げよう。",
+          required: ["AB = DE", "AC = DF", "∠A = ∠D (=45°)"],
+          distractors: ["BC = EF", "∠B = ∠E", "∠C = ∠F"],
+          hint: "6cm(AB,DE), 8cm(AC,DF) と、それに挟まれた 45°(∠A,∠D) を積みます。"
         },
         {
-          tag: "③ 間の角",
-          prompt: "AB と AC（DE と DF）の間の角を選ぼう。",
-          choices: ["∠A = ∠D (= 45°)", "∠B = ∠E", "∠C = ∠F", "∠A + ∠D = 90°"],
-          hint: "頂点 A と頂点 D の角が 45° です。"
-        },
-        {
-          tag: "④ 根拠・結論",
+          tag: "③ 根拠・結論",
           prompt: "根拠と結論を完成させよう。",
           choices: ["2組の辺とその間の角がそれぞれ等しいので、△ABC ≡ △DEF", "1組の辺とその両端の角がそれぞれ等しいので、△ABC ≡ △DEF", "3組の辺がそれぞれ等しいので、△ABC ≡ △DEF", "条件が足りないため合同とは言えない"],
           hint: "AB, AC と間の角 ∠A が揃いました。"
@@ -1030,10 +1042,12 @@
           hint: "72°の Q↔N、辺5の P↔M、辺9の R↔K です。"
         },
         {
-          tag: "② 条件",
-          prompt: "辺と間の角の3条件がすべて正しい組を選ぼう。",
-          choices: ["PQ=MN, QR=NK, ∠Q=∠N", "PQ=MN, PR=MK, ∠Q=∠N", "PQ=NK, QR=MN, ∠Q=∠N", "PQ=MN, QR=NK, ∠P=∠M"],
-          hint: "5 と 9 に挟まれた 72° の角を添えます。"
+          type: "condStack",
+          tag: "② 条件を積む",
+          prompt: "図から言える辺と角の条件を1つずつ積み上げよう。",
+          required: ["PQ = MN", "QR = NK", "∠Q = ∠N"],
+          distractors: ["PR = MK", "∠P = ∠M", "PQ = NK"],
+          hint: "5 と 9 に挟まれた 72° の角を1つずつ選びます。"
         },
         {
           tag: "③ 根拠",
@@ -1061,19 +1075,27 @@
       },
       steps: [
         {
-          tag: "① 対象・条件",
-          prompt: "△ABC と △DEF において、図から使える条件（2辺と間の角）はどれ？",
-          choices: ["BC=EF, CA=FD, ∠C=∠F", "AB=DE, BC=EF, ∠C=∠F", "BC=EF, CA=FD, ∠B=∠E", "AB=DE, CA=FD, ∠A=∠D"],
-          hint: "まだ AB=DE は結論なので仮定に使えません！"
+          tag: "① 対象",
+          prompt: "まず調べる2つの三角形を宣言しよう。",
+          choices: ["△ABC と △DEF において", "△ABC と △EFD において", "△ACB と △DEF において", "辺 AB と DE において"],
+          hint: "A↔D, B↔E, C↔F です。"
         },
         {
-          tag: "② 根拠・合同",
+          type: "condStack",
+          tag: "② 条件を積む",
+          prompt: "図から使える条件を1つずつ積み上げよう（結論 AB=DE は使えません！）。",
+          required: ["BC = EF", "CA = FD", "∠C = ∠F"],
+          distractors: ["AB = DE（これから示す結論）", "∠B = ∠E", "∠A = ∠D"],
+          hint: "7, 5 と間の角 58°(∠C,∠F) を1つずつ積みます。"
+        },
+        {
+          tag: "③ 根拠・合同",
           prompt: "条件から導かれる根拠と合同式を選ぼう。",
           choices: ["2組の辺とその間の角がそれぞれ等しいので、△ABC ≡ △DEF", "3組の辺がそれぞれ等しいので、△ABC ≡ △DEF", "1組の辺とその両端の角がそれぞれ等しいので、△ABC ≡ △DEF", "2組の角が等しいので、△ABC ≡ △DEF"],
           hint: "BC と CA に挟まれた ∠C が等しいので SAS です。"
         },
         {
-          tag: "③ 結論",
+          tag: "④ 最終結論",
           prompt: "最後に AB = DE を導く締めの1文を選ぼう。",
           choices: ["合同な図形の対応する辺は等しいので、AB = DE", "合同な図形の対応する角は等しいので、AB = DE", "対頂角は等しいので、AB = DE", "3組の辺が等しいので、AB = DE"],
           hint: "辺が等しいことを言うための性質を選びます。"
@@ -1098,22 +1120,24 @@
           hint: "一直線の角 180° から外角を引きます。"
         },
         {
-          tag: "② 条件",
-          prompt: "△ABC と △DEF において、揃った3つの条件を選ぼう。",
-          choices: ["AB=DE, BC=EF, ∠B=∠E (=65°)", "AB=DE, BC=EF, ∠A=∠D", "AB=DE, AC=DF, ∠B=∠E", "∠B=∠E のみ"],
-          hint: "計算でわかった ∠B=∠E=65° を 2辺の条件に添えます。"
+          tag: "② 対象",
+          prompt: "調べる2つの三角形を選ぼう。",
+          choices: ["△ABC と △DEF において", "△ABC と △DFE において", "△BAC と △DEF において", "辺 AB と DE において"],
+          hint: "A↔D, B↔E, C↔F です。"
         },
         {
-          tag: "③ 根拠",
-          prompt: "合同条件（根拠）を選ぼう。",
-          choices: ["2組の辺とその間の角がそれぞれ等しいので", "1組の辺とその両端の角がそれぞれ等しいので", "3組の辺がそれぞれ等しいので", "外角と内角の和が180°なので"],
-          hint: "2辺 AB, BC とその間の角 ∠B が等しくなりました。"
+          type: "condStack",
+          tag: "③ 条件を積む",
+          prompt: "計算した ∠B も含めて、必要な条件を1つずつ積み上げよう。",
+          required: ["AB = DE", "BC = EF", "∠B = ∠E (=65°)"],
+          distractors: ["∠A = ∠D", "AC = DF", "∠B = 115°"],
+          hint: "5, 8 と間の角 ∠B=∠E(=65°) を1つずつ積みます。"
         },
         {
-          tag: "④ 結論",
-          prompt: "合同の結論を選ぼう。",
-          choices: ["△ABC ≡ △DEF である", "△ABC ≡ △EFD である", "△ABC ≡ △FDE である", "合同とは言えない"],
-          hint: "A↔D, B↔E, C↔F の順です。"
+          tag: "④ 根拠・結論",
+          prompt: "根拠と結論の正しいペアを選ぼう。",
+          choices: ["2組の辺とその間の角がそれぞれ等しいので、△ABC ≡ △DEF", "1組の辺とその両端の角がそれぞれ等しいので、△ABC ≡ △DEF", "3組の辺がそれぞれ等しいので、△ABC ≡ △DEF", "2組の辺とその間の角がそれぞれ等しいので、△ABC ≡ △DFE"],
+          hint: "2辺と間の角が揃いました。"
         }
       ],
       hint: "まず ∠B = 180° - 115° = 65° を作って ∠B = ∠E を言うのが第一歩です。",
@@ -1135,10 +1159,12 @@
           hint: "48°の B↔X、辺6の A↔Y、辺9の C↔Z です。"
         },
         {
-          tag: "② 条件",
-          prompt: "図から読み取れる2辺と間の角の等式を選ぼう。",
-          choices: ["AB=YX, BC=XZ, ∠B=∠X", "AB=XY, BC=YZ, ∠B=∠Y", "AB=XZ, BC=YX, ∠B=∠X", "AB=YX, AC=YZ, ∠B=∠X"],
-          hint: "長さ 6, 9 とその間の角 48° を対応順につなぎます。"
+          type: "condStack",
+          tag: "② 条件を積む",
+          prompt: "図から読み取れる辺と角の条件を1つずつ積み上げよう。",
+          required: ["AB = YX", "BC = XZ", "∠B = ∠X"],
+          distractors: ["AB = XY", "AC = YZ", "∠A = ∠Y"],
+          hint: "長さ 6, 9 と間の角 48° を対応順に1つずつ積みます。"
         },
         {
           tag: "③ 根拠",
@@ -1172,10 +1198,12 @@
           hint: "90°の A↔D、5cmの B↔E、12cmの C↔F です。"
         },
         {
-          tag: "② 条件",
-          prompt: "図からわかる2辺と間の角の条件を選ぼう。",
-          choices: ["AB=DE, AC=DF, ∠A=∠D (=90°)", "AB=DE, BC=EF, ∠A=∠D", "BC=EF, AC=DF, ∠A=∠D", "∠A=∠D, ∠B=∠E, ∠C=∠F"],
-          hint: "90° を挟んでいる2辺（5cm と 12cm）が等しいことを書きます。"
+          type: "condStack",
+          tag: "② 条件を積む",
+          prompt: "図からわかる2辺と間の角の条件を1つずつ積み上げよう。",
+          required: ["AB = DE", "AC = DF", "∠A = ∠D (=90°)"],
+          distractors: ["BC = EF", "∠B = ∠E", "∠C = ∠F"],
+          hint: "90° を挟む 5cm(AB,DE) と 12cm(AC,DF) を1つずつ積みます。"
         },
         {
           tag: "③ 根拠",
@@ -1209,22 +1237,24 @@
           hint: "8cm の半分がそれぞれ MB と NE です。"
         },
         {
-          tag: "② 他の条件",
-          prompt: "△MBC と △NEF において、さらに仮定から揃う条件はどれ？",
-          choices: ["BC=EF, ∠B=∠E", "MC=NF, ∠M=∠N", "BC=NF, ∠C=∠F", "MC=NE, ∠B=∠E"],
-          hint: "MB=NE と組み合わせると SAS になる辺と角を選びます。"
+          tag: "② 対象",
+          prompt: "証明する2つの三角形を宣言しよう。",
+          choices: ["△MBC と △NEF において", "△MBC と △NFE において", "△MCB と △NEF において", "∠B と ∠E において"],
+          hint: "M↔N, B↔E, C↔F です。"
         },
         {
-          tag: "③ 根拠",
-          prompt: "合同条件（根拠）を選ぼう。",
-          choices: ["2組の辺とその間の角がそれぞれ等しいので", "3組の辺がそれぞれ等しいので", "1組の辺とその両端の角がそれぞれ等しいので", "中点連結定理より"],
+          type: "condStack",
+          tag: "③ 条件を積む",
+          prompt: "中点から得た辺も含めて、条件を1つずつ積み上げよう。",
+          required: ["MB = NE (=4cm)", "BC = EF", "∠B = ∠E"],
+          distractors: ["MC = NF", "∠M = ∠N", "∠C = ∠F"],
+          hint: "4cm(MB,NE), 5cm(BC,EF) と間の角 50°(∠B,∠E) を1つずつ積みます。"
+        },
+        {
+          tag: "④ 根拠・結論",
+          prompt: "根拠と結論を選ぼう。",
+          choices: ["2組の辺とその間の角がそれぞれ等しいので、△MBC ≡ △NEF", "3組の辺がそれぞれ等しいので、△MBC ≡ △NEF", "1組の辺とその両端の角がそれぞれ等しいので、△MBC ≡ △NEF", "2組の辺とその間の角がそれぞれ等しいので、△MBC ≡ △NFE"],
           hint: "MB=NE, BC=EF とその間の角 ∠B=∠E が揃いました。"
-        },
-        {
-          tag: "④ 結論",
-          prompt: "結論を選ぼう。",
-          choices: ["△MBC ≡ △NEF である", "△MBC ≡ △NFE である", "△ABC ≡ △DEF のみ", "MB // NE である"],
-          hint: "M↔N, B↔E, C↔F の対応で結びます。"
         }
       ],
       hint: "中点の情報からまず MB=NE=4cm を導くのがポイントです。",
@@ -1240,19 +1270,27 @@
       },
       steps: [
         {
-          tag: "① 対象・条件",
-          prompt: "△KLM と △RST において、図の仮定から揃う条件はどれ？",
-          choices: ["KL=RS, LM=ST, ∠L=∠S", "KL=RS, KM=RT, ∠K=∠R", "LM=ST, KM=RT, ∠M=∠T", "∠K=∠R, ∠L=∠S, ∠M=∠T"],
-          hint: "「∠K = ∠R」は結論なので途中の条件には使いません。"
+          tag: "① 対象",
+          prompt: "注目する2つの三角形を宣言しよう。",
+          choices: ["△KLM と △RST において", "△KLM と △RTS において", "△KML と △RST において", "∠K と ∠R において"],
+          hint: "K↔R, L↔S, M↔T です。"
         },
         {
-          tag: "② 根拠・合同",
+          type: "condStack",
+          tag: "② 条件を積む",
+          prompt: "図の仮定から言える条件を1つずつ積み上げよう（結論 ∠K=∠R は使えない！）。",
+          required: ["KL = RS", "LM = ST", "∠L = ∠S"],
+          distractors: ["∠K = ∠R（これから示す結論）", "KM = RT", "∠M = ∠T"],
+          hint: "7, 10 と間の角 54°(∠L,∠S) を1つずつ積みます。"
+        },
+        {
+          tag: "③ 根拠・合同",
           prompt: "根拠と合同式の正しい組み合わせを選ぼう。",
           choices: ["2組の辺とその間の角がそれぞれ等しいので、△KLM ≡ △RST", "1組の辺とその両端の角がそれぞれ等しいので、△KLM ≡ △RST", "3組の辺がそれぞれ等しいので、△KLM ≡ △RST", "2組の辺とその間の角がそれぞれ等しいので、△KLM ≡ △RTS"],
           hint: "7 と 10 と間の角 54° より SAS、対応は K↔R, L↔S, M↔T です。"
         },
         {
-          tag: "③ 最終結論",
+          tag: "④ 最終結論",
           prompt: "合同の次に続ける最終ステップを選ぼう。",
           choices: ["合同な図形の対応する角は等しいので、∠K = ∠R", "合同な図形の対応する辺は等しいので、∠K = ∠R", "対頂角は等しいので、∠K = ∠R", "錯角は等しいので、∠K = ∠R"],
           hint: "角の等しさを結論づける言葉を選びます。"
@@ -1277,10 +1315,12 @@
           hint: "40°の P↔X、辺aの Q↔Y、辺bの R↔Z です。"
         },
         {
-          tag: "② 条件",
-          prompt: "図から得られる3つの条件（2辺と間の角）を選ぼう。",
-          choices: ["PQ=XY, PR=XZ, ∠P=∠X", "PQ=XY, QR=YZ, ∠P=∠X", "PR=XZ, QR=YZ, ∠Q=∠Y", "PQ=XZ, PR=XY, ∠P=∠X"],
-          hint: "a=a, b=b とその間の角 40° のペアを並べます。"
+          type: "condStack",
+          tag: "② 条件を積む",
+          prompt: "図から得られる条件（2辺と間の角）を1つずつ積み上げよう。",
+          required: ["PQ = XY (=a)", "PR = XZ (=b)", "∠P = ∠X (=40°)"],
+          distractors: ["QR = YZ", "∠Q = ∠Y", "PQ = XZ"],
+          hint: "a=a, b=b と間の角 40° を1つずつ積みます。"
         },
         {
           tag: "③ 根拠",
@@ -1572,19 +1612,15 @@
           hint: "50°の B↔E、65°の C↔F、残りの A↔D の順です。"
         },
         {
-          tag: "② 1辺",
-          prompt: "等しい「1組の辺」の条件を選ぼう。",
-          choices: ["BC = EF", "AB = DE", "AC = DF", "BC = DF"],
-          hint: "長さが 8cm と書かれている辺です。"
+          type: "condStack",
+          tag: "② 条件を積む",
+          prompt: "1組の辺と両端の角を1つずつ必要なだけ積み上げよう。",
+          required: ["BC = EF", "∠B = ∠E", "∠C = ∠F"],
+          distractors: ["AB = DE", "AC = DF", "∠A = ∠D"],
+          hint: "8cm の辺 BC=EF と、その両端にある 50°, 65° を1つずつ積みます。"
         },
         {
-          tag: "③ 両端の角",
-          prompt: "その辺の両端にある「2組の角」の条件を追加しよう。",
-          choices: ["∠B = ∠E, ∠C = ∠F", "∠A = ∠D, ∠B = ∠E", "∠A = ∠D, ∠C = ∠F", "∠B = ∠F, ∠C = ∠E"],
-          hint: "BC(=EF) の両端にある 50° と 65° の角です。"
-        },
-        {
-          tag: "④ 根拠・結論",
+          tag: "③ 根拠・結論",
           prompt: "根拠と結論を完成させよう。",
           choices: ["1組の辺とその両端の角がそれぞれ等しいので、△ABC ≡ △DEF", "2組の辺とその間の角がそれぞれ等しいので、△ABC ≡ △DEF", "3組の辺がそれぞれ等しいので、△ABC ≡ △DEF", "2組の角が等しいので、△ABC ≡ △DEF"],
           hint: "1辺と両端の角（ASA）が揃いました。"
@@ -1609,10 +1645,12 @@
           hint: "40°の A↔D、75°の B↔E、残りの C↔F です。"
         },
         {
-          tag: "② 条件",
-          prompt: "図から言える「1辺と両端の角」の3条件が揃ったものはどれ？",
-          choices: ["AB=DE, ∠A=∠D, ∠B=∠E", "AB=DE, ∠A=∠D, ∠C=∠F", "BC=EF, ∠A=∠D, ∠B=∠E", "AB=DF, ∠A=∠D, ∠B=∠E"],
-          hint: "7cm の辺 AB(=DE) とその両端 40°, 75° です。"
+          type: "condStack",
+          tag: "② 条件を積む",
+          prompt: "図から言える「1辺と両端の角」の条件を1つずつ積み上げよう。",
+          required: ["AB = DE", "∠A = ∠D", "∠B = ∠E"],
+          distractors: ["BC = EF", "∠C = ∠F", "AB = DF"],
+          hint: "7cm の辺 AB(=DE) とその両端 40°, 75° を1つずつ積みます。"
         },
         {
           tag: "③ 根拠",
@@ -1646,22 +1684,24 @@
           hint: "三角形の3つの内角の和は 180° です。"
         },
         {
-          tag: "② 条件",
-          prompt: "△ABC と △DEF において、ASA に使う3つの条件を並べよう。",
-          choices: ["BC=EF, ∠B=∠E, ∠C=∠F", "BC=EF, ∠A=∠D, ∠B=∠E（そのまま）", "AB=DE, ∠B=∠E, ∠C=∠F", "∠A=∠D, ∠B=∠E, ∠C=∠F"],
-          hint: "BC=EF の両端にある ∠B=∠E と、手順①で求めた ∠C=∠F を使います。"
+          tag: "② 対象",
+          prompt: "調べる2つの三角形を宣言しよう。",
+          choices: ["△ABC と △DEF において", "△ABC と △DFE において", "△ACB と △DEF において", "辺 BC と EF において"],
+          hint: "A↔D, B↔E, C↔F です。"
         },
         {
-          tag: "③ 根拠",
-          prompt: "ここまでの条件から言える合同条件（根拠）はどれ？",
-          choices: ["1組の辺とその両端の角がそれぞれ等しいので", "2組の辺とその間の角がそれぞれ等しいので", "3組の辺がそれぞれ等しいので", "3組の角がそれぞれ等しいので"],
+          type: "condStack",
+          tag: "③ 条件を積む",
+          prompt: "計算した ∠C=∠F も含め、ASA に使う条件を1つずつ積み上げよう。",
+          required: ["BC = EF", "∠B = ∠E", "∠C = ∠F (=60°)"],
+          distractors: ["AB = DE", "AC = DF", "∠C = 70°"],
+          hint: "BC=EF と、その両端にある ∠B=∠E, ∠C=∠F(=60°) を1つずつ積みます。"
+        },
+        {
+          tag: "④ 根拠・結論",
+          prompt: "根拠と結論のセットを選ぼう。",
+          choices: ["1組の辺とその両端の角がそれぞれ等しいので、△ABC ≡ △DEF", "2組の辺とその間の角がそれぞれ等しいので、△ABC ≡ △DEF", "3組の辺がそれぞれ等しいので、△ABC ≡ △DEF", "1組の辺とその両端の角がそれぞれ等しいので、△ABC ≡ △DFE"],
           hint: "1辺 BC=EF とその両端の角が揃いました。"
-        },
-        {
-          tag: "④ 結論",
-          prompt: "最後の結論を選ぼう。",
-          choices: ["△ABC ≡ △DEF である", "△ABC ≡ △DFE である", "△ABC ≡ △FED である", "合同とは言えない"],
-          hint: "A↔D, B↔E, C↔F の順です。"
         }
       ],
       hint: "70° と 50° から 60° を導き、BC の両端（50° と 60°）を揃えるのがカギです！",
@@ -1677,19 +1717,27 @@
       },
       steps: [
         {
-          tag: "① 対象・条件",
-          prompt: "△PQR と △XYZ において、図から言える条件はどれ？",
-          choices: ["QR=YZ, ∠Q=∠Y, ∠R=∠Z", "PQ=XY, ∠Q=∠Y, ∠R=∠Z", "QR=YZ, PQ=XY, ∠Q=∠Y", "∠P=∠X, ∠Q=∠Y, ∠R=∠Z"],
-          hint: "PQ=XY はこれから証明する結論なので、仮定には入れられません。"
+          tag: "① 対象",
+          prompt: "まず調べる2つの三角形を宣言しよう。",
+          choices: ["△PQR と △XYZ において", "△PQR と △XZY において", "△PQR と △YXZ において", "辺 PQ と XY において"],
+          hint: "P↔X, Q↔Y, R↔Z の順です。"
         },
         {
-          tag: "② 根拠・合同",
+          type: "condStack",
+          tag: "② 条件を積む",
+          prompt: "図から使える条件を1つずつ積み上げよう（結論 PQ=XY は使えない！）。",
+          required: ["QR = YZ", "∠Q = ∠Y", "∠R = ∠Z"],
+          distractors: ["PQ = XY（これから示す結論）", "PR = XZ", "∠P = ∠X"],
+          hint: "9 の辺 QR=YZ と、その両端の 55°, 45° を1つずつ積みます。"
+        },
+        {
+          tag: "③ 根拠・合同",
           prompt: "根拠と合同式の組み合わせを選ぼう。",
           choices: ["1組の辺とその両端の角がそれぞれ等しいので、△PQR ≡ △XYZ", "2組の辺とその間の角がそれぞれ等しいので、△PQR ≡ △XYZ", "3組の辺がそれぞれ等しいので、△PQR ≡ △XYZ", "1組の辺とその両端の角がそれぞれ等しいので、△PQR ≡ △XZY"],
           hint: "QR とその両端の角 ∠Q, ∠R が等しく、対応は P↔X, Q↔Y, R↔Z です。"
         },
         {
-          tag: "③ 最終結論",
+          tag: "④ 最終結論",
           prompt: "合同の次に続ける最終結論の1文を選ぼう。",
           choices: ["合同な図形の対応する辺は等しいので、PQ = XY", "合同な図形の対応する角は等しいので、PQ = XY", "平行線の錯角より、PQ = XY", "内角の和より、PQ = XY"],
           hint: "辺 PQ と XY が等しい理由を述べます。"
@@ -1714,10 +1762,12 @@
           hint: "A↔D, B↔E, C↔F です。"
         },
         {
-          tag: "② 条件",
-          prompt: "AC=DF の両端の角まで揃えた3条件はどれ？",
-          choices: ["AC=DF, ∠A=∠D, ∠C=∠F", "AC=DF, ∠A=∠D, ∠B=∠E", "AB=DE, ∠A=∠D, ∠C=∠F", "AC=DE, ∠A=∠D, ∠C=∠F"],
-          hint: "8 の辺（AC, DF）と、その両端にある 42°, 68° を選びます。"
+          type: "condStack",
+          tag: "② 条件を積む",
+          prompt: "AC=DF と両端の角を1つずつ必要なだけ積み上げよう。",
+          required: ["AC = DF", "∠A = ∠D", "∠C = ∠F"],
+          distractors: ["AB = DE", "BC = EF", "∠B = ∠E"],
+          hint: "8 の辺 AC=DF とその両端 42°, 68° を1つずつ積みます。"
         },
         {
           tag: "③ 根拠",
@@ -1751,10 +1801,12 @@
           hint: "A↔Y, B↔X, C↔Z の順です。"
         },
         {
-          tag: "② 条件",
-          prompt: "対応順に書かれた条件の組はどれ？",
-          choices: ["AB=YX, ∠A=∠Y, ∠B=∠X", "AB=XY, ∠A=∠X, ∠B=∠Y", "AC=YZ, ∠A=∠Y, ∠B=∠X", "AB=XZ, ∠A=∠Y, ∠B=∠X"],
-          hint: "9 の辺 AB と YX、両端の 48° と 62° を対応させます。"
+          type: "condStack",
+          tag: "② 条件を積む",
+          prompt: "対応順に気をつけて条件を1つずつ積み上げよう。",
+          required: ["AB = YX", "∠A = ∠Y", "∠B = ∠X"],
+          distractors: ["AB = XY", "AC = YZ", "∠C = ∠Z"],
+          hint: "9 の辺 AB=YX と両端 48°, 62° を1つずつ積みます。"
         },
         {
           tag: "③ 根拠",
@@ -1788,13 +1840,21 @@
           hint: "隣り合う内角と外角の和は 180° です。"
         },
         {
-          tag: "② 条件",
-          prompt: "△ABC と △DEF において、揃った条件（1辺と両端の角）を選ぼう。",
-          choices: ["BC=EF, ∠B=∠E, ∠C=∠F", "BC=EF, ∠B=∠E, ∠A=∠D", "AB=DE, ∠B=∠E, ∠C=∠F", "BC=EF, 外角115°=∠F"],
-          hint: "求めた ∠C=∠F (=65°) を使って BC=EF の両端を揃えます。"
+          tag: "② 対象",
+          prompt: "証明する2つの三角形を選ぼう。",
+          choices: ["△ABC と △DEF において", "△ABC と △DFE において", "△ACB と △DEF において", "辺 BC と EF において"],
+          hint: "A↔D, B↔E, C↔F です。"
         },
         {
-          tag: "③ 根拠・結論",
+          type: "condStack",
+          tag: "③ 条件を積む",
+          prompt: "求めた ∠C=∠F も含めて条件を1つずつ積み上げよう。",
+          required: ["BC = EF", "∠B = ∠E", "∠C = ∠F (=65°)"],
+          distractors: ["AB = DE", "∠A = ∠D", "∠C = 115°"],
+          hint: "7 の辺 BC=EF と、両端 55°, 65° を1つずつ積みます。"
+        },
+        {
+          tag: "④ 根拠・結論",
           prompt: "根拠と結論の正しいペアを選ぼう。",
           choices: ["1組の辺とその両端の角がそれぞれ等しいので、△ABC ≡ △DEF", "2組の辺とその間の角がそれぞれ等しいので、△ABC ≡ △DEF", "3組の辺がそれぞれ等しいので、△ABC ≡ △DEF", "1組の辺とその両端の角がそれぞれ等しいので、△ABC ≡ △DFE"],
           hint: "ASA で対応順は A↔D, B↔E, C↔F です。"
@@ -1819,10 +1879,12 @@
           hint: "90°の B↔E、35°の C↔F、残りの A↔D です。"
         },
         {
-          tag: "② 条件",
-          prompt: "図から言える辺と両端の角の条件を選ぼう。",
-          choices: ["BC=EF, ∠B=∠E (=90°), ∠C=∠F (=35°)", "AB=DE, ∠B=∠E, ∠C=∠F", "AC=DF, ∠B=∠E, ∠C=∠F", "BC=EF, ∠A=∠D, ∠B=∠E"],
-          hint: "10cm の辺とその両端 90°, 35° です。"
+          type: "condStack",
+          tag: "② 条件を積む",
+          prompt: "図から言える辺と両端の角を1つずつ積み上げよう。",
+          required: ["BC = EF", "∠B = ∠E (=90°)", "∠C = ∠F (=35°)"],
+          distractors: ["AB = DE", "AC = DF", "∠A = ∠D"],
+          hint: "10cm の辺 BC=EF とその両端 90°, 35° を1つずつ積みます。"
         },
         {
           tag: "③ 根拠",
@@ -1856,19 +1918,27 @@
           hint: "三角形の内角の和 180° から 50° と 60° を引きます。"
         },
         {
-          tag: "② 条件",
-          prompt: "△ABC と △DEF において、ASA に使う3つの条件を選ぼう。",
-          choices: ["AB=DE, ∠A=∠D, ∠B=∠E", "BC=EF, ∠B=∠E, ∠C=∠F", "AB=DE, ∠B=∠E, ∠C=∠F", "AB=DE, BC=EF, ∠B=∠E"],
-          hint: "BC=EF は結論なので仮定には使いません！5cm の辺 AB=DE とその両端です。"
+          tag: "② 対象",
+          prompt: "証明する2つの三角形を宣言しよう。",
+          choices: ["△ABC と △DEF において", "△ABC と △DFE において", "△ACB と △DEF において", "辺 BC と EF において"],
+          hint: "A↔D, B↔E, C↔F です。"
         },
         {
-          tag: "③ 根拠・合同",
+          type: "condStack",
+          tag: "③ 条件を積む",
+          prompt: "求めた ∠B=∠E も含め、ASA に使う条件を1つずつ積み上げよう（結論 BC=EF は使わないこと！）。",
+          required: ["AB = DE", "∠A = ∠D", "∠B = ∠E (=70°)"],
+          distractors: ["BC = EF（これから示す結論）", "AC = DF", "∠B = 60°"],
+          hint: "BC=EF は結論なので仮定に使えません！5cm の AB=DE とその両端を積みます。"
+        },
+        {
+          tag: "④ 根拠・合同",
           prompt: "根拠と合同式のペアを選ぼう。",
           choices: ["1組の辺とその両端の角がそれぞれ等しいので、△ABC ≡ △DEF", "2組の辺とその間の角がそれぞれ等しいので、△ABC ≡ △DEF", "3組の辺がそれぞれ等しいので、△ABC ≡ △DEF", "2組の角がそれぞれ等しいので、△ABC ∽ △DEF"],
           hint: "AB=DE とその両端 ∠A=∠D, ∠B=∠E が揃いました。"
         },
         {
-          tag: "④ 最終結論",
+          tag: "⑤ 最終結論",
           prompt: "合同の次に続ける最終ステップはどれ？",
           choices: ["合同な図形の対応する辺は等しいので、BC = EF", "合同な図形の対応する角は等しいので、BC = EF", "平行線の同位角より、BC = EF", "内角の和より、BC = EF"],
           hint: "辺の長さが等しい結論を述べます。"
@@ -1893,10 +1963,12 @@
           hint: "46°の K↔R、64°の M↔T、残りの L↔S です。"
         },
         {
-          tag: "② 条件",
-          prompt: "1辺とその両端の角が正しく揃った条件を選ぼう。",
-          choices: ["KM=RT, ∠K=∠R, ∠M=∠T", "KL=RS, ∠K=∠R, ∠M=∠T", "KM=RT, ∠K=∠R, ∠L=∠S", "LM=ST, ∠K=∠R, ∠M=∠T"],
-          hint: "11 の辺 KM(=RT) と両端 46°, 64° です。"
+          type: "condStack",
+          tag: "② 条件を積む",
+          prompt: "1辺とその両端の角を1つずつ必要なだけ積み上げよう。",
+          required: ["KM = RT", "∠K = ∠R", "∠M = ∠T"],
+          distractors: ["KL = RS", "LM = ST", "∠L = ∠S"],
+          hint: "11 の辺 KM(=RT) と両端 46°, 64° を1つずつ積みます。"
         },
         {
           tag: "③ 根拠",
@@ -2184,10 +2256,12 @@
           hint: "辺5と辺6の交点 A↔D、辺5と辺8の交点 B↔F、辺8と辺6の交点 C↔E です。"
         },
         {
-          tag: "② 条件",
-          prompt: "図から読み取れる等しい条件はどれ？",
-          choices: ["AB=DF, BC=FE, CA=ED", "AB=DE, BC=EF, CA=FD", "AB=DF, BC=FE, ∠B=∠F", "∠A=∠D, ∠B=∠F, ∠C=∠E"],
-          hint: "角の情報はゼロなので、3組の辺を対応順に並べます。"
+          type: "condStack",
+          tag: "② 条件を積む",
+          prompt: "図から読み取れる等しい条件を1つずつ必要なだけ積み上げよう。",
+          required: ["AB = DF", "BC = FE", "CA = ED"],
+          distractors: ["AB = DE", "BC = EF", "∠B = ∠F"],
+          hint: "角の情報はゼロなので、対応する3組の辺を1つずつ積みます。"
         },
         {
           tag: "③ 根拠",
@@ -2221,10 +2295,12 @@
           hint: "54°の Q↔Z、6cmの P↔X、9cmの R↔Y です。"
         },
         {
-          tag: "② 条件",
-          prompt: "図から読み取れる3つの条件をまとめよう。",
-          choices: ["PQ=XZ, QR=ZY, ∠Q=∠Z", "PQ=XY, QR=YZ, ∠Q=∠Y", "PQ=XZ, PR=XY, ∠Q=∠Z", "QR=ZY, ∠Q=∠Z, ∠R=∠Y"],
-          hint: "6cm と 9cm の2辺、そして間の角 54° です。"
+          type: "condStack",
+          tag: "② 条件を積む",
+          prompt: "図から読み取れる条件を1つずつ必要なだけ積み上げよう。",
+          required: ["PQ = XZ", "QR = ZY", "∠Q = ∠Z"],
+          distractors: ["PQ = XY", "PR = XY", "∠R = ∠Y"],
+          hint: "6cm と 9cm の2辺、そして間の角 54° を1つずつ積みます。"
         },
         {
           tag: "③ 根拠",
@@ -2258,10 +2334,12 @@
           hint: "48°の B↔R、64°の C↔P、残りの A↔Q です。"
         },
         {
-          tag: "② 条件",
-          prompt: "図から得られる3条件を対応順に選ぼう。",
-          choices: ["BC=RP, ∠B=∠R, ∠C=∠P", "AB=QR, ∠B=∠R, ∠C=∠P", "BC=PQ, ∠B=∠Q, ∠C=∠P", "BC=RP, AC=QP, ∠C=∠P"],
-          hint: "長さ 7 の辺 BC(=RP) とその両端の角（48°, 64°）です。"
+          type: "condStack",
+          tag: "② 条件を積む",
+          prompt: "図から得られる条件を対応順に1つずつ積み上げよう。",
+          required: ["BC = RP", "∠B = ∠R", "∠C = ∠P"],
+          distractors: ["AB = QR", "AC = QP", "∠A = ∠Q"],
+          hint: "長さ 7 の辺 BC(=RP) とその両端の角（48°, 64°）を1つずつ積みます。"
         },
         {
           tag: "③ 根拠",
@@ -2295,13 +2373,27 @@
           hint: "180° から 55° と 50° の合計を引きます。"
         },
         {
-          tag: "② 条件・根拠",
-          prompt: "△ABC と △DEF において使う条件と根拠のペアはどれ？",
-          choices: ["AB=DE, ∠A=∠D, ∠B=∠E より、1組の辺とその両端の角がそれぞれ等しい", "AB=DE, BC=EF, ∠B=∠E より、2組の辺とその間の角がそれぞれ等しい", "AB=DE, AC=DF, BC=EF より、3組の辺がそれぞれ等しい", "∠A=∠D, ∠B=∠E, ∠C=∠F より、3組の角がそれぞれ等しい"],
-          hint: "BC=EF は結論なので仮定に使えません！"
+          tag: "② 対象",
+          prompt: "調べる2つの三角形を宣言しよう。",
+          choices: ["△ABC と △DEF において", "△ABC と △DFE において", "△ACB と △DEF において", "辺 BC と EF において"],
+          hint: "A↔D, B↔E, C↔F です。"
         },
         {
-          tag: "③ 結論",
+          type: "condStack",
+          tag: "③ 条件を積む",
+          prompt: "求めた ∠B=∠E も含め、ASA に使う条件を1つずつ積み上げよう（結論 BC=EF は使わない！）。",
+          required: ["AB = DE", "∠A = ∠D", "∠B = ∠E (=75°)"],
+          distractors: ["BC = EF（これから示す結論）", "AC = DF", "∠B = 50°"],
+          hint: "6 の辺 AB=DE と、その両端 ∠A=∠D, ∠B=∠E(=75°) を1つずつ積みます。"
+        },
+        {
+          tag: "④ 根拠・合同",
+          prompt: "合同条件と合同式のペアを選ぼう。",
+          choices: ["1組の辺とその両端の角がそれぞれ等しいので、△ABC ≡ △DEF", "2組の辺とその間の角がそれぞれ等しいので、△ABC ≡ △DEF", "3組の辺がそれぞれ等しいので、△ABC ≡ △DEF", "1組の辺とその両端の角がそれぞれ等しいので、△ABC ≡ △DFE"],
+          hint: "AB=DE とその両端の角が揃いました。"
+        },
+        {
+          tag: "⑤ 最終結論",
           prompt: "△ABC ≡ △DEF に続く最後の結論はどれ？",
           choices: ["合同な図形の対応する辺は等しいので、BC = EF", "合同な図形の対応する角は等しいので、BC = EF", "対頂角は等しいので、BC = EF", "錯角は等しいので、BC = EF"],
           hint: "辺の長さが等しい結論を選びます。"
@@ -2320,19 +2412,27 @@
       },
       steps: [
         {
-          tag: "① 対象・条件",
-          prompt: "△ABC と △DEF において、図から言える条件はどれ？",
-          choices: ["AB=DE, AC=DF, ∠A=∠D", "AB=DE, AC=DF, ∠B=∠E", "BC=EF, AC=DF, ∠A=∠D", "∠A=∠D, ∠B=∠E, ∠C=∠F"],
-          hint: "∠B=∠E はゴールなので使えません！間の角 ∠A=∠D を使います。"
+          tag: "① 対象",
+          prompt: "調べる2つの三角形を宣言しよう。",
+          choices: ["△ABC と △DEF において", "△ABC と △DFE において", "△ACB と △DEF において", "∠B と ∠E において"],
+          hint: "A↔D, B↔E, C↔F です。"
         },
         {
-          tag: "② 根拠",
+          type: "condStack",
+          tag: "② 条件を積む",
+          prompt: "図から言える条件を1つずつ積み上げよう（結論 ∠B=∠E は使えない！）。",
+          required: ["AB = DE", "AC = DF", "∠A = ∠D"],
+          distractors: ["∠B = ∠E（これから示す結論）", "BC = EF", "∠C = ∠F"],
+          hint: "8, 10 の2辺と、その間の角 44°(∠A,∠D) を1つずつ積みます。"
+        },
+        {
+          tag: "③ 根拠",
           prompt: "どの合同条件が使える？",
           choices: ["2組の辺とその間の角がそれぞれ等しいので", "1組の辺とその両端の角がそれぞれ等しいので", "3組の辺がそれぞれ等しいので", "直角三角形の斜辺と他の1辺が等しいので"],
           hint: "8 と 10 の2辺、そして間の角 44° です。"
         },
         {
-          tag: "③ 合同・最終結論",
+          tag: "④ 合同・最終結論",
           prompt: "合同の次に導かれる結論の結びはどれ？",
           choices: ["△ABC ≡ △DEF。合同な図形の対応する角は等しいので、∠B = ∠E", "△ABC ≡ △DEF。合同な図形の対応する辺は等しいので、∠B = ∠E", "△ABC ≡ △DFE。よって ∠B = ∠E", "△ABC ∽ △DEF。よって ∠B = ∠E"],
           hint: "B に対応するのは E、角度を言うので「対応する角は等しい」を使います。"
@@ -2357,15 +2457,29 @@
           hint: "3辺の和が 15 です。"
         },
         {
-          tag: "② 条件・根拠",
-          prompt: "△ABC と △DEF において、使う条件と根拠を選ぼう。",
-          choices: ["AB=DE, BC=EF, CA=FD より、3組の辺がそれぞれ等しい", "AB=DE, BC=EF, ∠B=∠E より、2組の辺とその間の角がそれぞれ等しい", "BC=EF, ∠B=∠E, ∠C=∠F より、1組の辺とその両端の角がそれぞれ等しい", "周が等しいので、合同条件なしで合同"],
-          hint: "角度の情報がないので、3組の辺を揃えます。"
+          tag: "② 対象",
+          prompt: "証明する2つの三角形を宣言しよう。",
+          choices: ["△ABC と △DEF において", "△ABC と △DFE において", "△ACB と △DEF において", "∠C と ∠F において"],
+          hint: "A↔D, B↔E, C↔F です。"
         },
         {
-          tag: "③ 合同・最終結論",
+          type: "condStack",
+          tag: "③ 条件を積む",
+          prompt: "求めた辺も含めて必要な条件を1つずつ積み上げよう（結論 ∠C=∠F は使えない！）。",
+          required: ["AB = DE", "BC = EF", "CA = FD (=5)"],
+          distractors: ["∠C = ∠F（これから示す結論）", "∠B = ∠E", "AB = FD"],
+          hint: "角度はわかっていないので、3辺（4, 6, 5）を1つずつ積みます。"
+        },
+        {
+          tag: "④ 根拠・合同",
+          prompt: "合同条件と合同式の組み合わせを選ぼう。",
+          choices: ["3組の辺がそれぞれ等しいので、△ABC ≡ △DEF", "2組の辺とその間の角がそれぞれ等しいので、△ABC ≡ △DEF", "1組の辺とその両端の角がそれぞれ等しいので、△ABC ≡ △DEF", "3組の辺がそれぞれ等しいので、△ABC ≡ △DFE"],
+          hint: "3本の辺が揃いました。"
+        },
+        {
+          tag: "⑤ 最終結論",
           prompt: "最後の結びを選ぼう。",
-          choices: ["△ABC ≡ △DEF。対応する角は等しいので、∠C = ∠F", "△ABC ≡ △DEF。対応する辺は等しいので、∠C = ∠F", "△ABC ≡ △DFE。よって ∠C = ∠F", "∠C + ∠F = 180°"],
+          choices: ["合同な図形の対応する角は等しいので、∠C = ∠F", "合同な図形の対応する辺は等しいので、∠C = ∠F", "対頂角は等しいので、∠C = ∠F", "∠C + ∠F = 180°"],
           hint: "C に対応するのは F、角の等しさを結論にします。"
         }
       ],
@@ -2388,16 +2502,24 @@
           hint: "10 の半分が MB と NE です。"
         },
         {
-          tag: "② 根拠判定",
-          prompt: "MB=NE, BC=EF, ∠B=∠E の3つが揃ったとき、使う合同条件はどれ？",
-          choices: ["2組の辺とその間の角がそれぞれ等しいので", "1組の辺とその両端の角がそれぞれ等しいので", "3組の辺がそれぞれ等しいので", "中点連結定理より"],
-          hint: "辺 MB(=5), 辺 BC(=6) とその間の角 ∠B(=60°) です。"
+          tag: "② 対象",
+          prompt: "調べる2つの三角形を宣言しよう。",
+          choices: ["△MBC と △NEF において", "△MBC と △NFE において", "△MCB と △NEF において", "∠B と ∠E において"],
+          hint: "M↔N, B↔E, C↔F です。"
         },
         {
-          tag: "③ 結論",
-          prompt: "正しい結論を選ぼう。",
-          choices: ["△MBC ≡ △NEF である", "△MBC ≡ △NFE である", "MC = NE である", "∠M = 60° である"],
-          hint: "M↔N, B↔E, C↔F の順です。"
+          type: "condStack",
+          tag: "③ 条件を積む",
+          prompt: "中点から得た辺も含め、必要な条件を1つずつ積み上げよう。",
+          required: ["MB = NE (=5)", "BC = EF", "∠B = ∠E"],
+          distractors: ["MC = NF", "∠M = ∠N", "∠C = ∠F"],
+          hint: "5, 6 と間の角 60°(∠B,∠E) を1つずつ積みます。"
+        },
+        {
+          tag: "④ 根拠・結論",
+          prompt: "使う合同条件と結論のセットを選ぼう。",
+          choices: ["2組の辺とその間の角がそれぞれ等しいので、△MBC ≡ △NEF", "1組の辺とその両端の角がそれぞれ等しいので、△MBC ≡ △NEF", "3組の辺がそれぞれ等しいので、△MBC ≡ △NEF", "2組の辺とその間の角がそれぞれ等しいので、△MBC ≡ △NFE"],
+          hint: "辺 MB(=5), 辺 BC(=6) とその間の角 ∠B(=60°) です。"
         }
       ],
       hint: "中点から MB=NE=5 を導けば、2辺と間の角（SAS）の形が見えます。",
@@ -2419,16 +2541,24 @@
           hint: "一直線 180° から外角 125° を引きます。"
         },
         {
-          tag: "② 条件・根拠",
-          prompt: "△ABC と △DEF において揃った条件と合同条件のセットはどれ？",
-          choices: ["BC=EF, ∠B=∠E, ∠C=∠F より、1組の辺とその両端の角がそれぞれ等しい", "BC=EF, ∠B=∠E, ∠C=∠F より、2組の辺とその間の角がそれぞれ等しい", "BC=EF, AB=DE, ∠B=∠E より、2組の辺とその間の角がそれぞれ等しい", "∠A=∠D, ∠B=∠E, ∠C=∠F より、3組の角がそれぞれ等しい"],
-          hint: "辺1本（BC=EF）と、その両端の角（55°, 65°）が揃っています。"
+          tag: "② 対象",
+          prompt: "証明する2つの三角形を宣言しよう。",
+          choices: ["△ABC と △DEF において", "△ABC と △DFE において", "△ACB と △DEF において", "辺 BC と EF において"],
+          hint: "A↔D, B↔E, C↔F です。"
         },
         {
-          tag: "③ 結論",
-          prompt: "結論を選ぼう。",
-          choices: ["△ABC ≡ △DEF である", "△ABC ≡ △DFE である", "△ABC ≡ △EDF である", "合同とは言えない"],
-          hint: "A↔D, B↔E, C↔F の順です。"
+          type: "condStack",
+          tag: "③ 条件を積む",
+          prompt: "求めた ∠B=∠E も含めて条件を1つずつ積み上げよう。",
+          required: ["BC = EF", "∠B = ∠E (=55°)", "∠C = ∠F"],
+          distractors: ["AB = DE", "∠A = ∠D", "∠B = 125°"],
+          hint: "辺 8(BC,EF) とその両端 55°, 65° を1つずつ積みます。"
+        },
+        {
+          tag: "④ 根拠・結論",
+          prompt: "合同条件と結論のセットを選ぼう。",
+          choices: ["1組の辺とその両端の角がそれぞれ等しいので、△ABC ≡ △DEF", "2組の辺とその間の角がそれぞれ等しいので、△ABC ≡ △DEF", "3組の辺がそれぞれ等しいので、△ABC ≡ △DEF", "1組の辺とその両端の角がそれぞれ等しいので、△ABC ≡ △DFE"],
+          hint: "辺1本（BC=EF）と、その両端の角（55°, 65°）が揃っています。"
         }
       ],
       hint: "外角を内角 55° に直すと、BC の両端が 55° と 65° でぴったり一致します！",
@@ -2450,10 +2580,12 @@
           hint: "辺6と7の交点 G↔V、辺6と9の交点 H↔W、辺9と7の交点 I↔U です。"
         },
         {
-          tag: "② 条件",
-          prompt: "対応順に並んだ3辺の条件はどれ？",
-          choices: ["GH=VW, HI=WU, IG=UV", "GH=UV, HI=VW, IG=WU", "GH=WU, HI=VW, IG=UV", "GH=VW, HI=WU, ∠H=∠W"],
-          hint: "図で同じ長さ（6, 9, 7）どうしを結びます。"
+          type: "condStack",
+          tag: "② 条件を積む",
+          prompt: "対応順に気をつけて条件を1つずつ積み上げよう。",
+          required: ["GH = VW", "HI = WU", "IG = UV"],
+          distractors: ["GH = UV", "∠H = ∠W", "HI = VW"],
+          hint: "同じ長さ（6, 9, 7）どうしを1つずつ積みます。"
         },
         {
           tag: "③ 根拠・結論",
@@ -2481,10 +2613,12 @@
           hint: "90°の A↔D、辺6の B↔E、辺8の C↔F です。"
         },
         {
-          tag: "② 条件",
-          prompt: "斜辺 BC, EF の長さは書いていないので、図から確実に言える条件だけ選ぼう。",
-          choices: ["AB=DE, AC=DF, ∠A=∠D (=90°)", "BC=EF, AB=DE, ∠A=∠D", "AB=DE, ∠A=∠D, ∠B=∠E", "BC=EF, ∠B=∠E, ∠C=∠F"],
-          hint: "書いてあるのは 6(AB,DE)、8(AC,DF)、90°(∠A,∠D) の3つです。"
+          type: "condStack",
+          tag: "② 条件を積む",
+          prompt: "図から確実に言える条件を1つずつ必要なだけ積み上げよう。",
+          required: ["AB = DE", "AC = DF", "∠A = ∠D (=90°)"],
+          distractors: ["BC = EF（図に書かれていない）", "∠B = ∠E", "∠C = ∠F"],
+          hint: "6(AB,DE)、8(AC,DF)、90°(∠A,∠D) の3つを1つずつ積みます。"
         },
         {
           tag: "③ 根拠",
@@ -2706,19 +2840,21 @@
       diagram: { type: "applied", variant: "bowtie" },
       steps: [
         {
-          tag: "① 対象・仮定",
-          prompt: "△AOC と △BOD において、問題文の仮定から言える条件はどれ？",
-          choices: ["AO=BO, CO=DO", "AC=BD, AO=BO", "∠A=∠B, ∠C=∠D", "AO=CO, BO=DO"],
-          hint: "AC=BD は証明したい結論なので使いません。"
+          tag: "① 対象",
+          prompt: "まず調べる2つの三角形を宣言しよう。",
+          choices: ["△AOC と △BOD において", "△AOC と △BDO において", "△AOB と △COD において", "∠O と ∠B において"],
+          hint: "A↔B, O↔O, C↔D の対応順です。"
         },
         {
-          tag: "② 隠れた条件",
-          prompt: "図形から必ず読み取れる「隠れた条件＋根拠」はどれ？",
-          choices: ["対頂角は等しいので、∠AOC = ∠BOD", "錯角は等しいので、∠A = ∠B", "共通な辺なので、AC = BD", "同位角は等しいので、∠C = ∠D"],
-          hint: "2本の直線が点 O で X字に交わっています。"
+          type: "condStack",
+          tag: "② 条件を積む",
+          prompt: "仮定と図から読み取れる隠れた条件を1つずつ必要なだけ積み上げよう（結論 AC=BD は使えない！）。",
+          required: ["AO = BO（仮定）", "CO = DO（仮定）", "∠AOC = ∠BOD（対頂角）"],
+          distractors: ["AC = BD（これから示す結論）", "∠A = ∠B（まだ示されていない）", "AO = CO（仮定にない）"],
+          hint: "仮定2つ（AO=BO, CO=DO）と、点Oの対頂角を1つずつ積みます。"
         },
         {
-          tag: "③ 合同条件・合同",
+          tag: "③ 根拠・合同",
           prompt: "揃った条件から言える合同条件と合同式はどれ？",
           choices: ["2組の辺とその間の角がそれぞれ等しいので、△AOC ≡ △BOD", "1組の辺とその両端の角がそれぞれ等しいので、△AOC ≡ △BOD", "3組の辺がそれぞれ等しいので、△AOC ≡ △BOD", "2組の辺とその間の角がそれぞれ等しいので、△AOC ≡ △BDO"],
           hint: "AO=BO, CO=DO と間の角 ∠AOC=∠BOD です。"
@@ -2739,25 +2875,21 @@
       diagram: { type: "applied", variant: "parallelBowtie" },
       steps: [
         {
-          tag: "① 対象・仮定",
-          prompt: "△AOB と △DOC において、まず仮定から言える1組の辺は？",
-          choices: ["AO = DO", "AB = DC", "BO = CO", "AD = BC"],
-          hint: "AB=DC はゴールなので、仮定として与えられた AO=DO を使います。"
+          tag: "① 対象",
+          prompt: "調べる2つの三角形を対応順に宣言しよう。",
+          choices: ["△AOB と △DOC において", "△AOB と △DCO において", "△AOB と △COD において", "辺 AB と DC において"],
+          hint: "A↔D, O↔O, B↔C です。"
         },
         {
-          tag: "② 隠れた角(1)",
-          prompt: "AB // DC の平行線から言える角の等式と理由はどれ？",
-          choices: ["平行線の錯角は等しいので、∠BAO = ∠CDO", "平行線の同位角は等しいので、∠BAO = ∠CDO", "対頂角は等しいので、∠BAO = ∠CDO", "平行線の錯角は等しいので、∠AOB = ∠DOC"],
-          hint: "Z字の位置にある ∠A(∠BAO) と ∠D(∠CDO) に注目！"
+          type: "condStack",
+          tag: "② 条件を積む",
+          prompt: "仮定・平行線・対頂角から使える条件を1つずつ積み上げよう（結論 AB=DC は使えない！）。",
+          required: ["AO = DO（仮定）", "∠BAO = ∠CDO（AB//DC の錯角）", "∠AOB = ∠DOC（対頂角）"],
+          distractors: ["AB = DC（これから示す結論）", "BO = CO（まだ示されていない）", "AO = BO（仮定にない）"],
+          hint: "仮定 AO=DO、Z字の錯角 ∠BAO=∠CDO、交点Oの対頂角 ∠AOB=∠DOC を1つずつ積みます。"
         },
         {
-          tag: "③ 隠れた角(2)",
-          prompt: "もう1つの角の条件を点 O の交差から補おう。",
-          choices: ["対頂角は等しいので、∠AOB = ∠DOC", "錯角は等しいので、∠AOB = ∠DOC", "共通な角なので、∠AOB = ∠DOC", "直角なので、∠AOB = ∠DOC = 90°"],
-          hint: "点 O で向かい合う角です。"
-        },
-        {
-          tag: "④ 合同・結論",
+          tag: "③ 合同・結論",
           prompt: "合同条件から AB = DC までを締めくくろう。",
           choices: ["1組の辺とその両端の角がそれぞれ等しいので △AOB ≡ △DOC。よって対応する辺 AB = DC", "2組の辺とその間の角がそれぞれ等しいので △AOB ≡ △DOC。よって AB = DC", "3組の辺がそれぞれ等しいので △AOB ≡ △DOC。よって AB = DC", "2組の角が等しいので △AOB ∽ △DOC。よって AB = DC"],
           hint: "辺 AO=DO とその両端の角（∠A=∠D, ∠AOB=∠DOC）が揃ったので ASA です。"
@@ -2772,25 +2904,21 @@
       diagram: { type: "applied", variant: "parallelBowtie" },
       steps: [
         {
-          tag: "① 仮定(中点)",
-          prompt: "△AOB と △DOC において、中点より言える条件は？",
-          choices: ["BO = CO", "AB = DC", "AO = BO", "BC = AD"],
-          hint: "O は辺 BC を二等分する点です。"
+          tag: "① 対象",
+          prompt: "調べる2つの三角形を対応順に宣言しよう。",
+          choices: ["△AOB と △DOC において", "△AOB と △COD において", "△AOB と △DCO において", "辺 BO と CO において"],
+          hint: "A↔D, O↔O, B↔C です。"
         },
         {
-          tag: "② 対頂角",
-          prompt: "BO=CO の端の1つ、点 O にある角の条件はどれ？",
-          choices: ["対頂角は等しいので、∠AOB = ∠DOC", "錯角は等しいので、∠AOB = ∠DOC", "同位角は等しいので、∠AOB = ∠DOC", "共通な角なので、∠AOB = ∠DOC"],
-          hint: "交点 O で向かい合う角です。"
+          type: "condStack",
+          tag: "② 条件を積む",
+          prompt: "中点・対頂角・平行線の錯角から必要な条件を1つずつ積み上げよう。",
+          required: ["BO = CO（OはBCの中点）", "∠AOB = ∠DOC（対頂角）", "∠ABO = ∠DCO（AB//DC の錯角）"],
+          distractors: ["AB = DC（まだ示されていない）", "AO = DO（まだ示されていない）", "AB = BO（仮定にない）"],
+          hint: "BO=CO と、その両端にある点Oの対頂角、点B・Cの錯角を1つずつ積みます。"
         },
         {
-          tag: "③ 錯角",
-          prompt: "BO=CO のもう片方の端（B と C）の角が等しくなる理由はどれ？",
-          choices: ["AB // DC より平行線の錯角は等しいので、∠ABO = ∠DCO", "AB // DC より同位角は等しいので、∠ABO = ∠DCO", "二等辺三角形の底角より、∠ABO = ∠DCO", "対頂角より、∠ABO = ∠DCO"],
-          hint: "A-B-C-D と Z字を描く角度です。"
-        },
-        {
-          tag: "④ 根拠・結論",
+          tag: "③ 根拠・結論",
           prompt: "根拠と結論のセットを選ぼう。",
           choices: ["1組の辺とその両端の角がそれぞれ等しいので、△AOB ≡ △DOC", "2組の辺とその間の角がそれぞれ等しいので、△AOB ≡ △DOC", "3組の辺がそれぞれ等しいので、△AOB ≡ △DOC", "1組の辺とその両端の角がそれぞれ等しいので、△AOB ≡ △COD"],
           hint: "BO=CO と両端 ∠O, ∠B(∠C) が揃いました。"
@@ -2811,10 +2939,12 @@
           hint: "対角線 AC で分かれた2つの三角形、AB=CD かつ BC=DA から対応を決めます。"
         },
         {
-          tag: "② 隠れた辺",
-          prompt: "仮定 AB=CD, BC=DA に加えて、図から補う3つ目の辺の条件はどれ？",
-          choices: ["共通な辺なので、AC = CA", "対角線なので、AC = BD", "中点なので、AB = BC", "平行なので、AB = AD"],
-          hint: "2つの三角形がぴったり共有している対角線です。"
+          type: "condStack",
+          tag: "② 条件を積む",
+          prompt: "仮定と図の隠れた条件を1つずつ必要なだけ積み上げよう（結論 ∠B=∠D は使えない！）。",
+          required: ["AB = CD（仮定）", "BC = DA（仮定）", "AC = CA（共通な辺）"],
+          distractors: ["∠B = ∠D（これから示す結論）", "AC = BD（仮定にない）", "∠BAC = ∠DCA（平行の仮定がない）"],
+          hint: "仮定 AB=CD, BC=DA に加えて、共通な辺 AC=CA を1つずつ積みます。"
         },
         {
           tag: "③ 根拠・合同",
@@ -2838,25 +2968,21 @@
       diagram: { type: "applied", variant: "sharedDiag" },
       steps: [
         {
-          tag: "① 対象・仮定",
-          prompt: "△ABC と △CDA において、仮定からすぐ書ける辺の等式は？",
-          choices: ["AB = CD", "AD = CB", "AC = BD", "AB = BC"],
-          hint: "AD=CB は結論なので、仮定 AB=DC (=CD) を使います。"
+          tag: "① 対象",
+          prompt: "調べる2つの三角形を対応順に宣言しよう。",
+          choices: ["△ABC と △CDA において", "△ABC と △ACD において", "△ABC と △ADC において", "辺 AD と CB において"],
+          hint: "A↔C, B↔D, C↔A です。"
         },
         {
-          tag: "② 共通な辺",
-          prompt: "2つ目の辺の条件を対角線 AC から補おう。",
-          choices: ["共通な辺なので、AC = CA", "対頂角なので、AC = CA", "二等分線なので、AC = BD", "平行なので、AD = BC"],
-          hint: "両方の三角形に同じ辺 AC が含まれています。"
+          type: "condStack",
+          tag: "② 条件を積む",
+          prompt: "仮定・共通な辺・平行線の錯角から必要な条件を1つずつ積み上げよう（結論 AD=CB は使えない！）。",
+          required: ["AB = CD（仮定）", "AC = CA（共通な辺）", "∠BAC = ∠DCA（AB//DC の錯角）"],
+          distractors: ["AD = CB（これから示す結論）", "∠BCA = ∠DAC（AD//BCの仮定はない）", "∠B = ∠D（まだ示されていない）"],
+          hint: "AB=CD、共通な辺 AC=CA、そしてその間の錯角 ∠BAC=∠DCA を1つずつ積みます。"
         },
         {
-          tag: "③ 間の角",
-          prompt: "AB=CD と AC=CA の「間の角」が等しくなる理由はどれ？",
-          choices: ["AB // DC より平行線の錯角は等しいので、∠BAC = ∠DCA", "AD // BC より錯角は等しいので、∠BCA = ∠DAC", "対頂角は等しいので、∠B = ∠D", "同位角は等しいので、∠BAC = ∠DCA"],
-          hint: "AB と AC の間にある角は ∠BAC、CD と CA の間は ∠DCA です。"
-        },
-        {
-          tag: "④ 合同・結論",
+          tag: "③ 合同・結論",
           prompt: "合同条件から AD = CB までの仕上げを選ぼう。",
           choices: ["2組の辺とその間の角がそれぞれ等しいので △ABC ≡ △CDA。対応する辺より AD = CB", "3組の辺がそれぞれ等しいので △ABC ≡ △CDA。よって AD = CB", "1組の辺とその両端の角がそれぞれ等しいので △ABC ≡ △CDA。よって AD = CB", "2組の辺とその間の角がそれぞれ等しいので △ABC ≡ △ACD。よって AD = CB"],
           hint: "2辺（AB, AC）と間の錯角（∠BAC）なので SAS です！"
@@ -2871,25 +2997,21 @@
       diagram: { type: "applied", variant: "sharedDiag" },
       steps: [
         {
-          tag: "① 対象・共通辺",
-          prompt: "△ABC と △CDA において、両方に含まれる1組の辺はどれ？",
-          choices: ["共通な辺なので、AC = CA", "対辺なので、AB = CD", "対辺なので、AD = BC", "対角線なので、AC = BD"],
-          hint: "まだ AB=CD, AD=BC はゴールなので使えません！"
+          tag: "① 対象",
+          prompt: "調べる2つの三角形を対応順に宣言しよう。",
+          choices: ["△ABC と △CDA において", "△ABC と △ADC において", "△ABC と △ACD において", "辺 AB と CD において"],
+          hint: "A↔C, B↔D, C↔A です。"
         },
         {
-          tag: "② 錯角(1)",
-          prompt: "AB // DC より言える錯角の式はどれ？",
-          choices: ["∠BAC = ∠DCA", "∠BCA = ∠DAC", "∠B = ∠D", "∠BAC = ∠DAC"],
-          hint: "辺 AB, AC と CD, CA が作る Z字の角です。"
+          type: "condStack",
+          tag: "② 条件を積む",
+          prompt: "共通な辺と2組の平行線の錯角を1つずつ積み上げよう（結論 AB=CD, AD=CB は使えない！）。",
+          required: ["AC = CA（共通な辺）", "∠BAC = ∠DCA（AB//DC の錯角）", "∠BCA = ∠DAC（AD//BC の錯角）"],
+          distractors: ["AB = CD（これから示す結論）", "AD = CB（これから示す結論）", "AC = BD（仮定にない）"],
+          hint: "共通な辺 AC=CA と、その両端にある2組の錯角を1つずつ積みます。"
         },
         {
-          tag: "③ 錯角(2)",
-          prompt: "AD // BC より言えるもう1つの錯角の式はどれ？",
-          choices: ["∠BCA = ∠DAC", "∠BAC = ∠DCA", "∠B = ∠D", "∠BAC = ∠BCA"],
-          hint: "辺 BC, AC と DA, CA が作る Z字の角です。"
-        },
-        {
-          tag: "④ 合同・結論",
+          tag: "③ 合同・結論",
           prompt: "合同条件と最終結論を選ぼう。",
           choices: ["1組の辺とその両端の角がそれぞれ等しいので △ABC ≡ △CDA。よって対応する辺 AB = CD, AD = CB", "2組の辺とその間の角がそれぞれ等しいので △ABC ≡ △CDA。よって AB = CD, AD = CB", "3組の辺がそれぞれ等しいので △ABC ≡ △CDA。よって AB = CD, AD = CB", "3組の角がそれぞれ等しいので △ABC ≡ △CDA"],
           hint: "共通な辺 AC=CA とその両端の錯角2組が揃いました！"
@@ -2904,16 +3026,18 @@
       diagram: { type: "applied", variant: "isosceles" },
       steps: [
         {
-          tag: "① 対象・仮定",
-          prompt: "△ABD と △ACD において、問題文の仮定（AB=AC と二等分線）から言える条件は？",
-          choices: ["AB=AC, ∠BAD=∠CAD", "BD=CD, ∠B=∠C", "AB=AC, ∠ADB=∠ADC", "AB=BD, AC=CD"],
-          hint: "二等分線は角を2つに等しく分けます。∠B=∠C はまだ使えません。"
+          tag: "① 対象",
+          prompt: "調べる2つの三角形を宣言しよう。",
+          choices: ["△ABD と △ACD において", "△ABD と △ADC において", "△ABC と △ACD において", "∠B と ∠C において"],
+          hint: "A↔A, B↔C, D↔D です。"
         },
         {
-          tag: "② 共通な辺",
-          prompt: "もう1つの条件を線分 AD から補おう。",
-          choices: ["共通な辺なので、AD = AD", "対頂角なので、AD = BC", "中点なので、BD = CD", "垂直なので、AD = AB"],
-          hint: "△ABD と △ACD の真ん中の壁が重なっています。"
+          type: "condStack",
+          tag: "② 条件を積む",
+          prompt: "仮定と共通な辺から使える条件を1つずつ積み上げよう（結論 ∠B=∠C は使えない！）。",
+          required: ["AB = AC（仮定）", "∠BAD = ∠CAD（角の二等分線）", "AD = AD（共通な辺）"],
+          distractors: ["∠B = ∠C（これから示す結論）", "BD = CD（まだ示されていない）", "∠ADB = 90°（まだ示されていない）"],
+          hint: "仮定 AB=AC と二等分線 ∠BAD=∠CAD、そして共通な辺 AD=AD を1つずつ積みます。"
         },
         {
           tag: "③ 根拠・合同",
@@ -2937,25 +3061,33 @@
       diagram: { type: "applied", variant: "isosceles" },
       steps: [
         {
-          tag: "① 3条件",
-          prompt: "△ABD と △ACD において、仮定・中点・共通な辺から揃う3つの条件はどれ？",
-          choices: ["AB=AC, BD=CD, AD=AD（共通な辺）", "AB=AC, ∠B=∠C, BD=CD", "AB=AC, ∠BAD=∠CAD, AD=AD", "BD=CD, ∠ADB=∠ADC, AD=AD"],
-          hint: "この問題では「角度」はまだ1つも与えられていません！辺が3つ揃います。"
+          tag: "① 対象",
+          prompt: "調べる2つの三角形を宣言しよう。",
+          choices: ["△ABD と △ACD において", "△ABD と △ADC において", "△ABC と △ACD において", "辺 BC と AD において"],
+          hint: "A↔A, B↔C, D↔D です。"
         },
         {
-          tag: "② 根拠・合同",
+          type: "condStack",
+          tag: "② 条件を積む",
+          prompt: "仮定・中点・共通な辺から揃う条件を1つずつ積み上げよう。",
+          required: ["AB = AC（仮定）", "BD = CD（DはBCの中点）", "AD = AD（共通な辺）"],
+          distractors: ["∠ADB = 90°（これから導く結論）", "∠B = ∠C（まだ示されていない）", "∠BAD = ∠CAD（まだ示されていない）"],
+          hint: "この問題では「角度」は仮定されていません。3本の辺を1つずつ積みます。"
+        },
+        {
+          tag: "③ 根拠・合同",
           prompt: "3辺が揃ったことから言える根拠と合同式はどれ？",
           choices: ["3組の辺がそれぞれ等しいので、△ABD ≡ △ACD", "2組の辺とその間の角がそれぞれ等しいので、△ABD ≡ △ACD", "1組の辺とその両端の角がそれぞれ等しいので、△ABD ≡ △ACD", "直角三角形の斜辺と他の1辺が等しいので、△ABD ≡ △ACD"],
           hint: "3本の辺が等しいので SSS です。"
         },
         {
-          tag: "③ 角の等式",
+          tag: "④ 角の等式",
           prompt: "合同から点 D の左右の角について何が言える？",
           choices: ["対応する角は等しいので、∠ADB = ∠ADC", "対応する辺は等しいので、∠ADB = ∠ADC", "対頂角は等しいので、∠ADB = ∠ADC", "内角の和より、∠ADB = 60°"],
           hint: "直線 BC 上で隣り合う ∠ADB と ∠ADC に注目！"
         },
         {
-          tag: "④ 垂直の結論",
+          tag: "⑤ 垂直の結論",
           prompt: "∠ADB = ∠ADC から AD ⊥ BC を導く最後の1文はどれ？",
           choices: ["一直線は 180° なので ∠ADB = ∠ADC = 90°、よって AD ⊥ BC", "三角形の内角の和が 180° なので AD ⊥ BC", "中点なので必ず 90° になり AD ⊥ BC", "AB=AC なので ∠B = 90° となり AD ⊥ BC"],
           hint: "等しい2つの角の和が 180° だから 180° ÷ 2 = 90° です。"
@@ -2976,10 +3108,12 @@
           hint: "AB=AC, AE=AD となるように頂点を並べると A↔A, B↔C, E↔D です。"
         },
         {
-          tag: "② 2辺＋共通角",
-          prompt: "仮定の2辺と、図からわかる「隠れた共通の角」を正しく組み合わせたものは？",
-          choices: ["AB=AC, AE=AD と、共通な角より ∠BAE = ∠CAD", "AB=AC, BE=CD と、対頂角より ∠B = ∠C", "AD=AE, BD=CE と、共通な角より ∠A = ∠A", "AB=AD, AC=AE と、∠B = ∠D"],
-          hint: "∠A（∠BAE と ∠CAD）は2つの三角形がぴったり共有している角です。"
+          type: "condStack",
+          tag: "② 条件を積む",
+          prompt: "仮定と「共通な角」を1つずつ必要なだけ積み上げよう（結論 BE=CD は使えない！）。",
+          required: ["AB = AC（仮定）", "AE = AD（仮定）", "∠BAE = ∠CAD（共通な角）"],
+          distractors: ["BE = CD（これから示す結論）", "∠B = ∠C（まだ示されていない）", "AB = AD（仮定にない）"],
+          hint: "AB=AC, AE=AD と、2つの三角形がぴったり共有している ∠A を1つずつ積みます。"
         },
         {
           tag: "③ 根拠・合同",
@@ -3009,10 +3143,12 @@
           hint: "∠ABC=∠DCB より B↔C, C↔B, A↔D の対応になります。"
         },
         {
-          tag: "② 共通辺＋両端角",
-          prompt: "図の「共通な辺」と仮定の両端の角を正しく揃えたものはどれ？",
-          choices: ["BC=CB（共通な辺）、∠ABC=∠DCB、∠ACB=∠DBC", "AB=DC（仮定）、∠ABC=∠DCB、∠ACB=∠DBC", "BC=CB（共通な辺）、∠A=∠D、∠B=∠C", "AC=DB（共通な辺）、∠ABC=∠DCB、∠ACB=∠DBC"],
-          hint: "AB=DC はゴールなので使えません！底辺 BC=CB が共通です。"
+          type: "condStack",
+          tag: "② 条件を積む",
+          prompt: "共通な辺と仮定の両端の角を1つずつ必要なだけ積み上げよう（結論 AB=DC は使えない！）。",
+          required: ["BC = CB（共通な辺）", "∠ABC = ∠DCB（仮定）", "∠ACB = ∠DBC（仮定）"],
+          distractors: ["AB = DC（これから示す結論）", "AC = DB（まだ示されていない）", "∠A = ∠D（まだ示されていない）"],
+          hint: "底辺 BC=CB（共通な辺）と、その両端の仮定の角2つを1つずつ積みます。"
         },
         {
           tag: "③ 根拠・合同",
