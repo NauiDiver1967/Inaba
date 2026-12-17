@@ -1203,6 +1203,72 @@
               plantFruits += `<ellipse cx="${tx}" cy="${ty}" rx="${tuberR}" ry="${tuberR * 0.72}" fill="${g.hasScab ? "#a16207" : "#eab308"}" stroke="#713f12" stroke-width="1.5"/>`;
             }
           }
+        } else if (c.id === "melon") {
+          // メロンのつる・葉・網目メロン果実
+          plantFruits += `<path d="M220 ${baseY} Q205 ${(baseY + topY) / 2} 224 ${topY + 12}" stroke="#15803d" stroke-width="5.5" fill="none" stroke-linecap="round"/>`;
+          plantFruits += `<path d="M220 ${baseY - 10} Q150 ${baseY - 18} 128 ${baseY - 4}" stroke="#16a34a" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+          plantFruits += `<path d="M220 ${baseY - 12} Q292 ${baseY - 18} 312 ${baseY - 4}" stroke="#16a34a" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+          const mPairs = 3 + Math.round(progress * 3);
+          for (let i = 0; i < mPairs; i++) {
+            const ly = baseY - 18 - i * (stemH / (mPairs + 0.6));
+            const dir = i % 2 === 0 ? -1 : 1;
+            plantFruits += `<ellipse cx="${220 + dir * 28 * leafScale}" cy="${ly}" rx="${21 * leafScale}" ry="11" fill="${leafColor}"/>`;
+          }
+          if (progress >= 0.25 && progress < 0.45) {
+            for (let f = 0; f < 4; f++) {
+              const fx = 184 + f * 24;
+              const fy = baseY - 22 - (f % 2) * 20;
+              plantFruits += `<circle cx="${fx}" cy="${fy}" r="5.5" fill="#facc15" stroke="#ca8a04" stroke-width="1"/>`;
+            }
+          } else if (progress >= 0.45) {
+            const mNum = Math.min(3, Math.max(1, Math.round(1.6 * g.fruitCountMod)));
+            const mR = clamp(15 * g.sizeMod, 9, 24);
+            for (let f = 0; f < mNum; f++) {
+              const fx = 182 + f * 40;
+              const fy = 192;
+              plantFruits += `<circle cx="${fx}" cy="${fy}" r="${mR}" fill="#bef264" stroke="#4d7c0f" stroke-width="1.6"/>`;
+              plantFruits += `<path d="M${fx} ${fy - mR - 5} L${fx} ${fy - mR} M${fx - 5} ${fy - mR - 5} L${fx + 5} ${fy - mR - 5}" stroke="#3f6212" stroke-width="2" stroke-linecap="round"/>`;
+              if (progress >= 0.6) {
+                // コルク網目（ネット）表現
+                plantFruits += `<path d="M${fx - mR + 4} ${fy - 4} Q${fx} ${fy - 9} ${fx + mR - 4} ${fy - 4} M${fx - mR + 3} ${fy + 5} Q${fx} ${fy + 10} ${fx + mR - 3} ${fy + 5} M${fx - 4} ${fy - mR + 4} Q${fx} ${fy} ${fx - 4} ${fy + mR - 4} M${fx + 5} ${fy - mR + 4} Q${fx + 1} ${fy} ${fx + 5} ${fy + mR - 4}" stroke="#d9f99d" stroke-width="1.1" fill="none" opacity="0.9"/>`;
+              }
+            }
+          }
+        } else if (c.id === "grape") {
+          // ぶどう棚の支柱とつる・三角錐の大粒房
+          plantFruits += `<line x1="120" y1="${topY + 14}" x2="320" y2="${topY + 14}" stroke="#78350f" stroke-width="4" stroke-linecap="round"/>`;
+          plantFruits += `<path d="M220 ${baseY} Q216 ${(baseY + topY) / 2} 220 ${topY + 14}" stroke="#78350f" stroke-width="6" fill="none" stroke-linecap="round"/>`;
+          plantFruits += `<path d="M135 ${topY + 14} Q220 ${topY + 6} 305 ${topY + 14}" stroke="#15803d" stroke-width="4.5" fill="none"/>`;
+          for (let i = 0; i < 6; i++) {
+            const lx = 142 + i * 31;
+            const ly = topY + 12 + (i % 2 === 0 ? -6 : 6);
+            plantFruits += `<ellipse cx="${lx}" cy="${ly}" rx="${17 * leafScale}" ry="10" fill="${leafColor}" stroke="#14532d" stroke-width="1"/>`;
+          }
+          if (progress >= 0.22 && progress < 0.44) {
+            for (let f = 0; f < 5; f++) {
+              const fx = 154 + f * 32;
+              const fy = topY + 26;
+              plantFruits += `<circle cx="${fx}" cy="${fy}" r="4.5" fill="#fef08a" stroke="#ca8a04" stroke-width="1"/>`;
+            }
+          } else if (progress >= 0.44) {
+            const clusterCount = Math.min(5, Math.max(2, Math.round(3.2 * g.fruitCountMod)));
+            const berryR = clamp(4.6 * g.sizeMod, 3.2, 7.2);
+            const gColor = progress >= 0.72 ? "#7e22ce" : "#a3e635";
+            const gStroke = progress >= 0.72 ? "#4c1d95" : "#4d7c0f";
+            for (let b = 0; b < clusterCount; b++) {
+              const cx0 = 150 + b * 36;
+              const cy0 = topY + 24 + (b % 2) * 8;
+              plantFruits += `<line x1="${cx0}" y1="${topY + 14}" x2="${cx0}" y2="${cy0}" stroke="#65a30d" stroke-width="2"/>`;
+              const rows = [[ -1, 0, 1 ], [ -0.6, 0.6 ], [ 0 ]];
+              rows.forEach((offs, ri) => {
+                offs.forEach((ox) => {
+                  const bx = cx0 + ox * (berryR * 1.9);
+                  const by = cy0 + ri * (berryR * 1.65);
+                  plantFruits += `<circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="${berryR.toFixed(1)}" fill="${gColor}" stroke="${gStroke}" stroke-width="0.9"/>`;
+                });
+              });
+            }
+          }
         } else {
           // トマト・イチゴ・スイカ・ブルーベリー
           plantFruits += `<path d="M220 ${baseY} Q215 ${(baseY + topY) / 2} 220 ${topY}" stroke="#15803d" stroke-width="6" fill="none" stroke-linecap="round"/>`;
@@ -1408,6 +1474,7 @@
         }
 
         // 2. 水分変化計算
+        const prevMoisture = g.moisture;
         let evapFactor = action.id === "mulch" ? 0.55 : 1.0;
         const weatherWater = w.waterDelta < 0 ? w.waterDelta * evapFactor : w.waterDelta;
         const retentionBonus = (g.retention - 60) * 0.08;
@@ -1460,6 +1527,36 @@
           g.diseasePoints += 2;
           if (logLevel === "normal") logLevel = "warn";
           weekNotes.push("⚠️ pHが高めのためじゃがいもに『そうか病』のリスクが発生！");
+        }
+
+        // メロン・ぶどう 苦土(Mg)不足チェック（クロロフィル生成にMgが必要）
+        if (c.needsMg && g.week >= 4 && !g.mgGood && g.ph < c.idealPh[0] + 0.1) {
+          g.health -= 4;
+          g.sweetMod -= 0.04;
+          if (logLevel === "normal") logLevel = "warn";
+          weekNotes.push("🍃 マグネシウム不足で葉緑素が作られにくく光合成が低下（苦土石灰が有効）");
+        }
+
+        // メロン ネット形成期〜終盤の水分急変・過湿による裂果リスク
+        if (c.sensitiveToWaterShock && g.week >= 5) {
+          const jump = g.moisture - prevMoisture;
+          if (jump >= 20 || g.moisture > c.idealMoisture[1] + 8) {
+            g.diseasePoints += 1;
+            g.qualityMod -= 0.08;
+            g.sweetMod -= 0.06;
+            if (logLevel === "normal") logLevel = "warn";
+            weekNotes.push("⚠️ 水分の急増加／過湿によりメロンの網目乱れ・裂果リスクが発生！");
+          }
+        }
+
+        // 大粒ぶどう 開花〜着果期の「花振るい」（N過多または多湿で胚珠発育不良・落花）
+        if (c.flowerDropHighN && g.week >= 3 && g.week <= 6) {
+          if (g.n > c.targetN + 12 || g.moisture > c.idealMoisture[1] + 6) {
+            g.fruitCountMod = Math.max(0.42, g.fruitCountMod - 0.14);
+            g.tsurubokeScore += 1;
+            if (logLevel === "normal") logLevel = "warn";
+            weekNotes.push("⚠️ 開花期の窒素(N)過多または多湿により『花振るい（落果）』が起きました！");
+          }
         }
 
         // 6. 水分＆根腐れ判定
@@ -1543,6 +1640,11 @@
         if (w.id === "storm" && action.id !== "prune" && action.id !== "mulch") {
           g.health -= 8;
           weekNotes.push("🌀 強風で茎葉が少し傷みました");
+        }
+
+        if (c.rainSensitive && w.diseaseRisk >= 12 && action.id !== "prune" && action.id !== "mulch" && action.id !== "pestCare") {
+          diseaseGain += 4;
+          weekNotes.push("⚠️ 長雨の湿気でぶどうにべと病・晩腐病リスク上昇！（整枝・マルチ・防除を推奨）");
         }
 
         if (diseaseGain >= 10) {
@@ -1659,7 +1761,9 @@
         const countResult = isDead ? 0 : Math.max(1, Math.round(c.baseCount * g.fruitCountMod));
         const unitWeight = isDead ? 0 : Math.round(c.baseWeightG * g.sizeMod * 10) / 10;
         const totalWeightG = Math.round(countResult * unitWeight);
-        const brix = isDead ? 0 : Number(clamp((c.isLeafCrop ? 4.5 : 8.5) * g.sweetMod, 3.0, 18.5).toFixed(1));
+        const baseBrixVal = typeof c.baseBrix === "number" ? c.baseBrix : (c.isLeafCrop ? 4.5 : 8.5);
+        const maxBrixVal = typeof c.maxBrix === "number" ? c.maxBrix : 18.5;
+        const brix = isDead ? 0 : Number(clamp(baseBrixVal * g.sweetMod, 3.0, maxBrixVal).toFixed(1));
 
         // 図鑑へ保存＆育成中オートセーブを終了
         clearActiveGame();

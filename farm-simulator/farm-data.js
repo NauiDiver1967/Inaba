@@ -231,5 +231,66 @@ window.FARM_CROPS = [
       "肥料濃度の上げすぎに注意（控えめにP・K）",
       "敷きわら(マルチ)＋適切な水分で鈴なり豊作"
     ]
+  },
+  {
+    id: "melon",
+    name: "メロン（ネットメロン）",
+    icon: "🍈",
+    category: "果物（ウリ科）",
+    difficulty: "最上級 ★★★★",
+    totalWeeks: 10,
+    idealPh: [6.0, 6.7],
+    minDrainage: 80,
+    idealMoisture: [34, 56],
+    fertiTolerance: 50,
+    targetN: 42,
+    targetP: 70,
+    targetK: 86,
+    lateDrySweet: true,
+    sensitiveToWaterShock: true,
+    needsMg: true,
+    isLeafCrop: false,
+    unit: "玉",
+    baseCount: 2,
+    baseWeightG: 1450,
+    baseBrix: 10.6,
+    maxBrix: 18.0,
+    phaseGuide: "根が酸素を大量に必要とするため水はけ80以上＋pH 6.0〜6.7（苦土石灰でCa・Mg補給）が必須！5〜7週目のネット形成期に水を一気に増やすと裂果・網目不良を起こすため乾燥気味をキープし、摘果で1〜2玉に絞って終盤は節水＋Kで糖度16度超を狙います。",
+    tips: [
+      "適正pH 6.0〜6.7（苦土石灰でマグネシウム補給）",
+      "水はけ80以上必須＆肥料焼け(EC 50)に超敏感",
+      "5週目以降の急な水増加・過湿は裂果とネット乱れの原因"
+    ]
+  },
+  {
+    id: "grape",
+    name: "大粒ぶどう",
+    icon: "🍇",
+    category: "果樹（果物）",
+    difficulty: "最上級 ★★★★",
+    totalWeeks: 11,
+    idealPh: [6.0, 6.8],
+    minDrainage: 78,
+    idealMoisture: [36, 60],
+    fertiTolerance: 54,
+    targetN: 36,
+    targetP: 74,
+    targetK: 88,
+    lateDrySweet: true,
+    flowerDropHighN: true,
+    rainSensitive: true,
+    needsMg: true,
+    isLeafCrop: false,
+    unit: "房",
+    baseCount: 5,
+    baseWeightG: 520,
+    baseBrix: 11.5,
+    maxBrix: 21.0,
+    phaseGuide: "開花期(3〜6週目)に窒素(N)過多や多湿になると『花振るい（実が落ちる現象）』を起こす超難関果樹！序盤のNは控えめにし、整枝(わき芽かき)と防虫・マルチで長雨病害（べと病・晩腐病）を防ぎ、摘果＋カリウム(K)＋終盤節水で宝石級の高糖度大粒房を目指します。",
+    tips: [
+      "開花期(3〜6週)のN過多・多湿は『花振るい』の原因！",
+      "長雨時は整枝・マルチ・防虫でべと病・晩腐病をブロック",
+      "摘果＋K中心追肥＋後半節水で糖度18〜20度超え！"
+    ]
   }
 ];
