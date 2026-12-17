@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>漢字検定対策コーナー（6級〜2級・全5分野）｜国語トレーニング</title>
+  <link rel="icon" type="image/png" href="../favicon.png" />
+  <link rel="apple-touch-icon" href="../favicon.png" />
+  <style>
+    :root {
+      --bg: #f7f4ec;
+      --surface: #fffdf8;
+      --surface-subtle: #f5efe2;
+      --border: #dfd5c3;
+      --border-strong: #bfb097;
+      --text: #24201b;
+      --text-muted: #5c5449;
+      --accent: #c44230;
+      --accent-hover: #a83322;
+      --accent-soft: #fbeae7;
+      --indigo: #284b7a;
+      --indigo-soft: #eaf0f8;
+      --indigo-border: #bdd0e8;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --correct: #15803d;
+      --correct-soft: #dcfce7;
+      --wrong: #b91c1c;
+      --wrong-soft: #fee2e2;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 9px;
+      --shadow-sm: 0 2px 8px rgba(45, 35, 20, 0.06);
+      --shadow-md: 0 8px 24px rgba(45, 35, 20, 0.09);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      font-family: "UD デジタル 教科書体 N-R", "Yu Gothic UI", "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+      background: var(--bg);
+      background-image: radial-gradient(rgba(160, 140, 110, 0.08) 1px, transparent 0);
+      background-size: 24px 24px;
+      color: var(--text);
+      line-height: 1.58;
+    }
+    .hidden { display: none !important; }
+
+    .app-shell {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 18px 14px 52px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* ヘッダー */
+    .app-header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-badge {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #c44230, #9a2f21);
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 1.15rem;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .brand-title { margin: 0; font-size: 1.16rem; font-weight: 800; }
+    .brand-sub { margin: 2px 0 0; font-size: 0.79rem; color: var(--text-muted); }
+
+    .header-links { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--indigo);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .nav-pill:hover { background: var(--indigo-soft); border-color: var(--indigo); }
+
+    /* コントロールバー（級＋分野） */
+    .control-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .sec-label {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+      display: block;
+    }
+    .grade-tabs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(126px, 1fr));
+      gap: 7px;
+    }
+    .grade-tab {
+      appearance: none;
+      border: 1.5px solid var(--border);
+      background: var(--surface-subtle);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.14s ease;
+    }
+    .grade-tab strong { display: block; font-size: 0.85rem; color: var(--text); }
+    .grade-tab span { display: block; font-size: 0.7rem; color: var(--text-muted); margin-top: 2px; }
+    .grade-tab:hover { border-color: var(--accent); background: var(--accent-soft); }
+    .grade-tab.active { border-color: var(--accent); background: var(--accent); color: #ffffff; }
+    .grade-tab.active strong, .grade-tab.active span { color: #ffffff; }
+    .grade-tab.review-tab.active { border-color: #475569; background: #475569; }
+
+    .part-tabs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(168px, 1fr));
+      gap: 8px;
+    }
+    .part-tab {
+      appearance: none;
+      border: 1.5px solid var(--border-strong);
+      background: #ffffff;
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.14s ease;
+    }
+    .part-tab strong { display: block; font-size: 0.86rem; color: var(--text); }
+    .part-tab span { display: block; font-size: 0.71rem; color: var(--text-muted); margin-top: 2px; }
+    .part-tab:hover { border-color: var(--indigo); background: var(--indigo-soft); }
+    .part-tab.active {
+      border-color: var(--indigo);
+      background: var(--indigo);
+      color: #ffffff;
+    }
+    .part-tab.active strong, .part-tab.active span { color: #ffffff; }
+    .part-tab.is-write-tab.active {
+      border-color: var(--accent);
+      background: var(--accent);
+    }
+
+    .control-subrow {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+    .limit-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 0.83rem; font-weight: 700; }
+    .limit-select {
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border-strong);
+      background: #ffffff;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .score-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-size: 0.77rem;
+      font-weight: 800;
+    }
+
+    /* ガイド */
+    .guide-drawer {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+    .guide-summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 10px 14px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--indigo);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--indigo-soft);
+    }
+    .guide-summary::-webkit-details-marker { display: none; }
+    .guide-body {
+      padding: 11px 14px;
+      font-size: 0.82rem;
+      border-top: 1px solid var(--indigo-border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    /* メインカード */
+    .quiz-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .q-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .q-badges { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .badge {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid #f4c2ba;
+    }
+    .badge.part {
+      background: var(--indigo-soft);
+      color: var(--indigo);
+      border-color: var(--indigo-border);
+    }
+    .badge.kind {
+      background: #fef3c7;
+      color: #92400e;
+      border-color: #fde68a;
+    }
+    .q-num { font-size: 0.85rem; font-weight: 800; color: var(--text-muted); }
+    .progress-track {
+      height: 7px;
+      border-radius: 999px;
+      background: #e5dfd2;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #c44230, #284b7a);
+      transition: width 0.25s ease;
+    }
+
+    .q-sentence-box {
+      background: var(--surface-subtle);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      font-size: 1.18rem;
+      font-weight: 800;
+      line-height: 1.75;
+      color: #1c1917;
+    }
+    .target-kanji {
+      color: var(--accent);
+      background: #ffffff;
+      border-bottom: 3px solid var(--accent);
+      padding: 1px 6px;
+      border-radius: 4px;
+      margin: 0 2px;
+      font-size: 1.28rem;
+    }
+
+    .choices-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 640px) {
+      .choices-grid { grid-template-columns: 1fr; }
+    }
+    .choice-btn {
+      appearance: none;
+      width: 100%;
+      text-align: left;
+      padding: 13px 15px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border-strong);
+      background: #ffffff;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.13s ease;
+    }
+    .choice-btn:hover:not(:disabled) {
+      border-color: var(--indigo);
+      background: var(--indigo-soft);
+      transform: translateY(-1px);
+    }
+    .choice-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      background: #ebe4d5;
+      color: #44403c;
+      font-size: 0.8rem;
+      font-weight: 900;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .choice-btn.is-correct {
+      border-color: var(--correct);
+      background: var(--correct-soft);
+      color: #14532d;
+    }
+    .choice-btn.is-correct .choice-num { background: var(--correct); color: #ffffff; }
+    .choice-btn.is-wrong {
+      border-color: var(--wrong);
+      background: var(--wrong-soft);
+      color: #7f1d1d;
+    }
+    .choice-btn.is-wrong .choice-num { background: var(--wrong); color: #ffffff; }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .btn-primary, .btn-secondary {
+      appearance: none;
+      border-radius: var(--radius-sm);
+      padding: 9px 16px;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 800;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-primary {
+      border: 1.5px solid var(--accent);
+      background: var(--accent);
+      color: #ffffff;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary {
+      border: 1.5px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text);
+    }
+    .btn-secondary:hover { background: var(--indigo-soft); border-color: var(--indigo); }
+
+    .hint-box {
+      display: none;
+      background: var(--amber-soft);
+      border: 1px solid #fcd34d;
+      border-radius: var(--radius-sm);
+      padding: 10px 13px;
+      font-size: 0.86rem;
+      color: #78350f;
+      font-weight: 700;
+    }
+    .exp-box {
+      display: none;
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-subtle);
+      font-size: 0.9rem;
+      line-height: 1.7;
+    }
+    .exp-box.is-correct { border-color: #86efac; background: #f0fdf4; }
+    .exp-box.is-wrong { border-color: #fca5a5; background: #fef2f2; }
+    .exp-head { font-size: 0.98rem; font-weight: 900; margin-bottom: 5px; }
+
+    /* 手書き書き取り起動パネル */
+    .write-panel {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+      padding: 10px 4px;
+    }
+    .write-hero {
+      background: var(--accent-soft);
+      border: 1.5px solid #f2b7ae;
+      border-radius: var(--radius-md);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .write-hero h2 { margin: 0; font-size: 1.12rem; color: var(--accent-hover); }
+    .write-hero p { margin: 0; font-size: 0.88rem; color: var(--text); }
+    .write-links-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .empty-box, .result-box {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 28px 16px;
+      gap: 12px;
+    }
+    .result-score { font-size: 2.1rem; font-weight: 900; color: var(--accent); }
+    .result-msg { font-size: 0.95rem; font-weight: 700; color: var(--text-muted); max-width: 560px; }
+    .kbd-hint { text-align: center; font-size: 0.75rem; color: var(--text-muted); }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-badge">漢検</div>
+        <div>
+          <h1 class="brand-title">漢字検定対策コーナー（6級〜2級・全5分野）</h1>
+          <p class="brand-sub">各級ごとに「手書き書き取り・漢字の読み・漢字の部首・類義語・対義語・四字熟語」を徹底練習</p>
+        </div>
+      </div>
+      <nav class="header-links">
+        <a href="./kanji-write.html" id="topWriteLink" class="nav-pill">🖌️ 手書き書き取りへ</a>
+        <a href="./index.html" class="nav-pill">← 国語メニューへ</a>
+        <a href="../index.html" class="nav-pill">🏠 ポータルへ</a>
+      </nav>
+    </header>
+
+    <section class="control-bar">
+      <div>
+        <span class="sec-label">STEP 1：級を選ぶ（6級〜2級）</span>
+        <div class="grade-tabs" id="gradeTabs">
+          <button type="button" class="grade-tab active" data-grade="6"><strong>漢検 6級</strong><span>小5修了レベル</span></button>
+          <button type="button" class="grade-tab" data-grade="5"><strong>漢検 5級</strong><span>小6修了レベル</span></button>
+          <button type="button" class="grade-tab" data-grade="4"><strong>漢検 4級</strong><span>中学前半レベル</span></button>
+          <button type="button" class="grade-tab" data-grade="3"><strong>漢検 3級</strong><span>中学卒業レベル</span></button>
+          <button type="button" class="grade-tab" data-grade="pre2"><strong>漢検 準2級</strong><span>高校在学レベル</span></button>
+          <button type="button" class="grade-tab" data-grade="2"><strong>漢検 2級</strong><span>高校卒業・常用漢字</span></button>
+          <button type="button" class="grade-tab review-tab" data-grade="wrong"><strong>復習：まちがえ</strong><span id="wrongTabCount">ミス 0問</span></button>
+        </div>
+      </div>
+
+      <div>
+        <span class="sec-label">STEP 2：各級ごとの対策コーナーを選ぶ</span>
+        <div class="part-tabs" id="partTabs">
+          <button type="button" class="part-tab is-write-tab" data-part="write">
+            <strong>🖌️ 手書き漢字書き取り</strong>
+            <span id="writeTabDesc">ペン・指で書いて判定（50〜100問）</span>
+          </button>
+          <button type="button" class="part-tab active" data-part="reading">
+            <strong>📖 漢字の読み</strong>
+            <span>音読み・訓読み4択（各級15問）</span>
+          </button>
+          <button type="button" class="part-tab" data-part="radical">
+            <strong>🧩 漢字の部首</strong>
+            <span>部首名と意味4択（各級15問）</span>
+          </button>
+          <button type="button" class="part-tab" data-part="synant">
+            <strong>🔄 類義語・対義語</strong>
+            <span>意味のつながり4択（各級15問）</span>
+          </button>
+          <button type="button" class="part-tab" data-part="yoji">
+            <strong>🀄 四字熟語</strong>
+            <span>穴埋め＆意味4択（各級15問）</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="control-subrow" id="quizSubrow">
+        <div class="limit-wrap">
+          <label for="countSelect">出題数:</label>
+          <select id="countSelect" class="limit-select">
+            <option value="5">5問（サクッと）</option>
+            <option value="10" selected>10問（標準）</option>
+            <option value="all">全問（15問）</option>
+          </select>
+          <button type="button" id="btnRestart" class="btn-secondary">↻ 最初から引き直す</button>
+        </div>
+        <div class="score-chips">
+          <span class="chip">正解: <b id="statCorrect">0</b> / <b id="statAnswered">0</b></span>
+          <span class="chip">連続: <b id="statStreak">0</b></span>
+          <span class="chip">クリア済: <b id="statSolvedTotal">0</b> / 360</span>
+        </div>
+      </div>
+    </section>
+
+    <details class="guide-drawer" id="guideDrawer">
+      <summary class="guide-summary">
+        <span id="guideTitle">📘 漢検 6級｜漢字の読み 攻略ポイント</span>
+        <span>クリックで開閉 ▾</span>
+      </summary>
+      <div class="guide-body">
+        <div id="guideDesc"></div>
+      </div>
+    </details>
+
+    <main class="quiz-card">
+      <!-- 手書き漢字コーナー起動ビュー -->
+      <div class="write-panel" id="writePanel">
+        <div class="write-hero">
+          <h2 id="writeHeroTitle">🖌️ 漢検 6級｜手書き漢字書き取りコーナー</h2>
+          <p id="writeHeroDesc">ペン・マウス・指で大きな枠に漢字を書いてAI認識＆書き癖学習、お手本なぞり練習ができる手書き書き取りページを開きます。</p>
+          <div class="write-links-row" id="writeLinksRow"></div>
+        </div>
+        <div style="font-size:0.84rem;color:var(--text-muted);padding:0 4px;">
+          💡 上の「📖 漢字の読み」「🧩 漢字の部首」「🔄 類義語・対義語」「🀄 四字熟語」タブをクリックすると、同じ級の他分野をこの画面ですぐ演習できます。
+        </div>
+      </div>
+
+      <!-- 4分野クイズビュー -->
+      <div id="quizBody">
+        <div class="q-meta">
+          <div class="q-badges">
+            <span class="badge" id="qGradeBadge">漢検 6級</span>
+            <span class="badge part" id="qPartBadge">漢字の読み</span>
+            <span class="badge kind hidden" id="qKindBadge">類義語</span>
+          </div>
+          <span class="q-num" id="qProgressText">1 / 10</span>
+        </div>
+        <div class="progress-track" style="margin-top:8px;"><div class="progress-fill" id="progressFill"></div></div>
+
+        <div class="q-sentence-box" id="qSentenceBox" style="margin-top:12px;"></div>
+        <div class="choices-grid" id="choicesGrid" style="margin-top:14px;"></div>
+
+        <div class="action-row" style="margin-top:12px;">
+          <button type="button" class="btn-secondary" id="btnHint">💡 ヒントを見る (H)</button>
+          <button type="button" class="btn-primary hidden" id="btnNext">次の問題へ → (Enter)</button>
+        </div>
+
+        <div class="hint-box" id="hintBox" style="margin-top:10px;"></div>
+
+        <div class="exp-box" id="expBox" style="margin-top:12px;">
+          <div class="exp-head" id="expHead"></div>
+          <div id="expText"></div>
+        </div>
+      </div>
+
+      <div class="empty-box" id="emptyBox">
+        <div style="font-size:2rem;">🎉</div>
+        <div style="font-weight:800;color:var(--text-muted);">この条件（または復習リスト）の問題はすべてクリア済みです！上の級・分野タブを切り替えてみましょう。</div>
+      </div>
+
+      <div class="result-box" id="resultBox">
+        <div style="font-size:2.3rem;">🏆</div>
+        <div class="result-score" id="resultScore">0 / 0</div>
+        <div class="result-msg" id="resultMsg"></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
+          <button type="button" class="btn-primary" id="btnRetrySet">もう1回挑戦する</button>
+          <button type="button" class="btn-secondary" id="btnNextPart">次の分野へ進む →</button>
+        </div>
+      </div>
+    </main>
+
+    <div class="kbd-hint">ショートカット：[1][2][3][4] で選択 ／ [H] でヒント表示 ／ [Enter] で次の問題へ</div>
+  </div>
+
+  <script src="../shared/backup-manager.js?v=20261216"></script>
+  <script src="./kanken-reading-data.js?v=20261218"></script>
+  <script src="./kanken-radical-data.js?v=20261218"></script>
+  <script src="./kanken-synant-data.js?v=20261218"></script>
+  <script src="./kanken-yoji-data.js?v=20261218"></script>
+  <script>
+    (() => {
+      "use strict";
+
+      const STORAGE_KEY = "japanese_kanken_state_v1";
+      const ALL_Q = []
+        .concat(window.KANKEN_READING_DATA || [])
+        .concat(window.KANKEN_RADICAL_DATA || [])
+        .concat(window.KANKEN_SYNANT_DATA || [])
+        .concat(window.KANKEN_YOJI_DATA || []);
+
+      const GRADE_INFO = {
+        "6": {
+          label: "漢検 6級",
+          sub: "小学校5年修了レベル（教育漢字835字相当）",
+          writeLinks: [{ label: "▶ 6級 手書き書き取り（50問）を開く", href: "./kanji-write.html?grade=6" }]
+        },
+        "5": {
+          label: "漢検 5級",
+          sub: "小学校6年・修了レベル（教育漢字1,026字）",
+          writeLinks: [{ label: "▶ 5級 手書き書き取り（50問）を開く", href: "./kanji-write.html?grade=5" }]
+        },
+        "4": {
+          label: "漢検 4級",
+          sub: "中学校前半レベル（常用漢字約1,339字）",
+          writeLinks: [{ label: "▶ 4級 手書き書き取り（50問）を開く", href: "./kanji-write.html?grade=4" }]
+        },
+        "3": {
+          label: "漢検 3級",
+          sub: "中学校卒業レベル（常用漢字約1,623字）",
+          writeLinks: [
+            { label: "▶ 3級 基礎（50問）を開く", href: "./kanji-write.html?level=3" },
+            { label: "▶ 3級 同音異義・誤字対策（50問）を開く", href: "./kanji-write.html?level=4" }
+          ]
+        },
+        "pre2": {
+          label: "漢検 準2級",
+          sub: "高校在学レベル（常用漢字約1,951字）",
+          writeLinks: [
+            { label: "▶ 準2級 基礎（50問）を開く", href: "./kanji-write.html?level=5" },
+            { label: "▶ 準2級 応用・四字熟語（50問）を開く", href: "./kanji-write.html?level=6" }
+          ]
+        },
+        "2": {
+          label: "漢検 2級",
+          sub: "高校卒業・一般教養レベル（常用漢字2,136字すべて）",
+          writeLinks: [
+            { label: "▶ 2級 基礎（50問）を開く", href: "./kanji-write.html?level=7" },
+            { label: "▶ 2級 応用・難関（50問）を開く", href: "./kanji-write.html?level=8" }
+          ]
+        }
+      };
+
+      const PART_INFO = {
+        write: { label: "手書き漢字書き取り", tip: "AI認識と書き癖学習つきで、トメ・ハネ・ハライや同音異義語を実際に書いて定着させましょう。" },
+        reading: { label: "漢字の読み", tip: "音読み・訓読みや濁音・半濁音（連濁）、よく出る熟語読みを文脈の中で正確に確認しましょう。" },
+        radical: { label: "漢字の部首", tip: "漢字の意味を表す部品がどこにあるかに注目！「応（心）」「憲（心）」「歴（止）」など紛らわしい部首も整理できます。" },
+        synant: { label: "類義語・対義語", tip: "同じ漢字・反対の漢字の意味から推測する力がつき、語彙力と読解力が同時に伸びます。" },
+        yoji: { label: "四字熟語", tip: "漢字1字ずつの意味と成り立ち（故事）をセットで覚えると、書き取りにも意味問題にも強くなります。" }
+      };
+
+      function loadSaved() {
+        try {
+          const p = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+          return {
+            solvedIds: Array.isArray(p.solvedIds) ? p.solvedIds : [],
+            wrongIds: Array.isArray(p.wrongIds) ? p.wrongIds : []
+          };
+        } catch (_) {
+          return { solvedIds: [], wrongIds: [] };
+        }
+      }
+      let saved = loadSaved();
+      function persistSaved() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saved)); } catch (_) {}
+      }
+
+      function escapeHtml(s) {
+        return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+      function shuffle(arr) {
+        const c = arr.slice();
+        for (let i = c.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [c[i], c[j]] = [c[j], c[i]];
+        }
+        return c;
+      }
+
+      let currentGrade = "6";
+      let currentPart = "reading";
+      let queue = [];
+      let qIdx = 0;
+      let answeredCount = 0;
+      let correctCount = 0;
+      let streak = 0;
+      let hasAnswered = false;
+      let currentChoices = [];
+
+      const el = {
+        topWriteLink: document.getElementById("topWriteLink"),
+        gradeTabs: document.getElementById("gradeTabs"),
+        partTabs: document.getElementById("partTabs"),
+        wrongTabCount: document.getElementById("wrongTabCount"),
+        writeTabDesc: document.getElementById("writeTabDesc"),
+        quizSubrow: document.getElementById("quizSubrow"),
+        countSelect: document.getElementById("countSelect"),
+        btnRestart: document.getElementById("btnRestart"),
+        statCorrect: document.getElementById("statCorrect"),
+        statAnswered: document.getElementById("statAnswered"),
+        statStreak: document.getElementById("statStreak"),
+        statSolvedTotal: document.getElementById("statSolvedTotal"),
+        guideTitle: document.getElementById("guideTitle"),
+        guideDesc: document.getElementById("guideDesc"),
+        writePanel: document.getElementById("writePanel"),
+        writeHeroTitle: document.getElementById("writeHeroTitle"),
+        writeHeroDesc: document.getElementById("writeHeroDesc"),
+        writeLinksRow: document.getElementById("writeLinksRow"),
+        quizBody: document.getElementById("quizBody"),
+        emptyBox: document.getElementById("emptyBox"),
+        resultBox: document.getElementById("resultBox"),
+        qGradeBadge: document.getElementById("qGradeBadge"),
+        qPartBadge: document.getElementById("qPartBadge"),
+        qKindBadge: document.getElementById("qKindBadge"),
+        qProgressText: document.getElementById("qProgressText"),
+        progressFill: document.getElementById("progressFill"),
+        qSentenceBox: document.getElementById("qSentenceBox"),
+        choicesGrid: document.getElementById("choicesGrid"),
+        btnHint: document.getElementById("btnHint"),
+        btnNext: document.getElementById("btnNext"),
+        hintBox: document.getElementById("hintBox"),
+        expBox: document.getElementById("expBox"),
+        expHead: document.getElementById("expHead"),
+        expText: document.getElementById("expText"),
+        resultScore: document.getElementById("resultScore"),
+        resultMsg: document.getElementById("resultMsg"),
+        btnRetrySet: document.getElementById("btnRetrySet"),
+        btnNextPart: document.getElementById("btnNextPart")
+      };
+
+      function updateStats() {
+        el.statCorrect.textContent = String(correctCount);
+        el.statAnswered.textContent = String(answeredCount);
+        el.statStreak.textContent = String(streak);
+        el.statSolvedTotal.textContent = String(saved.solvedIds.length);
+        el.wrongTabCount.textContent = `ミス ${saved.wrongIds.length}問`;
+      }
+
+      function syncHeaderAndGuide() {
+        const gMeta = GRADE_INFO[currentGrade] || { label: "復習：まちがえ", sub: "間違えた問題を集中攻略", writeLinks: [{ label: "▶ 手書き復習を開く", href: "./kanji-write.html?level=wrong" }] };
+        const pMeta = PART_INFO[currentPart] || PART_INFO.reading;
+        el.guideTitle.textContent = `📘 ${gMeta.label}｜${pMeta.label} 攻略ポイント`;
+        el.guideDesc.textContent = `${gMeta.sub} — ${pMeta.tip}`;
+
+        const gParam = currentGrade === "wrong" ? "wrong" : currentGrade;
+        el.topWriteLink.href = currentGrade === "wrong"
+          ? "./kanji-write.html?level=wrong"
+          : `./kanji-write.html?grade=${encodeURIComponent(gParam)}`;
+
+        const writeCnt = ["3", "pre2", "2"].includes(currentGrade) ? "100問" : "50問";
+        el.writeTabDesc.textContent = currentGrade === "wrong"
+          ? "手書きの復習リストへ移動"
+          : `ペン・指で書いて判定（${writeCnt}）`;
+      }
+
+      function renderWritePanel() {
+        const gMeta = GRADE_INFO[currentGrade] || { label: "復習：まちがえ", sub: "手書きで間違えた漢字を復習します", writeLinks: [{ label: "▶ 手書き復習リストを開く", href: "./kanji-write.html?level=wrong" }] };
+        el.writeHeroTitle.textContent = `🖌️ ${gMeta.label}｜手書き漢字書き取りコーナー`;
+        el.writeHeroDesc.textContent = `${gMeta.sub}。手書きパッドで1文字ずつ書いてAI文字認識・筆跡クセ学習・お手本なぞり練習が行えます。`;
+        el.writeLinksRow.innerHTML = "";
+        gMeta.writeLinks.forEach((lk, idx) => {
+          const a = document.createElement("a");
+          a.className = idx === 0 ? "btn-primary" : "btn-secondary";
+          a.href = lk.href;
+          a.textContent = lk.label;
+          el.writeLinksRow.appendChild(a);
+        });
+      }
+
+      function buildSession() {
+        syncHeaderAndGuide();
+        if (currentPart === "write") {
+          el.quizSubrow.classList.add("hidden");
+          el.quizBody.style.display = "none";
+          el.emptyBox.style.display = "none";
+          el.resultBox.style.display = "none";
+          el.writePanel.style.display = "flex";
+          renderWritePanel();
+          return;
+        }
+
+        el.writePanel.style.display = "none";
+        el.quizSubrow.classList.remove("hidden");
+
+        let pool = currentGrade === "wrong"
+          ? ALL_Q.filter(q => saved.wrongIds.includes(q.id) && q.part === currentPart)
+          : ALL_Q.filter(q => q.grade === currentGrade && q.part === currentPart);
+
+        // 復習タブで現在選択中の分野にミスが0件のときは、他分野のミスも含めて自動出題できるようフォールバック
+        if (currentGrade === "wrong" && pool.length === 0) {
+          pool = ALL_Q.filter(q => saved.wrongIds.includes(q.id));
+        }
+
+        const sh = shuffle(pool);
+        const cntVal = el.countSelect.value;
+        const limit = cntVal === "all" ? sh.length : Math.min(parseInt(cntVal, 10) || 10, sh.length);
+        queue = sh.slice(0, limit);
+        qIdx = 0;
+        answeredCount = 0;
+        correctCount = 0;
+        streak = 0;
+        updateStats();
+
+        if (queue.length === 0) {
+          el.quizBody.style.display = "none";
+          el.resultBox.style.display = "none";
+          el.emptyBox.style.display = "flex";
+        } else {
+          el.emptyBox.style.display = "none";
+          el.resultBox.style.display = "none";
+          el.quizBody.style.display = "block";
+          renderQuestion();
+        }
+      }
+
+      function formatQuestionHtml(raw) {
+        return escapeHtml(raw).replace(/\[H\](.*?)\[\/H\]/g, '<span class="target-kanji">$1</span>');
+      }
+
+      function renderQuestion() {
+        const q = queue[qIdx];
+        hasAnswered = false;
+        const gMeta = GRADE_INFO[q.grade] || { label: `漢検 ${q.grade}` };
+        const pMeta = PART_INFO[q.part] || { label: q.part };
+
+        el.qGradeBadge.textContent = gMeta.label;
+        el.qPartBadge.textContent = pMeta.label;
+        if (q.kind) {
+          el.qKindBadge.textContent = q.kind;
+          el.qKindBadge.classList.remove("hidden");
+        } else {
+          el.qKindBadge.classList.add("hidden");
+        }
+        el.qProgressText.textContent = `${qIdx + 1} / ${queue.length}`;
+        el.progressFill.style.width = `${Math.round((qIdx / queue.length) * 100)}%`;
+
+        el.qSentenceBox.innerHTML = formatQuestionHtml(q.sentence);
+
+        currentChoices = shuffle(q.choices);
+        el.choicesGrid.innerHTML = "";
+        currentChoices.forEach((choiceText, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "choice-btn";
+          btn.innerHTML = `<span class="choice-num">${idx + 1}</span><span>${escapeHtml(choiceText)}</span>`;
+          btn.addEventListener("click", () => handleAnswer(choiceText, btn));
+          el.choicesGrid.appendChild(btn);
+        });
+
+        el.hintBox.style.display = "none";
+        el.hintBox.textContent = `💡 ヒント：${q.hint}`;
+        el.expBox.style.display = "none";
+        el.expBox.className = "exp-box";
+        el.btnNext.classList.add("hidden");
+      }
+
+      function handleAnswer(selected, clickedBtn) {
+        if (hasAnswered) return;
+        hasAnswered = true;
+        const q = queue[qIdx];
+        const ok = selected === q.answer;
+        answeredCount += 1;
+
+        el.choicesGrid.querySelectorAll(".choice-btn").forEach((b, i) => {
+          b.disabled = true;
+          if (currentChoices[i] === q.answer) b.classList.add("is-correct");
+          else if (b === clickedBtn && !ok) b.classList.add("is-wrong");
+        });
+
+        if (ok) {
+          correctCount += 1;
+          streak += 1;
+          if (!saved.solvedIds.includes(q.id)) saved.solvedIds.push(q.id);
+          saved.wrongIds = saved.wrongIds.filter(id => id !== q.id);
+        } else {
+          streak = 0;
+          if (!saved.wrongIds.includes(q.id)) saved.wrongIds.push(q.id);
+        }
+        persistSaved();
+        updateStats();
+
+        el.expBox.className = `exp-box ${ok ? "is-correct" : "is-wrong"}`;
+        el.expHead.textContent = ok
+          ? `⭕ 正解！「${q.answer}」`
+          : `❌ 惜しい！正解は「${q.answer}」です`;
+        el.expText.textContent = q.exp;
+        el.expBox.style.display = "block";
+        el.btnNext.textContent = qIdx + 1 < queue.length ? "次の問題へ → (Enter)" : "結果を見る → (Enter)";
+        el.btnNext.classList.remove("hidden");
+      }
+
+      function showResult() {
+        el.quizBody.style.display = "none";
+        el.resultBox.style.display = "flex";
+        el.progressFill.style.width = "100%";
+        const total = queue.length;
+        const pct = total ? Math.round((correctCount / total) * 100) : 0;
+        el.resultScore.textContent = `${correctCount} / ${total} 問正解（${pct}%）`;
+        el.resultMsg.textContent = pct === 100
+          ? "パーフェクト！この級の分野をしっかりマスターしました！"
+          : pct >= 70
+          ? "合格ライン達成！間違えた問題は「復習：まちがえ」からもう1度だけ確認しておきましょう。"
+          : "ナイスチャレンジ！解説とヒントを確認しながら繰り返すと一気に定着します。";
+        if (pct >= 80 && total >= 10 && window.INABA_BACKUP && window.INABA_BACKUP.notifyMilestone) {
+          const gMeta = GRADE_INFO[currentGrade] || { label: "漢検対策" };
+          const pMeta = PART_INFO[currentPart] || { label: "" };
+          window.INABA_BACKUP.notifyMilestone(`${gMeta.label}・${pMeta.label}をクリアしました！`);
+        }
+      }
+
+      // ===== イベント =====
+      el.gradeTabs.addEventListener("click", (e) => {
+        const tab = e.target.closest(".grade-tab");
+        if (!tab) return;
+        el.gradeTabs.querySelectorAll(".grade-tab").forEach(t => t.classList.remove("active"));
+        tab.classList.add("active");
+        currentGrade = tab.dataset.grade;
+        buildSession();
+      });
+
+      el.partTabs.addEventListener("click", (e) => {
+        const tab = e.target.closest(".part-tab");
+        if (!tab) return;
+        el.partTabs.querySelectorAll(".part-tab").forEach(t => t.classList.remove("active"));
+        tab.classList.add("active");
+        currentPart = tab.dataset.part;
+        buildSession();
+      });
+
+      el.countSelect.addEventListener("change", buildSession);
+      el.btnRestart.addEventListener("click", buildSession);
+      el.btnRetrySet.addEventListener("click", buildSession);
+      el.btnNextPart.addEventListener("click", () => {
+        const order = ["reading", "radical", "synant", "yoji", "write"];
+        const nextIdx = (order.indexOf(currentPart) + 1) % order.length;
+        const nextTab = el.partTabs.querySelector(`[data-part="${order[nextIdx]}"]`);
+        if (nextTab) nextTab.click();
+      });
+
+      el.btnHint.addEventListener("click", () => {
+        el.hintBox.style.display = el.hintBox.style.display === "block" ? "none" : "block";
+      });
+      el.btnNext.addEventListener("click", () => {
+        if (qIdx + 1 < queue.length) {
+          qIdx += 1;
+          renderQuestion();
+        } else {
+          showResult();
+        }
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
+        if (el.quizBody.style.display === "none") return;
+        const map = { "1": 0, "2": 1, "3": 2, "4": 3 };
+        if (!hasAnswered && Object.prototype.hasOwnProperty.call(map, e.key)) {
+          const btn = el.choicesGrid.querySelectorAll(".choice-btn")[map[e.key]];
+          if (btn) btn.click();
+        } else if (e.key === "h" || e.key === "H") {
+          el.hintBox.style.display = el.hintBox.style.display === "block" ? "none" : "block";
+        } else if (hasAnswered && (e.key === "Enter" || e.key === " ")) {
+          e.preventDefault();
+          el.btnNext.click();
+        }
+      });
+
+      // URLパラメータ引き継ぎ (?level=6|5|4|3|pre2|2&part=reading|radical|synant|yoji|write&count=...)
+      const params = new URLSearchParams(window.location.search);
+      const pLv = params.get("level") || params.get("grade");
+      if (pLv && el.gradeTabs.querySelector(`[data-grade="${pLv}"]`)) {
+        el.gradeTabs.querySelectorAll(".grade-tab").forEach(t => t.classList.remove("active"));
+        const targetTab = el.gradeTabs.querySelector(`[data-grade="${pLv}"]`);
+        targetTab.classList.add("active");
+        currentGrade = pLv;
+      }
+      const pPart = params.get("part");
+      if (pPart && el.partTabs.querySelector(`[data-part="${pPart}"]`)) {
+        el.partTabs.querySelectorAll(".part-tab").forEach(t => t.classList.remove("active"));
+        const partTab = el.partTabs.querySelector(`[data-part="${pPart}"]`);
+        partTab.classList.add("active");
+        currentPart = pPart;
+      }
+      const pCnt = params.get("count");
+      if (pCnt && Array.from(el.countSelect.options).some(o => o.value === pCnt)) {
+        el.countSelect.value = pCnt;
+      }
+
+      buildSession();
+    })();
+  </script>
+</body>
+</html>

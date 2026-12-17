@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>手書き漢字書き取り演習（漢検5級〜2級）｜国語トレーニング</title>
+  <title>手書き漢字書き取り演習（漢検6級〜2級）｜国語トレーニング</title>
   <link rel="icon" type="image/png" href="../favicon.png" />
   <link rel="apple-touch-icon" href="../favicon.png" />
   <style>
@@ -913,11 +913,12 @@
       <div class="brand">
         <div class="brand-badge">筆</div>
         <div>
-          <h1 class="brand-title">手書き漢字書き取り演習（漢検5級〜2級）</h1>
-          <p class="brand-sub">ペン・マウス・指で大きな枠に書いてAI文字認識＆お手本なぞり練習（全8レベル・400問）</p>
+          <h1 class="brand-title">手書き漢字書き取り演習（漢検6級〜2級）</h1>
+          <p class="brand-sub">ペン・マウス・指で大きな枠に書いてAI文字認識＆お手本なぞり練習（全9レベル・450問）</p>
         </div>
       </div>
       <div class="header-links">
+        <a class="nav-pill" href="./kanken.html" id="toKankenHubLink">🏯 漢検対策総合（読み・部首・類義語/対義語・四字熟語）へ</a>
         <a class="nav-pill" href="./index.html">← 国語メニューへ</a>
         <a class="nav-pill" href="../index.html">🏠 トップポータルへ</a>
       </div>
@@ -952,7 +953,11 @@
     <!-- コントロールバー -->
     <section class="control-bar" aria-label="学習レベルと出題数">
       <div class="level-tabs" id="levelTabs">
-        <button type="button" class="level-tab active" data-level="1">
+        <button type="button" class="level-tab active" data-level="0">
+          <strong>Level 0：6級 基礎</strong>
+          <span>小学校5年レベル・基本字・50問</span>
+        </button>
+        <button type="button" class="level-tab" data-level="1">
           <strong>Level 1：5級 基礎</strong>
           <span>小学校修了・基本字・50問</span>
         </button>
@@ -1002,7 +1007,7 @@
             <option value="all">全問（50問）</option>
             <option value="custom">自分で入力</option>
           </select>
-          <input id="customLimitInput" class="limit-input hidden" type="number" min="1" max="400" value="10" aria-label="問題数を入力" />
+          <input id="customLimitInput" class="limit-input hidden" type="number" min="1" max="450" value="10" aria-label="問題数を入力" />
           <button type="button" class="btn-secondary" id="restartBtn">↻ 最初から引き直す</button>
         </div>
 
@@ -1100,7 +1105,7 @@
         <p style="margin: 0; color: var(--text-muted); font-size: 0.92rem;">
           書けなかった問題や間違えた問題が自動的にここへ保存されます。素晴らしい進み具合です！
         </p>
-        <button type="button" class="btn-primary" id="backToL1Btn">Level 1 に戻る</button>
+        <button type="button" class="btn-primary" id="backToL1Btn">Level 0（6級）に戻る</button>
       </div>
     </main>
   </div>
@@ -1724,14 +1729,14 @@
           if (!raw) return;
           const parsed = JSON.parse(raw);
           if (parsed && typeof parsed === "object") {
-            if (parsed.level === "wrong" || (Number(parsed.level) >= 1 && Number(parsed.level) <= 8)) {
+            if (parsed.level === "wrong" || (Number(parsed.level) >= 0 && Number(parsed.level) <= 8)) {
               state.level = parsed.level === "wrong" ? "wrong" : Number(parsed.level);
             }
             if (["5", "10", "15", "20", "30", "all", "custom"].includes(parsed.limitMode)) {
               state.limitMode = parsed.limitMode;
             }
             if (Number(parsed.customLimit) >= 1) {
-              state.customLimit = Math.min(400, Number(parsed.customLimit));
+              state.customLimit = Math.min(450, Number(parsed.customLimit));
             }
             if (Array.isArray(parsed.wrongIds)) {
               state.wrongIds = parsed.wrongIds.filter((id) => typeof id === "string");
@@ -1758,16 +1763,25 @@
       function applyQueryParams() {
         const params = new URLSearchParams(window.location.search);
         const lvParam = params.get("level");
+        const gradeParam = params.get("grade");
         const countParam = params.get("count");
-        if (lvParam === "wrong") state.level = "wrong";
-        else if (lvParam && Number(lvParam) >= 1 && Number(lvParam) <= 8) state.level = Number(lvParam);
+        const GRADE_TO_LV = { "6": 0, "5": 1, "4": 2, "3": 3, "pre2": 5, "2": 7 };
+        if (gradeParam && Object.prototype.hasOwnProperty.call(GRADE_TO_LV, gradeParam)) {
+          state.level = GRADE_TO_LV[gradeParam];
+        } else if (lvParam === "wrong") {
+          state.level = "wrong";
+        } else if (lvParam && Object.prototype.hasOwnProperty.call(GRADE_TO_LV, lvParam) && lvParam === "pre2") {
+          state.level = GRADE_TO_LV[lvParam];
+        } else if (lvParam !== null && lvParam !== "" && Number(lvParam) >= 0 && Number(lvParam) <= 8) {
+          state.level = Number(lvParam);
+        }
 
         if (countParam) {
           if (countParam === "all" || countParam === "50") state.limitMode = "all";
           else if (["5", "10", "15", "20", "30"].includes(countParam)) state.limitMode = countParam;
           else if (Number(countParam) >= 1) {
             state.limitMode = "custom";
-            state.customLimit = Math.min(400, Number(countParam));
+            state.customLimit = Math.min(450, Number(countParam));
           }
         }
       }
@@ -1803,6 +1817,12 @@
         el.levelTabs.querySelectorAll(".level-tab").forEach((btn) => {
           btn.classList.toggle("active", String(state.level) === String(btn.dataset.level));
         });
+        const kankenHubLink = document.getElementById("toKankenHubLink");
+        if (kankenHubLink) {
+          const LV_TO_GRADE = { "0": "6", "1": "5", "2": "4", "3": "3", "4": "3", "5": "pre2", "6": "pre2", "7": "2", "8": "2" };
+          const gParam = LV_TO_GRADE[String(state.level)] || "6";
+          kankenHubLink.href = `./kanken.html?level=${encodeURIComponent(gParam)}`;
+        }
         el.wrongTabSub.textContent = `${state.wrongIds.length}問ストック中`;
         el.limitSelect.value = state.limitMode;
         el.customLimitInput.value = String(state.customLimit);
@@ -2400,7 +2420,7 @@
       });
 
       el.backToL1Btn.addEventListener("click", () => {
-        state.level = 1;
+        state.level = 0;
         saveState();
         buildDeck();
         renderQuestion();
