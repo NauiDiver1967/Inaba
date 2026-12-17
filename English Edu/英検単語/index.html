@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>英検対策 単語穴埋め（5級・4級・3級・準2級・2級 各100問）｜英文法トレーニング</title>
+  <title>英検対策 単語穴埋め（5級〜2級・準2級＋ 各100問）｜英文法トレーニング</title>
   <link rel="icon" type="image/png" href="../../favicon.png" />
   <link rel="apple-touch-icon" href="../../favicon.png" />
   <style>
@@ -410,13 +410,14 @@
       <div class="brand">
         <div class="brand-badge">英検</div>
         <div>
-          <h1 class="brand-title">英検対策 単語・熟語穴埋め（大問1形式・全500問）</h1>
-          <p class="brand-sub">英検 5級・4級・3級・準2級・2級の各100問を本番さながらの4択穴埋め＆和訳・全語彙解説・英語音声で徹底対策</p>
+          <h1 class="brand-title">英検対策 単語・熟語穴埋め（大問1形式・全600問）</h1>
+          <p class="brand-sub">英検 5級・4級・3級・準2級・準2級＋・2級の各100問を本番さながらの4択穴埋め＆和訳・全語彙解説・英語音声で徹底対策</p>
         </div>
       </div>
       <nav class="header-links">
         <button type="button" id="audioToggleBtn" class="nav-pill">🔊 自動音声：ON</button>
         <a href="../英検対話/index.html" id="crossPartLink" class="nav-pill">💬 大問2 対話文へ</a>
+        <a href="../英検長文/index.html" id="crossReadingLink" class="nav-pill">📖 長文読解へ</a>
         <a href="../英検作文/index.html?level=3" id="crossWritingLink" class="nav-pill hidden">✍️ 英作文へ</a>
         <a href="../index.html" class="nav-pill">← 英語トップへ</a>
         <a href="../../index.html" class="nav-pill">🏠 ポータルへ</a>
@@ -429,6 +430,7 @@
         <button type="button" class="grade-tab" data-grade="4"><strong>英検 4級</strong><span>中学中級レベル（100問）</span></button>
         <button type="button" class="grade-tab" data-grade="3"><strong>英検 3級</strong><span>中学卒業レベル（100問）</span></button>
         <button type="button" class="grade-tab adv-tab" data-grade="pre2"><strong>英検 準2級</strong><span>高校中級レベル（100問）</span></button>
+        <button type="button" class="grade-tab adv-tab" data-grade="pre2plus"><strong>英検 準2級＋</strong><span>準2〜2級橋渡し（100問）</span></button>
         <button type="button" class="grade-tab adv-tab" data-grade="2"><strong>英検 2級</strong><span>高校卒業レベル（100問）</span></button>
         <button type="button" class="grade-tab review-tab" data-grade="wrong"><strong>復習リスト</strong><span id="wrongTabCount">ミス 0問</span></button>
       </div>
@@ -458,7 +460,7 @@
         <div class="score-chips">
           <span class="chip">正解: <b id="statCorrect">0</b> / <b id="statAnswered">0</b></span>
           <span class="chip">連続: <b id="statStreak">0</b></span>
-          <span class="chip">クリア済: <b id="statSolvedTotal">0</b> / 500</span>
+          <span class="chip">クリア済: <b id="statSolvedTotal">0</b> / 600</span>
         </div>
       </div>
     </section>
@@ -531,6 +533,7 @@
   <script src="./grade4.js?v=20261214"></script>
   <script src="./grade3.js?v=20261214"></script>
   <script src="./gradePre2.js?v=20261214"></script>
+  <script src="./gradePre2Plus.js?v=20261218"></script>
   <script src="./grade2.js?v=20261214"></script>
   <script>
     (() => {
@@ -542,6 +545,7 @@
         .concat(window.EIKEN_G4 || [])
         .concat(window.EIKEN_G3 || [])
         .concat(window.EIKEN_GPRE2 || [])
+        .concat(window.EIKEN_GPRE2PLUS || [])
         .concat(window.EIKEN_G2 || []);
 
       const GRADE_META = {
@@ -564,6 +568,11 @@
           label: "英検 準2級",
           desc: "高校中級レベル（encourage, afford, appreciate, convenient, responsibility, run out of, on the other hand 等）を網羅した100問です。",
           tips: ["文脈のプラス／マイナス（原因・対比）を読み取る", "つなぎ語（in addition, on the other hand）は頻出", "解説のダミー選択肢3語もまとめて覚える"]
+        },
+        "pre2plus": {
+          label: "英検 準2級＋",
+          desc: "準2級と2級をつなぐ新設級レベル（adopt, boost, consequence, diverse, efficient, cope with, turn out 等）と発展文法を含む100問です。",
+          tips: ["準2級の基本語に加えて社会・環境・科学系の抽象語に慣れる", "接続語・前置詞句（in spite of / in addition to / cut down on）を確実に得点", "完了分詞構文やNot only倒置などの基礎構文も押さえよう"]
         },
         "2": {
           label: "英検 2級",
@@ -623,6 +632,7 @@
       const el = {
         audioToggleBtn: document.getElementById("audioToggleBtn"),
         crossPartLink: document.getElementById("crossPartLink"),
+        crossReadingLink: document.getElementById("crossReadingLink"),
         crossWritingLink: document.getElementById("crossWritingLink"),
         gradeTabs: document.getElementById("gradeTabs"),
         wrongTabCount: document.getElementById("wrongTabCount"),
@@ -689,6 +699,10 @@
           const g = currentGrade === "wrong" ? "5" : currentGrade;
           el.crossPartLink.href = `../英検対話/index.html?level=${encodeURIComponent(g)}`;
         }
+        if (el.crossReadingLink) {
+          const g = currentGrade === "wrong" ? "5" : currentGrade;
+          el.crossReadingLink.href = `../英検長文/index.html?level=${encodeURIComponent(g)}`;
+        }
         if (el.crossWritingLink) {
           const canWrite = ["3", "pre2", "2"].includes(currentGrade);
           el.crossWritingLink.classList.toggle("hidden", !canWrite);
@@ -748,7 +762,7 @@
         const meta = GRADE_META[q.grade] || GRADE_META["4"];
 
         el.qGradeBadge.textContent = meta.label;
-        el.qGradeBadge.className = (q.grade === "pre2" || q.grade === "2") ? "badge adv" : "badge";
+        el.qGradeBadge.className = (q.grade === "pre2" || q.grade === "pre2plus" || q.grade === "2") ? "badge adv" : "badge";
         el.qPosBadge.textContent = q.pos;
         el.qProgressText.textContent = `${qIdx + 1} / ${queue.length}`;
         el.progressFill.style.width = `${Math.round((qIdx / queue.length) * 100)}%`;
