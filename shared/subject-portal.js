@@ -45,7 +45,19 @@
       : catalog.units[0].id;
     let selectedSource = ["local", "saved", "gemini"].includes(savedSel.source) ? savedSel.source : "local";
     let unitLevels = savedSel.unitLevels || {};
+    let unitParts = savedSel.unitParts || {};
     let unitCounts = savedSel.unitCounts || {};
+
+    // 単元ごとの下位項目（例：漢字検定の級の下に並ぶ「手書き・読み・部首・類義語対義語・四字熟語」）用コンテナ
+    const levelsSubGroup = el.levelsWrap ? el.levelsWrap.closest(".sub-group") : null;
+    const partsSubGroup = document.createElement("div");
+    partsSubGroup.className = "sub-group hidden";
+    partsSubGroup.innerHTML = '<span class="sub-label">対策項目（分野）を選ぶ</span><div class="choice-row choice-row-3"></div>';
+    if (levelsSubGroup && levelsSubGroup.parentNode) {
+      levelsSubGroup.after(partsSubGroup);
+    }
+    const partsLabelEl = partsSubGroup.querySelector(".sub-label");
+    const partsWrapEl = partsSubGroup.querySelector(".choice-row");
 
     function persistSel() {
       try {
@@ -53,6 +65,7 @@
           unitId: selectedUnitId,
           source: selectedSource,
           unitLevels,
+          unitParts,
           unitCounts
         }));
       } catch (_) { /* ignore */ }
@@ -182,8 +195,13 @@
         r.addEventListener("change", () => {
           unitLevels[unit.id] = r.value;
           persistSel();
+          if (Array.isArray(unit.parts) && unit.parts.length > 0) {
+            renderPartsSubGroup(unit);
+          }
         });
       });
+
+      renderPartsSubGroup(unit);
 
       // 出題元
       el.sourceLocalDesc.textContent = unit.nativeAi
@@ -239,6 +257,57 @@
       // バンク管理表示
       el.bankSummaryText.innerHTML = `💾 <strong>${esc(catalog.subjectName)}のAI保存問題：計 ${summary.total}問</strong>（現在の単元「${esc(unit.name)}」：${savedCnt}問）`;
       el.clearUnitBankBtn.disabled = savedCnt === 0;
+    }
+
+    function syncLaunchButtonLabel(unit) {
+      if (!el.launchBtn) return;
+      if (Array.isArray(unit.parts) && unit.parts.length > 0) {
+        const curLv = unitLevels[unit.id] || (unit.levels && unit.levels[0].value) || "";
+        const lvObj = (unit.levels || []).find(l => l.value === curLv);
+        const curPt = unitParts[unit.id] || unit.parts[0].value;
+        const ptObj = unit.parts.find(p => p.value === curPt) || unit.parts[0];
+        const lvLabel = lvObj ? lvObj.label : curLv;
+        el.launchBtn.textContent = `▶ 【${lvLabel}】${ptObj.label} をスタートする`;
+      } else {
+        el.launchBtn.textContent = "▶ この設定でスタートする";
+      }
+    }
+
+    function renderPartsSubGroup(unit) {
+      const hasParts = Array.isArray(unit.parts) && unit.parts.length > 0;
+      partsSubGroup.classList.toggle("hidden", !hasParts);
+      if (!hasParts) {
+        syncLaunchButtonLabel(unit);
+        return;
+      }
+      const curLv = unitLevels[unit.id] || (unit.levels && unit.levels[0].value) || "";
+      const lvObj = (unit.levels || []).find(l => l.value === curLv);
+      partsLabelEl.textContent = lvObj
+        ? `【${lvObj.label}】の対策項目（手書き・読み・部首・類義語/対義語・四字熟語）を選ぶ`
+        : "対策項目（分野）を選ぶ";
+
+      const curPt = (unitParts[unit.id] && unit.parts.some(p => p.value === unitParts[unit.id]))
+        ? unitParts[unit.id]
+        : unit.parts[0].value;
+      unitParts[unit.id] = curPt;
+
+      partsWrapEl.innerHTML = unit.parts.map(pt => `
+        <label class="option-card">
+          <input type="radio" name="unitPart" value="${esc(pt.value)}" ${pt.value === curPt ? "checked" : ""} />
+          <div>
+            <strong>${esc(pt.label)}</strong>
+            <small>${esc(pt.desc)}</small>
+          </div>
+        </label>
+      `).join("");
+      partsWrapEl.querySelectorAll('input[name="unitPart"]').forEach(r => {
+        r.addEventListener("change", () => {
+          unitParts[unit.id] = r.value;
+          persistSel();
+          syncLaunchButtonLabel(unit);
+        });
+      });
+      syncLaunchButtonLabel(unit);
     }
 
     document.querySelectorAll('input[name="questionSource"]').forEach(r => {
@@ -327,6 +396,23 @@
 
       // 内蔵モード：既存の単元ページへ設定を引き継いで遷移
       const params = new URLSearchParams();
+      if (Array.isArray(unit.parts) && unit.parts.length > 0) {
+        const curPt = unitParts[unit.id] || unit.parts[0].value;
+        const ptObj = unit.parts.find(p => p.value === curPt);
+        if (ptObj && ptObj.href) {
+          params.set("grade", lv);
+          if (!unit.hideCount) params.set("count", cnt);
+          const sep = ptObj.href.includes("?") ? "&" : "?";
+          window.location.href = `${ptObj.href}${sep}${params.toString()}`;
+          return;
+        }
+        params.set(unit.paramNameLevel || "level", lv);
+        params.set("part", curPt);
+        if (!unit.hideCount) params.set("count", cnt);
+        const sep = unit.href.includes("?") ? "&" : "?";
+        window.location.href = `${unit.href}${sep}${params.toString()}`;
+        return;
+      }
       params.set(unit.paramNameLevel || "level", lv);
       if (!unit.hideCount) {
         params.set("count", cnt);

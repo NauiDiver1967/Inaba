@@ -489,7 +489,7 @@
       </div>
 
       <div>
-        <span class="sec-label">STEP 2：各級ごとの対策コーナーを選ぶ</span>
+        <span class="sec-label" id="step2Label">STEP 2：【漢検 6級】の対策項目（手書き・読み・部首・類義語/対義語・四字熟語）を選ぶ</span>
         <div class="part-tabs" id="partTabs">
           <button type="button" class="part-tab is-write-tab" data-part="write">
             <strong>🖌️ 手書き漢字書き取り</strong>
@@ -520,6 +520,7 @@
           <select id="countSelect" class="limit-select">
             <option value="5">5問（サクッと）</option>
             <option value="10" selected>10問（標準）</option>
+            <option value="15">15問（全問）</option>
             <option value="all">全問（15問）</option>
           </select>
           <button type="button" id="btnRestart" class="btn-secondary">↻ 最初から引き直す</button>
@@ -708,6 +709,7 @@
 
       const el = {
         topWriteLink: document.getElementById("topWriteLink"),
+        step2Label: document.getElementById("step2Label"),
         gradeTabs: document.getElementById("gradeTabs"),
         partTabs: document.getElementById("partTabs"),
         wrongTabCount: document.getElementById("wrongTabCount"),
@@ -758,6 +760,9 @@
       function syncHeaderAndGuide() {
         const gMeta = GRADE_INFO[currentGrade] || { label: "復習：まちがえ", sub: "間違えた問題を集中攻略", writeLinks: [{ label: "▶ 手書き復習を開く", href: "./kanji-write.html?level=wrong" }] };
         const pMeta = PART_INFO[currentPart] || PART_INFO.reading;
+        if (el.step2Label) {
+          el.step2Label.textContent = `STEP 2：【${gMeta.label}】の対策項目（手書き・読み・部首・類義語/対義語・四字熟語）を選ぶ`;
+        }
         el.guideTitle.textContent = `📘 ${gMeta.label}｜${pMeta.label} 攻略ポイント`;
         el.guideDesc.textContent = `${gMeta.sub} — ${pMeta.tip}`;
 

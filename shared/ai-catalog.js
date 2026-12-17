@@ -70,12 +70,19 @@
           desc: "漢検6級〜2級に対応。手書き書き取り（450問）に加え、各級ごとの漢字の読み・部首・類義語/対義語・四字熟語（計360問）やGemini AI出題に対応。",
           href: "./kanken.html",
           levels: [
-            { value: "6", label: "漢検6級", desc: "小学校5年レベル（読み/部首/類対/四字/手書き）" },
-            { value: "5", label: "漢検5級", desc: "小学校6年レベル（読み/部首/類対/四字/手書き）" },
-            { value: "4", label: "漢検4級", desc: "中学校前半レベル（読み/部首/類対/四字/手書き）" },
-            { value: "3", label: "漢検3級", desc: "中学校卒業レベル（読み/部首/類対/四字/手書き）" },
-            { value: "pre2", label: "漢検準2級", desc: "高校在学レベル（読み/部首/類対/四字/手書き）" },
-            { value: "2", label: "漢検2級", desc: "高校卒業・常用漢字（読み/部首/類対/四字/手書き）" }
+            { value: "6", label: "漢検6級", desc: "小学校5年修了レベル" },
+            { value: "5", label: "漢検5級", desc: "小学校6年修了レベル" },
+            { value: "4", label: "漢検4級", desc: "中学校前半レベル" },
+            { value: "3", label: "漢検3級", desc: "中学校卒業レベル" },
+            { value: "pre2", label: "漢検準2級", desc: "高校在学レベル" },
+            { value: "2", label: "漢検2級", desc: "高校卒業・常用漢字" }
+          ],
+          parts: [
+            { value: "write", label: "🖌️ 手書き漢字書き取り", desc: "ペン・指で書いてAI認識（各級50〜100問）", href: "./kanji-write.html" },
+            { value: "reading", label: "📖 漢字の読み", desc: "音読み・訓読み4択（各級15問）" },
+            { value: "radical", label: "🧩 漢字の部首", desc: "部首名・働き4択（各級15問）" },
+            { value: "synant", label: "🔄 類義語・対義語", desc: "語彙のつながり4択（各級15問）" },
+            { value: "yoji", label: "🀄 四字熟語", desc: "穴埋め・意味4択（各級15問）" }
           ],
           counts: ["5", "10", "15", "all"]
         }
