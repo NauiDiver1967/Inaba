@@ -503,6 +503,173 @@
       background: linear-gradient(180deg, #fef2f2 0%, #ffffff 100%);
       border-color: #fca5a5;
     }
+    .result-hero.rank-ss {
+      background: linear-gradient(180deg, #fefce8 0%, #fffbeb 55%, #ffffff 100%);
+      border-color: #f59e0b;
+      box-shadow: 0 8px 24px rgba(245, 158, 11, 0.18);
+    }
+    .result-hero.rank-s {
+      background: linear-gradient(180deg, #fff1f2 0%, #ffffff 100%);
+      border-color: #fb7185;
+    }
+    .result-hero.rank-a {
+      background: linear-gradient(180deg, #f0fdf4 0%, #ffffff 100%);
+      border-color: #4ade80;
+    }
+    .result-hero.rank-b {
+      background: linear-gradient(180deg, #f7fee7 0%, #ffffff 100%);
+      border-color: #a3e635;
+    }
+    .result-hero.rank-c {
+      background: linear-gradient(180deg, #fefce8 0%, #ffffff 100%);
+      border-color: #eab308;
+    }
+    .result-hero.rank-dead {
+      background: linear-gradient(180deg, #fef2f2 0%, #f8fafc 100%);
+      border-color: #94a3b8;
+    }
+    .result-illust-wrap {
+      width: 176px;
+      height: 176px;
+      margin: 0 auto 10px;
+      display: grid;
+      place-items: center;
+      filter: drop-shadow(0 6px 14px rgba(15, 23, 42, 0.12));
+    }
+    .result-illust-wrap svg { width: 100%; height: 100%; display: block; }
+    .result-crop-ranks {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin: 12px 0 6px;
+    }
+    .rank-chip-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 900;
+      border: 1.5px solid #cbd5e1;
+      background: #f1f5f9;
+      color: #64748b;
+    }
+    .rank-chip-pill.unlocked {
+      cursor: pointer;
+    }
+    .rank-chip-pill.is-current {
+      box-shadow: 0 0 0 2.5px #0f172a;
+      transform: translateY(-1px);
+    }
+    .last-result-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 15px;
+      margin-bottom: 16px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, #fffbeb 0%, #f0fdf4 100%);
+      border: 1.5px solid #86efac;
+    }
+    .last-result-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .last-result-thumb {
+      width: 64px;
+      height: 64px;
+      flex-shrink: 0;
+    }
+    .last-result-thumb svg { width: 100%; height: 100%; display: block; }
+    .crop-zukan-card {
+      padding: 14px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .crop-zukan-card.locked {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+    }
+    .crop-zukan-top {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    .crop-zukan-art {
+      width: 106px;
+      height: 106px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      border-radius: 16px;
+      background: #f8fafc;
+      border: 1.5px dashed #cbd5e1;
+    }
+    .crop-zukan-art svg { width: 100%; height: 100%; display: block; }
+    .crop-rank-selector {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .crop-rank-btn {
+      appearance: none;
+      padding: 3px 7px;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 0.7rem;
+      font-weight: 800;
+      border: 1px solid #cbd5e1;
+      background: #f1f5f9;
+      color: #94a3b8;
+      cursor: not-allowed;
+    }
+    .crop-rank-btn.unlocked {
+      cursor: pointer;
+    }
+    .crop-rank-btn.active {
+      outline: 2px solid #0f172a;
+      outline-offset: 1px;
+    }
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+      max-height: 360px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .history-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: var(--surface-subtle);
+    }
+    .history-row-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .history-thumb {
+      width: 52px;
+      height: 52px;
+      flex-shrink: 0;
+    }
+    .history-thumb svg { width: 100%; height: 100%; display: block; }
     .result-emoji { font-size: 3.2rem; line-height: 1.1; }
     .result-ending-title { margin: 8px 0 4px; font-size: 1.45rem; font-weight: 900; }
     .result-rank-badge {
@@ -568,12 +735,13 @@
 
     <!-- データ自動保存安心バー -->
     <div id="farmSaveNotice" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; padding:8px 14px; border-radius:12px; background:#eff6ff; border:1px solid #bfdbfe; font-size:0.8rem; color:#1e3a8a; font-weight:700;">
-      <span>🌱 育成中の野菜・結末図鑑はブラウザに自動保存されます（端末移動や長期保管には「💾 データを保存」がおすすめ）</span>
+      <span>🌱 育成中の野菜・収穫ランク＆作物別結果・履歴は自動保存されます（端末移動や長期保管には「💾 データを保存」がおすすめ）</span>
       <span class="inaba-backup-meta" data-backup-status="1"></span>
     </div>
 
     <!-- 1. セットアップ画面 -->
     <section id="setupScreen" class="panel">
+      <div id="lastResultBanner" class="last-result-banner" style="display:none;"></div>
       <h2 class="section-title">① 育てる野菜・果物を選ぼう</h2>
       <div class="setup-grid" id="cropSelectGrid"></div>
 
@@ -728,10 +896,11 @@
     <!-- 3. 結末・収穫リザルト画面 -->
     <section id="resultScreen" class="panel" style="display:none;">
       <div class="result-hero" id="resultHero">
-        <div class="result-emoji" id="resultEmoji">👑</div>
+        <div class="result-illust-wrap" id="resultIllustWrap"></div>
         <div class="result-rank-badge" id="resultRankBadge">ランク S</div>
         <h2 class="result-ending-title" id="resultTitle">伝説の特大プレミアム収穫！</h2>
         <p id="resultDesc" style="margin:6px auto 0; max-width:640px; font-size:0.93rem; color:var(--text-muted);"></p>
+        <div class="result-crop-ranks" id="resultCropRanks"></div>
       </div>
 
       <div class="harvest-metrics" id="harvestMetrics"></div>
@@ -740,6 +909,7 @@
 
       <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center;">
         <button type="button" id="btnPlayAgainSame" class="btn-start">🔁 同じ作物でもう一度育てる</button>
+        <button type="button" id="btnResultToZukan" class="btn-pill purple" style="padding:12px 20px;">📖 作物別図鑑＆保存履歴を見る</button>
         <button type="button" id="btnPickAnother" class="btn-pill" style="padding:12px 20px;">🌱 別の作物・土を選ぶ</button>
       </div>
     </section>
@@ -747,17 +917,20 @@
     <!-- 4. 結末＆収穫図鑑パネル -->
     <section id="zukanScreen" class="panel" style="display:none;">
       <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px;">
-        <h2 class="section-title" style="margin:0;">📖 収穫＆結末コンプリート図鑑（全9パターン）</h2>
+        <h2 class="section-title" style="margin:0;">📖 収穫＆結末コンプリート図鑑（全9パターン × 8作物）</h2>
         <button type="button" id="btnCloseZukan" class="btn-pill">✕ 閉じる</button>
       </div>
       <div class="zukan-grid" id="zukanGrid"></div>
-      <h3 class="section-title" style="margin-top:18px;">🏆 作物別ベスト収穫レコード</h3>
-      <div class="zukan-grid" id="cropRecordGrid"></div>
+      <h3 class="section-title" style="margin-top:18px;">🏆 作物別 ランク＆イラスト図鑑（枯死〜最上級SS・クリックで表示切替）</h3>
+      <div class="zukan-grid" style="grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));" id="cropRecordGrid"></div>
+      <h3 class="section-title" style="margin-top:18px;">📜 保存された栽培・収穫結果の履歴（最新30件）</h3>
+      <div class="history-list" id="historyList"></div>
     </section>
   </div>
 
-  <script src="./farm-data.js"></script>
-  <script src="../shared/backup-manager.js"></script>
+  <script src="./farm-data.js?v=20261218b"></script>
+  <script src="./farm-art.js?v=20261218b"></script>
+  <script src="../shared/backup-manager.js?v=20261218b"></script>
   <script>
     (() => {
       const STORAGE_KEY = "farm_sim_zukan_v1";
@@ -867,19 +1040,44 @@
       const logList = document.getElementById("logList");
 
       const resultHero = document.getElementById("resultHero");
-      const resultEmoji = document.getElementById("resultEmoji");
+      const resultIllustWrap = document.getElementById("resultIllustWrap");
       const resultRankBadge = document.getElementById("resultRankBadge");
       const resultTitle = document.getElementById("resultTitle");
       const resultDesc = document.getElementById("resultDesc");
+      const resultCropRanks = document.getElementById("resultCropRanks");
       const harvestMetrics = document.getElementById("harvestMetrics");
       const resultAdviceBox = document.getElementById("resultAdviceBox");
+      const lastResultBanner = document.getElementById("lastResultBanner");
       const btnPlayAgainSame = document.getElementById("btnPlayAgainSame");
       const btnPickAnother = document.getElementById("btnPickAnother");
       const zukanGrid = document.getElementById("zukanGrid");
       const cropRecordGrid = document.getElementById("cropRecordGrid");
+      const historyList = document.getElementById("historyList");
+      const RANK_META = window.FARM_RANK_META || {};
+      const zukanPreviewRank = {};
 
       function clamp(val, min, max) {
         return Math.max(min, Math.min(max, val));
+      }
+
+      function getRankTier(endingId) {
+        return (RANK_META[endingId] && RANK_META[endingId].tier) || 0;
+      }
+
+      function getHeroRankClass(endingId) {
+        if (endingId === "legend_giant") return "rank-ss";
+        if (endingId === "abundant_feast" || endingId === "sweet_gourmet") return "rank-s";
+        if (endingId === "standard_harvest") return "rank-a";
+        if (endingId === "tsuruboke") return "rank-b";
+        if (endingId === "disease_spot") return "rank-c";
+        return "is-bad rank-dead";
+      }
+
+      function formatSavedDate(ts) {
+        if (!ts) return "";
+        const d = new Date(ts);
+        if (Number.isNaN(d.getTime())) return "";
+        return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
       }
 
       function loadZukan() {
@@ -887,13 +1085,40 @@
           const raw = localStorage.getItem(STORAGE_KEY);
           if (raw) {
             const p = JSON.parse(raw);
+            const rawRecords = p.cropRecords && typeof p.cropRecords === "object" ? p.cropRecords : {};
+            const normRecords = {};
+            Object.keys(rawRecords).forEach(cid => {
+              const r = rawRecords[cid] || {};
+              const unlocked = Array.isArray(r.unlockedEndings) ? r.unlockedEndings.slice() : [];
+              let bestEndingId = r.bestEndingId || "";
+              let bestRankTier = Number(r.bestRankTier) || 0;
+              // 旧バージョン保存データの互換補完
+              if (unlocked.length === 0 && Number(r.bestTotalG) > 0) {
+                unlocked.push("standard_harvest");
+                if (!bestEndingId) bestEndingId = "standard_harvest";
+                if (!bestRankTier) bestRankTier = getRankTier("standard_harvest");
+              }
+              normRecords[cid] = {
+                bestCount: Number(r.bestCount) || 0,
+                bestUnitG: Number(r.bestUnitG) || 0,
+                bestTotalG: Number(r.bestTotalG) || 0,
+                bestBrix: Number(r.bestBrix) || 0,
+                bestRankTier,
+                bestEndingId,
+                unlockedEndings: unlocked,
+                attempts: Number(r.attempts) || (unlocked.length > 0 ? 1 : 0),
+                lastResult: r.lastResult || null
+              };
+            });
             return {
               unlockedEndings: Array.isArray(p.unlockedEndings) ? p.unlockedEndings : [],
-              cropRecords: p.cropRecords && typeof p.cropRecords === "object" ? p.cropRecords : {}
+              cropRecords: normRecords,
+              history: Array.isArray(p.history) ? p.history.slice(0, 30) : [],
+              lastFinished: p.lastFinished || null
             };
           }
         } catch (e) { /* ignore */ }
-        return { unlockedEndings: [], cropRecords: {} };
+        return { unlockedEndings: [], cropRecords: {}, history: [], lastFinished: null };
       }
 
       function saveZukan() {
@@ -1030,19 +1255,61 @@
 
       // ===== セットアップ描画 =====
       function renderSetup() {
-        cropSelectGrid.innerHTML = CROPS.map(c => `
-          <button type="button" class="select-card ${c.id === selCropId ? "selected" : ""}" data-crop="${c.id}">
-            <div class="select-card-head">
-              <span class="select-card-name">${c.icon} ${c.name}</span>
-              <span class="select-card-tag">${c.difficulty}</span>
-            </div>
-            <div class="select-card-desc">${c.category} ／ 全${c.totalWeeks}週間</div>
-            <div class="soil-spec">
-              <span class="spec-chip">適正pH ${c.idealPh[0]}〜${c.idealPh[1]}</span>
-              <span class="spec-chip">排水必要 ${c.minDrainage}+</span>
-            </div>
-          </button>
-        `).join("");
+        // 前回の保存結果があれば確認バナーを表示
+        if (lastResultBanner) {
+          const lr = zukan.lastFinished;
+          const lrCrop = lr ? CROPS.find(c => c.id === lr.cropId) : null;
+          const lrEnding = lr ? ENDINGS_CATALOG.find(e => e.id === lr.endingId) : null;
+          if (lr && lrCrop && lrEnding) {
+            const thumbSvg = typeof window.buildCropRankSvg === "function"
+              ? window.buildCropRankSvg(lrCrop.id, lrEnding.id, { size: 64 })
+              : `<span>${lrCrop.icon}</span>`;
+            const statLine = lr.isDead
+              ? `Week ${lr.week}で枯死（pH ${lr.ph} / EC ${lr.ec}）`
+              : `${lr.countResult}${lrCrop.unit}・合計 ${lr.totalWeightG >= 1000 ? (lr.totalWeightG / 1000).toFixed(2) + "kg" : lr.totalWeightG + "g"}・糖度 ${lr.brix}度`;
+            lastResultBanner.style.display = "flex";
+            lastResultBanner.innerHTML = `
+              <div class="last-result-left">
+                <div class="last-result-thumb">${thumbSvg}</div>
+                <div>
+                  <div style="font-size:0.74rem; font-weight:800; color:#15803d;">📌 前回の保存結果（${formatSavedDate(lr.finishedAt)}）</div>
+                  <div style="font-size:0.95rem; font-weight:900; color:#142212;">${lrCrop.name}：${lrEnding.rank}「${lrEnding.name}」</div>
+                  <div style="font-size:0.79rem; color:#4b6147; font-weight:700;">${statLine}</div>
+                </div>
+              </div>
+              <button type="button" id="btnReopenLastResult" class="btn-pill">🖼️ 前回の結果を見る</button>
+            `;
+            const reopenBtn = document.getElementById("btnReopenLastResult");
+            if (reopenBtn) {
+              reopenBtn.addEventListener("click", () => renderResultView(lr));
+            }
+          } else {
+            lastResultBanner.style.display = "none";
+          }
+        }
+
+        cropSelectGrid.innerHTML = CROPS.map(c => {
+          const rec = zukan.cropRecords[c.id];
+          const bestMeta = rec && rec.bestEndingId ? RANK_META[rec.bestEndingId] : null;
+          const rankCount = rec && Array.isArray(rec.unlockedEndings) ? rec.unlockedEndings.length : 0;
+          const badgeHtml = bestMeta
+            ? `<span class="spec-chip" style="background:${bestMeta.bg}; color:${bestMeta.color}; border-color:${bestMeta.border};">最高: ${bestMeta.shortLabel} (${rankCount}/${ENDINGS_CATALOG.length})</span>`
+            : `<span class="spec-chip">未栽培</span>`;
+          return `
+            <button type="button" class="select-card ${c.id === selCropId ? "selected" : ""}" data-crop="${c.id}">
+              <div class="select-card-head">
+                <span class="select-card-name">${c.icon} ${c.name}</span>
+                <span class="select-card-tag">${c.difficulty}</span>
+              </div>
+              <div class="select-card-desc">${c.category} ／ 全${c.totalWeeks}週間</div>
+              <div class="soil-spec">
+                <span class="spec-chip">適正pH ${c.idealPh[0]}〜${c.idealPh[1]}</span>
+                <span class="spec-chip">排水必要 ${c.minDrainage}+</span>
+                ${badgeHtml}
+              </div>
+            </button>
+          `;
+        }).join("");
 
         soilSelectGrid.innerHTML = SOILS.map(s => `
           <button type="button" class="select-card ${s.id === selSoilId ? "selected" : ""}" data-soil="${s.id}">
@@ -1765,64 +2032,151 @@
         const maxBrixVal = typeof c.maxBrix === "number" ? c.maxBrix : 18.5;
         const brix = isDead ? 0 : Number(clamp(baseBrixVal * g.sweetMod, 3.0, maxBrixVal).toFixed(1));
 
-        // 図鑑へ保存＆育成中オートセーブを終了
+        // 図鑑・作物ごとの全ランク結果を保存＆育成中オートセーブを終了
         clearActiveGame();
         const isNewEnding = !zukan.unlockedEndings.includes(endingId);
         if (isNewEnding) {
           zukan.unlockedEndings.push(endingId);
         }
-        if (!isDead) {
-          const prev = zukan.cropRecords[c.id] || { bestCount: 0, bestUnitG: 0, bestTotalG: 0 };
-          zukan.cropRecords[c.id] = {
-            bestCount: Math.max(prev.bestCount, countResult),
-            bestUnitG: Math.max(prev.bestUnitG, unitWeight),
-            bestTotalG: Math.max(prev.bestTotalG, totalWeightG)
-          };
-        }
+
+        const nowTs = Date.now();
+        const resultRecord = {
+          cropId: c.id,
+          endingId,
+          isDead,
+          week: g.week,
+          countResult,
+          unitWeight,
+          totalWeightG,
+          brix,
+          ph: g.ph,
+          ec: Math.round(g.ec),
+          advice,
+          finishedAt: nowTs
+        };
+
+        const prev = zukan.cropRecords[c.id] || {
+          bestCount: 0,
+          bestUnitG: 0,
+          bestTotalG: 0,
+          bestBrix: 0,
+          bestRankTier: 0,
+          bestEndingId: "",
+          unlockedEndings: [],
+          attempts: 0,
+          lastResult: null
+        };
+        const unlockedList = Array.isArray(prev.unlockedEndings) ? prev.unlockedEndings.slice() : [];
+        const isNewCropRank = !unlockedList.includes(endingId);
+        if (isNewCropRank) unlockedList.push(endingId);
+
+        const curTier = getRankTier(endingId);
+        const keepBestEnding = curTier >= (prev.bestRankTier || 0) ? endingId : prev.bestEndingId;
+        const keepBestTier = Math.max(prev.bestRankTier || 0, curTier);
+
+        zukan.cropRecords[c.id] = {
+          bestCount: isDead ? prev.bestCount : Math.max(prev.bestCount, countResult),
+          bestUnitG: isDead ? prev.bestUnitG : Math.max(prev.bestUnitG, unitWeight),
+          bestTotalG: isDead ? prev.bestTotalG : Math.max(prev.bestTotalG, totalWeightG),
+          bestBrix: isDead ? prev.bestBrix : Math.max(prev.bestBrix || 0, brix),
+          bestRankTier: keepBestTier,
+          bestEndingId: keepBestEnding,
+          unlockedEndings: unlockedList,
+          attempts: (prev.attempts || 0) + 1,
+          lastResult: resultRecord
+        };
+
+        zukan.history = [resultRecord].concat(Array.isArray(zukan.history) ? zukan.history : []).slice(0, 30);
+        zukan.lastFinished = resultRecord;
+        zukanPreviewRank[c.id] = endingId;
         saveZukan();
 
         // 節目の保存リマインダー通知（新図鑑解放または収穫完了時）
         if (window.INABA_BACKUP) {
-          if (isNewEnding) {
-            window.INABA_BACKUP.notifyMilestone(`${c.icon} ${c.name}で新図鑑「${ending.name}」を解放しました！`);
+          if (isNewEnding || isNewCropRank) {
+            window.INABA_BACKUP.notifyMilestone(`${c.icon} ${c.name}で「${ending.rank}・${ending.name}」を記録しました！`);
           } else if (!isDead) {
             window.INABA_BACKUP.notifyMilestone(`${c.icon} ${c.name}を収穫しました！（合計 ${totalWeightG}g）`);
           }
         }
 
-        // リザルト描画
-        playScreen.style.display = "none";
-        resultScreen.style.display = "block";
+        renderResultView(resultRecord);
+      }
 
-        resultHero.className = `result-hero ${isDead ? "is-bad" : ""}`;
-        resultEmoji.textContent = ending.emoji;
-        resultRankBadge.textContent = ending.rank;
-        resultTitle.textContent = `${c.name}：${ending.name}`;
+      // ===== 保存結果からの再表示にも対応したリザルト描画 =====
+      function renderResultView(res) {
+        const c = CROPS.find(x => x.id === res.cropId) || CROPS[0];
+        const ending = ENDINGS_CATALOG.find(e => e.id === res.endingId) || ENDINGS_CATALOG[3];
+        const meta = RANK_META[ending.id] || RANK_META.standard_harvest || {};
+        selCropId = c.id;
+
+        setupScreen.style.display = "none";
+        playScreen.style.display = "none";
+        zukanScreen.style.display = "none";
+        resultScreen.style.display = "block";
+        btnBackToSetup.style.display = "inline-flex";
+
+        resultHero.className = `result-hero ${getHeroRankClass(ending.id)}`;
+        if (resultIllustWrap) {
+          resultIllustWrap.innerHTML = typeof window.buildCropRankSvg === "function"
+            ? window.buildCropRankSvg(c.id, ending.id, { size: 176 })
+            : `<div class="result-emoji">${ending.emoji}</div>`;
+        }
+        resultRankBadge.textContent = meta.shortLabel ? `${ending.rank}（${meta.shortLabel}）` : ending.rank;
+        if (meta.bg) {
+          resultRankBadge.style.background = meta.bg;
+          resultRankBadge.style.color = meta.color;
+          resultRankBadge.style.borderColor = meta.border;
+        }
+        resultTitle.textContent = `${c.icon} ${c.name}：${ending.name}`;
         resultDesc.textContent = ending.desc;
 
-        harvestMetrics.innerHTML = isDead
+        // この作物の枯死〜最上級SSコレクション状態を描画
+        const rec = zukan.cropRecords[c.id] || { unlockedEndings: [] };
+        if (resultCropRanks) {
+          resultCropRanks.innerHTML = ENDINGS_CATALOG.map(e => {
+            const m = RANK_META[e.id] || { chip: e.rank, bg: "#dcfce7", color: "#15803d", border: "#4ade80" };
+            const unlocked = rec.unlockedEndings.includes(e.id);
+            const isCur = e.id === ending.id;
+            const style = unlocked
+              ? `background:${m.bg}; color:${m.color}; border-color:${m.border};`
+              : "";
+            return `<span class="rank-chip-pill ${unlocked ? "unlocked" : ""} ${isCur ? "is-current" : ""}" style="${style}" title="${unlocked ? e.name : "未達成"}">${unlocked ? m.chip : "🔒"}</span>`;
+          }).join("");
+        }
+
+        harvestMetrics.innerHTML = res.isDead
           ? `
-            <div class="hm-card"><strong>Week ${g.week}</strong><span>枯死してしまった週</span></div>
-            <div class="hm-card"><strong>pH ${g.ph}</strong><span>最終土壌 pH</span></div>
-            <div class="hm-card"><strong>EC ${Math.round(g.ec)}</strong><span>最終肥料濃度</span></div>
+            <div class="hm-card"><strong>Week ${res.week}</strong><span>枯死してしまった週</span></div>
+            <div class="hm-card"><strong>pH ${res.ph}</strong><span>最終土壌 pH</span></div>
+            <div class="hm-card"><strong>EC ${res.ec}</strong><span>最終肥料濃度</span></div>
           `
           : `
-            <div class="hm-card"><strong>${countResult} ${c.unit}</strong><span>収穫数（基準 ${c.baseCount}${c.unit}）</span></div>
-            <div class="hm-card"><strong>${unitWeight} g</strong><span>1${c.unit}あたりの大きさ</span></div>
-            <div class="hm-card"><strong>${totalWeightG >= 1000 ? (totalWeightG / 1000).toFixed(2) + " kg" : totalWeightG + " g"}</strong><span>合計収穫量</span></div>
-            <div class="hm-card"><strong>${brix} 度</strong><span>推定糖度・うまみ</span></div>
+            <div class="hm-card"><strong>${res.countResult} ${c.unit}</strong><span>収穫数（基準 ${c.baseCount}${c.unit}）</span></div>
+            <div class="hm-card"><strong>${res.unitWeight} g</strong><span>1${c.unit}あたりの大きさ</span></div>
+            <div class="hm-card"><strong>${res.totalWeightG >= 1000 ? (res.totalWeightG / 1000).toFixed(2) + " kg" : res.totalWeightG + " g"}</strong><span>合計収穫量</span></div>
+            <div class="hm-card"><strong>${res.brix} 度</strong><span>推定糖度・うまみ</span></div>
           `;
 
-        resultAdviceBox.innerHTML = `💡 <strong>農園先生からのフィードバック：</strong> ${advice}`;
+        resultAdviceBox.innerHTML = `💡 <strong>農園先生からのフィードバック：</strong> ${res.advice || "育て方ガイドを参考に次の栽培も頑張りましょう！"}`;
+        resultScreen.scrollIntoView({ behavior: "smooth", block: "start" });
       }
 
       // ===== 図鑑表示 =====
       function renderZukan() {
         zukanGrid.innerHTML = ENDINGS_CATALOG.map(e => {
           const unlocked = zukan.unlockedEndings.includes(e.id);
+          // この結末を達成した最初の作物を代表イラストとして表示
+          const sampleCrop = CROPS.find(c => {
+            const rec = zukan.cropRecords[c.id];
+            return rec && Array.isArray(rec.unlockedEndings) && rec.unlockedEndings.includes(e.id);
+          });
+          const artHtml = unlocked && sampleCrop && typeof window.buildCropRankSvg === "function"
+            ? `<div style="width:74px;height:74px;margin-bottom:6px;">${window.buildCropRankSvg(sampleCrop.id, e.id, { size: 74 })}</div>`
+            : `<div style="font-size:1.8rem;margin-bottom:4px;">${unlocked ? e.emoji : "🔒"}</div>`;
           return `
             <div class="zukan-card ${unlocked ? "" : "locked"}">
-              <div style="font-size:1.5rem;">${unlocked ? e.emoji : "🔒"}</div>
+              ${artHtml}
               <div style="font-size:0.75rem; font-weight:800; color:#6d28d9;">${e.rank}</div>
               <div style="font-size:0.93rem; font-weight:900; margin:2px 0;">${unlocked ? e.name : "？？？"}</div>
               <div style="font-size:0.78rem; color:#475569;">${unlocked ? e.desc : "栽培条件を満たすと解放されます"}</div>
@@ -1832,16 +2186,104 @@
 
         cropRecordGrid.innerHTML = CROPS.map(c => {
           const rec = zukan.cropRecords[c.id];
+          const unlockedList = rec && Array.isArray(rec.unlockedEndings) ? rec.unlockedEndings : [];
+          // 表示するランクを決定（ユーザー選択中のもの ＞ 最高ランク ＞ 未栽培ならnull）
+          let activeEndingId = zukanPreviewRank[c.id];
+          if (!activeEndingId || !unlockedList.includes(activeEndingId)) {
+            activeEndingId = (rec && rec.bestEndingId) || unlockedList[0] || "";
+          }
+          if (activeEndingId) zukanPreviewRank[c.id] = activeEndingId;
+
+          const activeMeta = activeEndingId ? RANK_META[activeEndingId] : null;
+          const activeEnding = activeEndingId ? ENDINGS_CATALOG.find(e => e.id === activeEndingId) : null;
+          const artSvg = activeEndingId && typeof window.buildCropRankSvg === "function"
+            ? window.buildCropRankSvg(c.id, activeEndingId, { size: 106 })
+            : `<span style="font-size:2.2rem;opacity:0.45;">${c.icon}</span>`;
+
+          const selectorHtml = ENDINGS_CATALOG.map(e => {
+            const m = RANK_META[e.id] || { chip: e.rank, bg: "#dcfce7", color: "#15803d", border: "#4ade80" };
+            const hasIt = unlockedList.includes(e.id);
+            const isAct = e.id === activeEndingId;
+            const style = hasIt ? `background:${m.bg}; color:${m.color}; border-color:${m.border};` : "";
+            return `<button type="button" class="crop-rank-btn ${hasIt ? "unlocked" : ""} ${isAct ? "active" : ""}" data-zcrop="${c.id}" data-zrank="${e.id}" style="${style}" ${hasIt ? "" : "disabled"} title="${hasIt ? e.name + "を表示" : "未獲得：" + e.rank}">${hasIt ? m.chip : "🔒"}</button>`;
+          }).join("");
+
+          const statsHtml = rec
+            ? (rec.bestTotalG > 0
+              ? `<div>最高ランク：<b>${(RANK_META[rec.bestEndingId] || {}).shortLabel || "-"}</b> ／ 挑戦 ${rec.attempts}回</div>
+                 <div>最大収穫：<b>${rec.bestCount}${c.unit}</b> ／ 最大単重：<b>${rec.bestUnitG}g</b></div>
+                 <div>最高総量：<b>${rec.bestTotalG}g</b> ／ 最高糖度：<b>${rec.bestBrix || "-"}度</b></div>`
+              : `<div>最高ランク：<b>${(RANK_META[rec.bestEndingId] || {}).shortLabel || "枯死"}</b> ／ 挑戦 ${rec.attempts}回</div>
+                 <div style="color:#64748b;">まだ生存収穫はありません（リベンジしよう！）</div>`)
+            : `<div style="color:#64748b;">まだ栽培記録がありません</div>`;
+
           return `
-            <div class="zukan-card ${rec ? "" : "locked"}">
-              <div style="font-weight:900; font-size:0.95rem;">${c.icon} ${c.name}</div>
-              ${rec
-                ? `<div style="font-size:0.8rem; margin-top:4px;">最大収穫数：<b>${rec.bestCount} ${c.unit}</b><br/>最大1${c.unit}サイズ：<b>${rec.bestUnitG} g</b><br/>最高総収穫量：<b>${rec.bestTotalG} g</b></div>`
-                : `<div style="font-size:0.78rem; color:#64748b; margin-top:4px;">まだ収穫記録がありません</div>`
-              }
+            <div class="crop-zukan-card ${rec ? "" : "locked"}">
+              <div class="crop-zukan-top">
+                <div class="crop-zukan-art">${artSvg}</div>
+                <div style="flex:1; min-width:0;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                    <strong style="font-size:0.98rem;">${c.icon} ${c.name}</strong>
+                    <span class="spec-chip">${unlockedList.length} / ${ENDINGS_CATALOG.length}</span>
+                  </div>
+                  ${activeMeta && activeEnding
+                    ? `<div style="font-size:0.75rem; font-weight:900; color:${activeMeta.color}; margin:3px 0;">表示中：${activeMeta.shortLabel}（${activeEnding.name}）</div>`
+                    : ""
+                  }
+                  <div style="font-size:0.76rem; line-height:1.5; margin-top:3px;">${statsHtml}</div>
+                </div>
+              </div>
+              <div class="crop-rank-selector">${selectorHtml}</div>
             </div>
           `;
         }).join("");
+
+        cropRecordGrid.querySelectorAll(".crop-rank-btn.unlocked").forEach(btn => {
+          btn.addEventListener("click", () => {
+            zukanPreviewRank[btn.dataset.zcrop] = btn.dataset.zrank;
+            renderZukan();
+          });
+        });
+
+        // 履歴描画
+        if (historyList) {
+          const hist = Array.isArray(zukan.history) ? zukan.history : [];
+          if (hist.length === 0) {
+            historyList.innerHTML = `<div class="note-box">まだ栽培・収穫の履歴がありません。野菜や果物を育てきると、イラスト付きで自動保存されます！</div>`;
+          } else {
+            historyList.innerHTML = hist.map((h, idx) => {
+              const hc = CROPS.find(x => x.id === h.cropId);
+              const he = ENDINGS_CATALOG.find(x => x.id === h.endingId);
+              const hm = RANK_META[h.endingId] || {};
+              if (!hc || !he) return "";
+              const thumb = typeof window.buildCropRankSvg === "function"
+                ? window.buildCropRankSvg(hc.id, he.id, { size: 52 })
+                : `<span>${hc.icon}</span>`;
+              const detail = h.isDead
+                ? `Week ${h.week} 枯死（pH ${h.ph} / EC ${h.ec}）`
+                : `${h.countResult}${hc.unit} ／ ${h.totalWeightG >= 1000 ? (h.totalWeightG / 1000).toFixed(2) + "kg" : h.totalWeightG + "g"} ／ 糖度 ${h.brix}度`;
+              return `
+                <div class="history-row">
+                  <div class="history-row-left">
+                    <div class="history-thumb">${thumb}</div>
+                    <div>
+                      <div style="font-size:0.74rem; color:#64748b; font-weight:700;">${formatSavedDate(h.finishedAt)}</div>
+                      <div style="font-size:0.9rem; font-weight:900;">${hc.name} <span style="display:inline-block;padding:1px 7px;border-radius:999px;font-size:0.72rem;background:${hm.bg || "#eee"};color:${hm.color || "#333"};border:1px solid ${hm.border || "#ccc"};">${hm.shortLabel || he.rank}</span></div>
+                      <div style="font-size:0.77rem; color:#475569; font-weight:700;">${detail}</div>
+                    </div>
+                  </div>
+                  <button type="button" class="btn-pill" data-hist-idx="${idx}">結果を開く</button>
+                </div>
+              `;
+            }).join("");
+            historyList.querySelectorAll("[data-hist-idx]").forEach(b => {
+              b.addEventListener("click", () => {
+                const entry = hist[parseInt(b.dataset.histIdx, 10)];
+                if (entry) renderResultView(entry);
+              });
+            });
+          }
+        }
       }
 
       // ===== イベント =====
@@ -1864,6 +2306,10 @@
       });
 
       btnPlayAgainSame.addEventListener("click", startGame);
+      const btnResultToZukan = document.getElementById("btnResultToZukan");
+      if (btnResultToZukan) {
+        btnResultToZukan.addEventListener("click", () => btnOpenZukan.click());
+      }
       btnPickAnother.addEventListener("click", () => btnBackToSetup.click());
 
       btnOpenZukan.addEventListener("click", () => {

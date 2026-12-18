@@ -150,7 +150,9 @@
     const summary = {
       keyCount: keys.length,
       farmActiveCrop: "",
-      farmZukanCount: 0
+      farmZukanCount: 0,
+      farmCropCount: 0,
+      farmHistoryCount: 0
     };
     try {
       if (data.farm_sim_active_v1) {
@@ -163,6 +165,12 @@
         const zuk = JSON.parse(data.farm_sim_zukan_v1);
         if (zuk && Array.isArray(zuk.unlockedEndings)) {
           summary.farmZukanCount = zuk.unlockedEndings.length;
+        }
+        if (zuk && zuk.cropRecords && typeof zuk.cropRecords === "object") {
+          summary.farmCropCount = Object.keys(zuk.cropRecords).length;
+        }
+        if (zuk && Array.isArray(zuk.history)) {
+          summary.farmHistoryCount = zuk.history.length;
         }
       }
     } catch (_) { /* ignore */ }
@@ -311,6 +319,9 @@
         if (s.farmActiveCrop) detailLines.push(`・栽培中の作物：${s.farmActiveCrop}`);
         if (typeof s.farmZukanCount === "number" && s.farmZukanCount > 0) {
           detailLines.push(`・栽培ゲーム結末図鑑：${s.farmZukanCount} 種類解放済み`);
+        }
+        if (typeof s.farmCropCount === "number" && s.farmCropCount > 0) {
+          detailLines.push(`・作物別の収穫/枯死記録：${s.farmCropCount} 作物（履歴 ${s.farmHistoryCount || 0} 件）`);
         }
 
         const ok = confirm(
