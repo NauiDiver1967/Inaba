@@ -79,7 +79,7 @@
           ],
           parts: [
             { value: "write", label: "🖌️ 手書き漢字書き取り", desc: "ペン・指で書いてAI認識（各級50〜100問）", href: "./kanji-write.html" },
-            { value: "reading", label: "📖 漢字の読み", desc: "音読み・訓読み4択（各級50問）" },
+            { value: "reading", label: "📖 漢字の読み", desc: "音読み・訓読み 入力／4択（各級50問）" },
             { value: "radical", label: "🧩 漢字の部首", desc: "部首名・働き4択（各級50問）" },
             { value: "synant", label: "🔄 類義語・対義語", desc: "語彙のつながり4択（各級50問）" },
             { value: "yoji", label: "🀄 四字熟語", desc: "穴埋め・意味4択（各級50問）" }

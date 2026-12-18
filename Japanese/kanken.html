@@ -363,6 +363,128 @@
     }
     .choice-btn.is-wrong .choice-num { background: var(--wrong); color: #ffffff; }
 
+    /* 漢字の読み：キーボード／日本語入力モード */
+    .reading-mode-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+    .mode-switch-group {
+      display: inline-flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .mode-pill {
+      appearance: none;
+      border: 1.5px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+    .mode-pill:hover { border-color: var(--indigo); background: var(--indigo-soft); }
+    .mode-pill.active {
+      border-color: var(--indigo);
+      background: var(--indigo);
+      color: #ffffff;
+    }
+    .reading-input-box {
+      background: #ffffff;
+      border: 1.5px solid var(--indigo-border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .reading-form {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .reading-field-wrap {
+      flex: 1 1 230px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .reading-input {
+      width: 100%;
+      min-width: 0;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--border-strong);
+      background: var(--surface);
+      font-family: inherit;
+      font-size: 1.18rem;
+      font-weight: 800;
+      color: var(--text);
+      ime-mode: active;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .reading-input:focus {
+      outline: none;
+      border-color: var(--indigo);
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(40, 75, 122, 0.14);
+    }
+    .reading-input.is-correct {
+      border-color: var(--correct);
+      background: var(--correct-soft);
+      color: #14532d;
+    }
+    .reading-input.is-wrong {
+      border-color: var(--wrong);
+      background: var(--wrong-soft);
+      color: #7f1d1d;
+    }
+    .okuri-suffix {
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--text);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .reading-guide-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.79rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .btn-kbd-open {
+      appearance: none;
+      border: 1px solid var(--indigo-border);
+      background: var(--indigo-soft);
+      color: var(--indigo);
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-family: inherit;
+      font-size: 0.77rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-kbd-open:hover { background: #dce6f5; }
+
     .action-row {
       display: flex;
       flex-wrap: wrap;
@@ -497,7 +619,7 @@
           </button>
           <button type="button" class="part-tab active" data-part="reading">
             <strong>📖 漢字の読み</strong>
-            <span>音読み・訓読み4択（各級50問）</span>
+            <span>音読み・訓読み 入力／4択（各級50問）</span>
           </button>
           <button type="button" class="part-tab" data-part="radical">
             <strong>🧩 漢字の部首</strong>
@@ -570,7 +692,44 @@
         </div>
         <div class="progress-track" style="margin-top:8px;"><div class="progress-fill" id="progressFill"></div></div>
 
+        <div class="reading-mode-bar hidden" id="readingModeBar" style="margin-top:12px;">
+          <span style="font-size:0.8rem;font-weight:800;color:var(--indigo);">📖 漢字の読み 回答方法：</span>
+          <div class="mode-switch-group">
+            <button type="button" class="mode-pill active" id="modeTypeBtn" data-reading-mode="type">⌨️ キーボード・日本語入力</button>
+            <button type="button" class="mode-pill" id="modeChoiceBtn" data-reading-mode="choice">🔘 4択で答える</button>
+          </div>
+        </div>
+
         <div class="q-sentence-box" id="qSentenceBox" style="margin-top:12px;"></div>
+
+        <div class="reading-input-box hidden" id="readingInputBox" style="margin-top:14px;">
+          <form class="reading-form" id="readingForm">
+            <div class="reading-field-wrap">
+              <input
+                type="text"
+                id="readingInput"
+                class="reading-input"
+                lang="ja"
+                inputmode="text"
+                enterkeyhint="done"
+                autocomplete="off"
+                autocorrect="off"
+                autocapitalize="off"
+                spellcheck="false"
+                placeholder="ひらがなで読みを入力..."
+                aria-label="漢字の読みをひらがなで入力"
+              />
+              <span id="readingOkuriSuffix" class="okuri-suffix hidden"></span>
+            </div>
+            <button type="submit" class="btn-primary" id="btnCheckReading">判定する</button>
+            <button type="button" class="btn-secondary" id="btnGiveUpReading">答えを見る</button>
+          </form>
+          <div class="reading-guide-row">
+            <span id="readingDeviceHint">⌨️ 日本語（ひらがな）で入力し、変換確定後に Enter で判定できます</span>
+            <button type="button" class="btn-kbd-open hidden" id="btnOpenMobileKbd">📱 日本語入力キーボードを開く</button>
+          </div>
+        </div>
+
         <div class="choices-grid" id="choicesGrid" style="margin-top:14px;"></div>
 
         <div class="action-row" style="margin-top:12px;">
@@ -602,7 +761,7 @@
       </div>
     </main>
 
-    <div class="kbd-hint">ショートカット：[1][2][3][4] で選択 ／ [H] でヒント表示 ／ [Enter] で次の問題へ</div>
+    <div class="kbd-hint" id="kbdHint">ショートカット：4択は [1][2][3][4] ／ 読み入力はひらがな入力＋[Enter]で判定 ／ [H] でヒント表示 ／ [Enter] で次の問題へ</div>
   </div>
 
   <script src="../shared/backup-manager.js?v=20261216"></script>
@@ -665,7 +824,7 @@
 
       const PART_INFO = {
         write: { label: "手書き漢字書き取り", tip: "AI認識と書き癖学習つきで、トメ・ハネ・ハライや同音異義語を実際に書いて定着させましょう。" },
-        reading: { label: "漢字の読み", tip: "音読み・訓読みや濁音・半濁音（連濁）、よく出る熟語読みを文脈の中で正確に確認しましょう。" },
+        reading: { label: "漢字の読み", tip: "PCではキーボード入力、タブレットやスマホでは日本語入力キーボードでひらがなを入力して練習できます（4択への切り替えも可能）。" },
         radical: { label: "漢字の部首", tip: "漢字の意味を表す部品がどこにあるかに注目！「応（心）」「憲（心）」「歴（止）」など紛らわしい部首も整理できます。" },
         synant: { label: "類義語・対義語", tip: "同じ漢字・反対の漢字の意味から推測する力がつき、語彙力と読解力が同時に伸びます。" },
         yoji: { label: "四字熟語", tip: "漢字1字ずつの意味と成り立ち（故事）をセットで覚えると、書き取りにも意味問題にも強くなります。" }
@@ -676,10 +835,11 @@
           const p = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
           return {
             solvedIds: Array.isArray(p.solvedIds) ? p.solvedIds : [],
-            wrongIds: Array.isArray(p.wrongIds) ? p.wrongIds : []
+            wrongIds: Array.isArray(p.wrongIds) ? p.wrongIds : [],
+            readingInputMode: p.readingInputMode === "choice" ? "choice" : "type"
           };
         } catch (_) {
-          return { solvedIds: [], wrongIds: [] };
+          return { solvedIds: [], wrongIds: [], readingInputMode: "type" };
         }
       }
       let saved = loadSaved();
@@ -708,6 +868,51 @@
       let streak = 0;
       let hasAnswered = false;
       let currentChoices = [];
+      let isImeComposing = false;
+      let lastCompEndAt = 0;
+      let readingMode = saved.readingInputMode || "type";
+
+      function isTouchOrMobileDevice() {
+        const coarse = typeof window.matchMedia === "function" && window.matchMedia("(pointer: coarse)").matches;
+        const ua = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent || "");
+        return coarse || ua || (navigator.maxTouchPoints || 0) > 1;
+      }
+
+      // カタカナ・スペース・括弧のゆらぎを吸収してひらがな正規化する
+      function normalizeReading(str) {
+        const noSpace = String(str || "")
+          .trim()
+          .replace(/[\s\u3000()（）「」]/g, "");
+        return noSpace.replace(/[\u30A1-\u30F6]/g, (ch) =>
+          String.fromCharCode(ch.charCodeAt(0) - 0x60)
+        );
+      }
+
+      function parseReadingAnswer(answer) {
+        const raw = String(answer || "").trim();
+        const m = raw.match(/^([^（(]+)[（(]([^）)]+)[）)]$/);
+        if (m) {
+          const stem = m[1];
+          const okuri = m[2];
+          return {
+            okuri,
+            accepted: [normalizeReading(stem), normalizeReading(stem + okuri)]
+          };
+        }
+        return {
+          okuri: "",
+          accepted: [normalizeReading(raw)]
+        };
+      }
+
+      function focusReadingInput() {
+        if (!el.readingInput || el.readingInputBox.classList.contains("hidden") || el.readingInput.disabled) return;
+        try {
+          el.readingInput.focus({ preventScroll: true });
+        } catch (_) {
+          el.readingInput.focus();
+        }
+      }
 
       const el = {
         topWriteLink: document.getElementById("topWriteLink"),
@@ -739,6 +944,17 @@
         qProgressText: document.getElementById("qProgressText"),
         progressFill: document.getElementById("progressFill"),
         qSentenceBox: document.getElementById("qSentenceBox"),
+        readingModeBar: document.getElementById("readingModeBar"),
+        modeTypeBtn: document.getElementById("modeTypeBtn"),
+        modeChoiceBtn: document.getElementById("modeChoiceBtn"),
+        readingInputBox: document.getElementById("readingInputBox"),
+        readingForm: document.getElementById("readingForm"),
+        readingInput: document.getElementById("readingInput"),
+        readingOkuriSuffix: document.getElementById("readingOkuriSuffix"),
+        btnCheckReading: document.getElementById("btnCheckReading"),
+        btnGiveUpReading: document.getElementById("btnGiveUpReading"),
+        readingDeviceHint: document.getElementById("readingDeviceHint"),
+        btnOpenMobileKbd: document.getElementById("btnOpenMobileKbd"),
         choicesGrid: document.getElementById("choicesGrid"),
         btnHint: document.getElementById("btnHint"),
         btnNext: document.getElementById("btnNext"),
@@ -845,9 +1061,15 @@
         return escapeHtml(raw).replace(/\[H\](.*?)\[\/H\]/g, '<span class="target-kanji">$1</span>');
       }
 
+      function syncReadingModeUI() {
+        if (el.modeTypeBtn) el.modeTypeBtn.classList.toggle("active", readingMode === "type");
+        if (el.modeChoiceBtn) el.modeChoiceBtn.classList.toggle("active", readingMode === "choice");
+      }
+
       function renderQuestion() {
         const q = queue[qIdx];
         hasAnswered = false;
+        isImeComposing = false;
         const gMeta = GRADE_INFO[q.grade] || { label: `漢検 ${q.grade}` };
         const pMeta = PART_INFO[q.part] || { label: q.part };
 
@@ -864,16 +1086,53 @@
 
         el.qSentenceBox.innerHTML = formatQuestionHtml(q.sentence);
 
-        currentChoices = shuffle(q.choices);
-        el.choicesGrid.innerHTML = "";
-        currentChoices.forEach((choiceText, idx) => {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "choice-btn";
-          btn.innerHTML = `<span class="choice-num">${idx + 1}</span><span>${escapeHtml(choiceText)}</span>`;
-          btn.addEventListener("click", () => handleAnswer(choiceText, btn));
-          el.choicesGrid.appendChild(btn);
-        });
+        const isReading = q.part === "reading";
+        el.readingModeBar.classList.toggle("hidden", !isReading);
+        syncReadingModeUI();
+
+        if (isReading && readingMode === "type") {
+          el.choicesGrid.classList.add("hidden");
+          el.choicesGrid.innerHTML = "";
+          el.readingInputBox.classList.remove("hidden");
+
+          const parsed = parseReadingAnswer(q.answer);
+          el.readingInput.value = "";
+          el.readingInput.disabled = false;
+          el.readingInput.classList.remove("is-correct", "is-wrong");
+          el.btnCheckReading.disabled = false;
+          el.btnGiveUpReading.disabled = false;
+
+          if (parsed.okuri) {
+            el.readingOkuriSuffix.textContent = parsed.okuri;
+            el.readingOkuriSuffix.classList.remove("hidden");
+            el.readingInput.placeholder = `「${parsed.okuri}」の前までの読みをひらがな入力`;
+          } else {
+            el.readingOkuriSuffix.textContent = "";
+            el.readingOkuriSuffix.classList.add("hidden");
+            el.readingInput.placeholder = "ひらがなで読みを入力...";
+          }
+
+          const touch = isTouchOrMobileDevice();
+          el.btnOpenMobileKbd.classList.toggle("hidden", !touch);
+          el.readingDeviceHint.textContent = touch
+            ? "📱 タブレット・携帯端末：入力欄をタップ（または右のボタン）で日本語入力キーボードを開いてひらがなを入力してください"
+            : "💻 PC：キーボードでひらがなを入力し、変換確定後に Enter で判定できます";
+
+          setTimeout(focusReadingInput, 30);
+        } else {
+          el.readingInputBox.classList.add("hidden");
+          el.choicesGrid.classList.remove("hidden");
+          currentChoices = shuffle(q.choices);
+          el.choicesGrid.innerHTML = "";
+          currentChoices.forEach((choiceText, idx) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "choice-btn";
+            btn.innerHTML = `<span class="choice-num">${idx + 1}</span><span>${escapeHtml(choiceText)}</span>`;
+            btn.addEventListener("click", () => handleAnswer(choiceText, btn));
+            el.choicesGrid.appendChild(btn);
+          });
+        }
 
         el.hintBox.style.display = "none";
         el.hintBox.textContent = `💡 ヒント：${q.hint}`;
@@ -882,19 +1141,8 @@
         el.btnNext.classList.add("hidden");
       }
 
-      function handleAnswer(selected, clickedBtn) {
-        if (hasAnswered) return;
-        hasAnswered = true;
-        const q = queue[qIdx];
-        const ok = selected === q.answer;
+      function recordResultAndShowExp(q, ok, userLabel) {
         answeredCount += 1;
-
-        el.choicesGrid.querySelectorAll(".choice-btn").forEach((b, i) => {
-          b.disabled = true;
-          if (currentChoices[i] === q.answer) b.classList.add("is-correct");
-          else if (b === clickedBtn && !ok) b.classList.add("is-wrong");
-        });
-
         if (ok) {
           correctCount += 1;
           streak += 1;
@@ -910,11 +1158,62 @@
         el.expBox.className = `exp-box ${ok ? "is-correct" : "is-wrong"}`;
         el.expHead.textContent = ok
           ? `⭕ 正解！「${q.answer}」`
-          : `❌ 惜しい！正解は「${q.answer}」です`;
+          : userLabel
+          ? `❌ 惜しい！（あなたの解答：${userLabel}）正解は「${q.answer}」です`
+          : `❌ 正解は「${q.answer}」です`;
         el.expText.textContent = q.exp;
         el.expBox.style.display = "block";
         el.btnNext.textContent = qIdx + 1 < queue.length ? "次の問題へ → (Enter)" : "結果を見る → (Enter)";
         el.btnNext.classList.remove("hidden");
+      }
+
+      function handleAnswer(selected, clickedBtn) {
+        if (hasAnswered) return;
+        hasAnswered = true;
+        const q = queue[qIdx];
+        const ok = selected === q.answer;
+
+        el.choicesGrid.querySelectorAll(".choice-btn").forEach((b, i) => {
+          b.disabled = true;
+          if (currentChoices[i] === q.answer) b.classList.add("is-correct");
+          else if (b === clickedBtn && !ok) b.classList.add("is-wrong");
+        });
+
+        recordResultAndShowExp(q, ok, "");
+      }
+
+      function handleReadingSubmit(isGiveUp) {
+        if (hasAnswered) return;
+        const q = queue[qIdx];
+        const raw = el.readingInput.value.trim();
+        if (!isGiveUp && !raw) {
+          focusReadingInput();
+          return;
+        }
+        const norm = normalizeReading(raw);
+        if (!isGiveUp && !norm) {
+          focusReadingInput();
+          return;
+        }
+
+        hasAnswered = true;
+        const parsed = parseReadingAnswer(q.answer);
+        const ok = !isGiveUp && parsed.accepted.includes(norm);
+
+        el.readingInput.disabled = true;
+        el.btnCheckReading.disabled = true;
+        el.btnGiveUpReading.disabled = true;
+        el.readingInput.classList.add(ok ? "is-correct" : "is-wrong");
+        if (isGiveUp && !raw) {
+          el.readingInput.value = parsed.accepted[0] || q.answer;
+        }
+
+        recordResultAndShowExp(q, ok, isGiveUp ? "パス" : raw);
+        if (!isTouchOrMobileDevice()) {
+          setTimeout(() => {
+            try { el.btnNext.focus({ preventScroll: true }); } catch (_) {}
+          }, 20);
+        }
       }
 
       function showResult() {
@@ -972,21 +1271,74 @@
         if (qIdx + 1 < queue.length) {
           qIdx += 1;
           renderQuestion();
+          // ユーザータップ（クリック）のコールスタック内でフォーカスすることでスマホでも日本語キーボードを維持・呼び出しやすくする
+          focusReadingInput();
         } else {
           showResult();
         }
       });
 
+      [el.modeTypeBtn, el.modeChoiceBtn].forEach((btn) => {
+        if (!btn) return;
+        btn.addEventListener("click", () => {
+          const nextMode = btn.dataset.readingMode === "choice" ? "choice" : "type";
+          if (nextMode === readingMode) return;
+          readingMode = nextMode;
+          saved.readingInputMode = readingMode;
+          persistSaved();
+          syncReadingModeUI();
+          if (!hasAnswered && queue[qIdx] && queue[qIdx].part === "reading") {
+            renderQuestion();
+            focusReadingInput();
+          }
+        });
+      });
+
+      if (el.readingForm) {
+        el.readingForm.addEventListener("submit", (e) => {
+          e.preventDefault();
+          handleReadingSubmit(false);
+        });
+      }
+      if (el.btnGiveUpReading) {
+        el.btnGiveUpReading.addEventListener("click", () => handleReadingSubmit(true));
+      }
+      if (el.btnOpenMobileKbd) {
+        el.btnOpenMobileKbd.addEventListener("click", () => {
+          if (el.readingInput) {
+            el.readingInput.focus();
+            el.readingInput.click();
+          }
+        });
+      }
+      if (el.readingInput) {
+        el.readingInput.addEventListener("compositionstart", () => { isImeComposing = true; });
+        el.readingInput.addEventListener("compositionend", () => {
+          isImeComposing = false;
+          lastCompEndAt = Date.now();
+        });
+        el.readingInput.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" && (isImeComposing || e.isComposing || e.keyCode === 229 || (Date.now() - lastCompEndAt) < 50)) {
+            // 日本語IME変換確定直後のEnterでは回答を誤送信しない
+            e.preventDefault();
+            e.stopPropagation();
+          }
+        });
+      }
+
       document.addEventListener("keydown", (e) => {
         if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
         if (el.quizBody.style.display === "none") return;
         const map = { "1": 0, "2": 1, "3": 2, "4": 3 };
-        if (!hasAnswered && Object.prototype.hasOwnProperty.call(map, e.key)) {
+        const q = queue[qIdx];
+        const isChoiceVisible = q && (q.part !== "reading" || readingMode === "choice");
+        if (!hasAnswered && isChoiceVisible && Object.prototype.hasOwnProperty.call(map, e.key)) {
           const btn = el.choicesGrid.querySelectorAll(".choice-btn")[map[e.key]];
           if (btn) btn.click();
         } else if (e.key === "h" || e.key === "H") {
           el.hintBox.style.display = el.hintBox.style.display === "block" ? "none" : "block";
         } else if (hasAnswered && (e.key === "Enter" || e.key === " ")) {
+          if (e.target.tagName === "BUTTON") return;
           e.preventDefault();
           el.btnNext.click();
         }
