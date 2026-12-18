@@ -1,6 +1,6 @@
 /**
- * コード脱出ラボ（JavaScript ＆ Python）全6レベル・24ステージ定義
- * まったくの初心者でも「1つずつ小さな成功体験」を積み重ねて自然に書けるようになる超スモールステップ構成
+ * コード脱出ラボ（JavaScript ＆ Python）全9レベル・36ステージ定義
+ * まったくの初心者でも「1つずつ小さな成功体験」を積み重ねて、情報Ⅰ・Ⅱのプログラミングまで自然に身につく構成
  */
 (function () {
   "use strict";
@@ -15,7 +15,10 @@
     { level: 3, title: "Lv.3 条件分岐 if", subtitle: "「もし〜なら」で仕掛けの動きを切り替えよう" },
     { level: 4, title: "Lv.4 リストと回数", subtitle: "0番目からの番号つきデータと、決まった回数のくり返し" },
     { level: 5, title: "Lv.5 ループ応用", subtitle: "たくさんのデータを自動で集計・チェックしよう" },
-    { level: 6, title: "Lv.6 関数と脱出", subtitle: "道具（関数）・辞書を使って研究棟から脱出しよう！" }
+    { level: 6, title: "Lv.6 関数と脱出", subtitle: "道具（関数）・辞書を使って研究棟から脱出しよう！" },
+    { level: 7, title: "Lv.7 whileと定番技", subtitle: "【情報Ⅰ】条件反復・最大最小・お釣り計算をマスター" },
+    { level: 8, title: "Lv.8 探索とソート", subtitle: "【情報Ⅰ・Ⅱ】線形探索・二分探索・並べ替えアルゴリズム" },
+    { level: 9, title: "Lv.9 乱数と予測", subtitle: "【情報Ⅰ】乱数・モンテカルロ法・待ち行列シミュレーション" }
   ];
 
   window.CODE_ESCAPE_STAGES = [
@@ -1632,6 +1635,854 @@
         return { pass: true, logs: r1.logs, msg: "FINAL CODE 60 認証完了！重厚なハッチが開き、朝の光の中へ脱出成功！！", screenText: "ESCAPED!" };
       },
       crossLangNote: "お疲れ様でした！ゼロから始めて、変数・型・条件・論理・リスト・ループ・関数・辞書まで一通りすべて自分の手で書けるようになりました！"
+    },
+
+    // ==================== Lv.7：while反復と定番アルゴリズム（4ステージ） ====================
+    {
+      id: "lv7_1",
+      level: 7,
+      stepNum: 1,
+      roomTitle: "Lv.7-1：満タンになるまで充電（while）",
+      stageLabel: "Lv.7 - Step 1",
+      skillTag: "条件くり返し while",
+      inputType: "blocks",
+      sceneType: "conveyor_robot",
+      story: "地上に出たと思ったら、実はそこは情報Ⅰの「地下研究エリア」だった！非常用バッテリー energy は今 10。目標の 50 以上になるまで、回数を決めずに「50未満のあいだ充電し続ける」プログラムを組もう。",
+      mission: "while を使って「energy が 50 未満（energy < 50）のあいだ energy に 15 を足し続ける」ブロックを組み立てよう（トレース表で変化を見てみよう！）。",
+      hotspots: [
+        {
+          id: "whileSpec",
+          x: 68, y: 88, w: 102, h: 74,
+          icon: "🔋",
+          label: "充電仕様書",
+          memo: "energy < 50 のあいだ energy += 15（10→25→40→55）",
+          text: "『回数が決まっていないときは while を使う！「energy < 50 の間はずっと +15 する」と 55 になった瞬間に自動で止まる！』"
+        }
+      ],
+      js: {
+        initialCode: "",
+        blocks: [
+          { label: "🔁 energy < 50 のあいだくり返す {", code: "while (energy < 50) {" },
+          { label: "⚡ energy に 15 を足す", code: "  energy += 15;" },
+          { label: "✅ }", code: "}" }
+        ],
+        quickChips: ["while (energy < 50) {", "energy += 15;"],
+        initialEnv: { energy: 10 },
+        exportNames: ["energy"],
+        solution: "while (energy < 50) {\n  energy += 15;\n}",
+        hint1: "最初に用意された energy (10) が 50 未満の間だけ、中で +15 をくり返します。",
+        hint2: "while (energy < 50) { → energy += 15; → } の3つを並べて実行しよう！実行後「👣 トレース」もおすすめ！",
+        terms: [
+          { token: "while (条件) { ... }", meaning: "回数が決まっていなくても「条件が成り立っているあいだずっと」くり返す命令" },
+          { token: "無限ループに注意", meaning: "中で energy が増えないと条件がずっと真のまま止まらなくなる" }
+        ]
+      },
+      python: {
+        initialCode: "",
+        blocks: [
+          { label: "🔁 energy < 50 のあいだくり返す :", code: "while energy < 50:" },
+          { label: "⚡ (字下げ) energy に 15 を足す", code: "    energy += 15" }
+        ],
+        quickChips: ["while energy < 50:", "    energy += 15"],
+        initialEnv: { energy: 10 },
+        exportNames: ["energy"],
+        solution: "while energy < 50:\n    energy += 15",
+        hint1: "while の最後にもコロン「:」をつけ、次の行をスペース4つで字下げします。",
+        hint2: "while energy < 50: → (字下げ) energy += 15 を並べて実行しよう！",
+        terms: [
+          { token: "while 条件:", meaning: "回数が決まっていなくても「条件が成り立っているあいだずっと」くり返す命令" },
+          { token: "終了条件", meaning: "energy が 55 になった瞬間に energy < 50 が False になり、ループを抜け出す" }
+        ]
+      },
+      validate(engine, lang, code) {
+        const r1 = engine.run(lang, code, { energy: 10 }, ["energy"]);
+        if (!r1.ok) return { pass: false, logs: r1.logs, msg: r1.error, screenText: "ERR" };
+        if (r1.vars.energy !== 55) {
+          return { pass: false, logs: r1.logs, msg: `energy が ${engine.formatValue(r1.vars.energy)} でした（10→25→40→55 のはず）。条件と加算を確認しよう！`, screenText: `${r1.vars.energy}W` };
+        }
+        const r2 = engine.run(lang, code, { energy: 40 }, ["energy"]);
+        if (!r2.ok || r2.vars.energy !== 55) {
+          return { pass: false, logs: r2.logs, msg: "別の初期値（40）でも 55 になるよう while ループを使おう！", screenText: "RETRY" };
+        }
+        return { pass: true, logs: r1.logs, msg: "10→25→40→55 で自動停止！回数が決まっていないくり返し「while」をマスターした！", screenText: "55W OK" };
+      },
+      crossLangNote: "回数が決まっているなら for、条件を満たすまで続けるなら while を使い分けます（情報Ⅰの重要ポイント）。"
+    },
+
+    {
+      id: "lv7_2",
+      level: 7,
+      stepNum: 2,
+      roomTitle: "Lv.7-2：いちばん高い温度（最大値）を探す",
+      stageLabel: "Lv.7 - Step 2",
+      skillTag: "最大値アルゴリズム",
+      inputType: "hybrid",
+      sceneType: "panel_scanner",
+      story: "5つの冷却機から温度データ temps = [24, 38, 19, 45, 31] が届いた。この中からいちばん高い温度 maxVal（45）を見つけ出そう！",
+      mission: "仮の最大値 maxVal = temps[0] からスタートし、もっと大きい値 t が見つかるたびに maxVal を入れ替える最大値アルゴリズムを完成させよう。",
+      hotspots: [
+        {
+          id: "maxMemo",
+          x: 68, y: 84, w: 108, h: 78,
+          icon: "🏆",
+          label: "チャンピオン方式メモ",
+          memo: "maxVal = temps[0] を仮の1位にして、t > maxVal なら交代！",
+          text: "『最大値の探し方：まず先頭 temps[0] を仮のチャンピオン maxVal にして、順番に戦わせて勝ったら (t > maxVal) 交代させる！』"
+        }
+      ],
+      js: {
+        initialCode: "// 仮の最大値 maxVal を temps[0] にして、大きい値が見つかったら更新しよう\nlet maxVal = temps[0];\nfor (let t of temps) {\n  if (t > maxVal) {\n    maxVal = temps[0];\n  }\n}",
+        quickChips: ["maxVal = t;", "t > maxVal"],
+        initialEnv: { temps: [24, 38, 19, 45, 31] },
+        exportNames: ["maxVal"],
+        solution: "let maxVal = temps[0];\nfor (let t of temps) {\n  if (t > maxVal) {\n    maxVal = t;\n  }\n}",
+        hint1: "今は勝ったときに「maxVal = temps[0];」と最初の値に戻してしまっています！",
+        hint2: "「maxVal = t;」に書き換えて、より大きい t でチャンピオンを交代させよう！",
+        terms: [
+          { token: "maxVal = temps[0]", meaning: "最大値は「0」ではなく、必ず配列の先頭（実在する値）で初期化する（マイナスの値対策）" },
+          { token: "if (t > maxVal)", meaning: "今の暫定チャンピオンより大きい値 t が出たときだけ maxVal を更新する" }
+        ]
+      },
+      python: {
+        initialCode: "# 仮の最大値 maxVal を temps[0] にして、大きい値が見つかったら更新しよう\nmaxVal = temps[0]\nfor t in temps:\n    if t > maxVal:\n        maxVal = temps[0]",
+        quickChips: ["maxVal = t", "t > maxVal"],
+        initialEnv: { temps: [24, 38, 19, 45, 31] },
+        exportNames: ["maxVal"],
+        solution: "maxVal = temps[0]\nfor t in temps:\n    if t > maxVal:\n        maxVal = t",
+        hint1: "今は勝ったときに「maxVal = temps[0]」と先頭の値に戻してしまっています！",
+        hint2: "「        maxVal = t」に書き換えて、より大きい t でチャンピオンを交代させよう！",
+        terms: [
+          { token: "maxVal = temps[0]", meaning: "仮の最大値は「0」ではなく必ず先頭要素で初期化する（全データが負の数のときも正しく動く）" },
+          { token: "if t > maxVal:", meaning: "今の暫定1位より大きい値 t が出たら maxVal を塗り替える" }
+        ]
+      },
+      validate(engine, lang, code) {
+        const r1 = engine.run(lang, code, { temps: [24, 38, 19, 45, 31] }, ["maxVal"]);
+        if (!r1.ok) return { pass: false, logs: r1.logs, msg: r1.error, screenText: "ERR" };
+        if (r1.vars.maxVal !== 45) {
+          return { pass: false, logs: r1.logs, msg: `maxVal が ${engine.formatValue(r1.vars.maxVal)} です（45 になるはず）。更新行を確認しよう！`, screenText: `${r1.vars.maxVal}` };
+        }
+        const r2 = engine.run(lang, code, { temps: [-10, -3, -20] }, ["maxVal"]);
+        if (!r2.ok || r2.vars.maxVal !== -3) {
+          return { pass: false, logs: r2.logs, msg: "マイナスの温度 [-10, -3, -20] でも最大値 -3 が出せるよう、temps[0] スタートを守ろう！", screenText: "NEG ERR" };
+        }
+        return { pass: true, logs: r1.logs, msg: "最高温度 45 を発見！情報Ⅰ定番の「最大値探索アルゴリズム」をマスターした！", screenText: "MAX 45" };
+      },
+      crossLangNote: "仮のチャンピオンを temps[0] にするのは「もし全データがマイナスだったら 0 が勝ってしまう」バグを防ぐ重要な知恵です。"
+    },
+
+    {
+      id: "lv7_3",
+      level: 7,
+      stepNum: 3,
+      roomTitle: "Lv.7-3：最小値と平均値を同時に求める",
+      stageLabel: "Lv.7 - Step 3",
+      skillTag: "最小値・平均の算出",
+      inputType: "hybrid",
+      sceneType: "badge_reader",
+      story: "電力ログ logs = [18, 12, 24, 6] を分析しよう。いちばん小さい値 minVal（6）と、全員の平均 avgVal（15）の2つを計算して認証を通過しよう。",
+      mission: "最小値を探す条件の向き（<）と、平均を求める「合計 ÷ 個数」を完成させよう。",
+      hotspots: [
+        {
+          id: "statMemo",
+          x: 68, y: 86, w: 108, h: 78,
+          icon: "📊",
+          label: "統計計算シート",
+          memo: "最小値は x < minVal で更新、平均は sum / 要素数",
+          text: "『最小値は「今の1番小さい値より小さい（x < minVal）」とき更新！平均は total ÷ 配列の長さ（.length / len）！』"
+        }
+      ],
+      js: {
+        initialCode: "// 最小値 minVal と 平均 avgVal を求めよう\nlet minVal = logs[0];\nlet total = 0;\nfor (let x of logs) {\n  total += x;\n  if (x > minVal) {\n    minVal = x;\n  }\n}\nlet avgVal = total;",
+        quickChips: ["x < minVal", "total / logs.length"],
+        initialEnv: { logs: [18, 12, 24, 6] },
+        exportNames: ["minVal", "avgVal"],
+        solution: "let minVal = logs[0];\nlet total = 0;\nfor (let x of logs) {\n  total += x;\n  if (x < minVal) {\n    minVal = x;\n  }\n}\nlet avgVal = total / logs.length;",
+        hint1: "今「x > minVal」になっているため最大値になってしまっています。逆向きにしよう！",
+        hint2: "① if (x < minVal) に直す ／ ② let avgVal = total / logs.length; に直す の2か所を修正しよう！",
+        terms: [
+          { token: "if (x < minVal)", meaning: "これまでの最小値より「小さい（<）」ときに更新すると最小値が残る" },
+          { token: "total / logs.length", meaning: "合計を要素数（.length）で割ると平均値（avg）になる" }
+        ]
+      },
+      python: {
+        initialCode: "# 最小値 minVal と 平均 avgVal を求めよう\nminVal = logs[0]\ntotal = 0\nfor x in logs:\n    total += x\n    if x > minVal:\n        minVal = x\navgVal = total",
+        quickChips: ["x < minVal", "total / len(logs)"],
+        initialEnv: { logs: [18, 12, 24, 6] },
+        exportNames: ["minVal", "avgVal"],
+        solution: "minVal = logs[0]\ntotal = 0\nfor x in logs:\n    total += x\n    if x < minVal:\n        minVal = x\navgVal = total / len(logs)",
+        hint1: "今「x > minVal」になっているため最大値になってしまっています。",
+        hint2: "① if x < minVal: に直す ／ ② avgVal = total / len(logs) に直す の2か所を修正しよう！",
+        terms: [
+          { token: "if x < minVal:", meaning: "これまでの最小値より「小さい（<）」ときに更新すると最小値が求まる" },
+          { token: "total / len(logs)", meaning: "合計を要素数 len(logs) で割ると平均値（avg）が求まる" }
+        ]
+      },
+      validate(engine, lang, code) {
+        const r1 = engine.run(lang, code, { logs: [18, 12, 24, 6] }, ["minVal", "avgVal"]);
+        if (!r1.ok) return { pass: false, logs: r1.logs, msg: r1.error, screenText: "ERR" };
+        if (r1.vars.minVal !== 6) {
+          return { pass: false, logs: r1.logs, msg: `minVal が ${engine.formatValue(r1.vars.minVal)} です（6 になるはず）。不等号の向きを確認しよう！`, screenText: `MIN:${r1.vars.minVal}` };
+        }
+        if (r1.vars.avgVal !== 15) {
+          return { pass: false, logs: r1.logs, msg: `avgVal が ${engine.formatValue(r1.vars.avgVal)} です（合計60 ÷ 4個 = 15 のはず）。`, screenText: `AVG:${r1.vars.avgVal}` };
+        }
+        const r2 = engine.run(lang, code, { logs: [10, 30] }, ["minVal", "avgVal"]);
+        if (!r2.ok || r2.vars.minVal !== 10 || r2.vars.avgVal !== 20) {
+          return { pass: false, logs: r2.logs, msg: "別の配列でも動くように length / len を使って割り算しよう！", screenText: "RETRY" };
+        }
+        return { pass: true, logs: r1.logs, msg: "最小値 6 と平均値 15 を一発算出！データ分析の基本統計をクリア！", screenText: "MIN6 AVG15" };
+      },
+      crossLangNote: "1回の for ループの中で「合計」と「最小値（または最大値）」を同時に計算するととても効率的です。"
+    },
+
+    {
+      id: "lv7_4",
+      level: 7,
+      stepNum: 4,
+      roomTitle: "Lv.7-4：お釣りの硬貨枚数を最小に（貪欲法）",
+      stageLabel: "Lv.7 - Step 4",
+      skillTag: "お釣りアルゴリズム（整数除算と余り）",
+      inputType: "hybrid",
+      sceneType: "door_keypad",
+      story: "地下売店の自動精算機にお釣り change = 370 円を返す命令を出そう。まず大きい「100円玉（c100）」をできるだけ多く使い、残りの金額（rest）を「10円玉（c10）」で返す情報Ⅰの定番アルゴリズムだ！",
+      mission: "370円から100円玉の枚数 c100（3枚）と、残りの金額 rest（70円）を使った10円玉の枚数 c10（7枚）を計算しよう。",
+      hotspots: [
+        {
+          id: "coinMemo",
+          x: 68, y: 84, w: 112, h: 80,
+          icon: "🪙",
+          label: "硬貨計算メモ",
+          memo: "商(切り捨て)と余り(%)：JSは Math.floor(a/b) / Pythonは a//b",
+          text: "『370 ÷ 100 の商は 3（100円玉3枚）、余り 370 % 100 は 70（残り70円）。残りを10で割れば10円玉の枚数が出る！』"
+        }
+      ],
+      js: {
+        initialCode: "// change = 370 のとき c100=3, c10=7 になるよう直そう\nlet c100 = Math.floor(change / 100);\nlet rest = change % 100;\nlet c10 = 0;",
+        quickChips: ["Math.floor(rest / 10)", "rest % 100"],
+        initialEnv: { change: 370 },
+        exportNames: ["c100", "rest", "c10"],
+        solution: "let c100 = Math.floor(change / 100);\nlet rest = change % 100;\nlet c10 = Math.floor(rest / 10);",
+        hint1: "c100 と rest はすでに正しく書けています！4行目の「c10 = 0」を書き換えましょう。",
+        hint2: "「let c10 = Math.floor(rest / 10);」にすると、70 ÷ 10 の 7枚 が出ます！",
+        terms: [
+          { token: "Math.floor(x)", meaning: "小数点以下を切り捨てて整数にする関数（JSでは 370 / 100 が 3.7 になるため使う）" },
+          { token: "change % 100", meaning: "100で割った「余り」を求める（お釣りの残り金額を取り出せる）" }
+        ]
+      },
+      python: {
+        initialCode: "# change = 370 のとき c100=3, c10=7 になるよう直そう\nc100 = change // 100\nrest = change % 100\nc10 = 0",
+        quickChips: ["rest // 10"],
+        initialEnv: { change: 370 },
+        exportNames: ["c100", "rest", "c10"],
+        solution: "c100 = change // 100\nrest = change % 100\nc10 = rest // 10",
+        hint1: "Pythonの「//」は小数点以下を切り捨てる整数割り算です。4行目の「c10 = 0」を直しましょう。",
+        hint2: "「c10 = rest // 10」にすると、70 // 10 = 7枚 が出ます！",
+        terms: [
+          { token: "//（整数除算）", meaning: "割り算の「商の整数部分」だけを求める演算子（例：370 // 100 → 3）" },
+          { token: "%（剰余）", meaning: "割り算の「余り」を求める演算子（例：370 % 100 → 70）" }
+        ]
+      },
+      validate(engine, lang, code) {
+        const r1 = engine.run(lang, code, { change: 370 }, ["c100", "rest", "c10"]);
+        if (!r1.ok) return { pass: false, logs: r1.logs, msg: r1.error, screenText: "ERR" };
+        if (r1.vars.c100 !== 3 || r1.vars.rest !== 70 || r1.vars.c10 !== 7) {
+          return { pass: false, logs: r1.logs, msg: `c100=${r1.vars.c100}, rest=${r1.vars.rest}, c10=${r1.vars.c10} です（3枚, 残り70, 7枚になるはず）。`, screenText: "COIN ERR" };
+        }
+        const r2 = engine.run(lang, code, { change: 240 }, ["c100", "rest", "c10"]);
+        if (!r2.ok || r2.vars.c100 !== 2 || r2.vars.c10 !== 4) {
+          return { pass: false, logs: r2.logs, msg: "change = 240 でも c100=2, c10=4 になるよう式で計算しよう！", screenText: "RETRY" };
+        }
+        return { pass: true, logs: r1.logs, msg: "Lv.7 クリア！100円×3枚・10円×7枚を正確に計算し、探索・ソート区画（Lv.8）へ入った！", screenText: "LV7 CLEAR" };
+      },
+      crossLangNote: "大きい単位から順番に商(//)と余り(%)で決めていくやり方を「貪欲法（Greedy Algorithm）」と呼びます。"
+    },
+
+    // ==================== Lv.8：探索とソート（4ステージ） ====================
+    {
+      id: "lv8_1",
+      level: 8,
+      stepNum: 1,
+      roomTitle: "Lv.8-1：端から順に探す「線形探索」",
+      stageLabel: "Lv.8 - Step 1",
+      skillTag: "線形探索（リニアサーチ）",
+      inputType: "hybrid",
+      sceneType: "panel_scanner",
+      story: "棚のIDリスト ids = [104, 218, 309, 412, 520] の中から、目的の鍵 target = 309 が「何番目（インデックス）」にあるかを探し出したい。見つからないときは -1 のままにするルールだ。",
+      mission: "先頭から1個ずつ調べるループを直し、ids[i] と target が一致したら foundIdx に番号 i を入れて break（探索終了）しよう！",
+      hotspots: [
+        {
+          id: "linMemo",
+          x: 68, y: 84, w: 108, h: 78,
+          icon: "🔎",
+          label: "探索手順メモ",
+          memo: "ids[i] == target なら foundIdx = i にして break",
+          text: "『線形探索：0番目から順にチェックし、見つかったら foundIdx = i を記録して break でループを抜ける！』"
+        }
+      ],
+      js: {
+        initialCode: "// 見つかったら foundIdx に番号 i を入れよう（今は 0 のままになっている）\nlet foundIdx = -1;\nfor (let i = 0; i < ids.length; i++) {\n  if (ids[i] === target) {\n    foundIdx = 0;\n    break;\n  }\n}",
+        quickChips: ["foundIdx = i;", "break;"],
+        initialEnv: { ids: [104, 218, 309, 412, 520], target: 309 },
+        exportNames: ["foundIdx"],
+        solution: "let foundIdx = -1;\nfor (let i = 0; i < ids.length; i++) {\n  if (ids[i] === target) {\n    foundIdx = i;\n    break;\n  }\n}",
+        hint1: "今は見つかったときに「foundIdx = 0;」と固定の0を入れてしまっています。",
+        hint2: "「foundIdx = i;」に書き換えると、309 の場所であるインデックス 2 が見つかります！",
+        terms: [
+          { token: "線形探索", meaning: "配列の先頭から順番に1つずつ目的の値を探す最も基本的な探索方法" },
+          { token: "break", meaning: "目的が見つかった時点で、残りを探さずにループを途中で終了する命令" },
+          { token: "初期値 -1", meaning: "「まだ見つかっていない」を表す合図として、配列の番号には存在しない -1 をよく使う" }
+        ]
+      },
+      python: {
+        initialCode: "# 見つかったら foundIdx に番号 i を入れよう（今は 0 のままになっている）\nfoundIdx = -1\nfor i in range(len(ids)):\n    if ids[i] == target:\n        foundIdx = 0\n        break",
+        quickChips: ["foundIdx = i", "break"],
+        initialEnv: { ids: [104, 218, 309, 412, 520], target: 309 },
+        exportNames: ["foundIdx"],
+        solution: "foundIdx = -1\nfor i in range(len(ids)):\n    if ids[i] == target:\n        foundIdx = i\n        break",
+        hint1: "今は見つかったときに「foundIdx = 0」と固定の0を入れてしまっています。",
+        hint2: "「        foundIdx = i」に書き換えると、インデックス 2 が見つかります！",
+        terms: [
+          { token: "線形探索", meaning: "リストの先頭から順番に1つずつ目的の値を探す基本的な探索方法" },
+          { token: "break", meaning: "目的が見つかった瞬間に、残りを探さずループを途中で打ち切る命令" },
+          { token: "初期値 -1", meaning: "「見つからない」状態を表す目印として、インデックスにはありえない -1 を入れておく" }
+        ]
+      },
+      validate(engine, lang, code) {
+        const r1 = engine.run(lang, code, { ids: [104, 218, 309, 412, 520], target: 309 }, ["foundIdx"]);
+        if (!r1.ok) return { pass: false, logs: r1.logs, msg: r1.error, screenText: "ERR" };
+        if (r1.vars.foundIdx !== 2) {
+          return { pass: false, logs: r1.logs, msg: `foundIdx が ${engine.formatValue(r1.vars.foundIdx)} です（309 は 2番目です）。foundIdx = i になっているか確認しよう！`, screenText: `IDX:${r1.vars.foundIdx}` };
+        }
+        const r2 = engine.run(lang, code, { ids: [104, 218, 309], target: 999 }, ["foundIdx"]);
+        if (!r2.ok || r2.vars.foundIdx !== -1) {
+          return { pass: false, logs: r2.logs, msg: "存在しない値（999）を探したときは -1 のままになるようにしよう！", screenText: "NOT -1" };
+        }
+        return { pass: true, logs: r1.logs, msg: "2番目（309）を発見！「線形探索（リニアサーチ）」と break の使い方を覚えた！", screenText: "FOUND [2]" };
+      },
+      crossLangNote: "データ数が N 個あるとき、線形探索は最悪 N 回チェックが必要です。次はもっと速い探索法を見てみましょう！"
+    },
+
+    {
+      id: "lv8_2",
+      level: 8,
+      stepNum: 2,
+      roomTitle: "Lv.8-2：半分ずつ絞る「二分探索」",
+      stageLabel: "Lv.8 - Step 2",
+      skillTag: "二分探索（バイナリサーチ）",
+      inputType: "hybrid",
+      sceneType: "vault_json",
+      story: "並んだデータ nums = [10, 20, 30, 40, 50, 60, 70] から target = 60 を探そう！端から探す代わりに、真ん中 mid を見て「小さければ右半分へ、大きければ左半分へ」一気に絞り込む最強の技「二分探索」を修理しよう。",
+      mission: "真ん中の値 nums[mid] が target より小さいときに、探索範囲の左端 low を mid + 1 へ動かして正しい場所（5番目）を見つけよう！（クリア後ぜひ「👣 トレース」で動きを見てみよう）",
+      hotspots: [
+        {
+          id: "binMemo",
+          x: 68, y: 84, w: 112, h: 80,
+          icon: "📖",
+          label: "二分探索の極意",
+          memo: "nums[mid] < target なら右半分を探すため low = mid + 1",
+          text: "『昇順なら真ん中 mid を調べるだけ！真ん中が目標より小さければ左側はもう不要なので low = mid + 1 に進める！』"
+        }
+      ],
+      js: {
+        initialCode: "// 二分探索の else if 部分を直して、範囲が正しく狭まるようにしよう\nlet low = 0;\nlet high = nums.length - 1;\nlet found = -1;\nwhile (low <= high) {\n  let mid = Math.floor((low + high) / 2);\n  if (nums[mid] === target) {\n    found = mid;\n    break;\n  } else if (nums[mid] < target) {\n    high = mid - 1;\n  } else {\n    high = mid - 1;\n  }\n}",
+        quickChips: ["low = mid + 1;", "high = mid - 1;"],
+        initialEnv: { nums: [10, 20, 30, 40, 50, 60, 70], target: 60 },
+        exportNames: ["found"],
+        solution: "let low = 0;\nlet high = nums.length - 1;\nlet found = -1;\nwhile (low <= high) {\n  let mid = Math.floor((low + high) / 2);\n  if (nums[mid] === target) {\n    found = mid;\n    break;\n  } else if (nums[mid] < target) {\n    low = mid + 1;\n  } else {\n    high = mid - 1;\n  }\n}",
+        hint1: "else if (nums[mid] < target) のとき、target は mid より「右側」にあります。",
+        hint2: "11行目の「high = mid - 1;」を「low = mid + 1;」に直すと、範囲の左端が右へ動いて 60 が見つかります！",
+        terms: [
+          { token: "二分探索", meaning: "昇順に並んだデータから、毎回候補を「半分」に減らしながら超高速で探すアルゴリズム" },
+          { token: "mid = Math.floor((low + high) / 2)", meaning: "探索範囲の「真ん中の番号」を計算する式" },
+          { token: "low = mid + 1", meaning: "真ん中より大きい値を探すとき、左半分を捨てて右半分へ絞り込む動き" }
+        ]
+      },
+      python: {
+        initialCode: "# 二分探索の elif 部分を直して、範囲が正しく狭まるようにしよう\nlow = 0\nhigh = len(nums) - 1\nfound = -1\nwhile low <= high:\n    mid = (low + high) // 2\n    if nums[mid] == target:\n        found = mid\n        break\n    elif nums[mid] < target:\n        high = mid - 1\n    else:\n        high = mid - 1",
+        quickChips: ["low = mid + 1", "high = mid - 1"],
+        initialEnv: { nums: [10, 20, 30, 40, 50, 60, 70], target: 60 },
+        exportNames: ["found"],
+        solution: "low = 0\nhigh = len(nums) - 1\nfound = -1\nwhile low <= high:\n    mid = (low + high) // 2\n    if nums[mid] == target:\n        found = mid\n        break\n    elif nums[mid] < target:\n        low = mid + 1\n    else:\n        high = mid - 1",
+        hint1: "elif nums[mid] < target: のとき、target は mid より「右側（大きい方）」にあります。",
+        hint2: "11行目の「high = mid - 1」を「low = mid + 1」に直すと、右半分へ絞り込めて 60 が見つかります！",
+        terms: [
+          { token: "二分探索", meaning: "昇順に並んだデータから、毎回候補を「半分」に削りながら超高速で探すアルゴリズム" },
+          { token: "mid = (low + high) // 2", meaning: "探索範囲の「真ん中のインデックス」を整数で求める式" },
+          { token: "low = mid + 1", meaning: "真ん中より右側（大きい側）に目的があるとき、探索範囲の左端を進める操作" }
+        ]
+      },
+      validate(engine, lang, code) {
+        const r1 = engine.run(lang, code, { nums: [10, 20, 30, 40, 50, 60, 70], target: 60 }, ["found"]);
+        if (!r1.ok) return { pass: false, logs: r1.logs, msg: r1.error, screenText: "ERR" };
+        if (r1.vars.found !== 5) {
+          return { pass: false, logs: r1.logs, msg: `found が ${engine.formatValue(r1.vars.found)} です（60 は 5番目です）。nums[mid] < target のときの更新を見直そう！`, screenText: `IDX:${r1.vars.found}` };
+        }
+        const r2 = engine.run(lang, code, { nums: [10, 20, 30, 40, 50, 60, 70], target: 20 }, ["found"]);
+        if (!r2.ok || r2.vars.found !== 1) {
+          return { pass: false, logs: r2.logs, msg: "左側にある 20（1番目）を探すテストも通るか確認しよう！", screenText: "LEFT ERR" };
+        }
+        return { pass: true, logs: r1.logs, msg: "わずか2ステップで 60（5番目）に到達！共通テスト最頻出の「二分探索」を突破した！", screenText: "FOUND [5]" };
+      },
+      crossLangNote: "100万個のデータでも、線形探索は最大100万回、二分探索ならたった20回以内で見つかります！"
+    },
+
+    {
+      id: "lv8_3",
+      level: 8,
+      stepNum: 3,
+      roomTitle: "Lv.8-3：2つの箱の中身を入れ替える（交換）",
+      stageLabel: "Lv.8 - Step 3",
+      skillTag: "値の交換（スワップとtemp変数）",
+      inputType: "blocks",
+      sceneType: "dual_switch",
+      story: "並べ替え（ソート）をする前に欠かせない大切な技！「a = 50」と「b = 20」を入れ替えて a=20, b=50 にしたい。でも直接 a = b と書くと 50 が消えてしまう！一時避難用の箱 temp を使って入れ替えよう。",
+      mission: "① temp に a を避難 → ② a に b を入れる → ③ b に避難させた temp を入れる、の3ステップを正しい順番に並べよう。",
+      hotspots: [
+        {
+          id: "swapMemo",
+          x: 68, y: 86, w: 108, h: 78,
+          icon: "🔄",
+          label: "コップの入れ替え図",
+          memo: "① temp = a → ② a = b → ③ b = temp",
+          text: "『ジュース(a)と牛乳(b)の中身を入れ替えるには、空のコップ(temp)を1つ用意して順に移し替えるのが鉄則！』"
+        }
+      ],
+      js: {
+        initialCode: "",
+        blocks: [
+          { label: "🥤 ③ 空の箱 temp の中身を b へ", code: "b = temp;" },
+          { label: "🥤 ② b の中身を a へ移す", code: "a = b;" },
+          { label: "🥤 ① まず a を temp に避難させる", code: "let temp = a;" }
+        ],
+        quickChips: ["let temp = a;", "a = b;", "b = temp;"],
+        initialEnv: { a: 50, b: 20 },
+        exportNames: ["a", "b", "temp"],
+        solution: "let temp = a;\na = b;\nb = temp;",
+        hint1: "最初に a を temp に避難させておかないと、a = b をした瞬間に元の 50 が消えてしまいます！",
+        hint2: "① let temp = a; → ② a = b; → ③ b = temp; の順番に並べよう！",
+        terms: [
+          { token: "temp（一時変数）", meaning: "値を入れ替えるときに、消えてしまわないよう一時的に避難させておく箱（temporary）" },
+          { token: "スワップ（交換）", meaning: "「temp = a → a = b → b = temp」の3行で2つの値を安全に入れ替える定番手順" }
+        ]
+      },
+      python: {
+        initialCode: "",
+        blocks: [
+          { label: "🥤 ③ 空の箱 temp の中身を b へ", code: "b = temp" },
+          { label: "🥤 ② b の中身を a へ移す", code: "a = b" },
+          { label: "🥤 ① まず a を temp に避難させる", code: "temp = a" }
+        ],
+        quickChips: ["temp = a", "a = b", "b = temp"],
+        initialEnv: { a: 50, b: 20 },
+        exportNames: ["a", "b", "temp"],
+        solution: "temp = a\na = b\nb = temp",
+        hint1: "最初に a を temp に避難させておかないと、a = b をした瞬間に 50 が消えてしまいます！",
+        hint2: "① temp = a → ② a = b → ③ b = temp の順番に並べよう！",
+        terms: [
+          { token: "temp（一時変数）", meaning: "値を入れ替えるときに、消えてしまわないよう一時的に避難させておく箱（temporary）" },
+          { token: "スワップ（交換）", meaning: "「temp = a → a = b → b = temp」の3行で2つの値を安全に入れ替える基本手順" }
+        ]
+      },
+      validate(engine, lang, code) {
+        const r1 = engine.run(lang, code, { a: 50, b: 20 }, ["a", "b"]);
+        if (!r1.ok) return { pass: false, logs: r1.logs, msg: r1.error, screenText: "ERR" };
+        if (r1.vars.a !== 20 || r1.vars.b !== 50) {
+          return { pass: false, logs: r1.logs, msg: `現在 a=${r1.vars.a}, b=${r1.vars.b} です（a=20, b=50 になるはず）。移し替える順番を見直そう！`, screenText: `${r1.vars.a},${r1.vars.b}` };
+        }
+        const r2 = engine.run(lang, code, { a: 9, b: 100 }, ["a", "b"]);
+        if (!r2.ok || r2.vars.a !== 100 || r2.vars.b !== 9) {
+          return { pass: false, logs: r2.logs, msg: "別の数字でも入れ替わるよう変数どうしで交換しよう！", screenText: "RETRY" };
+        }
+        return { pass: true, logs: r1.logs, msg: "a と b がきれいに入れ替わった！いよいよ次がアルゴリズム区画ラスト「バブルソート」だ！", screenText: "20 <-> 50" };
+      },
+      crossLangNote: "この「tempを使った交換」が、次に学ぶ並べ替え（バブルソート）の心臓部になります！"
+    },
+
+    {
+      id: "lv8_4",
+      level: 8,
+      stepNum: 4,
+      roomTitle: "Lv.8-4：小さい順に並べる「バブルソート」",
+      stageLabel: "Lv.8 - Step 4",
+      skillTag: "並べ替え（バブルソート）",
+      inputType: "hybrid",
+      sceneType: "final_hatch",
+      story: "通信ゲート最後の防衛ライン！配列 arr = [40, 10, 30, 20] がバラバラに並んでいる。隣り合う2つを比べて「左 > 右 なら交換（Step3のスワップ）」をくり返し、小さい順 [10, 20, 30, 40] に整列させよう！",
+      mission: "2重ループの中の比較向き（>）と交換の3行を完成させて、arr を小さい順 [10, 20, 30, 40] に並べ替えよう！",
+      hotspots: [
+        {
+          id: "sortMemo",
+          x: 68, y: 84, w: 112, h: 80,
+          icon: "📶",
+          label: "バブルソート設計図",
+          memo: "arr[j] > arr[j + 1] のとき temp を使って arr[j] と arr[j + 1] を交換",
+          text: "『小さい順（昇順）に並べるには「左 arr[j] のほうが右 arr[j+1] より大きいとき（>）」に2つを入れ替える！』"
+        }
+      ],
+      js: {
+        initialCode: "// 左が右より大きい（arr[j] > arr[j + 1]）ときに交換しよう\nfor (let i = 0; i < arr.length; i++) {\n  for (let j = 0; j < arr.length - 1; j++) {\n    if (arr[j] > arr[j + 1]) {\n      let temp = arr[j];\n      arr[j] = arr[j + 1];\n      arr[j + 1] = arr[j];\n    }\n  }\n}",
+        quickChips: ["arr[j + 1] = temp;"],
+        initialEnv: { arr: [40, 10, 30, 20] },
+        exportNames: ["arr"],
+        solution: "for (let i = 0; i < arr.length; i++) {\n  for (let j = 0; j < arr.length - 1; j++) {\n    if (arr[j] > arr[j + 1]) {\n      let temp = arr[j];\n      arr[j] = arr[j + 1];\n      arr[j + 1] = temp;\n    }\n  }\n}",
+        hint1: "7行目が「arr[j + 1] = arr[j];」になっているため、避難させた元の値が使われていません！",
+        hint2: "7行目を「arr[j + 1] = temp;」に直すと、バブルソートが完成します！トレースで動きを見るのもおすすめ！",
+        terms: [
+          { token: "バブルソート", meaning: "隣り合う2つの値を比べて、順番が逆なら交換することをくり返し、大きい値が泡のように右へ浮かび上がる並べ替え法" },
+          { token: "2重ループ", meaning: "1回のパスで一番大きい数が右端に決まり、それを配列の長さ分くり返すことで全体がそろう" }
+        ]
+      },
+      python: {
+        initialCode: "# 左が右より大きい（arr[j] > arr[j + 1]）ときに交換しよう\nfor i in range(len(arr)):\n    for j in range(len(arr) - 1):\n        if arr[j] > arr[j + 1]:\n            temp = arr[j]\n            arr[j] = arr[j + 1]\n            arr[j + 1] = arr[j]",
+        quickChips: ["arr[j + 1] = temp"],
+        initialEnv: { arr: [40, 10, 30, 20] },
+        exportNames: ["arr"],
+        solution: "for i in range(len(arr)):\n    for j in range(len(arr) - 1):\n        if arr[j] > arr[j + 1]:\n            temp = arr[j]\n            arr[j] = arr[j + 1]\n            arr[j + 1] = temp",
+        hint1: "7行目が「arr[j + 1] = arr[j]」になっているため、避難させた temp の値が使われていません！",
+        hint2: "7行目を「            arr[j + 1] = temp」に直すと、バブルソートが完成します！",
+        terms: [
+          { token: "バブルソート", meaning: "隣り合う2つを比べて順番が逆なら交換することをくり返し、全体を小さい順に整列させるアルゴリズム" },
+          { token: "2重ループ", meaning: "外側の for が全体の回数、内側の for が隣どうしの比較を担当する構造" }
+        ]
+      },
+      validate(engine, lang, code) {
+        const r1 = engine.run(lang, code, { arr: [40, 10, 30, 20] }, ["arr"]);
+        if (!r1.ok) return { pass: false, logs: r1.logs, msg: r1.error, screenText: "ERR" };
+        const a = r1.vars.arr;
+        if (!Array.isArray(a) || a[0] !== 10 || a[1] !== 20 || a[2] !== 30 || a[3] !== 40) {
+          return { pass: false, logs: r1.logs, msg: `現在の arr は ${engine.formatValue(a)} です（[10, 20, 30, 40] に並べ替えよう）。交換の3行目を確認しよう！`, screenText: "UNSORTED" };
+        }
+        const r2 = engine.run(lang, code, { arr: [9, 3, 7, 1] }, ["arr"]);
+        if (!r2.ok || !Array.isArray(r2.vars.arr) || r2.vars.arr.join(",") !== "1,3,7,9") {
+          return { pass: false, logs: r2.logs, msg: "別の配列 [9, 3, 7, 1] でも [1, 3, 7, 9] に並ぶようにアルゴリズムで整列しよう！", screenText: "RETRY" };
+        }
+        return { pass: true, logs: r1.logs, msg: "Lv.8 クリア！[10, 20, 30, 40] に完全整列！文科省「情報Ⅰ」重要アルゴリズムをすべて制覇した！！", screenText: "SORTED!" };
+      },
+      crossLangNote: "「探索（線形・二分）」と「並べ替え（バブルソート等）」は情報Ⅰ・Ⅱ・共通テストにおけるアルゴリズムの王道です！"
+    },
+
+    // ==================== Lv.9：乱数・モデル化とシミュレーション（4ステージ） ====================
+    {
+      id: "lv9_1",
+      level: 9,
+      stepNum: 1,
+      roomTitle: "Lv.9-1：サイコロを作る（乱数のきほん）",
+      stageLabel: "Lv.9 - Step 1",
+      skillTag: "乱数でサイコロ（1〜6）",
+      inputType: "blocks",
+      sceneType: "door_keypad",
+      story: "Lv.9は未来を予測する「シミュレーション研究室」！まずは現実のサイコロをプログラムで再現しよう。実行するたびに 1〜6 の整数がランダムに出る変数 dice を作ろう。",
+      mission: "1 から 6 までの整数がランダムに出る命令を選んで、変数 dice を作ろう（20回テストして偏りなく出るかチェックします）。",
+      hotspots: [
+        {
+          id: "diceMemo",
+          x: 68, y: 84, w: 108, h: 78,
+          icon: "🎲",
+          label: "乱数ルールメモ",
+          memo: "JS: Math.floor(Math.random() * 6) + 1 / Python: random.randint(1, 6)",
+          text: "『乱数（らんすう）＝毎回予測できないランダムな数。JSは 0以上1未満の小数 Math.random() に 6 を掛けて切り捨て＋1！Pythonは random.randint(1, 6) で一発！』"
+        }
+      ],
+      js: {
+        initialCode: "",
+        blocks: [
+          { label: "🎲 1〜6の乱数を dice に入れる", code: "let dice = Math.floor(Math.random() * 6) + 1;" },
+          { label: "🧱 ダミー：いつも 3 を入れる", code: "let dice = 3;" }
+        ],
+        quickChips: ["let dice = Math.floor(Math.random() * 6) + 1;"],
+        initialEnv: {},
+        exportNames: ["dice"],
+        solution: "let dice = Math.floor(Math.random() * 6) + 1;",
+        hint1: "固定の 3 ではサイコロになりません。Math.random() を使ったブロックを選びましょう。",
+        hint2: "「let dice = Math.floor(Math.random() * 6) + 1;」を選んで実行しよう！",
+        terms: [
+          { token: "Math.random()", meaning: "0 以上 1 未満（0.0〜0.999...）のランダムな小数を1つ作る命令" },
+          { token: "Math.floor(... * 6) + 1", meaning: "6を掛けて切り捨てると 0〜5 になるので、+ 1 して 1〜6 の整数に調整している" }
+        ]
+      },
+      python: {
+        initialCode: "",
+        blocks: [
+          { label: "📦 乱数ツール random を読み込む", code: "import random" },
+          { label: "🎲 1〜6の乱数を dice に入れる", code: "dice = random.randint(1, 6)" },
+          { label: "🧱 ダミー：いつも 3 を入れる", code: "dice = 3" }
+        ],
+        quickChips: ["import random", "dice = random.randint(1, 6)"],
+        initialEnv: {},
+        exportNames: ["dice"],
+        solution: "import random\ndice = random.randint(1, 6)",
+        hint1: "Pythonで乱数を使うときは最初に「import random」を読み込みます。",
+        hint2: "① import random → ② dice = random.randint(1, 6) の2つを並べよう！",
+        terms: [
+          { token: "import random", meaning: "Pythonに標準で入っている乱数ライブラリ（道具箱）を読み込む命令" },
+          { token: "random.randint(1, 6)", meaning: "1 以上 6 以下（両端を含む）の整数をランダムに1つ返す関数" }
+        ]
+      },
+      validate(engine, lang, code) {
+        const rolls = [];
+        for (let t = 0; t < 20; t++) {
+          const r = engine.run(lang, code, {}, ["dice"]);
+          if (!r.ok) return { pass: false, logs: r.logs, msg: r.error, screenText: "ERR" };
+          const d = r.vars.dice;
+          if (!Number.isInteger(d) || d < 1 || d > 6) {
+            return { pass: false, logs: r.logs, msg: `dice の値が「${d}」でした（1〜6 の整数になる必要があります）。`, screenText: String(d) };
+          }
+          rolls.push(d);
+        }
+        const unique = new Set(rolls);
+        if (unique.size < 2) {
+          return { pass: false, logs: [`20回の結果: ${rolls.join(", ")}`], msg: `20回すべて同じ値「${rolls[0]}」が出ました！乱数を使って毎回変わるようにしよう。`, screenText: "FIXED!" };
+        }
+        const counts = [1, 2, 3, 4, 5, 6].map(n => ({ label: `${n}の目`, value: rolls.filter(x => x === n).length, max: 10 }));
+        return {
+          pass: true,
+          logs: [`🎲 20回テスト結果: ${rolls.join(", ")}`],
+          msg: `20回中 ${unique.size} 種類の出目がランダムに出現！仮想サイコロの完成だ！`,
+          screenText: `ROLL: ${rolls[0]}`,
+          chart: { title: "📊 20回サイコロ実験の出目分布", items: counts }
+        };
+      },
+      crossLangNote: "「確率的な現象をプログラムで再現すること」が情報Ⅰ「モデル化とシミュレーション」の第一歩です！"
+    },
+
+    {
+      id: "lv9_2",
+      level: 9,
+      stepNum: 2,
+      roomTitle: "Lv.9-2：100回コインを投げて確率を検証",
+      stageLabel: "Lv.9 - Step 2",
+      skillTag: "多数回試行シミュレーション",
+      inputType: "hybrid",
+      sceneType: "panel_scanner",
+      story: "「コインを100回投げると、本当に表が約50%出るのか？」人間の手では大変な100回実験を、コンピュータに一瞬でやらせてみよう！今のコードは1回しか回らず表も数えていない。",
+      mission: "100回くり返すループ（trials = 100）に直し、コイン（0 または 1）が 1 のときだけ表回数 heads を 1 増やして割合 rate = heads / trials を求めよう。",
+      hotspots: [
+        {
+          id: "coinExp",
+          x: 68, y: 84, w: 108, h: 78,
+          icon: "🪙",
+          label: "大数の法則メモ",
+          memo: "trials = 100 にし、coin == 1 なら heads += 1",
+          text: "『コインは 0(裏) と 1(表) をランダムに出す。回数を 100回に増やすほど表の割合 rate が 0.5 に近づくぞ！』"
+        }
+      ],
+      js: {
+        initialCode: "// trials を 100 にして、coin === 1 なら heads += 1 にしよう\nlet trials = 1;\nlet heads = 0;\nfor (let i = 0; i < trials; i++) {\n  let coin = Math.floor(Math.random() * 2);\n  if (coin === 1) {\n    heads += 0;\n  }\n}\nlet rate = heads / trials;",
+        quickChips: ["let trials = 100;", "heads += 1;"],
+        initialEnv: {},
+        exportNames: ["trials", "heads", "rate"],
+        solution: "let trials = 100;\nlet heads = 0;\nfor (let i = 0; i < trials; i++) {\n  let coin = Math.floor(Math.random() * 2);\n  if (coin === 1) {\n    heads += 1;\n  }\n}\nlet rate = heads / trials;",
+        hint1: "① trials = 1 を 100 に増やす ／ ② heads += 0 を heads += 1 に直します。",
+        hint2: "2か所直して実行すると、表・裏の割合グラフも表示されます！",
+        terms: [
+          { token: "Math.floor(Math.random() * 2)", meaning: "0 または 1 の2通りを同じ確率でランダムに作る（コインの裏・表モデル）" },
+          { token: "rate = heads / trials", meaning: "試行回数 trials のうち表が出た回数 heads の割合（相対度数）を計算する式" }
+        ]
+      },
+      python: {
+        initialCode: "# trials を 100 にして、coin == 1 なら heads += 1 にしよう\nimport random\ntrials = 1\nheads = 0\nfor i in range(trials):\n    coin = random.randint(0, 1)\n    if coin == 1:\n        heads += 0\nrate = heads / trials",
+        quickChips: ["trials = 100", "heads += 1"],
+        initialEnv: {},
+        exportNames: ["trials", "heads", "rate"],
+        solution: "import random\ntrials = 100\nheads = 0\nfor i in range(trials):\n    coin = random.randint(0, 1)\n    if coin == 1:\n        heads += 1\nrate = heads / trials",
+        hint1: "① trials = 1 を 100 に増やす ／ ② heads += 0 を heads += 1 に直します。",
+        hint2: "2か所直して実行すると、100回実験のグラフが出ます！",
+        terms: [
+          { token: "random.randint(0, 1)", meaning: "0 または 1 をランダムに1つ生成する（裏・表のモデル化）" },
+          { token: "rate = heads / trials", meaning: "100回中の表の確率（約 0.50 前後）を実験から求める式" }
+        ]
+      },
+      validate(engine, lang, code) {
+        const r1 = engine.run(lang, code, {}, ["trials", "heads", "rate"]);
+        if (!r1.ok) return { pass: false, logs: r1.logs, msg: r1.error, screenText: "ERR" };
+        if (r1.vars.trials !== 100) {
+          return { pass: false, logs: r1.logs, msg: `試行回数 trials が ${r1.vars.trials} です（100 に増やそう）。`, screenText: `${r1.vars.trials}回` };
+        }
+        const h1 = r1.vars.heads;
+        if (typeof h1 !== "number" || h1 < 20 || h1 > 80) {
+          return { pass: false, logs: r1.logs, msg: `表の回数 heads が ${h1} 回でした（100回なら通常 30〜70回前後になります）。heads += 1 になっているか確認しよう！`, screenText: `${h1}回` };
+        }
+        const r2 = engine.run(lang, code, {}, ["trials", "heads", "rate"]);
+        const r3 = engine.run(lang, code, {}, ["trials", "heads", "rate"]);
+        if (r1.vars.heads === r2.vars.heads && r2.vars.heads === r3.vars.heads) {
+          return { pass: false, logs: r1.logs, msg: "3回テストして毎回まったく同じ回数が出ました！乱数を使って毎回シミュレーションしよう。", screenText: "FIXED!" };
+        }
+        if (Math.abs(r1.vars.rate - h1 / 100) > 0.001) {
+          return { pass: false, logs: r1.logs, msg: `割合 rate が ${r1.vars.rate} です（heads / trials を計算しよう）。`, screenText: "RATE ERR" };
+        }
+        return {
+          pass: true,
+          logs: [`100回実験：表 ${h1}回 / 裏 ${100 - h1}回（表の割合 ${r1.vars.rate}）`],
+          msg: `100回シミュレーション成功！表 ${h1}回（割合 ${r1.vars.rate}）となり、0.5 に近いことが実験できた！`,
+          screenText: `RATE ${r1.vars.rate}`,
+          chart: {
+            title: "📊 コイン100回投げシミュレーション結果",
+            items: [
+              { label: "表 (1)", value: h1, max: 100 },
+              { label: "裏 (0)", value: 100 - h1, max: 100 }
+            ]
+          }
+        };
+      },
+      crossLangNote: "試行回数を 10回→100回→1万回 と増やすと理論値（0.5）に近づくことを「大数の法則」といいます。"
+    },
+
+    {
+      id: "lv9_3",
+      level: 9,
+      stepNum: 3,
+      roomTitle: "Lv.9-3：乱数で円周率πを測る（モンテカルロ法）",
+      stageLabel: "Lv.9 - Step 3",
+      skillTag: "モンテカルロ法シミュレーション",
+      inputType: "hybrid",
+      sceneType: "vault_json",
+      story: "情報Ⅰ教科書の代表実験「モンテカルロ法」！1×1 の正方形の中にランダムな点 (x, y) を 200個 打つと、半径1の4分の1円（x² + y² <= 1）の中に入る比率から円周率 π (約3.14) を推定できる！",
+      mission: "円の内側判定「x * x + y * y <= 1」と、推定円周率「4 * inside / n」の2か所のバグを直して π の近似値を求めよう。",
+      hotspots: [
+        {
+          id: "monteMemo",
+          x: 68, y: 84, w: 112, h: 80,
+          icon: "🎯",
+          label: "円の面積モデル",
+          memo: "内側判定：x * x + y * y <= 1 ／ 推定円周率：piApprox = 4 * inside / n",
+          text: "『円の面積比＝π/4 なので、点が入った割合 (inside / n) を 4倍すると π に近づく！距離の条件は x * x + y * y <= 1 だ！』"
+        }
+      ],
+      js: {
+        initialCode: "// 200個の点を打って円周率を推定しよう（2か所バグあり）\nlet n = 200;\nlet inside = 0;\nfor (let i = 0; i < n; i++) {\n  let x = Math.random();\n  let y = Math.random();\n  if (x + y <= 1) {\n    inside += 1;\n  }\n}\nlet piApprox = inside / n;",
+        quickChips: ["x * x + y * y <= 1", "4 * inside / n"],
+        initialEnv: {},
+        exportNames: ["n", "inside", "piApprox"],
+        solution: "let n = 200;\nlet inside = 0;\nfor (let i = 0; i < n; i++) {\n  let x = Math.random();\n  let y = Math.random();\n  if (x * x + y * y <= 1) {\n    inside += 1;\n  }\n}\nlet piApprox = 4 * inside / n;",
+        hint1: "円の方程式（三平方の定理）は x + y ではなく「x の2乗 ＋ y の2乗 <= 1」です。",
+        hint2: "① if (x * x + y * y <= 1) に直す ／ ② let piApprox = 4 * inside / n; に4倍をつける！",
+        terms: [
+          { token: "モンテカルロ法", meaning: "乱数をたくさん使って、面積や確率などの数値の近似値を求めるシミュレーション手法" },
+          { token: "x * x + y * y <= 1", meaning: "原点 (0,0) からの距離の2乗が 1以下（つまり半径1の円の内側）かどうかを判定する式" },
+          { token: "4 * inside / n", meaning: "正方形の4分の1円を使っているため、入った割合に 4 を掛けると円周率 π に近づく" }
+        ]
+      },
+      python: {
+        initialCode: "# 200個の点を打って円周率を推定しよう（2か所バグあり）\nimport random\nn = 200\ninside = 0\nfor i in range(n):\n    x = random.random()\n    y = random.random()\n    if x + y <= 1:\n        inside += 1\npiApprox = inside / n",
+        quickChips: ["x * x + y * y <= 1", "4 * inside / n"],
+        initialEnv: {},
+        exportNames: ["n", "inside", "piApprox"],
+        solution: "import random\nn = 200\ninside = 0\nfor i in range(n):\n    x = random.random()\n    y = random.random()\n    if x * x + y * y <= 1:\n        inside += 1\npiApprox = 4 * inside / n",
+        hint1: "random.random() は 0以上1未満のランダムな小数を返します。円の内側は x*x + y*y <= 1 です。",
+        hint2: "① if x * x + y * y <= 1: に直す ／ ② piApprox = 4 * inside / n に4倍をつける！",
+        terms: [
+          { token: "モンテカルロ法", meaning: "乱数を大量に発生させて、数式だけでは解きにくい値を実験的に求める方法" },
+          { token: "random.random()", meaning: "0.0 以上 1.0 未満の小数をランダムに作る関数（座標 x, y に使う）" },
+          { token: "4 * inside / n", meaning: "4分の1円の面積比（π/4）を 4倍して円周率 π の近似値を求める式" }
+        ]
+      },
+      validate(engine, lang, code) {
+        const r1 = engine.run(lang, code, {}, ["n", "inside", "piApprox"]);
+        if (!r1.ok) return { pass: false, logs: r1.logs, msg: r1.error, screenText: "ERR" };
+        if (r1.vars.n !== 200) {
+          return { pass: false, logs: r1.logs, msg: "点の個数 n は 200 のままにしておこう。", screenText: "N!=200" };
+        }
+        const pi = r1.vars.piApprox;
+        const ins = r1.vars.inside;
+        if (typeof pi !== "number" || pi < 2.2 || pi > 3.9) {
+          return { pass: false, logs: r1.logs, msg: `推定円周率 piApprox が ${pi} でした（3.14前後、約2.5〜3.7の範囲になるはず）。4倍と x*x + y*y <= 1 を確認しよう！`, screenText: `pi=${pi}` };
+        }
+        if (Math.abs(pi - (4 * ins / 200)) > 0.01) {
+          return { pass: false, logs: r1.logs, msg: "piApprox が 4 * inside / n で計算されていません。", screenText: "FORMULA" };
+        }
+        const r2 = engine.run(lang, code, {}, ["n", "inside", "piApprox"]);
+        if (r1.vars.inside === r2.vars.inside && pi === 3.14) {
+          return { pass: false, logs: r1.logs, msg: "ランダムシミュレーションで毎回点を打って計算しよう！", screenText: "FIXED!" };
+        }
+        return {
+          pass: true,
+          logs: [`200個中 円の内側: ${ins}個 / 外側: ${200 - ins}個 → 推定 π ≒ ${pi.toFixed(2)}`],
+          msg: `モンテカルロ法成功！200回の試行で 推定 π ≒ ${pi.toFixed(2)} が求まった！`,
+          screenText: `π≈${pi.toFixed(2)}`,
+          chart: {
+            title: `📊 モンテカルロ法（200点中 ${ins}点が円内 → π ≒ ${pi.toFixed(2)}）`,
+            items: [
+              { label: "円の内側", value: ins, max: 200 },
+              { label: "円の外側", value: 200 - ins, max: 200 }
+            ]
+          }
+        };
+      },
+      crossLangNote: "座標の計算と乱数を使うだけで、図形の面積や円周率までシミュレーションで求められます！"
+    },
+
+    {
+      id: "lv9_4",
+      level: 9,
+      stepNum: 4,
+      roomTitle: "Lv.9-4：レジ待ち行列をモデル化＆改善",
+      stageLabel: "Lv.9 - Step 4",
+      skillTag: "待ち行列のモデル化",
+      inputType: "hybrid",
+      sceneType: "conveyor_robot",
+      story: "研究所カフェのレジが大混雑！毎分到着する人数 arrivals = [3, 4, 2, 1, 2]、1分に処理できる人数 capacity = 2。毎分の待ち行列 queue の増減をシミュレーションして、5分後の残り待ち人数 waitLeft と最大待ち人数 maxWait を調べよう。",
+      mission: "並んでいる人数がマイナスにならないよう「0 と (queue - capacity) の大きい方」を取る式に直し、最大待ち人数 maxWait も記録しよう！",
+      hotspots: [
+        {
+          id: "queueMemo",
+          x: 68, y: 84, w: 112, h: 80,
+          icon: "🚶",
+          label: "待ち行列モデル式",
+          memo: "到着を足す(queue += a) → 処理を引く(JS: Math.max(0, queue - capacity) / Py: max(0, queue - capacity))",
+          text: "『待ち行列は「到着を足す → 処理できる分を引く（ただし 0人未満にはならない！）」のくり返しでモデル化できる！』"
+        }
+      ],
+      js: {
+        initialCode: "// 毎分の待ち人数をシミュレーションしよう（処理後の0未満防止と最大値記録）\nlet queue = 0;\nlet maxWait = 0;\nlet history = [];\nfor (let a of arrivals) {\n  queue += a;\n  if (queue > maxWait) { maxWait = queue; }\n  queue = queue - capacity;\n  history.push(queue);\n}\nlet waitLeft = queue;",
+        quickChips: ["Math.max(0, queue - capacity)", "if (queue > maxWait)"],
+        initialEnv: { arrivals: [3, 4, 2, 1, 2], capacity: 2 },
+        exportNames: ["waitLeft", "maxWait", "history"],
+        solution: "let queue = 0;\nlet maxWait = 0;\nlet history = [];\nfor (let a of arrivals) {\n  queue += a;\n  if (queue > maxWait) { maxWait = queue; }\n  queue = Math.max(0, queue - capacity);\n  history.push(queue);\n}\nlet waitLeft = queue;",
+        hint1: "お客さんが少ないとき、単純に「queue - capacity」をするとマイナス人数になってしまいます！",
+        hint2: "8行目を「queue = Math.max(0, queue - capacity);」に直して、0未満にならないようにしよう！",
+        terms: [
+          { token: "モデル化", meaning: "現実の「レジ待ちの混雑」を、到着数 arrivals と処理能力 capacity という数値のルールに単純化して表すこと" },
+          { token: "Math.max(0, ...)", meaning: "0 と計算結果を比べて大きい方を取ることで、「人数がマイナスになる」のを防ぐ定番テクニック" }
+        ]
+      },
+      python: {
+        initialCode: "# 毎分の待ち人数をシミュレーションしよう（処理後の0未満防止と最大値記録）\nqueue = 0\nmaxWait = 0\nhistory = []\nfor a in arrivals:\n    queue += a\n    if queue > maxWait:\n        maxWait = queue\n    queue = queue - capacity\n    history.append(queue)\nwaitLeft = queue",
+        quickChips: ["max(0, queue - capacity)"],
+        initialEnv: { arrivals: [3, 4, 2, 1, 2], capacity: 2 },
+        exportNames: ["waitLeft", "maxWait", "history"],
+        solution: "queue = 0\nmaxWait = 0\nhistory = []\nfor a in arrivals:\n    queue += a\n    if queue > maxWait:\n        maxWait = queue\n    queue = max(0, queue - capacity)\n    history.append(queue)\nwaitLeft = queue",
+        hint1: "お客さんが少ないとき、単純に「queue - capacity」をするとマイナス人数になってしまいます！",
+        hint2: "9行目を「    queue = max(0, queue - capacity)」に直して、0未満にならないようにしよう！",
+        terms: [
+          { token: "モデル化", meaning: "現実の「レジ待ちの混雑」を、到着数 arrivals と処理能力 capacity のルールに置き換えて計算すること" },
+          { token: "max(0, ...)", meaning: "0 と計算結果の大きい方を返すことで、待ち人数がマイナスにならないよう制限する書き方" }
+        ]
+      },
+      validate(engine, lang, code) {
+        const r1 = engine.run(lang, code, { arrivals: [3, 4, 2, 1, 2], capacity: 2 }, ["waitLeft", "maxWait", "history"]);
+        if (!r1.ok) return { pass: false, logs: r1.logs, msg: r1.error, screenText: "ERR" };
+        if (r1.vars.waitLeft !== 2 || r1.vars.maxWait !== 5) {
+          return { pass: false, logs: r1.logs, msg: `waitLeft=${r1.vars.waitLeft}, maxWait=${r1.vars.maxWait} でした（2人待ち残り、瞬間最大5人のはず）。`, screenText: `Q:${r1.vars.waitLeft}` };
+        }
+        // 別の到着パターンで0未満になるケースを検証！
+        const r2 = engine.run(lang, code, { arrivals: [1, 1, 4], capacity: 3 }, ["waitLeft", "maxWait"]);
+        if (!r2.ok || r2.vars.waitLeft !== 1 || r2.vars.maxWait !== 4) {
+          return { pass: false, logs: r2.logs, msg: `到着が少なく定員に余裕があるとき（arrivals=[1,1,4], capacity=3）に待ち人数がマイナスになっていませんか？max(0, ...) で0未満を防ごう！（結果 waitLeft=${r2.vars.waitLeft}）`, screenText: "MINUS!" };
+        }
+        const hist = Array.isArray(r1.vars.history) ? r1.vars.history : [1, 3, 3, 2, 2];
+        return {
+          pass: true,
+          logs: [`毎分の待ち残り推移: [${hist.join(" → ")}] 人（最終残り ${r1.vars.waitLeft}人 / ピーク ${r1.vars.maxWait}人）`],
+          msg: "Lv.9 クリア！レジ待ち行列のモデル化に成功！（定員を3に増やすと待ち残りが0になることも検証できます）",
+          screenText: `WAIT:${r1.vars.waitLeft}`,
+          chart: {
+            title: "📊 レジ待ち人数（各分終了時の残り待ち人数推移）",
+            items: hist.map((v, idx) => ({ label: `${idx + 1}分後`, value: v, max: 5 }))
+          }
+        };
+      },
+      crossLangNote: "モデル化とシミュレーションを使うと「レジを1台増やしたら混雑がどう変わるか」を事前に実験・予測できます！"
     }
   ];
 })();

@@ -7,6 +7,26 @@
 
   const MAX_STEPS = 2500;
 
+  // 疑似Web API（オフライン・テスト用のJSONレスポンス）
+  const MOCK_APIS = {
+    "/weather": { city: "LabTown", weather: "Rainy", rainChance: 80, temp: 18 },
+    "/logs": [
+      { user: "Ken", status: "OK", gate: "A" },
+      { user: "Mika", status: "ERROR", gate: "B" },
+      { user: "Ren", status: "OK", gate: "A" },
+      { user: "Goro", status: "ERROR", gate: "C" }
+    ],
+    "/sensors": { room: "Core", temp: 24, status: "NORMAL" }
+  };
+
+  function fetchMockApi(endpoint) {
+    const key = String(endpoint || "").trim();
+    if (!Object.prototype.hasOwnProperty.call(MOCK_APIS, key)) {
+      throw new Error(`APIエラー（404）：エンドポイント「${key}」は存在しません。`);
+    }
+    return JSON.parse(JSON.stringify(MOCK_APIS[key]));
+  }
+
   function formatValue(val) {
     if (val === null || val === undefined) return "None / null";
     if (Array.isArray(val)) return "[" + val.map(formatValue).join(", ") + "]";
@@ -21,6 +41,18 @@
     return String(val);
   }
 
+  function cloneTraceValue(val) {
+    if (val === null || val === undefined || typeof val === "number" || typeof val === "string" || typeof val === "boolean") {
+      return val;
+    }
+    if (typeof val === "function") return "[関数]";
+    if (Array.isArray(val)) return val.slice(0, 12).map(cloneTraceValue);
+    if (typeof val === "object") {
+      try { return JSON.parse(JSON.stringify(val)); } catch (_) { return String(val); }
+    }
+    return String(val);
+  }
+
   // ===== JavaScript 安全実行エンジン =====
   function injectJsLoopGuard(code) {
     // 無限ループでブラウザが固まらないよう、for / while ループ先頭にステップ上限チェックを挿入する
@@ -30,8 +62,55 @@
     return guardDeclared + guarded;
   }
 
-  function runJavaScript(code, initialEnv, exportNames) {
+  function extractJsVarNames(code, initialEnv, exportNames) {
+    const set = new Set();
+    Object.keys(initialEnv || {}).forEach(k => {
+      if (/^[A-Za-z_$][A-Za-z0-9_$]*$/.test(k)) set.add(k);
+    });
+    (exportNames || []).forEach(k => {
+      if (/^[A-Za-z_$][A-Za-z0-9_$]*$/.test(k)) set.add(k);
+    });
+    const decls = String(code || "").matchAll(/\b(?:let|const|var)\s+([A-Za-z_$][A-Za-z0-9_$]*)/g);
+    for (const m of decls) set.add(m[1]);
+    return Array.from(set).filter(k => !k.startsWith("__"));
+  }
+
+  function instrumentJsTrace(code, varNames) {
+    const buildSnapExpr = (lineNo, labelLit) => {
+      const entries = varNames.map(v => `"${v}": (() => { try { return __clone(${v}); } catch (_) { return undefined; } })()`).join(", ");
+      return `__snap(${lineNo}, ${labelLit}, { ${entries} });`;
+    };
+    const lines = String(code || "").replace(/\r\n?/g, "\n").split("\n");
+    const out = [];
+    for (let idx = 0; idx < lines.length; idx++) {
+      const raw = lines[idx];
+      const noComment = raw.replace(/\/\/.*$/, "").trim();
+      const lineNo = idx + 1;
+      const labelLit = JSON.stringify(noComment.slice(0, 48));
+      if (!noComment || noComment.startsWith("/*") || noComment.startsWith("*")) {
+        out.push(raw);
+        continue;
+      }
+      if (/^return\b/.test(noComment)) {
+        out.push(buildSnapExpr(lineNo, labelLit) + "\n" + raw);
+        continue;
+      }
+      if (/^(?:\}\s*)?(?:for|while|if|else\s+if|else)\b.*\{\s*$/.test(noComment)) {
+        out.push(raw + "\n" + buildSnapExpr(lineNo, labelLit));
+        continue;
+      }
+      if (/;\s*$/.test(noComment) && !/^(?:for|while)\b/.test(noComment)) {
+        out.push(raw + "\n" + buildSnapExpr(lineNo, labelLit));
+        continue;
+      }
+      out.push(raw);
+    }
+    return out.join("\n");
+  }
+
+  function runJavaScript(code, initialEnv, exportNames, captureTrace) {
     const logs = [];
+    const trace = [];
     const env = Object.assign({}, initialEnv || {});
     const fakeConsole = {
       log: (...args) => {
@@ -40,8 +119,9 @@
     };
 
     const keys = Object.keys(env).filter(k => /^[A-Za-z_$][A-Za-z0-9_$]*$/.test(k));
-    const vals = keys.map(k => env[k]);
+    const vals = keys.map(k => cloneTraceValue(env[k]));
     const exportsList = Array.isArray(exportNames) ? exportNames : [];
+    const varNames = captureTrace ? extractJsVarNames(code, env, exportsList) : [];
 
     // 最終的に参照したい変数・関数を取り出す返却オブジェクト文を末尾に付与
     const returnProps = exportsList.map(name => {
@@ -49,14 +129,23 @@
       return `"${safe}": (typeof ${safe} !== "undefined" ? ${safe} : undefined)`;
     }).join(", ");
 
+    const snapHelper = captureTrace
+      ? `const __clone = (v) => (v === null || v === undefined || typeof v !== "object") ? (typeof v === "function" ? "[関数]" : v) : (Array.isArray(v) ? v.slice(0, 12).map(__clone) : JSON.parse(JSON.stringify(v)));\n` +
+        `const __snap = (line, text, obj) => { if (__traceList.length >= 120) return; const clean = {}; for (const k in obj) { if (obj[k] !== undefined) clean[k] = obj[k]; } __traceList.push({ step: __traceList.length + 1, line, text, vars: clean }); };\n`
+      : "";
+
+    const bodyCode = captureTrace ? instrumentJsTrace(code, varNames) : code;
     const wrapped = `"use strict";\n` +
-      injectJsLoopGuard(code) +
+      snapHelper +
+      injectJsLoopGuard(bodyCode) +
       `\nreturn { ${returnProps} };`;
 
     try {
-      const fn = new Function("console", ...keys, wrapped);
-      const exported = fn(fakeConsole, ...vals) || {};
-      return { ok: true, logs, vars: exported, error: "" };
+      const fn = captureTrace
+        ? new Function("console", "fetchApi", "__traceList", ...keys, wrapped)
+        : new Function("console", "fetchApi", ...keys, wrapped);
+      const exported = (captureTrace ? fn(fakeConsole, fetchMockApi, trace, ...vals) : fn(fakeConsole, fetchMockApi, ...vals)) || {};
+      return { ok: true, logs, vars: exported, trace, error: "" };
     } catch (err) {
       let msg = err && err.message ? err.message : String(err);
       if (err instanceof SyntaxError) {
@@ -71,7 +160,7 @@
           ? `未定義エラー：変数や関数「${m[1]}」が見つかりません。つづり（大文字・小文字）や let / const の宣言を確認しましょう。`
           : `未定義エラー：${msg}`;
       }
-      return { ok: false, logs, vars: {}, error: msg };
+      return { ok: false, logs, vars: {}, trace, error: msg };
     }
   }
 
@@ -174,10 +263,26 @@
     return false;
   }
 
-  function runPython(code, initialEnv, exportNames) {
+  function runPython(code, initialEnv, exportNames, captureTrace) {
     const logs = [];
-    const globalScope = Object.assign({}, initialEnv || {});
+    const trace = [];
+    const globalScope = {};
+    Object.keys(initialEnv || {}).forEach(k => {
+      globalScope[k] = cloneTraceValue(initialEnv[k]);
+    });
     const stepState = { steps: 0 };
+
+    function recordPyTrace(lineNo, text, scopes) {
+      if (!captureTrace || trace.length >= 120) return;
+      const snap = {};
+      scopes.forEach(sc => {
+        Object.keys(sc).forEach(k => {
+          if (k === "random" || typeof sc[k] === "function") return;
+          snap[k] = cloneTraceValue(sc[k]);
+        });
+      });
+      trace.push({ step: trace.length + 1, line: lineNo, text: String(text || "").slice(0, 48), vars: snap });
+    }
 
     function tick() {
       stepState.steps++;
@@ -186,8 +291,22 @@
       }
     }
 
+    const randomModule = {
+      randint: (a, b) => {
+        const minN = Math.ceil(Number(a));
+        const maxN = Math.floor(Number(b));
+        return Math.floor(Math.random() * (maxN - minN + 1)) + minN;
+      },
+      random: () => Math.random(),
+      choice: (arr) => {
+        if (!Array.isArray(arr) || arr.length === 0) throw new Error("IndexError：choice() のリストが空です。");
+        return arr[Math.floor(Math.random() * arr.length)];
+      }
+    };
+
     // 組み込み関数群
     const builtins = {
+      random: randomModule,
       print: (...args) => {
         logs.push(args.map(a => {
           if (a === true) return "True";
@@ -236,6 +355,8 @@
       },
       abs: (x) => Math.abs(Number(x)),
       round: (x) => Math.round(Number(x)),
+      floor: (x) => Math.floor(Number(x)),
+      fetchApi: fetchMockApi,
       range: (...args) => {
         let start = 0, stop = 0, step = 1;
         if (args.length === 1) { stop = Number(args[0]); }
@@ -606,6 +727,17 @@
           throw new Error(`文法エラー（${ln.lineNo}行目）：Pythonでは行末のセミコロン「;」は不要です。`);
         }
 
+        // import random 等
+        if (/^import\s+/.test(txt)) {
+          const mod = txt.slice(7).trim();
+          if (mod !== "random") {
+            throw new Error(`ModuleNotFoundError（${ln.lineNo}行目）：この環境で読み込める標準モジュールは「import random」です。`);
+          }
+          stmts.push({ kind: "import", module: mod, lineNo: ln.lineNo });
+          i++;
+          continue;
+        }
+
         // if / elif / else
         if (/^if\b/.test(txt)) {
           if (!txt.endsWith(":")) throw new Error(`文法エラー（${ln.lineNo}行目）：if文の最後にはコロン「:」が必要です。`);
@@ -732,10 +864,14 @@
     function execBlock(stmts, scopes) {
       for (const st of stmts) {
         tick();
-        if (st.kind === "if") {
+        if (st.kind === "import") {
+          if (st.module === "random") globalScope.random = randomModule;
+          recordPyTrace(st.lineNo, `import ${st.module}`, scopes);
+        } else if (st.kind === "if") {
           let matched = false;
           for (const br of st.branches) {
             if (isPyTruthy(evalExpr(br.cond, scopes))) {
+              recordPyTrace(st.lineNo, `if ${br.cond}:`, scopes);
               const sig = execBlock(br.body, scopes);
               if (sig) return sig;
               matched = true;
@@ -743,6 +879,7 @@
             }
           }
           if (!matched && st.elseBody) {
+            recordPyTrace(st.lineNo, "else:", scopes);
             const sig = execBlock(st.elseBody, scopes);
             if (sig) return sig;
           }
@@ -753,6 +890,7 @@
           for (const item of list) {
             tick();
             setVar(st.varName, item, scopes);
+            recordPyTrace(st.lineNo, `for ${st.varName} in ...`, scopes);
             const sig = execBlock(st.body, scopes);
             if (sig) {
               if (sig.type === "break") break;
@@ -763,6 +901,7 @@
         } else if (st.kind === "while") {
           while (isPyTruthy(evalExpr(st.cond, scopes))) {
             tick();
+            recordPyTrace(st.lineNo, `while ${st.cond}:`, scopes);
             const sig = execBlock(st.body, scopes);
             if (sig) {
               if (sig.type === "break") break;
@@ -788,7 +927,9 @@
           if (txt === "continue") return { type: "continue" };
           if (txt === "return" || /^return\s+/.test(txt)) {
             const expr = txt.slice(6).trim();
-            return { type: "return", value: expr ? evalExpr(expr, scopes) : null };
+            const rVal = expr ? evalExpr(expr, scopes) : null;
+            recordPyTrace(st.lineNo, txt, scopes);
+            return { type: "return", value: rVal };
           }
           const assign = splitAssignment(txt);
           if (assign) {
@@ -816,8 +957,10 @@
             } else {
               throw new Error(`文法エラー（${st.lineNo}行目）：左辺「${assign.lhs}」には代入できません。`);
             }
+            recordPyTrace(st.lineNo, txt, scopes);
           } else {
             evalExpr(txt, scopes);
+            recordPyTrace(st.lineNo, txt, scopes);
           }
         }
       }
@@ -839,17 +982,310 @@
           exported[name] = globalScope[name];
         }
       });
-      return { ok: true, logs, vars: exported, error: "" };
+      return { ok: true, logs, vars: exported, trace, error: "" };
     } catch (err) {
-      return { ok: false, logs, vars: {}, error: err && err.message ? err.message : String(err) };
+      return { ok: false, logs, vars: {}, trace, error: err && err.message ? err.message : String(err) };
+    }
+  }
+
+  // ===== 共通テスト用プログラム表記（DNCL風・擬似言語）トランスパイラ＆実行 =====
+  function mapOutsideQuotes(line, transformFn) {
+    let out = "";
+    let buf = "";
+    let inQ = null;
+    for (let i = 0; i < line.length; i++) {
+      const c = line[i];
+      if (inQ) {
+        buf += c;
+        if (c === "\\" && i + 1 < line.length) { buf += line[++i]; continue; }
+        if (c === inQ) { out += buf; buf = ""; inQ = null; }
+      } else {
+        if (c === '"' || c === "'") {
+          if (buf) { out += transformFn(buf); buf = ""; }
+          buf = c;
+          inQ = c;
+        } else {
+          buf += c;
+        }
+      }
+    }
+    if (buf) out += inQ ? buf : transformFn(buf);
+    return out;
+  }
+
+  function transpileDnclToPython(dnclCode) {
+    const rawLines = String(dnclCode || "").replace(/\r\n?/g, "\n").split("\n");
+    const outLines = rawLines.map(raw => {
+      const indentMatch = raw.match(/^([ \t\u3000]*)/);
+      const indent = indentMatch[1].replace(/\u3000/g, "    ");
+      const rest = raw.slice(indentMatch[1].length);
+      if (!rest.trim() || rest.trim().startsWith("#") || rest.trim().startsWith("//")) {
+        return indent + rest.replace(/^\/\//, "#");
+      }
+
+      let code = mapOutsideQuotes(rest, seg =>
+        seg
+          .replace(/←/g, "=")
+          .replace(/≦/g, "<=")
+          .replace(/≧/g, ">=")
+          .replace(/≠/g, "!=")
+          .replace(/×/g, "*")
+          .replace(/÷/g, "/")
+          .replace(/（/g, "(")
+          .replace(/）/g, ")")
+          .replace(/［/g, "[")
+          .replace(/］/g, "]")
+          .replace(/：/g, ":")
+          .replace(/，/g, ",")
+          .replace(/\s+かつ\s+/g, " and ")
+          .replace(/\s+または\s+/g, " or ")
+          .replace(/\b真\b/g, "True")
+          .replace(/\b偽\b/g, "False")
+          .replace(/表示する\(/g, "print(")
+          .replace(/整数\(/g, "int(")
+          .replace(/文字列\(/g, "str(")
+          .replace(/要素数\(/g, "len(")
+          .replace(/切り捨て\(/g, "floor(")
+          .replace(/最大\(/g, "max(")
+          .replace(/最小\(/g, "min(")
+          .replace(/小数乱数\(/g, "random.random(")
+          .replace(/乱数\(/g, "random.randint(")
+          .replace(/API取得\(/g, "fetchApi(")
+          .replace(/末尾に追加\(\s*([^,]+?)\s*,\s*([^)]+)\)/g, "$1.append($2)")
+      ).replace(/\/\/.*$/, "").trim();
+
+      let m;
+      if ((m = code.match(/^もし\s+(.+?)\s*ならば\s*:?$/))) {
+        return `${indent}if ${m[1].trim()}:`;
+      }
+      if ((m = code.match(/^そうでなければもし\s+(.+?)\s*ならば\s*:?$/))) {
+        return `${indent}elif ${m[1].trim()}:`;
+      }
+      if (/^そうでなければ\s*:?$/.test(code)) {
+        return `${indent}else:`;
+      }
+      if ((m = code.match(/^([A-Za-z_][A-Za-z0-9_]*)\s+を\s+(.+?)\s+から\s+(.+?)\s+まで\s+(.+?)\s+ずつ増やしながら繰り返す\s*:?$/))) {
+        return `${indent}for ${m[1]} in range(${m[2].trim()}, (${m[3].trim()}) + 1, ${m[4].trim()}):`;
+      }
+      if ((m = code.match(/^([A-Za-z_][A-Za-z0-9_]*)\s+を\s+(.+?)\s+から\s+(.+?)\s+まで繰り返す\s*:?$/))) {
+        return `${indent}for ${m[1]} in range(${m[2].trim()}, (${m[3].trim()}) + 1):`;
+      }
+      if ((m = code.match(/^(.+?)\s+の各要素\s+([A-Za-z_][A-Za-z0-9_]*)\s+について繰り返す\s*:?$/))) {
+        return `${indent}for ${m[2]} in ${m[1].trim()}:`;
+      }
+      if ((m = code.match(/^(.+?)\s+の間繰り返す\s*:?$/))) {
+        return `${indent}while ${m[1].trim()}:`;
+      }
+      if ((m = code.match(/^関数\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(([^)]*)\)\s*:?$/))) {
+        return `${indent}def ${m[1]}(${m[2]}):`;
+      }
+      if (code === "抜ける") return `${indent}break`;
+      if ((m = code.match(/^返す(?:\s+(.+))?$/))) {
+        return m[1] ? `${indent}return ${m[1]}` : `${indent}return`;
+      }
+      return `${indent}${code}`;
+    });
+    return outLines.join("\n");
+  }
+
+  function runDncl(code, initialEnv, exportNames, captureTrace) {
+    const pyCode = transpileDnclToPython(code);
+    return runPython(pyCode, initialEnv, exportNames, captureTrace);
+  }
+
+  // ===== ミニ SQL クエリ実行エンジン（情報Ⅰ・Ⅱ データベース単元用） =====
+  function parseSqlLiteral(tok) {
+    const t = String(tok || "").trim();
+    if ((t.startsWith("'") && t.endsWith("'")) || (t.startsWith('"') && t.endsWith('"'))) {
+      return t.slice(1, -1);
+    }
+    if (/^-?\d+(?:\.\d+)?$/.test(t)) return Number(t);
+    return t;
+  }
+
+  function runSql(sqlInput, tables) {
+    try {
+      const cleaned = String(sqlInput || "")
+        .replace(/--.*$/gm, "")
+        .replace(/\r?\n/g, " ")
+        .trim()
+        .replace(/;\s*$/, "")
+        .replace(/\s+/g, " ");
+      if (!cleaned) {
+        return { ok: false, columns: [], rows: [], error: "SQL文が空です。SELECT 〜 FROM 〜 の形式で入力しましょう。" };
+      }
+
+      const mainM = cleaned.match(/^SELECT\s+(.+?)\s+FROM\s+([A-Za-z_][A-Za-z0-9_]*)(?:\s+(JOIN\s+.+?))?(?:\s+WHERE\s+(.+?))?(?:\s+ORDER\s+BY\s+(.+?))?(?:\s+LIMIT\s+(\d+))?$/i);
+      if (!mainM) {
+        return { ok: false, columns: [], rows: [], error: "SQL構文エラー：「SELECT 列名 FROM テーブル名 [WHERE 条件] [ORDER BY 列名]」の順で書きます。" };
+      }
+
+      const selectPart = mainM[1].trim();
+      const baseTableName = mainM[2].trim();
+      const joinClause = mainM[3] ? mainM[3].trim() : "";
+      const whereClause = mainM[4] ? mainM[4].trim() : "";
+      const orderClause = mainM[5] ? mainM[5].trim() : "";
+      const limitNum = mainM[6] ? parseInt(mainM[6], 10) : null;
+
+      const db = tables || {};
+      const findTableKey = (name) => Object.keys(db).find(k => k.toLowerCase() === name.toLowerCase());
+      const baseKey = findTableKey(baseTableName);
+      if (!baseKey) {
+        return { ok: false, columns: [], rows: [], error: `テーブルエラー：「${baseTableName}」という表が見つかりません。` };
+      }
+
+      let workingRows = (db[baseKey] || []).map(row => {
+        const prefixed = {};
+        Object.keys(row).forEach(col => {
+          prefixed[col] = row[col];
+          prefixed[`${baseKey}.${col}`] = row[col];
+        });
+        return prefixed;
+      });
+
+      // JOIN 処理
+      if (joinClause) {
+        const jm = joinClause.match(/^(?:INNER\s+)?JOIN\s+([A-Za-z_][A-Za-z0-9_]*)\s+ON\s+([A-Za-z0-9_.]+)\s*=\s*([A-Za-z0-9_.]+)$/i);
+        if (!jm) {
+          return { ok: false, columns: [], rows: [], error: "JOIN構文エラー：「JOIN 相手表 ON 表1.列 = 表2.列」の形で書きましょう。" };
+        }
+        const joinKey = findTableKey(jm[1]);
+        if (!joinKey) {
+          return { ok: false, columns: [], rows: [], error: `テーブルエラー：「${jm[1]}」という表が見つかりません。` };
+        }
+        const leftKey = jm[2];
+        const rightKey = jm[3];
+        const joined = [];
+        for (const r1 of workingRows) {
+          for (const r2 of (db[joinKey] || [])) {
+            const p2 = {};
+            Object.keys(r2).forEach(c => {
+              p2[c] = r2[c];
+              p2[`${joinKey}.${c}`] = r2[c];
+            });
+            const merged = Object.assign({}, r1, p2);
+            const lv = Object.prototype.hasOwnProperty.call(r1, leftKey) ? r1[leftKey] : p2[leftKey];
+            const rv = Object.prototype.hasOwnProperty.call(p2, rightKey) ? p2[rightKey] : r1[rightKey];
+            if (lv !== undefined && rv !== undefined && lv === rv) {
+              joined.push(merged);
+            }
+          }
+        }
+        workingRows = joined;
+      }
+
+      function getColVal(row, colRef) {
+        if (Object.prototype.hasOwnProperty.call(row, colRef)) return row[colRef];
+        const hit = Object.keys(row).find(k => k.toLowerCase() === colRef.toLowerCase());
+        if (hit) return row[hit];
+        return undefined;
+      }
+
+      // WHERE フィルタリング（OR → AND 評価）
+      if (whereClause) {
+        const orParts = whereClause.split(/\s+OR\s+/i);
+        workingRows = workingRows.filter(row => {
+          return orParts.some(orExpr => {
+            const andParts = orExpr.split(/\s+AND\s+/i);
+            return andParts.every(condStr => {
+              const cm = condStr.trim().match(/^([A-Za-z0-9_.]+)\s*(=|!=|<>|<=|>=|<|>)\s*(.+)$/);
+              if (!cm) throw new Error(`WHERE条件エラー：「${condStr.trim()}」の形式を確認してください。`);
+              const colName = cm[1];
+              const op = cm[2];
+              const rhs = parseSqlLiteral(cm[3]);
+              const lhs = getColVal(row, colName);
+              if (lhs === undefined) throw new Error(`列エラー：列名「${colName}」が見つかりません。`);
+              if (op === "=") return lhs === rhs;
+              if (op === "!=" || op === "<>") return lhs !== rhs;
+              if (op === "<") return Number(lhs) < Number(rhs);
+              if (op === "<=") return Number(lhs) <= Number(rhs);
+              if (op === ">") return Number(lhs) > Number(rhs);
+              if (op === ">=") return Number(lhs) >= Number(rhs);
+              return false;
+            });
+          });
+        });
+      }
+
+      // ORDER BY ソート
+      if (orderClause) {
+        const om = orderClause.match(/^([A-Za-z0-9_.]+)(?:\s+(ASC|DESC))?$/i);
+        if (!om) {
+          return { ok: false, columns: [], rows: [], error: "ORDER BY構文エラー：「ORDER BY 列名 [ASC|DESC]」で指定してください。" };
+        }
+        const sortCol = om[1];
+        const desc = (om[2] || "ASC").toUpperCase() === "DESC";
+        workingRows.sort((a, b) => {
+          const av = getColVal(a, sortCol);
+          const bv = getColVal(b, sortCol);
+          if (av === undefined || bv === undefined) throw new Error(`ORDER BYエラー：列名「${sortCol}」が見つかりません。`);
+          if (av === bv) return 0;
+          const cmp = av < bv ? -1 : 1;
+          return desc ? -cmp : cmp;
+        });
+      }
+
+      if (limitNum !== null && Number.isFinite(limitNum)) {
+        workingRows = workingRows.slice(0, Math.max(0, limitNum));
+      }
+
+      // SELECT 集計または射影
+      const aggM = selectPart.match(/^(COUNT|SUM|AVG|MIN|MAX)\(\s*(\*|[A-Za-z0-9_.]+)\s*\)(?:\s+AS\s+([A-Za-z_][A-Za-z0-9_]*))?$/i);
+      if (aggM) {
+        const fnName = aggM[1].toUpperCase();
+        const argCol = aggM[2];
+        const alias = aggM[3] || `${fnName}(${argCol})`;
+        let val = 0;
+        if (fnName === "COUNT") {
+          val = workingRows.length;
+        } else {
+          const nums = workingRows.map(r => Number(getColVal(r, argCol)));
+          if (nums.some(Number.isNaN)) return { ok: false, columns: [], rows: [], error: `集計エラー：列「${argCol}」の数値が正しく取得できません。` };
+          if (fnName === "SUM") val = nums.reduce((a, b) => a + b, 0);
+          else if (fnName === "AVG") val = nums.length ? Math.round((nums.reduce((a, b) => a + b, 0) / nums.length) * 100) / 100 : 0;
+          else if (fnName === "MIN") val = nums.length ? Math.min(...nums) : null;
+          else if (fnName === "MAX") val = nums.length ? Math.max(...nums) : null;
+        }
+        return { ok: true, columns: [alias], rows: [{ [alias]: val }], error: "" };
+      }
+
+      let cols = [];
+      if (selectPart === "*") {
+        const sample = workingRows[0] || (db[baseKey] && db[baseKey][0]) || {};
+        cols = Object.keys(sample).filter(k => !k.includes("."));
+      } else {
+        cols = selectPart.split(",").map(s => s.trim()).filter(Boolean);
+      }
+
+      const outRows = workingRows.map(r => {
+        const obj = {};
+        cols.forEach(c => {
+          const v = getColVal(r, c);
+          if (v === undefined) throw new Error(`列エラー：SELECT に指定された列「${c}」が見つかりません。`);
+          obj[c] = v;
+        });
+        return obj;
+      });
+
+      return { ok: true, columns: cols, rows: outRows, error: "" };
+    } catch (err) {
+      return { ok: false, columns: [], rows: [], error: err && err.message ? err.message : String(err) };
     }
   }
 
   window.CODE_ESCAPE_ENGINE = {
     run(lang, code, initialEnv, exportNames) {
-      if (lang === "python") return runPython(code, initialEnv, exportNames);
-      return runJavaScript(code, initialEnv, exportNames);
+      if (lang === "python") return runPython(code, initialEnv, exportNames, false);
+      if (lang === "dncl") return runDncl(code, initialEnv, exportNames, false);
+      return runJavaScript(code, initialEnv, exportNames, false);
     },
+    trace(lang, code, initialEnv, exportNames) {
+      if (lang === "python") return runPython(code, initialEnv, exportNames, true);
+      if (lang === "dncl") return runDncl(code, initialEnv, exportNames, true);
+      return runJavaScript(code, initialEnv, exportNames, true);
+    },
+    runSql,
+    transpileDnclToPython,
     formatValue
   };
 })();
