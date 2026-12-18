@@ -513,7 +513,7 @@
     const ekGradeRadio = document.querySelector(`input[name="eikenGrade"][value="${ekGrade}"]`);
     if (ekGradeRadio) ekGradeRadio.checked = true;
     const ekPart = ["vocab", "dialogue", "reading", "writing"].includes(String(eikenSettings.part)) ? String(eikenSettings.part) : "vocab";
-    const safeEkPart = (ekPart === "writing" && !["3", "pre2", "2"].includes(ekGrade)) ? "vocab" : ekPart;
+    const safeEkPart = (ekPart === "writing" && !["3", "pre2", "pre2plus", "2"].includes(ekGrade)) ? "vocab" : ekPart;
     const ekPartRadio = document.querySelector(`input[name="eikenPart"][value="${safeEkPart}"]`);
     if (ekPartRadio) ekPartRadio.checked = true;
     const evCnt = ["10", "20", "30", "all"].includes(String(eikenSettings.vocabCount)) ? String(eikenSettings.vocabCount) : "10";
@@ -593,7 +593,7 @@
     const spLv = document.querySelector('input[name="spLevel"]:checked')?.value || "0";
     const wfLv = document.querySelector('input[name="wfLevel"]:checked')?.value || "1";
     const ekGrade = document.querySelector('input[name="eikenGrade"]:checked')?.value || "5";
-    const canWriteEiken = ["3", "pre2", "2"].includes(ekGrade);
+    const canWriteEiken = ["3", "pre2", "pre2plus", "2"].includes(ekGrade);
     if (el.eikenPartWritingRadio) {
       el.eikenPartWritingRadio.disabled = !canWriteEiken;
       if (!canWriteEiken && el.eikenPartWritingRadio.checked) {
@@ -607,7 +607,7 @@
     if (el.eikenPartWritingDesc) {
       el.eikenPartWritingDesc.textContent = canWriteEiken
         ? "AI添削＆解答例2パターン付き（各級15問）"
-        : "🔒 3級・準2級・2級を選択すると挑戦できます（5級・4級・準2級＋は英作文未対応）";
+        : "🔒 3級・準2級・準2級＋・2級を選択すると挑戦できます（5級・4級は英作文未対応）";
     }
     const ekPart = document.querySelector('input[name="eikenPart"]:checked')?.value || "vocab";
     if (el.eikenVocabCountGroup) el.eikenVocabCountGroup.classList.toggle("hidden", ekPart !== "vocab");
@@ -933,7 +933,7 @@
     if (unit === "eiken") {
       const ekGrade = document.querySelector('input[name="eikenGrade"]:checked')?.value || "5";
       const rawPart = document.querySelector('input[name="eikenPart"]:checked')?.value || "vocab";
-      const canWrite = ["3", "pre2", "2"].includes(ekGrade);
+      const canWrite = ["3", "pre2", "pre2plus", "2"].includes(ekGrade);
       const ekPart = (rawPart === "writing" && !canWrite) ? "vocab" : rawPart;
       const evCount = document.querySelector('input[name="evCount"]:checked')?.value || "10";
       const edCount = document.querySelector('input[name="edCount"]:checked')?.value || "10";

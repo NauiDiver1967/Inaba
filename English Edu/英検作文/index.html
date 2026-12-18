@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>英検対策 英作文・ライティング（3級・準2級・2級／AI添削＆解答例）｜英文法トレーニング</title>
+  <title>英検対策 英作文・ライティング（3級・準2級・準2級＋・2級／AI添削＆解答例）｜英文法トレーニング</title>
   <link rel="icon" type="image/png" href="../../favicon.png" />
   <link rel="apple-touch-icon" href="../../favicon.png" />
   <style>
@@ -580,7 +580,7 @@
       <div class="brand">
         <div class="brand-badge">英作文</div>
         <div>
-          <h1 class="brand-title">英検対策 英作文・ライティング（3級・準2級・2級限定／全45問）</h1>
+          <h1 class="brand-title">英検対策 英作文・ライティング（3級・準2級・準2級＋・2級対応／全60問）</h1>
           <p class="brand-sub">意見論述・Eメール・英文要約の練習問題＋Gemini AIによる4観点本格添削＆各2パターンの解答例・音声付き</p>
         </div>
       </div>
@@ -602,6 +602,7 @@
       <div class="grade-tabs" id="gradeTabs">
         <button type="button" class="grade-tab active" data-grade="3"><strong>英検 3級（15問）</strong><span>意見論述 25〜35語 ／ Eメール 15〜25語</span></button>
         <button type="button" class="grade-tab" data-grade="pre2"><strong>英検 準2級（15問）</strong><span>意見論述 50〜60語 ／ Eメール 40〜50語</span></button>
+        <button type="button" class="grade-tab" data-grade="pre2plus"><strong>英検 準2級＋（15問）</strong><span>意見論述 50〜60語 ／ 英文要約 25〜35語</span></button>
         <button type="button" class="grade-tab" data-grade="2"><strong>英検 2級（15問）</strong><span>意見論述 80〜100語 ／ 英文要約 45〜55語</span></button>
       </div>
 
@@ -612,7 +613,7 @@
             <option value="all" selected>すべて</option>
             <option value="意見論述">意見論述</option>
             <option value="Eメール">Eメール（3級・準2級）</option>
-            <option value="英文要約">英文要約（2級）</option>
+            <option value="英文要約">英文要約（準2級＋・2級）</option>
           </select>
           <label for="promptSelect">問題:</label>
           <select id="promptSelect" class="limit-select"></select>
@@ -621,7 +622,7 @@
           <button type="button" id="btnNextQ" class="btn-secondary">次 →</button>
         </div>
         <div class="score-chips">
-          <span class="chip">練習済: <b id="statDoneTotal">0</b> / 45</span>
+          <span class="chip">練習済: <b id="statDoneTotal">0</b> / 60</span>
         </div>
       </div>
     </section>
@@ -715,7 +716,7 @@
 
   <script src="../audio-pref.js?v=20261212"></script>
   <script src="../../shared/ai-bank.js?v=20261211"></script>
-  <script src="./prompts.js?v=20261214"></script>
+  <script src="./prompts.js?v=20261218"></script>
   <script>
     (() => {
       "use strict";
@@ -724,7 +725,7 @@
       const ALL_P = Array.isArray(window.EIKEN_WRITING_PROMPTS) ? window.EIKEN_WRITING_PROMPTS : [];
       const bank = window.INABA_AI_BANK;
 
-      const GRADE_LABELS = { "3": "英検 3級", "pre2": "英検 準2級", "2": "英検 2級" };
+      const GRADE_LABELS = { "3": "英検 3級", "pre2": "英検 準2級", "pre2plus": "英検 準2級＋", "2": "英検 2級" };
 
       function loadSaved() {
         try {
@@ -968,7 +969,7 @@
         if (p.grade === "3") {
           return "I think that ... . I have two reasons.\nFirst, ... .\nSecond, ... .\n";
         }
-        if (p.grade === "pre2") {
+        if (p.grade === "pre2" || p.grade === "pre2plus") {
           return "I think that ... . I have two reasons.\nFirst, ... .\nSecond, ... .\nFor these reasons, ... .\n";
         }
         return "I agree with the opinion that ... . I have two reasons to support my view.\nFirst, ... .\nSecond, ... .\nIn conclusion, ... .\n";
@@ -1436,7 +1437,7 @@
       if (pLv === "5" || pLv === "4") {
         el.gradeNotice.classList.remove("hidden");
         currentGrade = "3";
-      } else if (pLv === "3" || pLv === "pre2" || pLv === "2") {
+      } else if (pLv === "3" || pLv === "pre2" || pLv === "pre2plus" || pLv === "2") {
         currentGrade = pLv;
       }
       el.gradeTabs.querySelectorAll(".grade-tab").forEach(t => {

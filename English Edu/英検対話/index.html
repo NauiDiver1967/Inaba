@@ -796,7 +796,7 @@
           el.crossReadingLink.href = `../英検長文/index.html?level=${encodeURIComponent(g)}`;
         }
         if (el.crossWritingLink) {
-          const canWrite = ["3", "pre2", "2"].includes(currentGrade);
+          const canWrite = ["3", "pre2", "pre2plus", "2"].includes(currentGrade);
           el.crossWritingLink.classList.toggle("hidden", !canWrite);
           if (canWrite) el.crossWritingLink.href = `../英検作文/index.html?level=${encodeURIComponent(currentGrade)}`;
         }

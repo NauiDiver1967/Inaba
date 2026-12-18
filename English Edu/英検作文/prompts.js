@@ -1,4 +1,4 @@
-// 英検3級・準2級・2級 英作文（ライティング）オリジナル練習問題＆解答例 全45問（各級15問）
+// 英検3級・準2級・準2級＋・2級 英作文（ライティング）オリジナル練習問題＆解答例 全60問（各級15問）
 // ※すべての英文・場面・人物名は過去問から転載せず独自に作成したオリジナル問題です。
 (function () {
   function countWords(text) {
@@ -766,6 +766,395 @@
           text: "Good luck with your Japanese! Does the app have speaking exercises, and can you learn kanji on it? I study English by keeping a short diary every night. Speaking smoothly without stopping is the hardest part for me, so I want to practice talking more with you.",
           ja: "日本語の勉強がんばって！そのアプリにはスピーキング練習もあるの？あと漢字も学べる？僕は毎晩短い日記を書いて英語を勉強しているよ。止まらずに滑らかに話すのが一番難しいから、君ともっと話す練習をしたいな。",
           point: "最後の結びまでメールの相手を意識した温かみのある解答です（48語）。"
+        }
+      ]
+    }),
+
+    // ==================== 英検 準2級＋ (15問：意見論述10問＋英文要約5問) ====================
+    makePrompt({
+      id: "ekwp2p_01",
+      grade: "pre2plus",
+      taskType: "意見論述",
+      wordMin: 50,
+      wordMax: 60,
+      title: "高校の図書館は放課後もっと遅くまで開けるべきか？",
+      promptEn: "TOPIC: Nowadays, some people say high school libraries should stay open later after school. Do you agree with this opinion?\nPOINTS: Study environment / Safety / Cost\nWrite your opinion and TWO reasons in 50–60 words using TWO of the points.",
+      promptJa: "トピック：高校の図書館は放課後もっと遅くまで開けておくべきだという意見があります。賛成ですか？（観点：学習環境／安全性／費用）3つの観点のうち2つを参考に、50〜60語で書きなさい。",
+      points: ["Study environment", "Safety", "Cost"],
+      usefulPhrases: ["I agree that ...", "I do not think ...", "First, ...", "Second, ...", "For these reasons, ..."],
+      models: [
+        {
+          stance: "賛成（Agree）の解答例",
+          text: "I agree that high school libraries should stay open later after school. First, they offer a quiet study environment for students who cannot easily focus at home or finish club activities late. Second, studying inside school is safer than walking around crowded shopping areas at night. For these reasons, keeping libraries open longer helps students.",
+          ja: "高校の図書館は放課後もっと遅くまで開けるべきだという意見に賛成です。第1に、家で集中しにくい生徒や部活が遅く終わる生徒に静かな学習環境を提供できます。第2に、校内で勉強する方が夜に繁華街を歩くより安全です。これらの理由から、図書館を長く開けることは生徒の助けになります。",
+          point: "Study environment と Safety の2観点を自然な流れでつなげた55語。"
+        },
+        {
+          stance: "反対（Disagree）の解答例",
+          text: "I do not think high school libraries should stay open later after school. First, keeping the building open at night increases electricity and staff costs for schools. Second, going home too late may raise safety concerns for students walking on dark streets alone. Therefore, libraries should close at their regular time.",
+          ja: "高校の図書館を放課後もっと遅くまで開けるべきだとは思いません。第1に、夜間に施設を開けると学校の電気代や人件費が増えます。第2に、帰宅が遅くなりすぎると暗い道を一人で歩く生徒の安全面が心配です。したがって、図書館は通常の時間に閉めるべきです。",
+          point: "Cost と Safety の両面から無理なく理由を整理した51語。"
+        }
+      ]
+    }),
+    makePrompt({
+      id: "ekwp2p_02",
+      grade: "pre2plus",
+      taskType: "意見論述",
+      wordMin: 50,
+      wordMax: 60,
+      title: "学校の課題はすべてタブレット等で提出すべきか？",
+      promptEn: "TOPIC: More schools are using digital devices in class. Do you think students should submit all homework digitally instead of using paper?\nPOINTS: Convenience / Environment / Health\nWrite your opinion and TWO reasons in 50–60 words.",
+      promptJa: "トピック：授業でデジタル機器を使う学校が増えています。生徒は紙ではなくすべてデジタルで宿題を提出すべきだと思いますか？（観点：利便性／環境／健康）50〜60語で書きなさい。",
+      points: ["Convenience", "Environment", "Health"],
+      usefulPhrases: ["I think students should ...", "First, it is more convenient to ...", "Second, ...", "save paper", "eye strain"],
+      models: [
+        {
+          stance: "賛成（Yes）の解答例",
+          text: "I think students should submit their homework digitally. First, it is much more convenient because students never lose files and teachers can quickly return comments online. Second, using less paper helps protect the environment by saving trees and reducing classroom waste. For these reasons, digital homework is better for schools today.",
+          ja: "生徒は宿題をデジタルで提出すべきだと思います。第1に、ファイルを失くすことがなく先生もオンラインで素早くコメントを返せるためとても便利です。第2に、紙の使用を減らすことで木を守り教室のごみを減らして環境保護につながります。これらの理由から、デジタル課題は現代の学校に適しています。",
+          point: "Convenience と Environment の2軸をわかりやすく具体化した51語。"
+        },
+        {
+          stance: "反対（No）の解答例",
+          text: "I do not think students should submit all homework digitally. First, looking at screens for long hours after school can harm students' eyes and sleep health. Second, writing by hand on paper helps learners remember new words and ideas more deeply than typing. Therefore, schools should continue using paper assignments as well.",
+          ja: "生徒がすべての宿題をデジタルで提出すべきだとは思いません。第1に、放課後に長時間画面を見ると生徒の目や睡眠の健康を害する恐れがあります。第2に、紙に手で書く方がタイピングより新しい語句や考えを深く覚えられます。したがって、学校は紙の課題も併用し続けるべきです。",
+          point: "all に着目して「健康」＋「手書きの学習効果」で反論した52語。"
+        }
+      ]
+    }),
+    makePrompt({
+      id: "ekwp2p_03",
+      grade: "pre2plus",
+      taskType: "意見論述",
+      wordMin: 50,
+      wordMax: 60,
+      title: "高校生は地域のボランティア活動を経験すべきか？",
+      promptEn: "TOPIC: Do you think all high school students should take part in local volunteer activities before graduation?\nPOINTS: Community / Personal growth / Time\nWrite your opinion and TWO reasons in 50–60 words.",
+      promptJa: "トピック：すべての高校生は卒業までに地域のボランティア活動に参加すべきだと思いますか？（観点：地域社会／個人の成長／時間）50〜60語で書きなさい。",
+      points: ["Community", "Personal growth", "Time"],
+      usefulPhrases: ["I think all high school students should ...", "First, ...", "Second, ...", "make connections", "busy schedule"],
+      models: [
+        {
+          stance: "賛成（Yes）の解答例",
+          text: "I think all high school students should join local volunteer activities. First, helping neighbors makes the community stronger and teaches young people how to support others. Second, volunteering brings personal growth because students meet people of different ages and gain teamwork skills. Therefore, volunteer experience is valuable for every student.",
+          ja: "すべての高校生は地域のボランティア活動に参加すべきだと思います。第1に、近隣の人々を助けることで地域社会が強くなり、若者が他人を支える方法を学べます。第2に、多様な世代の人と出会いチームワークを身につけられるため個人の成長につながります。したがって、ボランティア経験はすべての生徒にとって貴重です。",
+          point: "Community と Personal growth をきれいに展開した50語。"
+        },
+        {
+          stance: "反対（No）の解答例",
+          text: "I do not think all high school students should be required to volunteer. First, many students already have very little free time because of entrance exam preparation, club activities, and family duties. Second, forced volunteering does not always encourage true kindness or personal growth. For these reasons, volunteering should remain a free choice.",
+          ja: "すべての高校生にボランティアを義務づけるべきだとは思いません。第1に、受験勉強や部活動、家の手伝いで自由時間がほとんどない生徒が多くいます。第2に、強制されたボランティアは必ずしも本当の思いやりや成長を促しません。これらの理由から、ボランティアは自由選択のままにすべきです。",
+          point: "Time と義務化のデメリットを論理的に述べた53語。"
+        }
+      ]
+    }),
+    makePrompt({
+      id: "ekwp2p_04",
+      grade: "pre2plus",
+      taskType: "意見論述",
+      wordMin: 50,
+      wordMax: 60,
+      title: "若者はテレビよりネットでニュースを見るべきか？",
+      promptEn: "TOPIC: Today, many young people check news on the Internet rather than on television. Do you think online news is better than TV news?\nPOINTS: Speed / Reliability / Variety\nWrite your opinion and TWO reasons in 50–60 words.",
+      promptJa: "トピック：現在、多くの若者がテレビではなくインターネットでニュースを確認しています。ネットニュースはテレビのニュースより良いと思いますか？（観点：速さ／信頼性／多様性）50〜60語で書きなさい。",
+      points: ["Speed", "Reliability", "Variety"],
+      usefulPhrases: ["I think online news is better than ...", "First, ...", "Second, ...", "check the latest information", "false information"],
+      models: [
+        {
+          stance: "賛成（ネット派）の解答例",
+          text: "I think online news is better than TV news. First, the speed of online news is very helpful because readers can check the latest information anytime on their smartphones. Second, the Internet offers a wide variety of articles from around the world, giving young people broader views. Therefore, online news suits modern life.",
+          ja: "ネットニュースはテレビニュースより良いと思います。第1に、スマホでいつでも最新情報を確認できるため速さの面でとても役立ちます。第2に、インターネットは世界中の多様な記事を提供しており、若者に広い視野を与えます。したがって、ネットニュースは現代の生活に合っています。",
+          point: "Speed と Variety の観点をそのまま活かした明快な53語。"
+        },
+        {
+          stance: "反対（テレビ派）の解答例",
+          text: "I do not think online news is better than TV news. First, television programs usually check facts carefully before broadcasting, so their reliability is higher than many websites. Second, people online often read only topics they already like, whereas TV news introduces a variety of social issues. Thus, TV news remains more trustworthy.",
+          ja: "ネットニュースがテレビニュースより良いとは思いません。第1に、テレビ番組は放送前に事実を慎重に確認するため多くのサイトより信頼性が高いです。第2に、ネットでは好きな話題ばかり読みがちですが、テレビは多様な社会問題を紹介してくれます。ゆえにテレビニュースの方が信頼できます。",
+          point: "whereas（一方で）で対比を際立たせた53語。"
+        }
+      ]
+    }),
+    makePrompt({
+      id: "ekwp2p_05",
+      grade: "pre2plus",
+      taskType: "意見論述",
+      wordMin: 50,
+      wordMax: 60,
+      title: "バスや電車を学生に割引・無料化すべきか？",
+      promptEn: "TOPIC: Some cities offer free or discounted bus and train rides for students. Do you think more cities should provide this service?\nPOINTS: Cost / Environment / Traffic\nWrite your opinion and TWO reasons in 50–60 words.",
+      promptJa: "トピック：学生向けにバスや電車を無料または割引にする都市があります。もっと多くの都市がこの制度を導入すべきだと思いますか？（観点：費用／環境／交通）50〜60語で書きなさい。",
+      points: ["Cost", "Environment", "Traffic"],
+      usefulPhrases: ["I think more cities should ...", "First, it reduces ...", "Second, ...", "public transportation", "air pollution"],
+      models: [
+        {
+          stance: "賛成（Yes）の解答例",
+          text: "I think more cities should offer free or cheaper rides for students. First, it lowers education costs for families whose children travel far to school every day. Second, encouraging young people to use public transportation reduces car traffic and helps protect the environment. For these reasons, student discounts bring clear benefits to communities.",
+          ja: "より多くの都市が学生向けの無料または割引乗車を導入すべきだと思います。第1に、毎日遠くまで通学する子どもがいる家庭の教育費を下げられます。第2に、若者に公共交通機関の利用を促すことで車の交通量が減り環境保護にもなります。これらの理由から、学生割引は地域に明確な利益をもたらします。",
+          point: "関係代名詞 whose を使い、Cost と Environment を結んだ53語。"
+        },
+        {
+          stance: "反対（No）の解答例",
+          text: "I do not think cities should make buses and trains free for students. First, local governments would face high costs, leaving less money for repairing roads or hospitals. Second, buses and trains might become too crowded during morning rush hours, making daily travel harder for workers. Therefore, regular student fares are more practical.",
+          ja: "都市が学生向けにバスや電車を無料にすべきだとは思いません。第1に、自治体が多額の費用を負担することになり、道路や病院の整備費が減ってしまいます。第2に、朝の通勤時間帯にバスや電車が混雑しすぎ、働く人の移動が大変になります。したがって、通常の学生運賃の方が現実的です。",
+          point: "予算配分と朝の混雑という視点を入れた53語。"
+        }
+      ]
+    }),
+    makePrompt({
+      id: "ekwp2p_06",
+      grade: "pre2plus",
+      taskType: "意見論述",
+      wordMin: 50,
+      wordMax: 60,
+      title: "中高生はスマホの使用時間にルールを決めるべきか？",
+      promptEn: "TOPIC: Do you think junior and senior high school students should have strict daily time limits on using smartphones?\nPOINTS: Health / Study / Communication\nWrite your opinion and TWO reasons in 50–60 words.",
+      promptJa: "トピック：中高生は1日のスマートフォン使用時間に厳しい制限を設けるべきだと思いますか？（観点：健康／勉強／コミュニケーション）50〜60語で書きなさい。",
+      points: ["Health", "Study", "Communication"],
+      usefulPhrases: ["I think students should have ...", "First, ...", "Second, ...", "enough sleep", "focus on studying"],
+      models: [
+        {
+          stance: "賛成（Yes）の解答例",
+          text: "I think students should have clear daily time limits on smartphones. First, using phones late at night harms their health by causing lack of sleep and tired eyes. Second, limiting screen time helps them focus better on their studies and spend more time talking with family. For these reasons, setting smart rules is helpful.",
+          ja: "生徒はスマートフォンの1日の明確な使用時間制限を持つべきだと思います。第1に、夜遅くのスマホ利用は睡眠不足や目の疲れを引き起こし健康を害します。第2に、画面時間を制限すると勉強に集中でき家族と話す時間も増えます。これらの理由から、賢いルール作りは有益です。",
+          point: "Health と Study/Communication を自然にカバーした54語。"
+        },
+        {
+          stance: "反対（No）の解答例",
+          text: "I do not think students need strict daily time limits on smartphones. First, many students use phones for studying, such as checking English dictionaries or watching lesson videos. Second, learning how to control their own screen time is more useful than following strict rules. Therefore, students should manage phone use by themselves.",
+          ja: "生徒にスマートフォンの厳しい時間制限が必要だとは思いません。第1に、英語辞書を引いたり授業動画を見たりと学習目的でスマホを使う生徒も多いです。第2に、厳しい規則に従うより自分で使用時間を管理する力を学ぶ方が役立ちます。したがって、スマホ管理は本人に任せるべきです。",
+          point: "自主管理の大切さと学習活用を挙げた52語。"
+        }
+      ]
+    }),
+    makePrompt({
+      id: "ekwp2p_07",
+      grade: "pre2plus",
+      taskType: "意見論述",
+      wordMin: 50,
+      wordMax: 60,
+      title: "学校の授業でグループワークを増やすべきか？",
+      promptEn: "TOPIC: Today, some educators suggest adding more group discussions to school classes. Do you think schools should increase group work?\nPOINTS: Communication / Critical thinking / Class time\nWrite your opinion and TWO reasons in 50–60 words.",
+      promptJa: "トピック：学校の授業にもっとグループディスカッションを取り入れるべきだという提案があります。学校はグループワークを増やすべきだと思いますか？（観点：コミュニケーション／思考力／授業時間）50〜60語で書きなさい。",
+      points: ["Communication", "Critical thinking", "Class time"],
+      usefulPhrases: ["I think schools should increase ...", "First, ...", "Second, ...", "share ideas with classmates", "listen to different opinions"],
+      models: [
+        {
+          stance: "賛成（Yes）の解答例",
+          text: "I think schools should include more group work in classes. First, working together helps students improve communication skills by sharing ideas and listening politely to classmates. Second, hearing different opinions develops critical thinking and leads to deeper understanding of each topic. For these reasons, group discussions are very effective for learning.",
+          ja: "学校は授業にもっとグループワークを取り入れるべきだと思います。第1に、協力することでアイデアを共有し友人の話を丁寧に聴き、コミュニケーション力が高まります。第2に、異なる意見を聞くことで批判的思考力が育ち各テーマへの理解が深まります。これらの理由から、グループ討論は学習にとても効果的です。",
+          point: "Communication と Critical thinking の両方を的確に表現した51語。"
+        },
+        {
+          stance: "反対（No）の解答例",
+          text: "I do not think schools should increase group work too much. First, group discussions take a lot of class time, so teachers might struggle to cover all textbook units before exams. Second, quiet students sometimes feel uncomfortable speaking in groups and let other members do most of the work. Therefore, balanced teaching is better.",
+          ja: "学校がグループワークを増やしすぎるべきだとは思いません。第1に、話し合いは多くの授業時間を取るため先生が試験前に教科書内容を終えにくくなります。第2に、おとなしい生徒は発言しづらく他の人に任せきりになることがあります。したがって、バランスの良い授業の方が良いです。",
+          point: "Class time の制約と消極的な生徒への配慮に触れた54語。"
+        }
+      ]
+    }),
+    makePrompt({
+      id: "ekwp2p_08",
+      grade: "pre2plus",
+      taskType: "意見論述",
+      wordMin: 50,
+      wordMax: 60,
+      title: "店はプラスチック容器や包装をもっと減らすべきか？",
+      promptEn: "TOPIC: Many stores use plastic packages to keep food fresh. Do you think shops should be required to reduce plastic packaging?\nPOINTS: Environment / Cost / Convenience\nWrite your opinion and TWO reasons in 50–60 words.",
+      promptJa: "トピック：多くの店が食品を新鮮に保つためにプラスチック包装を使っています。店にはプラスチック包装の削減を義務づけるべきだと思いますか？（観点：環境／費用／利便性）50〜60語で書きなさい。",
+      points: ["Environment", "Cost", "Convenience"],
+      usefulPhrases: ["I think shops should be required to ...", "First, ...", "Second, ...", "ocean pollution", "food waste"],
+      models: [
+        {
+          stance: "賛成（Yes）の解答例",
+          text: "I think shops should be required to reduce plastic packaging. First, cutting plastic waste helps protect the environment, especially oceans and wildlife harmed by garbage. Second, encouraging stores to use simple or reusable containers can lower packaging costs over time. For these reasons, reducing plastic in stores is a necessary step.",
+          ja: "店にはプラスチック包装の削減を義務づけるべきだと思います。第1に、プラスチックごみを減らすことは、特にごみで傷つく海や野生生物などの環境保護に役立ちます。第2に、簡易包装や再利用可能な容器を使えば長期的には包装コストも下げられます。これらの理由から、店舗でのプラ削減は必要な一歩です。",
+          point: "Environment と Cost の観点からわかりやすくまとめた51語。"
+        },
+        {
+          stance: "反対（No）の解答例",
+          text: "I do not think strict rules should force all shops to cut plastic packaging. First, plastic covers keep food clean and fresh longer, which prevents food waste and keeps shopping convenient for busy families. Second, switching to eco-friendly materials often raises prices for customers. Thus, shops should choose packaging methods carefully themselves.",
+          ja: "すべての店にプラスチック包装削減を厳しく義務づけるべきだとは思いません。第1に、プラスチック包装は食品を清潔で新鮮に長く保つため食品ロスを防ぎ忙しい家庭の買い物も便利にします。第2に、環境配慮素材への変更は客にとって価格上昇につながりがちです。ゆえに包装方法は店自身が慎重に選ぶべきです。",
+          point: "食品ロス防止＋客の価格負担という鋭い視点（52語）。"
+        }
+      ]
+    }),
+    makePrompt({
+      id: "ekwp2p_09",
+      grade: "pre2plus",
+      taskType: "意見論述",
+      wordMin: 50,
+      wordMax: 60,
+      title: "観光地は多言語の案内板やガイドを増やすべきか？",
+      promptEn: "TOPIC: More international visitors are traveling to local towns in Japan. Do you think tourist areas should add more signs in several languages?\nPOINTS: Tourism / Local economy / Budget\nWrite your opinion and TWO reasons in 50–60 words.",
+      promptJa: "トピック：日本の地方都市を訪れる外国人旅行者が増えています。観光地は多言語の案内表示をもっと増やすべきだと思いますか？（観点：観光／地域経済／予算）50〜60語で書きなさい。",
+      points: ["Tourism", "Local economy", "Budget"],
+      usefulPhrases: ["I think tourist areas should ...", "First, ...", "Second, ...", "foreign visitors", "local shops"],
+      models: [
+        {
+          stance: "賛成（Yes）の解答例",
+          text: "I think tourist areas should add more signs in several languages. First, clear signs help foreign visitors explore safely and enjoy local culture without getting lost. Second, when more travelers feel welcome, they visit local shops and restaurants, boosting the local economy. For these reasons, multilingual signs are worth creating.",
+          ja: "観光地は多言語の案内表示を増やすべきだと思います。第1に、分かりやすい表示は外国人旅行者が迷わず安全に巡り地域文化を楽しむ助けになります。第2に、歓迎されていると感じる旅行者が増えれば地元の店や飲食店を利用し地域経済が活性化します。これらの理由から、多言語表示を作る価値があります。",
+          point: "Tourism と Local economy をしっかり結びつけた50語。"
+        },
+        {
+          stance: "反対（No）の解答例",
+          text: "I do not think tourist areas need to build many new multilingual signs. First, replacing signs across a whole town takes a large budget that small communities could spend on public services instead. Second, today most travelers use smartphone translation apps to read maps and menus easily. Thus, digital guides are more practical.",
+          ja: "観光地が多くの新しい多言語案内板を建てる必要はないと思います。第1に、町中の看板を付け替えるには大きな予算がかかり、小さな自治体はその分を公共サービスに回せます。第2に、今はほとんどの旅行者がスマホの翻訳アプリで地図やメニューを簡単に読めます。ゆえにデジタル案内の方が実用的です。",
+          point: "Budget と翻訳アプリの普及を対比させた53語。"
+        }
+      ]
+    }),
+    makePrompt({
+      id: "ekwp2p_10",
+      grade: "pre2plus",
+      taskType: "意見論述",
+      wordMin: 50,
+      wordMax: 60,
+      title: "学校の制服に自由選択制を広げるべきか？",
+      promptEn: "TOPIC: Recently, more schools let students choose different uniform styles, such as slacks or skirts, or wear casual clothes. Should more schools give students this freedom?\nPOINTS: Individuality / Cost / Comfort\nWrite your opinion and TWO reasons in 50–60 words.",
+      promptJa: "トピック：最近、スラックスやスカートなど制服のスタイルを自由に選べたり私服を認めたりする学校が増えています。もっと多くの学校がこうした自由を認めるべきですか？（観点：個性／費用／快適さ）50〜60語で書きなさい。",
+      points: ["Individuality", "Cost", "Comfort"],
+      usefulPhrases: ["I think more schools should ...", "First, ...", "Second, ...", "express individuality", "feel comfortable"],
+      models: [
+        {
+          stance: "賛成（Yes）の解答例",
+          text: "I think more schools should give students freedom to choose what they wear. First, allowing different styles lets young people feel comfortable in cold or hot weather at school. Second, choosing clothes helps students respect individuality and think for themselves. For these reasons, flexible uniform rules create a better school environment.",
+          ja: "もっと多くの学校が生徒に服装を選ぶ自由を与えるべきだと思います。第1に、多様なスタイルを認めることで暑い日や寒い日でも学校で快適に過ごせます。第2に、服装を選ぶことは生徒が個性を尊重し自分で考える助けになります。これらの理由から、柔軟な制服ルールはより良い学校環境を作ります。",
+          point: "Comfort と Individuality を自然に組み込んだ51語。"
+        },
+        {
+          stance: "反対（No）の解答例",
+          text: "I do not think schools need to change traditional uniform rules too quickly. First, buying many casual outfits for every school day can increase clothing costs for families. Second, common uniforms help students feel equal and save time choosing clothes each morning. Therefore, traditional uniforms still offer important benefits for schools.",
+          ja: "学校が従来の制服ルールを急に変える必要はないと思います。第1に、毎日の通学用にたくさんの私服を買うと家庭の被服費が増える可能性があります。第2に、共通の制服は生徒の平等感を高め毎朝服を選ぶ時間も節約します。したがって、従来の制服には今でも大きな利点があります。",
+          point: "Cost と平等性・時短という実用面を押さえた51語。"
+        }
+      ]
+    }),
+
+    // ==================== 英検 準2級＋ 要約問題 (5問：25〜35語) ====================
+    makePrompt({
+      id: "ekwp2p_11",
+      grade: "pre2plus",
+      taskType: "英文要約",
+      wordMin: 25,
+      wordMax: 35,
+      title: "【英文要約】自転車シェアリング（Bike-Sharing）の利点と課題",
+      promptEn: "Read the article below and summarize it in your own words in 25–35 words.\n\n[Paragraph 1]\nRecently, many cities have introduced bike-sharing programs. Through a smartphone app, residents and tourists can easily rent bicycles at stations near train stops and return them elsewhere.\n\n[Paragraph 2]\nThese programs bring clear benefits. Riding shared bikes reduces traffic jams and air pollution because fewer people use cars for short trips. It also gives users light daily exercise.\n\n[Paragraph 3]\nHowever, city officials still face problems. Sometimes too many bikes gather at popular stations while other areas have none left. Also, careless riders may park bikes illegally on narrow sidewalks.",
+      promptJa: "【英文要約】3段落の英文（自転車シェアリングの仕組み・利点・課題）を読み、自分の言葉で25〜35語に要約しなさい。",
+      usefulPhrases: ["Many cities offer ...", "Shared bikes help ...", "However, ...", "empty stations", "illegal parking"],
+      models: [
+        {
+          stance: "標準モデル解答例",
+          text: "Many cities offer bike-sharing programs to reduce traffic jams, lower air pollution, and encourage exercise. However, cities face problems such as uneven bike numbers at stations and illegal parking on sidewalks.",
+          ja: "多くの都市は交通渋滞の緩和、大気汚染の軽減、運動の促進のために自転車シェア制度を提供している。しかし、駐輪場ごとの台数の偏りや歩道での違法駐輪といった課題もある。",
+          point: "利点3つ＋課題2つを自分の言葉で簡潔につないだ31語！"
+        },
+        {
+          stance: "別パターン解答例",
+          text: "Shared bikes let city residents travel short distances without cars, cutting pollution and improving health. Still, balancing the number of bicycles across stations and preventing improper parking remain serious challenges.",
+          ja: "シェア自転車は都市住民が車なしで短距離移動することを可能にし、汚染を減らし健康を改善する。それでも駐輪場間の台数調整や不適切な駐輪の防止が深刻な課題として残っている。",
+          point: "言い換え（pollution / improper parking）が光る30語。"
+        }
+      ]
+    }),
+    makePrompt({
+      id: "ekwp2p_12",
+      grade: "pre2plus",
+      taskType: "英文要約",
+      wordMin: 25,
+      wordMax: 35,
+      title: "【英文要約】デジタル教科書（Digital Textbooks）の導入",
+      promptEn: "Read the article below and summarize it in your own words in 25–35 words.\n\n[Paragraph 1]\nIn recent years, more schools have started replacing heavy paper books with digital textbooks on tablets. Students can carry materials for every subject in one thin device.\n\n[Paragraph 2]\nDigital textbooks offer useful features. Students can zoom in on small maps, listen to foreign language audio, and watch short science videos right on the page, making lessons easier to understand.\n\n[Paragraph 3]\nOn the other hand, there are concerns. Batteries may run out during class, and reading on bright screens for many hours can cause tired eyes among young learners.",
+      promptJa: "【英文要約】3段落の英文（デジタル教科書の普及・機能・懸念点）を読み、自分の言葉で25〜35語に要約しなさい。",
+      usefulPhrases: ["More schools are using ...", "They help students ...", "However, ...", "battery issues", "eye strain"],
+      models: [
+        {
+          stance: "標準モデル解答例",
+          text: "More schools use digital textbooks on tablets because audio and video tools make lessons lighter to carry and easier to understand. However, dead batteries and tired eyes from screens remain concerns.",
+          ja: "持ち運びが軽く音声や動画機能で授業が理解しやすくなるため、タブレット上のデジタル教科書を使う学校が増えている。しかし、電池切れや画面による目の疲れが懸念として残っている。",
+          point: "第1・第2段落を原因でまとめ、However で課題を添えた31語。"
+        },
+        {
+          stance: "別パターン解答例",
+          text: "Digital textbooks help students carry fewer books and learn better through sound and video features. Nevertheless, teachers worry about empty batteries in class and eye fatigue caused by long screen use.",
+          ja: "デジタル教科書は生徒が持つ本を減らし音声や動画機能での理解を助ける。それでも教師たちは授業中の電池切れや長時間の画面使用による目の疲れを心配している。",
+          point: "Nevertheless を使い、過不足なく31語に凝縮。"
+        }
+      ]
+    }),
+    makePrompt({
+      id: "ekwp2p_13",
+      grade: "pre2plus",
+      taskType: "英文要約",
+      wordMin: 25,
+      wordMax: 35,
+      title: "【英文要約】学校菜園（School Gardens）の取り組み",
+      promptEn: "Read the article below and summarize it in your own words in 25–35 words.\n\n[Paragraph 1]\nA growing number of elementary and junior high schools are creating small vegetable gardens in their yards. Students work together to plant seeds, water crops, and harvest fresh food.\n\n[Paragraph 2]\nThis activity teaches valuable lessons. Children learn where food comes from and become more willing to eat healthy vegetables they grew themselves. It also encourages teamwork outside the classroom.\n\n[Paragraph 3]\nHowever, maintaining a garden is not always simple. Busy teachers must organize watering schedules during long summer holidays, and bad weather or insects can easily damage the plants.",
+      promptJa: "【英文要約】3段落の英文（学校菜園での栽培・教育的効果・維持の難しさ）を読み、自分の言葉で25〜35語に要約しなさい。",
+      usefulPhrases: ["Some schools grow vegetables ...", "This teaches ...", "However, ...", "summer holidays", "weather and insects"],
+      models: [
+        {
+          stance: "標準モデル解答例",
+          text: "Some schools create vegetable gardens to teach students about food, healthy eating, and teamwork. However, organizing care during summer vacations and protecting plants from bad weather and insects are difficult.",
+          ja: "食品や健康的な食生活、チームワークを教えるために野菜園を作る学校がある。しかし、夏休み中の世話の計画や、悪天候・害虫から植物を守ることが難しい。",
+          point: "要点を落とさずシンプルに言い換えた30語。"
+        },
+        {
+          stance: "別パターン解答例",
+          text: "Growing vegetables at school helps children appreciate food, eat healthier, and cooperate with classmates. Still, schools struggle to arrange holiday watering and protect crops from insects and harsh weather.",
+          ja: "学校で野菜を育てることは子どもが食べ物に感謝し健康的に食べ協力するのに役立つ。それでも学校は休暇中の水やり手配や害虫・悪天候から作物を守ることに苦労している。",
+          point: "appreciate food / harsh weather など自然な表現の29語。"
+        }
+      ]
+    }),
+    makePrompt({
+      id: "ekwp2p_14",
+      grade: "pre2plus",
+      taskType: "英文要約",
+      wordMin: 25,
+      wordMax: 35,
+      title: "【英文要約】公共の給水スポット（Water Refill Stations）",
+      promptEn: "Read the article below and summarize it in your own words in 25–35 words.\n\n[Paragraph 1]\nTo cut plastic bottle waste, many train stations, parks, and schools are installing free water refill stations. Visitors can easily fill their reusable bottles with clean drinking water.\n\n[Paragraph 2]\nThese stations provide clear advantages. People save money instead of buying bottled drinks, and fewer plastic bottles end up in trash cans or oceans. Staying hydrated in hot summers also becomes easier.\n\n[Paragraph 3]\nYet, some challenges remain. Installing and cleaning the machines regularly costs local governments extra money, and some people still hesitate to use public taps for hygiene reasons.",
+      promptJa: "【英文要約】3段落の英文（マイボトル用給水機の設置・利点・課題）を読み、自分の言葉で25〜35語に要約しなさい。",
+      usefulPhrases: ["Many public places now have ...", "They help people ...", "However, ...", "cleaning costs", "hygiene concerns"],
+      models: [
+        {
+          stance: "標準モデル解答例",
+          text: "Public water refill stations help people save money, stay hydrated, and reduce plastic bottle waste. However, maintaining the machines costs money, and some users worry about hygiene.",
+          ja: "公共の給水機は人々の節約・水分補給・ペットボトルごみ削減に役立つ。しかし、機器の維持に費用がかかり、衛生面を心配する利用者もいる。",
+          point: "3段落の軸（効果＋2つの課題）を27語で的確に表現！"
+        },
+        {
+          stance: "別パターン解答例",
+          text: "Free water stations let citizens refill reusable bottles, lowering plastic waste and drink expenses. Still, local governments face maintenance costs, while certain people avoid public water dispensers over cleanliness worries.",
+          ja: "無料給水所により市民はマイボトルに水を補充でき、プラごみと飲料代が減る。それでも自治体は維持費に直面し、清潔さへの懸念から公共給水機を避ける人もいる。",
+          point: "cleanliness worries と言い換えた30語の模範解答。"
+        }
+      ]
+    }),
+    makePrompt({
+      id: "ekwp2p_15",
+      grade: "pre2plus",
+      taskType: "英文要約",
+      wordMin: 25,
+      wordMax: 35,
+      title: "【英文要約】博物館・美術館の夜間開館（Nighttime Openings）",
+      promptEn: "Read the article below and summarize it in your own words in 25–35 words.\n\n[Paragraph 1]\nTraditionally, most museums close around five in the evening. Recently, however, several major museums have begun staying open until nine on Friday nights to attract new visitors.\n\n[Paragraph 2]\nNighttime openings offer clear benefits. Office workers and high school students who are busy during the day can enjoy art quietly after work or school, and museums earn extra ticket income.\n\n[Paragraph 3]\nOn the other hand, staying open late creates difficulties. Museums must pay higher wages to evening staff and spend more on lighting, while overall visitor numbers are sometimes smaller than expected.",
+      promptJa: "【英文要約】3段落の英文（博物館の金曜夜間開館・利点・課題）を読み、自分の言葉で25〜35語に要約しなさい。",
+      usefulPhrases: ["Some museums now open ...", "This allows busy people to ...", "However, ...", "higher staff costs", "fewer visitors"],
+      models: [
+        {
+          stance: "標準モデル解答例",
+          text: "Some museums now stay open on Friday nights so busy workers and students can visit and ticket sales rise. However, higher staff and lighting costs, along with smaller crowds, remain difficulties.",
+          ja: "忙しい会社員や学生が訪れチケット収入が増えるよう金曜夜に開館する博物館がある。しかし、人件費と照明費の増加や思ったより少ない来館者数が課題として残っている。",
+          point: "目的＋収入増＋2つの課題をバランスよく収めた31語。"
+        },
+        {
+          stance: "別パターン解答例",
+          text: "Evening museum hours let busy citizens enjoy exhibitions and bring extra revenue to museums. Yet, extended hours raise electricity and wage expenses, and attendance does not always meet expectations.",
+          ja: "博物館の夜間開館により忙しい市民が展示を楽しめ博物館に収入増をもたらす。しかし延長開館は電気代や人件費を押し上げ、来館者数も常に期待通りとは限らない。",
+          point: "revenue / attendance などの語彙も的確な29語。"
         }
       ]
     }),
