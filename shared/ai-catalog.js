@@ -67,7 +67,7 @@
           icon: "🏯",
           tag: "6級〜2級 全5分野＋AI",
           tagStyle: "",
-          desc: "漢検6級〜2級に対応。手書き書き取り（450問）に加え、各級ごとの漢字の読み・部首・類義語/対義語・四字熟語（計360問）やGemini AI出題に対応。",
+          desc: "漢検6級〜2級に対応。手書き書き取り（450問）に加え、各級ごとの漢字の読み・部首・類義語/対義語・四字熟語（計1,200問）やGemini AI出題に対応。",
           href: "./kanken.html",
           levels: [
             { value: "6", label: "漢検6級", desc: "小学校5年修了レベル" },
@@ -79,12 +79,12 @@
           ],
           parts: [
             { value: "write", label: "🖌️ 手書き漢字書き取り", desc: "ペン・指で書いてAI認識（各級50〜100問）", href: "./kanji-write.html" },
-            { value: "reading", label: "📖 漢字の読み", desc: "音読み・訓読み4択（各級15問）" },
-            { value: "radical", label: "🧩 漢字の部首", desc: "部首名・働き4択（各級15問）" },
-            { value: "synant", label: "🔄 類義語・対義語", desc: "語彙のつながり4択（各級15問）" },
-            { value: "yoji", label: "🀄 四字熟語", desc: "穴埋め・意味4択（各級15問）" }
+            { value: "reading", label: "📖 漢字の読み", desc: "音読み・訓読み4択（各級50問）" },
+            { value: "radical", label: "🧩 漢字の部首", desc: "部首名・働き4択（各級50問）" },
+            { value: "synant", label: "🔄 類義語・対義語", desc: "語彙のつながり4択（各級50問）" },
+            { value: "yoji", label: "🀄 四字熟語", desc: "穴埋め・意味4択（各級50問）" }
           ],
-          counts: ["5", "10", "15", "all"]
+          counts: ["10", "15", "30", "all"]
         }
       ]
     },

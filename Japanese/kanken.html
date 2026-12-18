@@ -497,38 +497,40 @@
           </button>
           <button type="button" class="part-tab active" data-part="reading">
             <strong>📖 漢字の読み</strong>
-            <span>音読み・訓読み4択（各級15問）</span>
+            <span>音読み・訓読み4択（各級50問）</span>
           </button>
           <button type="button" class="part-tab" data-part="radical">
             <strong>🧩 漢字の部首</strong>
-            <span>部首名と意味4択（各級15問）</span>
+            <span>部首名と意味4択（各級50問）</span>
           </button>
           <button type="button" class="part-tab" data-part="synant">
             <strong>🔄 類義語・対義語</strong>
-            <span>意味のつながり4択（各級15問）</span>
+            <span>意味のつながり4択（各級50問）</span>
           </button>
           <button type="button" class="part-tab" data-part="yoji">
             <strong>🀄 四字熟語</strong>
-            <span>穴埋め＆意味4択（各級15問）</span>
+            <span>穴埋め＆意味4択（各級50問）</span>
           </button>
         </div>
       </div>
 
       <div class="control-subrow" id="quizSubrow">
         <div class="limit-wrap">
-          <label for="countSelect">出題数:</label>
+          <label for="countSelect">出題数（50問からランダム）:</label>
           <select id="countSelect" class="limit-select">
             <option value="5">5問（サクッと）</option>
             <option value="10" selected>10問（標準）</option>
-            <option value="15">15問（全問）</option>
-            <option value="all">全問（15問）</option>
+            <option value="15">15問（しっかり）</option>
+            <option value="20">20問（じっくり）</option>
+            <option value="30">30問（総復習）</option>
+            <option value="all">全問（50問）</option>
           </select>
           <button type="button" id="btnRestart" class="btn-secondary">↻ 最初から引き直す</button>
         </div>
         <div class="score-chips">
           <span class="chip">正解: <b id="statCorrect">0</b> / <b id="statAnswered">0</b></span>
           <span class="chip">連続: <b id="statStreak">0</b></span>
-          <span class="chip">クリア済: <b id="statSolvedTotal">0</b> / 360</span>
+          <span class="chip">クリア済: <b id="statSolvedTotal">0</b> / <b id="statTotalAll">1200</b></span>
         </div>
       </div>
     </section>
@@ -604,10 +606,10 @@
   </div>
 
   <script src="../shared/backup-manager.js?v=20261216"></script>
-  <script src="./kanken-reading-data.js?v=20261218"></script>
-  <script src="./kanken-radical-data.js?v=20261218"></script>
-  <script src="./kanken-synant-data.js?v=20261218"></script>
-  <script src="./kanken-yoji-data.js?v=20261218"></script>
+  <script src="./kanken-reading-data.js?v=20261218b"></script>
+  <script src="./kanken-radical-data.js?v=20261218b"></script>
+  <script src="./kanken-synant-data.js?v=20261218b"></script>
+  <script src="./kanken-yoji-data.js?v=20261218b"></script>
   <script>
     (() => {
       "use strict";
@@ -721,6 +723,7 @@
         statAnswered: document.getElementById("statAnswered"),
         statStreak: document.getElementById("statStreak"),
         statSolvedTotal: document.getElementById("statSolvedTotal"),
+        statTotalAll: document.getElementById("statTotalAll"),
         guideTitle: document.getElementById("guideTitle"),
         guideDesc: document.getElementById("guideDesc"),
         writePanel: document.getElementById("writePanel"),
@@ -754,6 +757,7 @@
         el.statAnswered.textContent = String(answeredCount);
         el.statStreak.textContent = String(streak);
         el.statSolvedTotal.textContent = String(saved.solvedIds.length);
+        if (el.statTotalAll) el.statTotalAll.textContent = String(ALL_Q.length);
         el.wrongTabCount.textContent = `ミス ${saved.wrongIds.length}問`;
       }
 
