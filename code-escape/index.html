@@ -171,6 +171,30 @@
       cursor: pointer;
     }
     .nav-pill:hover { border-color: var(--accent); color: #ffffff; }
+    .nav-pill-save {
+      border-color: rgba(16, 185, 129, 0.65);
+      background: rgba(16, 185, 129, 0.16);
+      color: #a7f3d0;
+    }
+    .nav-pill-save:hover { border-color: #34d399; background: rgba(16, 185, 129, 0.28); color: #ffffff; }
+    .leave-summary {
+      width: 100%;
+      background: #0a1324;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .leave-prog-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
 
     /* ルーム＆ステージ進捗バー */
     .map-bar {
@@ -946,8 +970,10 @@
           <button type="button" class="lang-btn" data-lang="python" id="btnLangPy">🐍 Python <span id="progPy">0/44</span></button>
           <button type="button" class="lang-btn" data-lang="dncl" id="btnLangDncl">📘 共通テスト擬似言語 <span id="progDncl">0/44</span></button>
         </div>
+        <button type="button" class="nav-pill nav-pill-save" data-backup-export="1" title="ここまでの学習・脱出記録を端末にファイル保存">💾 進捗を保存</button>
+        <button type="button" class="nav-pill" data-backup-import="1" title="保存したバックアップファイルから復元">📂 復元</button>
         <button type="button" class="nav-pill" id="btnResetProgress">🗑 進捗リセット</button>
-        <a href="../index.html" class="nav-pill">🏠 ポータルへ</a>
+        <a href="../index.html" class="nav-pill" id="btnLeavePortal">🏠 ポータルへ</a>
       </div>
     </header>
 
@@ -957,6 +983,7 @@
         <div class="skill-pills">
           <span class="chip">クリア進捗: <b id="statSkillsCount">0</b> / <b id="statSkillsTotal">44</b></span>
           <span class="chip" id="bilingualBadge">🌐 言語コース: JavaScript</span>
+          <span class="chip" id="saveStatusBadge" style="color:#6ee7b7;border-color:rgba(16,185,129,0.5);">💾 自動保存済</span>
         </div>
       </div>
       <div class="level-strip" id="levelStrip"></div>
@@ -1097,6 +1124,27 @@
     </div>
   </div>
 
+  <!-- ゲームから離れるときの進捗保存確認モーダル -->
+  <div class="ending-modal hidden" id="leaveModal" role="dialog" aria-modal="true" aria-label="ゲームを離れる前の進捗保存">
+    <div class="ending-card" style="border-color: var(--accent); max-width: 500px;">
+      <div style="font-size:2.3rem;">💾🚪</div>
+      <h2 style="margin:0;font-size:1.2rem;color:#bae6fd;">ゲームを離れる前に進捗を保存しますか？</h2>
+      <p style="margin:0;font-size:0.83rem;color:#cbd5e1;">
+        クリア状況・見つけたヒント・途中のコードはこのブラウザに自動保存されています。別端末への引き継ぎや消去対策としてファイル（SuoLearningPage.json）へ保存してから戻ることもできます。
+      </p>
+      <div class="leave-summary">
+        <div style="font-weight:800;color:#f8fafc;">📊 現在の進捗（ブラウザ自動保存済み）</div>
+        <div class="leave-prog-row" id="leaveProgRow"></div>
+        <div style="font-size:0.76rem;color:#94a3b8;">ファイル保存状態：<span data-backup-status="1"></span></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;width:100%;">
+        <button type="button" class="btn-run" id="btnLeaveSaveAndExit" style="justify-content:center;">💾 ファイルに保存してからポータルへ戻る</button>
+        <button type="button" class="btn-sec" id="btnLeaveOnlyExit" style="justify-content:center;">🚪 このままポータルへ戻る（自動保存のまま）</button>
+        <button type="button" class="btn-sec" id="btnLeaveCancel" style="justify-content:center;">✕ ゲームに戻る</button>
+      </div>
+    </div>
+  </div>
+
   <script src="../shared/backup-manager.js?v=20261216"></script>
   <script src="./engine.js?v=20261218f"></script>
   <script src="./stages.js?v=20261218f"></script>
@@ -1131,6 +1179,13 @@
       let state = loadState();
       function saveState() {
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+        const badge = document.getElementById("saveStatusBadge");
+        if (badge) {
+          const d = new Date();
+          const hh = String(d.getHours()).padStart(2, "0");
+          const mm = String(d.getMinutes()).padStart(2, "0");
+          badge.textContent = `💾 自動保存済 (${hh}:${mm})`;
+        }
       }
 
       let selectedBlocks = [];
@@ -1150,6 +1205,12 @@
         progPy: document.getElementById("progPy"),
         progDncl: document.getElementById("progDncl"),
         btnResetProgress: document.getElementById("btnResetProgress"),
+        btnLeavePortal: document.getElementById("btnLeavePortal"),
+        leaveModal: document.getElementById("leaveModal"),
+        leaveProgRow: document.getElementById("leaveProgRow"),
+        btnLeaveSaveAndExit: document.getElementById("btnLeaveSaveAndExit"),
+        btnLeaveOnlyExit: document.getElementById("btnLeaveOnlyExit"),
+        btnLeaveCancel: document.getElementById("btnLeaveCancel"),
         mapRoomLabel: document.getElementById("mapRoomLabel"),
         statSkillsCount: document.getElementById("statSkillsCount"),
         statSkillsTotal: document.getElementById("statSkillsTotal"),
@@ -1939,6 +2000,54 @@
         saveState();
         loadStage();
       });
+
+      // 現在の下書きを確実に保存して離脱時モーダルを開く
+      function flushDraftAndState() {
+        if (el.codeEditor && currentStage()) {
+          state.drafts[draftKey(currentStage().id, state.lang)] = el.codeEditor.value;
+        }
+        saveState();
+      }
+
+      if (el.btnLeavePortal && el.leaveModal) {
+        el.btnLeavePortal.addEventListener("click", (e) => {
+          e.preventDefault();
+          flushDraftAndState();
+          const total = STAGES.length;
+          if (el.leaveProgRow) {
+            el.leaveProgRow.innerHTML =
+              `<span class="chip">🟨 JS: ${(state.solved.js || []).length}/${total}</span>` +
+              `<span class="chip">🐍 Python: ${(state.solved.python || []).length}/${total}</span>` +
+              `<span class="chip">📘 共通テスト擬似言語: ${(state.solved.dncl || []).length}/${total}</span>`;
+          }
+          el.leaveModal.classList.remove("hidden");
+        });
+      }
+      if (el.btnLeaveSaveAndExit) {
+        el.btnLeaveSaveAndExit.addEventListener("click", async () => {
+          flushDraftAndState();
+          if (window.INABA_BACKUP && typeof window.INABA_BACKUP.exportToFile === "function") {
+            const ok = await window.INABA_BACKUP.exportToFile();
+            if (ok === false) return;
+          }
+          window.location.href = "../index.html";
+        });
+      }
+      if (el.btnLeaveOnlyExit) {
+        el.btnLeaveOnlyExit.addEventListener("click", () => {
+          flushDraftAndState();
+          window.location.href = "../index.html";
+        });
+      }
+      if (el.btnLeaveCancel) {
+        el.btnLeaveCancel.addEventListener("click", () => {
+          el.leaveModal.classList.add("hidden");
+        });
+      }
+
+      // ブラウザタブを閉じるときや他ページへ移動するときも、途中のコードを自動保存する
+      window.addEventListener("pagehide", flushDraftAndState);
+      window.addEventListener("beforeunload", flushDraftAndState);
 
       const urlLang = new URLSearchParams(window.location.search).get("lang");
       if (urlLang === "js" || urlLang === "python" || urlLang === "dncl") {
