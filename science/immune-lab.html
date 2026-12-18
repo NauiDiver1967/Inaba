@@ -1,0 +1,1882 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>生物：免疫スペシャル学習ラボ（アニメーション＆全80問）｜理科トレーニング</title>
+  <link rel="icon" type="image/png" href="../favicon.png" />
+  <link rel="apple-touch-icon" href="../favicon.png" />
+  <style>
+    :root {
+      --bg: #eef7f3;
+      --surface: #ffffff;
+      --surface-subtle: #f4fbf8;
+      --border: #bfe3d3;
+      --border-strong: #86cbb0;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --teal: #0f766e;
+      --teal-hover: #115e59;
+      --teal-soft: #ccfbf1;
+      --green: #15803d;
+      --green-soft: #dcfce7;
+      --blue: #1d4ed8;
+      --blue-soft: #eff6ff;
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --amber-border: #fcd34d;
+      --rose: #be123c;
+      --rose-soft: #ffe4e6;
+      --correct: #15803d;
+      --correct-soft: #dcfce7;
+      --wrong: #b91c1c;
+      --wrong-soft: #fee2e2;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 9px;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif;
+      background-color: var(--bg);
+      background-image: radial-gradient(rgba(15, 118, 110, 0.08) 1px, transparent 0);
+      background-size: 24px 24px;
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    .app-shell {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 18px 14px 56px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* ===== ヘッダー ===== */
+    .app-header {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-badge {
+      width: 48px;
+      height: 48px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #0f766e, #0284c7);
+      color: #ffffff;
+      font-size: 1.5rem;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .brand-title { margin: 0; font-size: 1.15rem; font-weight: 900; }
+    .brand-sub { margin: 2px 0 0; font-size: 0.79rem; color: var(--text-muted); font-weight: 600; }
+    .header-links { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--teal);
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-decoration: none;
+      transition: all 0.14s;
+    }
+    .nav-pill:hover { background: var(--teal-soft); border-color: var(--teal); }
+
+    /* ===== コントロールバー ===== */
+    .control-bar {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .level-tabs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 8px;
+    }
+    .level-tab {
+      appearance: none;
+      border: 1.5px solid var(--border);
+      background: var(--surface-subtle);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      font-family: inherit;
+    }
+    .level-tab strong { display: block; font-size: 0.82rem; color: var(--text); }
+    .level-tab span { display: block; font-size: 0.71rem; color: var(--text-muted); margin-top: 2px; }
+    .level-tab:hover { border-color: var(--teal); background: var(--teal-soft); }
+    .level-tab.active { border-color: var(--teal); background: var(--teal); color: #ffffff; }
+    .level-tab.active strong, .level-tab.active span { color: #ffffff; }
+    .level-tab.review-tab.active { border-color: #475569; background: #475569; }
+
+    .control-subrow {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+    .limit-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .limit-select {
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border-strong);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text);
+      background: #ffffff;
+    }
+    .score-chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .chip {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-size: 0.79rem;
+      font-weight: 800;
+    }
+    .chip b { color: var(--teal); }
+
+    /* ===== アニメーション＆解説ラボ ===== */
+    .anim-lab-panel {
+      background: var(--surface);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+    .anim-summary {
+      list-style: none;
+      padding: 12px 16px;
+      font-size: 0.92rem;
+      font-weight: 900;
+      color: var(--teal-hover);
+      background: linear-gradient(90deg, var(--teal-soft), #e0f2fe);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      user-select: none;
+    }
+    .anim-summary::-webkit-details-marker { display: none; }
+    .anim-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .guide-banner {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .guide-catch { font-size: 0.98rem; font-weight: 900; color: var(--teal-hover); }
+    .guide-text { margin: 0; font-size: 0.85rem; line-height: 1.65; }
+    .flow-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .flow-step {
+      padding: 3px 9px;
+      border-radius: 7px;
+      background: #ffffff;
+      border: 1.5px solid var(--border-strong);
+      font-size: 0.75rem;
+      font-weight: 800;
+    }
+    .flow-arrow { font-weight: 900; color: var(--teal); }
+    .kw-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 7px; }
+    .kw-pill {
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      color: #78350f;
+      font-size: 0.77rem;
+      font-weight: 700;
+    }
+
+    /* アニメ劇場ボックス */
+    .theater-box {
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      background: #f8fcfb;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .mode-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .mode-btn {
+      appearance: none;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+    .mode-btn:hover { background: var(--teal-soft); border-color: var(--teal); }
+    .mode-btn.active { background: var(--teal); border-color: var(--teal); color: #ffffff; }
+
+    .stage-grid {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+    @media (max-width: 820px) {
+      .stage-grid { grid-template-columns: 1fr; }
+    }
+
+    .svg-stage {
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 8px;
+      overflow: hidden;
+      position: relative;
+    }
+    .svg-stage svg { display: block; width: 100%; height: auto; }
+
+    .stage-side {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .step-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .ctrl-btn {
+      appearance: none;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .ctrl-btn:hover { background: var(--teal-soft); border-color: var(--teal); }
+    .ctrl-btn.primary {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #ffffff;
+    }
+    .ctrl-btn.primary:hover { background: var(--teal-hover); }
+    .ctrl-btn.story-play {
+      background: linear-gradient(135deg, #0284c7, #0f766e);
+      border-color: #0284c7;
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(2, 132, 199, 0.25);
+    }
+    .ctrl-btn.story-play:hover { filter: brightness(1.06); }
+
+    .story-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(135deg, #e0f2fe 0%, #ccfbf1 100%);
+      border: 1.5px solid #7dd3fc;
+    }
+    .story-bar-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .story-flow-crumbs {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+    .crumb-pill {
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.85);
+      border: 1px solid #93c5fd;
+      color: #334155;
+    }
+    .crumb-pill.active {
+      background: #0284c7;
+      border-color: #0284c7;
+      color: #ffffff;
+    }
+    .story-progress-track {
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.75);
+      overflow: hidden;
+      width: 100%;
+    }
+    .story-progress-fill {
+      height: 100%;
+      width: 8%;
+      background: linear-gradient(90deg, #0284c7, #0f766e);
+      transition: width 0.3s ease;
+    }
+
+    .step-pills {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .step-dot {
+      appearance: none;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 800;
+      cursor: pointer;
+      color: var(--text-muted);
+    }
+    .step-dot.active {
+      background: #0284c7;
+      border-color: #0284c7;
+      color: #ffffff;
+    }
+
+    .narration-card {
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      border-left: 5px solid var(--teal);
+      border-radius: var(--radius-sm);
+      padding: 11px 13px;
+    }
+    .narration-title { font-size: 0.92rem; font-weight: 900; color: var(--teal-hover); margin-bottom: 4px; }
+    .narration-text { font-size: 0.83rem; color: var(--text); line-height: 1.65; margin: 0; }
+
+    .sub-toggle-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    /* SVG内部アニメーションクラス */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    @keyframes pulseRing {
+      0% { transform: scale(0.96); opacity: 0.85; }
+      50% { transform: scale(1.06); opacity: 1; }
+      100% { transform: scale(0.96); opacity: 0.85; }
+    }
+    @keyframes moveRight {
+      0% { transform: translateX(-18px); opacity: 0.5; }
+      50% { transform: translateX(0px); opacity: 1; }
+      100% { transform: translateX(10px); opacity: 0.9; }
+    }
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -28; }
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.75); opacity: 0.2; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .anim-float { animation: floatSlow 2.6s ease-in-out infinite; }
+    .anim-pulse { animation: pulseRing 1.8s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    .anim-slide { animation: moveRight 2.2s ease-in-out infinite alternate; }
+    .anim-dash { stroke-dasharray: 7 7; animation: dashFlow 1.2s linear infinite; }
+    .anim-pop { animation: popIn 0.55s ease-out both; transform-box: fill-box; transform-origin: center; }
+
+    /* クリック細胞ミニ図鑑 */
+    .cell-glossary {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+    .cell-chip {
+      appearance: none;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 800;
+      cursor: pointer;
+      color: var(--text);
+    }
+    .cell-chip.active { background: #1d4ed8; border-color: #1d4ed8; color: #ffffff; }
+    .cell-detail-bar {
+      width: 100%;
+      padding: 8px 11px;
+      border-radius: 8px;
+      background: var(--blue-soft);
+      border: 1px solid #93c5fd;
+      color: #1e3a8a;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    /* ===== クイズカード ===== */
+    .quiz-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .progress-row { display: flex; align-items: center; gap: 10px; }
+    .progress-track { flex: 1; height: 8px; border-radius: 999px; background: #d5eae4; overflow: hidden; }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--teal), #0284c7);
+      transition: width 0.25s ease;
+    }
+    .progress-label { font-size: 0.82rem; font-weight: 800; color: var(--text-muted); min-width: 68px; text-align: right; }
+
+    .badge-group { display: flex; flex-wrap: wrap; gap: 6px; }
+    .topic-badge {
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--teal-soft);
+      border: 1px solid var(--border-strong);
+      color: var(--teal-hover);
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+    .rule-badge {
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      border: 1px solid #93c5fd;
+      color: var(--blue);
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+
+    .q-layout { display: grid; grid-template-columns: 1fr; gap: 14px; align-items: start; }
+    .q-layout.has-diagram { grid-template-columns: 1fr 312px; }
+    @media (max-width: 740px) {
+      .q-layout.has-diagram { grid-template-columns: 1fr; }
+    }
+    .q-prompt {
+      font-size: 1.06rem;
+      font-weight: 800;
+      line-height: 1.7;
+      padding: 14px 16px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+    .diagram-box {
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .diagram-cap { font-size: 0.72rem; font-weight: 700; color: var(--text-muted); margin-top: 2px; }
+
+    .hint-toggle {
+      appearance: none;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--amber-border);
+      background: var(--amber-soft);
+      color: var(--amber);
+      font-family: inherit;
+      font-size: 0.79rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .hint-box {
+      margin-top: 6px;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #78350f;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .choices-list { display: grid; grid-template-columns: 1fr; gap: 9px; }
+    .choice-btn {
+      appearance: none;
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      transition: transform 0.08s, border-color 0.14s, background-color 0.14s;
+    }
+    .choice-btn:hover:not(:disabled) { border-color: var(--teal); background: var(--teal-soft); transform: translateY(-1px); }
+    .choice-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-strong);
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .choice-btn.is-correct { border-color: var(--correct); background: var(--correct-soft); color: #14532d; }
+    .choice-btn.is-correct .choice-num { background: var(--correct); border-color: var(--correct); color: #ffffff; }
+    .choice-btn.is-wrong { border-color: var(--wrong); background: var(--wrong-soft); color: #7f1d1d; }
+    .choice-btn.is-wrong .choice-num { background: var(--wrong); border-color: var(--wrong); color: #ffffff; }
+
+    .feedback-panel {
+      border-radius: var(--radius-md);
+      padding: 13px 15px;
+      border: 1.5px solid var(--border);
+    }
+    .feedback-panel.ok { background: #f0fdf4; border-color: #86efac; }
+    .feedback-panel.ng { background: #fef2f2; border-color: #fca5a5; }
+    .feedback-head { font-size: 0.96rem; font-weight: 900; margin-bottom: 5px; }
+    .feedback-panel.ok .feedback-head { color: var(--correct); }
+    .feedback-panel.ng .feedback-head { color: var(--wrong); }
+    .feedback-exp { font-size: 0.88rem; color: #1e293b; line-height: 1.7; }
+
+    .action-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .kbd-hint { font-size: 0.75rem; color: var(--text-muted); }
+    .btn-primary {
+      appearance: none;
+      padding: 10px 20px;
+      border-radius: var(--radius-md);
+      border: none;
+      background: var(--teal);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-primary:hover { background: var(--teal-hover); }
+    .btn-secondary {
+      appearance: none;
+      padding: 7px 13px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-secondary:hover { border-color: var(--teal); background: var(--teal-soft); }
+
+    .summary-card { text-align: center; padding: 26px 18px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    .summary-score { font-size: 2.2rem; font-weight: 900; color: var(--teal); }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ヘッダー -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-badge">🛡️</div>
+        <div>
+          <h1 class="brand-title">生物：免疫スペシャル学習ラボ（アニメーション＆全80問）</h1>
+          <p class="brand-sub">自然免疫の食作用・体液性/細胞性免疫・一次/二次応答グラフ・アレルギー＆HIVまで動かして完全攻略</p>
+        </div>
+      </div>
+      <div class="header-links">
+        <a class="nav-pill" href="./biology.html">🧬 生物一般(180問)へ</a>
+        <a class="nav-pill" href="./index.html">← 理科メニューへ</a>
+        <a class="nav-pill" href="../index.html">🏠 ポータルへ</a>
+      </div>
+    </header>
+
+    <!-- ステージ選択＆出題数 -->
+    <section class="control-bar" aria-label="学習ステージと問題数">
+      <div class="level-tabs" id="levelTabs">
+        <button type="button" class="level-tab active" data-level="1">
+          <strong>Stage 1：自然免疫・食作用</strong>
+          <span>皮膚/胃酸/リゾチーム/好中球・20問</span>
+        </button>
+        <button type="button" class="level-tab" data-level="2">
+          <strong>Stage 2：体液性・細胞性免疫</strong>
+          <span>抗原提示/T細胞/B細胞/抗体・20問</span>
+        </button>
+        <button type="button" class="level-tab" data-level="3">
+          <strong>Stage 3：免疫記憶・医療</strong>
+          <span>一次二次応答/ワクチン/血清・20問</span>
+        </button>
+        <button type="button" class="level-tab" data-level="4">
+          <strong>Stage 4：免疫異常・実験考察</strong>
+          <span>アレルギー/自己免疫/HIV・20問</span>
+        </button>
+        <button type="button" class="level-tab" data-level="mix">
+          <strong>総合テスト：全80問ミックス</strong>
+          <span>全ステージ横断でランダム出題</span>
+        </button>
+        <button type="button" class="level-tab review-tab" data-level="wrong">
+          <strong>復習：まちがえ問題</strong>
+          <span id="wrongTabSub">0問ストック中</span>
+        </button>
+      </div>
+
+      <div class="control-subrow">
+        <div class="limit-wrap">
+          <label for="limitSelect">出題数：</label>
+          <select id="limitSelect" class="limit-select">
+            <option value="5">5問（サクッと）</option>
+            <option value="10" selected>10問（標準）</option>
+            <option value="15">15問</option>
+            <option value="20">20問</option>
+            <option value="all">全問</option>
+          </select>
+          <button type="button" class="btn-secondary" id="restartBtn">↻ 引き直す</button>
+        </div>
+        <div class="score-chips">
+          <span class="chip">正解数：<b id="scoreVal">0</b></span>
+          <span class="chip">連続正解：<b id="streakVal">0</b></span>
+          <span class="chip" id="bestVal">最高記録：--</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 動く免疫アニメーション＆解説ラボ -->
+    <details class="anim-lab-panel" id="animLabPanel" open>
+      <summary class="anim-summary">
+        <span id="animSummaryTitle">🎬 動かしてわかる！免疫メカニズム アニメーション劇場（クリックで開閉）</span>
+        <span>▼</span>
+      </summary>
+      <div class="anim-body">
+        <div class="guide-banner" id="guideBanner">
+          <div class="guide-catch" id="guideCatch"></div>
+          <p class="guide-text" id="guideText"></p>
+          <div class="flow-row" id="guideFlow"></div>
+          <div class="kw-grid" id="guideKeywords"></div>
+        </div>
+
+        <div class="theater-box">
+          <div class="story-bar">
+            <div class="story-bar-left">
+              <button type="button" class="ctrl-btn story-play" id="btnStoryAutoPlay">🎬 自然免疫 → 細胞性免疫 連続自動再生</button>
+              <label style="display:inline-flex;align-items:center;gap:4px;font-size:0.77rem;font-weight:800;color:#0f172a;cursor:pointer;">
+                <input type="checkbox" id="chkStoryLoop" checked /> 🔁 繰り返し再生
+              </label>
+              <select id="animSpeedSelect" class="limit-select" style="padding:4px 8px;font-size:0.76rem;" aria-label="再生速度">
+                <option value="4200">速度：じっくり (4.2秒)</option>
+                <option value="2800" selected>速度：標準 (2.8秒)</option>
+                <option value="1700">速度：はやめ (1.7秒)</option>
+              </select>
+            </div>
+            <div class="story-flow-crumbs" id="storyFlowCrumbs">
+              <span class="crumb-pill active" data-crumb="innate">① 自然免疫</span>
+              <span>→</span>
+              <span class="crumb-pill" data-crumb="humoral">② 体液性免疫</span>
+              <span>→</span>
+              <span class="crumb-pill" data-crumb="cellular">③ 細胞性免疫</span>
+              <span id="storyGlobalStepText" style="margin-left:4px;color:#0369a1;">(1 / 12)</span>
+            </div>
+            <div class="story-progress-track"><div class="story-progress-fill" id="storyProgressFill"></div></div>
+          </div>
+
+          <div class="mode-tabs" id="modeTabs">
+            <button type="button" class="mode-btn active" data-mode="innate">① 自然免疫・食作用</button>
+            <button type="button" class="mode-btn" data-mode="humoral">② 体液性免疫（抗体）</button>
+            <button type="button" class="mode-btn" data-mode="cellular">③ 細胞性免疫（キラーT）</button>
+            <button type="button" class="mode-btn" data-mode="memory">④ 一次・二次応答グラフ</button>
+            <button type="button" class="mode-btn" data-mode="disorder">⑤ アレルギー・HIV・医療</button>
+          </div>
+
+          <div class="stage-grid">
+            <div class="svg-stage" id="animSvgStage"></div>
+
+            <div class="stage-side">
+              <div class="step-controls">
+                <button type="button" class="ctrl-btn" id="btnPrevStep">◀ 前へ</button>
+                <button type="button" class="ctrl-btn primary" id="btnPlayToggle">▶ このテーマを再生</button>
+                <button type="button" class="ctrl-btn" id="btnNextStep">次へ ▶</button>
+              </div>
+              <div class="step-pills" id="stepPills"></div>
+              <div class="sub-toggle-row" id="subToggleRow"></div>
+              <div class="narration-card">
+                <div class="narration-title" id="narrationTitle"></div>
+                <p class="narration-text" id="narrationText"></p>
+              </div>
+            </div>
+          </div>
+
+          <!-- クリックで覚える主要免疫細胞ミニ図鑑 -->
+          <div class="cell-glossary" id="cellGlossary">
+            <span style="font-size:0.76rem;font-weight:900;color:var(--teal-hover);">🔍 細胞をクリックして役割を確認：</span>
+          </div>
+          <div class="cell-detail-bar" id="cellDetailBar"></div>
+        </div>
+      </div>
+    </details>
+
+    <!-- 問題演習カード -->
+    <main class="quiz-card" id="quizCard">
+      <div id="questionArea">
+        <div class="progress-row">
+          <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+          <div class="progress-label" id="progressLabel">1 / 10</div>
+        </div>
+
+        <div class="badge-group" style="margin-top: 10px;">
+          <span class="topic-badge" id="topicBadge"></span>
+          <span class="rule-badge" id="ruleBadge"></span>
+        </div>
+
+        <div class="q-layout" id="qLayout" style="margin-top: 12px;">
+          <div>
+            <div class="q-prompt" id="qPrompt"></div>
+            <div style="margin-top: 10px;">
+              <button type="button" class="hint-toggle" id="hintToggleBtn">💡 ヒントを見る</button>
+              <div class="hint-box hidden" id="hintBox"></div>
+            </div>
+          </div>
+          <div class="diagram-box hidden" id="diagramBox"></div>
+        </div>
+
+        <div class="choices-list" id="choicesList" style="margin-top: 12px;"></div>
+
+        <div class="feedback-panel hidden" id="feedbackPanel" style="margin-top: 12px;">
+          <div class="feedback-head" id="feedbackHead"></div>
+          <div class="feedback-exp" id="feedbackExp"></div>
+        </div>
+
+        <div class="action-row" style="margin-top: 12px;">
+          <span class="kbd-hint">ショートカット：[1]〜[4] で回答 ／ [Enter] で次へ</span>
+          <button type="button" class="btn-primary hidden" id="nextBtn">次の問題へ →</button>
+        </div>
+      </div>
+
+      <div class="summary-card hidden" id="summaryArea">
+        <div style="font-size:2.4rem;">🛡️</div>
+        <h2 style="margin:0; font-size:1.35rem;" id="summaryTitle">セット完了！</h2>
+        <div class="summary-score" id="summaryScore">0 / 0</div>
+        <p style="margin:0; color:var(--text-muted); font-size:0.93rem;" id="summaryMsg"></p>
+        <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:6px;">
+          <button type="button" class="btn-secondary" id="retryWrongBtn">まちがえた問題だけ復習</button>
+          <button type="button" class="btn-secondary" id="retrySameBtn">もう1回挑戦する</button>
+          <button type="button" class="btn-primary" id="goNextLevelBtn">次のステージへ →</button>
+        </div>
+      </div>
+
+      <div class="summary-card hidden" id="emptyWrongArea">
+        <div style="font-size:2.4rem;">✨</div>
+        <h2 style="margin:0; font-size:1.25rem;">まちがえストックは 0 問です！</h2>
+        <p style="margin:0; color:var(--text-muted); font-size:0.9rem;">間違えた問題はここに自動保存されます。現在はすべてクリア状態です！</p>
+        <button type="button" class="btn-primary" id="backToS1Btn">Stage 1 に戻る</button>
+      </div>
+    </main>
+  </div>
+
+  <script src="../shared/backup-manager.js?v=20261218"></script>
+  <script src="./immune-questions.js?v=20261218"></script>
+  <script>
+    (() => {
+      "use strict";
+
+      const STORAGE_KEY = "science_immune_lab_state_v1";
+      const GUIDES = window.IMMUNE_GUIDES || {};
+      const QUESTIONS = Array.isArray(window.IMMUNE_QUESTIONS) ? window.IMMUNE_QUESTIONS : [];
+
+      const CELL_GLOSSARY = [
+        { id: "neutrophil", name: "好中球", info: "【自然免疫】白血球で最多（約50〜70%）。真っ先に感染現場へ駆けつけ食作用を行い、死ぬと膿(うみ)になる。" },
+        { id: "macrophage", name: "マクロファージ", info: "【自然免疫】単球から分化した大型食細胞。異物や死骸を食べ尽くし、サイトカイン放出と抗原提示も行う。" },
+        { id: "dendritic", name: "樹状細胞", info: "【橋渡し役】突起で病原体を食べたあとリンパ節へ移動し、ヘルパーT細胞に強力な『抗原提示』をして適応免疫を起動！" },
+        { id: "nk", name: "NK細胞", info: "【自然免疫のリンパ球】事前の抗原提示なしで、ウイルス感染細胞やがん細胞を非特異的に見分けて破壊する。" },
+        { id: "helperT", name: "ヘルパーT細胞", info: "【適応免疫の司令塔】胸腺で成熟。抗原提示を受けて活性化し、サイトカインでB細胞とキラーT細胞の両方を支援する。" },
+        { id: "killerT", name: "キラーT細胞", info: "【細胞性免疫の主役】胸腺で成熟。感染細胞・がん細胞・移植細胞に直接結合し、穴をあける物質などで細胞ごと破壊！" },
+        { id: "bcell", name: "B細胞→形質細胞", info: "【体液性免疫の主役】骨髄で成熟。ヘルパーTの支援で形質細胞(抗体産生細胞)に分化し、Y字型の抗体(免疫グロブリン)を大量放出！" },
+        { id: "memory", name: "記憶細胞", info: "【免疫記憶】戦った抗原を長く覚えておくB・T細胞。同じ抗原の再侵入時に爆速・大量の『二次応答』を起こす。" }
+      ];
+
+      // 5つのアニメ劇場のシナリオ定義
+      const ANIM_MODES = {
+        innate: {
+          steps: [
+            {
+              title: "Step 1：物理・化学的防御の壁",
+              text: "皮膚の角質層（物理）、涙・唾液のリゾチームや胃酸（化学）、常在菌（生物）が、まず入り口でほとんどの病原体をブロックします。"
+            },
+            {
+              title: "Step 2：バリア突破＆白血球の緊急出動",
+              text: "傷口などから病原体が侵入すると炎症が起き、血管が広がって好中球やマクロファージが血管をすり抜けて現場へ急行します。"
+            },
+            {
+              title: "Step 3：食作用（ファゴサイトーシス）",
+              text: "好中球・マクロファージ・樹状細胞が形を変え、侵入した病原体を種類を問わずパクッと取り込んでリソソームで消化します。"
+            },
+            {
+              title: "Step 4：樹状細胞がリンパ節へ出動！",
+              text: "病原体を食べた樹状細胞が、その破片（抗原）を表面に掲げてリンパ節へ向かい、次の「適応免疫」へバトンを渡します。"
+            }
+          ]
+        },
+        humoral: {
+          steps: [
+            {
+              title: "Step 1：樹状細胞 → ヘルパーT細胞への抗原提示",
+              text: "リンパ節で樹状細胞が提示した抗原に、ぴったりの受容体をもつヘルパーT細胞が結合して「敵が来た！」と活性化します。"
+            },
+            {
+              title: "Step 2：サイトカイン放出 → B細胞が活性化",
+              text: "活性化したヘルパーT細胞が『サイトカイン』を放出し、同じ抗原を受け取ったB細胞を刺激して増殖させます。"
+            },
+            {
+              title: "Step 3：抗体産生細胞（形質細胞）へ分化",
+              text: "増えたB細胞は抗体製造工場の『形質細胞』に変身（一部は『記憶B細胞』として保存）し、Y字型の抗体を作り始めます。"
+            },
+            {
+              title: "Step 4：抗原抗体反応 → マクロファージが掃除",
+              text: "大量放出されたY字型抗体が血液・体液中で特定の病原体にガッチリ結合（凝集・中和）し、マクロファージが食べて片付けます。"
+            }
+          ]
+        },
+        cellular: {
+          steps: [
+            {
+              title: "Step 1：細胞内へのウイルス感染発生",
+              text: "ウイルスが正常細胞の中に入り込むと、外を流れる抗体だけでは届きません。感染細胞は表面に異常な抗原サインを出します。"
+            },
+            {
+              title: "Step 2：樹状細胞＆ヘルパーTがキラーTを活性化",
+              text: "樹状細胞の抗原提示とヘルパーT細胞からのサイトカインを受けて、感染細胞を狙う『キラーT細胞』が急増殖します。"
+            },
+            {
+              title: "Step 3：キラーT細胞が感染細胞へ直接結合",
+              text: "活性化したキラーT細胞が体内を巡回し、同じウイルス抗原を出している感染細胞にピタッと直接くっつきます（※抗体は不使用）。"
+            },
+            {
+              title: "Step 4：感染細胞ごと破壊（排除完了）",
+              text: "キラーT細胞が穴をあけるタンパク質（パーフォリン等）を放出し、ウイルスが増殖工場にする前に感染細胞ごと壊して排除します。"
+            }
+          ]
+        },
+        memory: {
+          steps: [
+            {
+              title: "Step 1：1回目の侵入（一次応答）",
+              text: "初対面の抗原Aが入ると、適合するリンパ球を増やすのに数日〜1週間の準備時間（潜伏期間）がかかり、抗体量もまだ少なめです。"
+            },
+            {
+              title: "Step 2：記憶細胞の保存（免疫記憶）",
+              text: "抗原Aの撃退後、一部のB細胞・T細胞が『記憶細胞』としてリンパ節などに長く生き残り、次の戦いに備えます。"
+            },
+            {
+              title: "Step 3：2回目の侵入（二次応答／ワクチン効果）",
+              text: "同じ抗原Aが再侵入すると、記憶細胞が即座に大増殖！潜伏期間が極めて短く、桁違いの大量抗体で発症前に撃退します。"
+            }
+          ]
+        },
+        disorder: {
+          steps: [
+            {
+              title: "テーマ切替で3つの異常・医療を比較",
+              text: "上のサブボタン（①アレルギー／②自己免疫・HIV／③ワクチン vs 血清療法）を切り替えて、免疫のしくみと医療への応用を見てみましょう。"
+            }
+          ]
+        }
+      };
+
+      const state = {
+        level: 1,
+        limitMode: "10",
+        deck: [],
+        index: 0,
+        score: 0,
+        streak: 0,
+        answered: false,
+        wrongIds: [],
+        bestByLevel: {},
+        animMode: "innate",
+        animStep: 0,
+        animPlaying: false,
+        storyModeActive: false,
+        animSpeedMs: 2800,
+        memoryShowB: false,
+        disorderSub: "allergy", // "allergy" | "auto_hiv" | "med"
+        selectedCellId: "dendritic"
+      };
+
+      const STORY_FLOW_MODES = ["innate", "humoral", "cellular"];
+
+      let animTimer = null;
+
+      const el = {
+        levelTabs: document.getElementById("levelTabs"),
+        wrongTabSub: document.getElementById("wrongTabSub"),
+        limitSelect: document.getElementById("limitSelect"),
+        restartBtn: document.getElementById("restartBtn"),
+        scoreVal: document.getElementById("scoreVal"),
+        streakVal: document.getElementById("streakVal"),
+        bestVal: document.getElementById("bestVal"),
+        guideCatch: document.getElementById("guideCatch"),
+        guideText: document.getElementById("guideText"),
+        guideFlow: document.getElementById("guideFlow"),
+        guideKeywords: document.getElementById("guideKeywords"),
+        modeTabs: document.getElementById("modeTabs"),
+        animSvgStage: document.getElementById("animSvgStage"),
+        btnPrevStep: document.getElementById("btnPrevStep"),
+        btnPlayToggle: document.getElementById("btnPlayToggle"),
+        btnNextStep: document.getElementById("btnNextStep"),
+        btnStoryAutoPlay: document.getElementById("btnStoryAutoPlay"),
+        chkStoryLoop: document.getElementById("chkStoryLoop"),
+        animSpeedSelect: document.getElementById("animSpeedSelect"),
+        storyFlowCrumbs: document.getElementById("storyFlowCrumbs"),
+        storyGlobalStepText: document.getElementById("storyGlobalStepText"),
+        storyProgressFill: document.getElementById("storyProgressFill"),
+        stepPills: document.getElementById("stepPills"),
+        subToggleRow: document.getElementById("subToggleRow"),
+        narrationTitle: document.getElementById("narrationTitle"),
+        narrationText: document.getElementById("narrationText"),
+        cellGlossary: document.getElementById("cellGlossary"),
+        cellDetailBar: document.getElementById("cellDetailBar"),
+        questionArea: document.getElementById("questionArea"),
+        summaryArea: document.getElementById("summaryArea"),
+        emptyWrongArea: document.getElementById("emptyWrongArea"),
+        progressFill: document.getElementById("progressFill"),
+        progressLabel: document.getElementById("progressLabel"),
+        topicBadge: document.getElementById("topicBadge"),
+        ruleBadge: document.getElementById("ruleBadge"),
+        qLayout: document.getElementById("qLayout"),
+        qPrompt: document.getElementById("qPrompt"),
+        diagramBox: document.getElementById("diagramBox"),
+        hintToggleBtn: document.getElementById("hintToggleBtn"),
+        hintBox: document.getElementById("hintBox"),
+        choicesList: document.getElementById("choicesList"),
+        feedbackPanel: document.getElementById("feedbackPanel"),
+        feedbackHead: document.getElementById("feedbackHead"),
+        feedbackExp: document.getElementById("feedbackExp"),
+        nextBtn: document.getElementById("nextBtn"),
+        summaryTitle: document.getElementById("summaryTitle"),
+        summaryScore: document.getElementById("summaryScore"),
+        summaryMsg: document.getElementById("summaryMsg"),
+        retryWrongBtn: document.getElementById("retryWrongBtn"),
+        retrySameBtn: document.getElementById("retrySameBtn"),
+        goNextLevelBtn: document.getElementById("goNextLevelBtn"),
+        backToS1Btn: document.getElementById("backToS1Btn")
+      };
+
+      function escapeHtml(s) {
+        return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+      function shuffle(arr) {
+        const c = arr.slice();
+        for (let i = c.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [c[i], c[j]] = [c[j], c[i]];
+        }
+        return c;
+      }
+
+      function loadSaved() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const p = JSON.parse(raw);
+          if (p.level === "wrong" || p.level === "mix" || (Number(p.level) >= 1 && Number(p.level) <= 4)) {
+            state.level = (p.level === "wrong" || p.level === "mix") ? p.level : Number(p.level);
+          }
+          if (["5", "10", "15", "20", "all"].includes(p.limitMode)) state.limitMode = p.limitMode;
+          if (Array.isArray(p.wrongIds)) state.wrongIds = p.wrongIds;
+          if (p.bestByLevel && typeof p.bestByLevel === "object") state.bestByLevel = p.bestByLevel;
+        } catch (_) {}
+      }
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            level: state.level,
+            limitMode: state.limitMode,
+            wrongIds: state.wrongIds,
+            bestByLevel: state.bestByLevel
+          }));
+        } catch (_) {}
+      }
+
+      // ===== 動的アニメーションSVGビルダー（5モード） =====
+      function buildTheaterSvg(mode, step) {
+        if (mode === "innate") {
+          const s = step;
+          return `
+            <svg viewBox="0 0 460 245" aria-label="自然免疫アニメーション">
+              <rect x="0" y="0" width="460" height="245" rx="12" fill="#f8fafc"/>
+              <!-- 左：皮膚・粘膜の壁 -->
+              <rect x="0" y="0" width="84" height="245" fill="#fef3c7"/>
+              <rect x="84" y="0" width="18" height="${s === 0 ? 245 : 102}" fill="#f59e0b" stroke="#b45309" stroke-width="2"/>
+              <rect x="84" y="${s === 0 ? 245 : 148}" width="18" height="${s === 0 ? 0 : 97}" fill="#f59e0b" stroke="#b45309" stroke-width="2"/>
+              <text x="42" y="24" font-size="11" font-weight="900" fill="#92400e" text-anchor="middle">体外</text>
+              <text x="42" y="42" font-size="9.5" font-weight="800" fill="#b45309" text-anchor="middle">皮膚・胃酸・涙</text>
+              <text x="42" y="56" font-size="9.5" font-weight="800" fill="#b45309" text-anchor="middle">(リゾチーム)</text>
+
+              <!-- 病原体（跳ね返る／侵入） -->
+              ${s === 0 ? `
+                <g class="anim-slide">
+                  <circle cx="52" cy="122" r="14" fill="#ef4444" stroke="#7f1d1d" stroke-width="2"/>
+                  <text x="52" y="126" font-size="10" font-weight="900" fill="#fff" text-anchor="middle">菌</text>
+                </g>
+                <text x="150" y="118" font-size="13" font-weight="900" fill="#15803d">🛡️ 物理・化学バリアで侵入ブロック！</text>
+                <text x="150" y="138" font-size="11" font-weight="700" fill="#475569">角質層・繊毛・胃酸・常在菌が守る</text>
+              ` : `
+                <text x="108" y="102" font-size="10" font-weight="900" fill="#dc2626">傷口から侵入！</text>
+                <g class="anim-pop">
+                  <circle cx="${s >= 2 ? 210 : 140}" cy="124" r="13" fill="#ef4444" stroke="#7f1d1d" stroke-width="2"/>
+                  <text x="${s >= 2 ? 210 : 140}" y="128" font-size="10" font-weight="900" fill="#fff" text-anchor="middle">菌</text>
+                </g>
+              `}
+
+              <!-- 血管＆好中球 -->
+              <rect x="120" y="190" width="320" height="36" rx="14" fill="#fee2e2" stroke="#ef4444" stroke-width="2"/>
+              <text x="132" y="212" font-size="10" font-weight="800" fill="#991b1b">毛細血管（炎症で広がり白血球が集結）</text>
+
+              ${s >= 1 ? `
+                <g class="${s === 1 ? "anim-slide" : "anim-float"}">
+                  <circle cx="${s === 1 ? 185 : 210}" cy="${s === 1 ? 158 : 124}" r="26" fill="${s >= 2 ? "rgba(59,130,246,0.22)" : "#dbeafe"}" stroke="#1d4ed8" stroke-width="2.5"/>
+                  <text x="${s === 1 ? 185 : 210}" y="${s === 1 ? 162 : 92}" font-size="10.5" font-weight="900" fill="#1e3a8a" text-anchor="middle">好中球</text>
+                </g>
+              ` : ""}
+
+              ${s >= 2 ? `
+                <g class="anim-pulse">
+                  <path d="M275 82 C295 62 332 72 332 98 C332 126 296 138 275 118 C264 108 264 92 275 82 Z" fill="#fef3c7" stroke="#b45309" stroke-width="2.5"/>
+                  <circle cx="304" cy="98" r="8" fill="#ef4444" opacity="0.65"/>
+                  <text x="302" y="64" font-size="10.5" font-weight="900" fill="#92400e" text-anchor="middle">マクロファージ</text>
+                  <text x="302" y="142" font-size="10" font-weight="800" fill="#15803d" text-anchor="middle">食作用でパクッと消化！</text>
+                </g>
+              ` : ""}
+
+              ${s === 3 ? `
+                <g class="anim-pop">
+                  <polygon points="385,72 396,86 414,80 404,96 420,108 402,114 406,132 390,122 374,132 378,114 362,106 378,94 368,78" fill="#ccfbf1" stroke="#0f766e" stroke-width="2.4"/>
+                  <circle cx="390" cy="102" r="7" fill="#ef4444"/>
+                  <text x="392" y="58" font-size="10.5" font-weight="900" fill="#0f766e" text-anchor="middle">樹状細胞</text>
+                  <text x="392" y="152" font-size="10" font-weight="900" fill="#0284c7" text-anchor="middle">抗原を持ってリンパ節へ →</text>
+                </g>
+              ` : ""}
+            </svg>
+          `;
+        }
+
+        if (mode === "humoral") {
+          const s = step;
+          return `
+            <svg viewBox="0 0 460 245" aria-label="体液性免疫アニメーション">
+              <rect x="0" y="0" width="460" height="245" rx="12" fill="#f8fcfb"/>
+              <text x="230" y="22" font-size="12" font-weight="900" fill="#0f766e" text-anchor="middle">リンパ節 〜 体液中の戦い（体液性免疫）</text>
+
+              <!-- 樹状細胞 -->
+              <g>
+                <polygon points="58,92 70,106 86,102 78,116 92,128 76,134 78,150 62,140 46,150 50,132 34,124 48,112 40,96" fill="#ccfbf1" stroke="#0f766e" stroke-width="2.2"/>
+                <circle cx="90" cy="116" r="6" fill="#ef4444" stroke="#7f1d1d" stroke-width="1.4"/>
+                <text x="64" y="168" font-size="10.5" font-weight="900" fill="#0f766e" text-anchor="middle">樹状細胞</text>
+                <text x="64" y="181" font-size="9.5" font-weight="800" fill="#dc2626" text-anchor="middle">(抗原提示)</text>
+              </g>
+
+              <!-- ヘルパーT細胞 -->
+              <g class="${s === 0 ? "anim-pulse" : ""}">
+                <circle cx="154" cy="116" r="24" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2.5"/>
+                <text x="154" y="114" font-size="10" font-weight="900" fill="#1e3a8a" text-anchor="middle">ヘルパー</text>
+                <text x="154" y="126" font-size="10" font-weight="900" fill="#1e3a8a" text-anchor="middle">T細胞</text>
+              </g>
+              <line x1="98" y1="116" x2="128" y2="116" stroke="#dc2626" stroke-width="2.5" class="anim-dash"/>
+
+              ${s >= 1 ? `
+                <!-- サイトカイン粒子 -->
+                <path d="M180 116 L222 116" stroke="#f59e0b" stroke-width="3" class="anim-dash"/>
+                <circle cx="201" cy="105" r="4" fill="#f59e0b" class="anim-float"/>
+                <circle cx="205" cy="126" r="4" fill="#f59e0b" class="anim-float"/>
+                <text x="200" y="92" font-size="9.5" font-weight="900" fill="#b45309" text-anchor="middle">サイトカイン</text>
+                <!-- B細胞 -->
+                <circle cx="250" cy="116" r="23" fill="#dcfce7" stroke="#15803d" stroke-width="2.5" class="${s === 1 ? "anim-pulse" : ""}"/>
+                <text x="250" y="120" font-size="11" font-weight="900" fill="#14532d" text-anchor="middle">B細胞</text>
+              ` : ""}
+
+              ${s >= 2 ? `
+                <!-- 分化：形質細胞 ＋ 記憶細胞 -->
+                <line x1="274" y1="106" x2="314" y2="76" stroke="#15803d" stroke-width="2"/>
+                <line x1="274" y1="126" x2="314" y2="168" stroke="#64748b" stroke-width="2" stroke-dasharray="4 3"/>
+                <g class="anim-pop">
+                  <ellipse cx="338" cy="70" rx="28" ry="20" fill="#fef3c7" stroke="#d97706" stroke-width="2.5"/>
+                  <text x="338" y="68" font-size="9.5" font-weight="900" fill="#92400e" text-anchor="middle">抗体産生細胞</text>
+                  <text x="338" y="80" font-size="9" font-weight="800" fill="#b45309" text-anchor="middle">(形質細胞)</text>
+                </g>
+                <g class="anim-pop">
+                  <circle cx="338" cy="176" r="19" fill="#f3e8ff" stroke="#7c3aed" stroke-width="2"/>
+                  <text x="338" y="180" font-size="9.5" font-weight="900" fill="#5b21b6" text-anchor="middle">記憶B細胞</text>
+                </g>
+              ` : ""}
+
+              ${s === 3 ? `
+                <!-- Y字型抗体と病原体の結合（抗原抗体反応） -->
+                <g class="anim-slide">
+                  <path d="M372 70 L392 70 M392 70 L402 62 M392 70 L402 78" stroke="#0284c7" stroke-width="3" fill="none" stroke-linecap="round"/>
+                  <path d="M372 95 L392 95 M392 95 L402 87 M392 95 L402 103" stroke="#0284c7" stroke-width="3" fill="none" stroke-linecap="round"/>
+                </g>
+                <circle cx="424" cy="84" r="16" fill="#ef4444" stroke="#7f1d1d" stroke-width="2" class="anim-pulse"/>
+                <text x="424" y="88" font-size="10" font-weight="900" fill="#fff" text-anchor="middle">抗原</text>
+                <text x="396" y="124" font-size="10" font-weight="900" fill="#0369a1" text-anchor="middle">抗原抗体反応！</text>
+                <text x="396" y="138" font-size="9.5" font-weight="800" fill="#15803d" text-anchor="middle">→マクロファージが掃除</text>
+              ` : ""}
+            </svg>
+          `;
+        }
+
+        if (mode === "cellular") {
+          const s = step;
+          return `
+            <svg viewBox="0 0 460 245" aria-label="細胞性免疫アニメーション">
+              <rect x="0" y="0" width="460" height="245" rx="12" fill="#f8fcfb"/>
+              <text x="230" y="22" font-size="12" font-weight="900" fill="#b91c1c" text-anchor="middle">感染細胞・がん細胞・移植片の排除（細胞性免疫）</text>
+
+              <!-- 左：樹状細胞＋ヘルパーT -->
+              <polygon points="56,92 68,104 82,100 76,114 88,124 74,132 76,146 60,136 46,146 50,130 34,122 48,110 40,96" fill="#ccfbf1" stroke="#0f766e" stroke-width="2"/>
+              <text x="60" y="164" font-size="10" font-weight="900" fill="#0f766e" text-anchor="middle">樹状細胞</text>
+
+              <circle cx="140" cy="70" r="21" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+              <text x="140" y="68" font-size="9" font-weight="900" fill="#1e3a8a" text-anchor="middle">ヘルパー</text>
+              <text x="140" y="79" font-size="9" font-weight="900" fill="#1e3a8a" text-anchor="middle">T細胞</text>
+
+              <!-- キラーT細胞 -->
+              <g class="${s >= 1 ? (s === 2 ? "anim-slide" : "anim-pulse") : ""}">
+                <circle cx="${s >= 2 ? 276 : 165}" cy="144" r="26" fill="#ffe4e6" stroke="#be123c" stroke-width="2.6"/>
+                <text x="${s >= 2 ? 276 : 165}" y="142" font-size="10" font-weight="900" fill="#9f1239" text-anchor="middle">キラー</text>
+                <text x="${s >= 2 ? 276 : 165}" y="154" font-size="10" font-weight="900" fill="#9f1239" text-anchor="middle">T細胞</text>
+              </g>
+
+              ${s >= 1 ? `
+                <line x1="148" y1="91" x2="${s >= 2 ? 258 : 162}" y2="118" stroke="#f59e0b" stroke-width="2.5" class="anim-dash"/>
+                <text x="206" y="100" font-size="9.5" font-weight="900" fill="#b45309" text-anchor="middle">サイトカインで活性化</text>
+              ` : ""}
+
+              <!-- 右：ウイルス感染細胞 -->
+              <g class="${s === 3 ? "anim-pop" : ""}">
+                ${s < 3 ? `
+                  <rect x="316" y="96" width="110" height="86" rx="18" fill="#fee2e2" stroke="#dc2626" stroke-width="2.8"/>
+                  <circle cx="352" cy="134" r="7" fill="#7c3aed"/>
+                  <circle cx="386" cy="150" r="7" fill="#7c3aed"/>
+                  <circle cx="316" cy="144" r="6" fill="#7c3aed"/>
+                  <text x="371" y="122" font-size="10.5" font-weight="900" fill="#991b1b" text-anchor="middle">ウイルス感染細胞</text>
+                  <text x="371" y="172" font-size="9.5" font-weight="800" fill="#7c3aed" text-anchor="middle">中にウイルスが潜伏！</text>
+                ` : `
+                  <rect x="322" y="102" width="102" height="78" rx="16" fill="#f1f5f9" stroke="#ef4444" stroke-width="2.5" stroke-dasharray="6 5"/>
+                  <text x="373" y="138" font-size="13" font-weight="900" fill="#b91c1c" text-anchor="middle">💥 細胞ごと破壊！</text>
+                  <text x="373" y="158" font-size="10" font-weight="800" fill="#475569" text-anchor="middle">抗体は使わずに直接攻撃</text>
+                `}
+              </g>
+            </svg>
+          `;
+        }
+
+        if (mode === "memory") {
+          const s = step;
+          // 一次・二次応答のグラフをステップごとに伸ばす
+          const pathA = s === 0
+            ? "M52,190 L86,190 Q114,186 132,146 Q150,152 178,186"
+            : "M52,190 L86,190 Q114,186 132,146 Q150,152 184,185 L220,185 Q242,175 262,48 Q284,54 328,176 L410,182";
+          const pathB = (s >= 2 && state.memoryShowB)
+            ? "M222,190 L256,190 Q284,186 302,148 Q324,154 358,186"
+            : "";
+          return `
+            <svg viewBox="0 0 460 245" aria-label="一次応答と二次応答グラフ">
+              <rect x="0" y="0" width="460" height="245" rx="12" fill="#ffffff"/>
+              <text x="230" y="20" font-size="12" font-weight="900" fill="#0f766e" text-anchor="middle">免疫記憶：一次応答と二次応答の抗体量グラフ</text>
+              <!-- 軸 -->
+              <line x1="50" y1="36" x2="50" y2="195" stroke="#334155" stroke-width="2.2"/>
+              <line x1="50" y1="195" x2="430" y2="195" stroke="#334155" stroke-width="2.2"/>
+              <text x="22" y="114" font-size="10.5" font-weight="800" fill="#334155" transform="rotate(-90 22 114)" text-anchor="middle">血中の抗体濃度</text>
+              <text x="240" y="232" font-size="10.5" font-weight="800" fill="#334155" text-anchor="middle">経過日数（時間） →</text>
+
+              <!-- 発症防止ライン -->
+              <line x1="50" y1="108" x2="425" y2="108" stroke="#16a34a" stroke-width="1.4" stroke-dasharray="4 4"/>
+              <text x="422" y="103" font-size="9" font-weight="800" fill="#15803d" text-anchor="end">発症を抑えられる強力ライン</text>
+
+              <!-- 曲線A -->
+              <path d="${pathA}" fill="none" stroke="#1d4ed8" stroke-width="3.5" stroke-linecap="round"/>
+              <!-- 1回目矢印 -->
+              <text x="58" y="214" font-size="9.5" font-weight="900" fill="#1d4ed8">▲ 1回目(抗原A)</text>
+              <text x="132" y="137" font-size="10" font-weight="900" fill="#1d4ed8" text-anchor="middle">一次応答</text>
+
+              ${s >= 1 ? `
+                <rect x="172" y="198" width="46" height="18" rx="6" fill="#f3e8ff" stroke="#7c3aed"/>
+                <text x="195" y="210" font-size="9" font-weight="900" fill="#5b21b6" text-anchor="middle">記憶細胞</text>
+              ` : ""}
+
+              ${s >= 2 ? `
+                <text x="222" y="214" font-size="9.5" font-weight="900" fill="#be123c">▲ 2回目(${state.memoryShowB ? "抗原A+B" : "抗原A"})</text>
+                <text x="292" y="46" font-size="11" font-weight="900" fill="#be123c">二次応答 (爆速・大量!)</text>
+              ` : ""}
+
+              ${pathB ? `
+                <path d="${pathB}" fill="none" stroke="#d97706" stroke-width="3" stroke-dasharray="6 3"/>
+                <text x="336" y="144" font-size="10" font-weight="900" fill="#b45309">初見の抗原Bは一次応答！</text>
+              ` : ""}
+            </svg>
+          `;
+        }
+
+        // disorder（⑤ 免疫異常と医療）
+        const sub = state.disorderSub;
+        if (sub === "allergy") {
+          return `
+            <svg viewBox="0 0 460 245" aria-label="アレルギーのしくみ図">
+              <rect x="0" y="0" width="460" height="245" rx="12" fill="#fffbeb"/>
+              <text x="230" y="22" font-size="12" font-weight="900" fill="#b45309" text-anchor="middle">即時型アレルギー：IgE抗体 ＋ マスト細胞 ＋ ヒスタミン</text>
+              <circle cx="68" cy="112" r="20" fill="#fde047" stroke="#ca8a04" stroke-width="2.2" class="anim-float"/>
+              <text x="68" y="116" font-size="10.5" font-weight="900" fill="#854d0e" text-anchor="middle">花粉</text>
+              <text x="68" y="145" font-size="9.5" font-weight="800" fill="#92400e" text-anchor="middle">(アレルゲン)</text>
+              <line x1="92" y1="112" x2="145" y2="112" stroke="#d97706" stroke-width="2.5" class="anim-dash"/>
+
+              <!-- マスト細胞 -->
+              <circle cx="230" cy="126" r="52" fill="#fee2e2" stroke="#be123c" stroke-width="2.8" class="anim-pulse"/>
+              <text x="230" y="124" font-size="11.5" font-weight="900" fill="#9f1239" text-anchor="middle">マスト細胞</text>
+              <text x="230" y="140" font-size="9.5" font-weight="800" fill="#be123c" text-anchor="middle">(肥満細胞)</text>
+              <!-- IgE抗体 -->
+              <path d="M178,108 L162,102 M162,102 L154,94 M162,102 L154,110" stroke="#1d4ed8" stroke-width="3" fill="none"/>
+              <path d="M188,88 L174,76 M174,76 L166,74 M174,76 L174,66" stroke="#1d4ed8" stroke-width="3" fill="none"/>
+              <text x="155" y="64" font-size="10" font-weight="900" fill="#1d4ed8" text-anchor="middle">IgE抗体</text>
+
+              <!-- ヒスタミン放出 -->
+              <g class="anim-slide">
+                <circle cx="315" cy="96" r="7" fill="#ef4444"/><circle cx="332" cy="122" r="8" fill="#ef4444"/><circle cx="310" cy="146" r="7" fill="#ef4444"/>
+                <text x="380" y="114" font-size="11" font-weight="900" fill="#b91c1c" text-anchor="middle">ヒスタミン大量放出！</text>
+                <text x="380" y="134" font-size="9.5" font-weight="800" fill="#475569" text-anchor="middle">くしゃみ・鼻水・かゆみ</text>
+                <text x="380" y="150" font-size="9.5" font-weight="800" fill="#991b1b" text-anchor="middle">全身で激化→アナフィラキシー</text>
+              </g>
+            </svg>
+          `;
+        }
+        if (sub === "auto_hiv") {
+          return `
+            <svg viewBox="0 0 460 245" aria-label="自己免疫疾患とHIVの図">
+              <rect x="0" y="0" width="460" height="245" rx="12" fill="#f8fafc"/>
+              <rect x="14" y="18" width="208" height="210" rx="12" fill="#fef2f2" stroke="#fca5a5" stroke-width="2"/>
+              <text x="118" y="42" font-size="11.5" font-weight="900" fill="#991b1b" text-anchor="middle">自己免疫疾患（寛容の破綻）</text>
+              <circle cx="72" cy="108" r="24" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2.2"/>
+              <text x="72" y="112" font-size="9.5" font-weight="900" fill="#1e3a8a" text-anchor="middle">免疫細胞</text>
+              <line x1="98" y1="108" x2="132" y2="108" stroke="#dc2626" stroke-width="3" class="anim-dash"/>
+              <rect x="136" y="84" width="64" height="48" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+              <text x="168" y="106" font-size="9.5" font-weight="900" fill="#14532d" text-anchor="middle">自分の</text>
+              <text x="168" y="119" font-size="9.5" font-weight="900" fill="#14532d" text-anchor="middle">正常細胞</text>
+              <text x="118" y="168" font-size="10" font-weight="800" fill="#7f1d1d" text-anchor="middle">自分を誤って攻撃！</text>
+              <text x="118" y="188" font-size="9.5" font-weight="700" fill="#475569" text-anchor="middle">例：関節リウマチ・1型糖尿病</text>
+
+              <rect x="236" y="18" width="210" height="210" rx="12" fill="#f3e8ff" stroke="#c4b5fd" stroke-width="2"/>
+              <text x="341" y="42" font-size="11.5" font-weight="900" fill="#5b21b6" text-anchor="middle">AIDS（HIV感染）</text>
+              <circle cx="288" cy="108" r="16" fill="#7c3aed" stroke="#4c1d95" stroke-width="2" class="anim-slide"/>
+              <text x="288" y="112" font-size="9.5" font-weight="900" fill="#fff" text-anchor="middle">HIV</text>
+              <circle cx="378" cy="108" r="28" fill="#dbeafe" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="5 3"/>
+              <text x="378" y="105" font-size="9.5" font-weight="900" fill="#1e3a8a" text-anchor="middle">ヘルパーT</text>
+              <text x="378" y="119" font-size="9.5" font-weight="900" fill="#dc2626" text-anchor="middle">破壊！</text>
+              <text x="341" y="168" font-size="10" font-weight="800" fill="#5b21b6" text-anchor="middle">司令塔が激減し免疫崩壊</text>
+              <text x="341" y="188" font-size="9.5" font-weight="700" fill="#475569" text-anchor="middle">→日和見感染を起こしやすい</text>
+            </svg>
+          `;
+        }
+        // med: ワクチン vs 血清療法
+        return `
+          <svg viewBox="0 0 460 245" aria-label="予防接種と血清療法の比較図">
+            <rect x="0" y="0" width="460" height="245" rx="12" fill="#f8fafc"/>
+            <rect x="14" y="18" width="208" height="210" rx="12" fill="#dcfce7" stroke="#4ade80" stroke-width="2"/>
+            <text x="118" y="42" font-size="11.5" font-weight="900" fill="#14532d" text-anchor="middle">予防接種・ワクチン（能動）</text>
+            <text x="118" y="76" font-size="11" font-weight="900" fill="#0f766e" text-anchor="middle">💉 入れるもの：弱い抗原</text>
+            <text x="118" y="106" font-size="10" font-weight="800" fill="#1e293b" text-anchor="middle">自分で一次応答を起こす</text>
+            <text x="118" y="132" font-size="10.5" font-weight="900" fill="#1d4ed8" text-anchor="middle">→ 記憶細胞が作られる！</text>
+            <text x="118" y="168" font-size="10" font-weight="800" fill="#15803d" text-anchor="middle">◎ 効果が長く続く（予防目的）</text>
+            <text x="118" y="190" font-size="9.5" font-weight="700" fill="#475569" text-anchor="middle">※効くまで数週間かかる</text>
+
+            <rect x="236" y="18" width="210" height="210" rx="12" fill="#e0f2fe" stroke="#38bdf8" stroke-width="2"/>
+            <text x="341" y="42" font-size="11.5" font-weight="900" fill="#0c4a6e" text-anchor="middle">血清療法（受動）</text>
+            <text x="341" y="76" font-size="11" font-weight="900" fill="#0369a1" text-anchor="middle">💉 入れるもの：完成品「抗体」</text>
+            <text x="341" y="106" font-size="10" font-weight="800" fill="#1e293b" text-anchor="middle">ウマの抗体で即座に毒素中和</text>
+            <text x="341" y="132" font-size="10.5" font-weight="900" fill="#b45309" text-anchor="middle">× 自分の記憶細胞はできない</text>
+            <text x="341" y="168" font-size="10" font-weight="800" fill="#0369a1" text-anchor="middle">◎ 即効性あり（ハブ毒・破傷風）</text>
+            <text x="341" y="190" font-size="9.5" font-weight="700" fill="#b91c1c" text-anchor="middle">⚠ 2回目はアナフィラキシー注意</text>
+          </svg>
+        `;
+      }
+
+      function renderTheater() {
+        const mode = state.animMode;
+        const scenario = ANIM_MODES[mode];
+        if (state.animStep >= scenario.steps.length) state.animStep = 0;
+
+        el.modeTabs.querySelectorAll(".mode-btn").forEach(b => {
+          b.classList.toggle("active", b.dataset.mode === mode);
+        });
+
+        el.animSvgStage.innerHTML = buildTheaterSvg(mode, state.animStep);
+
+        // ステップボタン
+        el.stepPills.innerHTML = scenario.steps.map((st, idx) => `
+          <button type="button" class="step-dot ${idx === state.animStep ? "active" : ""}" data-step="${idx}">
+            Step ${idx + 1}
+          </button>
+        `).join("");
+        el.stepPills.querySelectorAll("[data-step]").forEach(b => {
+          b.addEventListener("click", () => {
+            stopAutoPlay();
+            state.animStep = Number(b.dataset.step);
+            renderTheater();
+          });
+        });
+
+        // モード別サブ切替
+        if (mode === "memory") {
+          el.subToggleRow.innerHTML = `
+            <button type="button" class="sim-btn ${state.memoryShowB ? "active" : ""}" id="btnToggleMemB">
+              ${state.memoryShowB ? "✅ 2回目に初見の抗原Bも同時投与中" : "🧪 2回目に別の抗原Bも混ぜてみる"}
+            </button>
+          `;
+          document.getElementById("btnToggleMemB").addEventListener("click", () => {
+            state.memoryShowB = !state.memoryShowB;
+            if (state.animStep < 2) state.animStep = 2;
+            renderTheater();
+          });
+        } else if (mode === "disorder") {
+          el.subToggleRow.innerHTML = `
+            <button type="button" class="mode-btn ${state.disorderSub === "allergy" ? "active" : ""}" data-dsub="allergy">① アレルギー(IgE)</button>
+            <button type="button" class="mode-btn ${state.disorderSub === "auto_hiv" ? "active" : ""}" data-dsub="auto_hiv">② 自己免疫・HIV</button>
+            <button type="button" class="mode-btn ${state.disorderSub === "med" ? "active" : ""}" data-dsub="med">③ ワクチン vs 血清</button>
+          `;
+          el.subToggleRow.querySelectorAll("[data-dsub]").forEach(b => {
+            b.addEventListener("click", () => { state.disorderSub = b.dataset.dsub; renderTheater(); });
+          });
+        } else {
+          el.subToggleRow.innerHTML = "";
+        }
+
+        const cur = scenario.steps[state.animStep];
+        el.narrationTitle.textContent = cur.title;
+        el.narrationText.textContent = cur.text;
+        el.btnPlayToggle.textContent = (state.animPlaying && !state.storyModeActive) ? "⏸ 停止する" : "▶ このテーマを再生";
+        if (el.btnStoryAutoPlay) {
+          el.btnStoryAutoPlay.textContent = (state.animPlaying && state.storyModeActive)
+            ? "⏸ 連続再生を一時停止"
+            : "🎬 自然免疫 → 細胞性免疫 連続自動再生";
+        }
+
+        // 自然免疫→体液性免疫→細胞性免疫 通し進捗UIの更新
+        if (el.storyFlowCrumbs && el.storyProgressFill && el.storyGlobalStepText) {
+          const modeIdx = STORY_FLOW_MODES.indexOf(mode);
+          el.storyFlowCrumbs.querySelectorAll("[data-crumb]").forEach(pill => {
+            pill.classList.toggle("active", pill.dataset.crumb === mode);
+          });
+          if (modeIdx >= 0) {
+            const totalStorySteps = STORY_FLOW_MODES.reduce((acc, m) => acc + ANIM_MODES[m].steps.length, 0);
+            let doneBefore = 0;
+            for (let i = 0; i < modeIdx; i++) doneBefore += ANIM_MODES[STORY_FLOW_MODES[i]].steps.length;
+            const globalStep = doneBefore + state.animStep + 1;
+            el.storyGlobalStepText.textContent = `(${globalStep} / ${totalStorySteps})`;
+            el.storyProgressFill.style.width = `${Math.round((globalStep / totalStorySteps) * 100)}%`;
+          } else {
+            el.storyGlobalStepText.textContent = "(別テーマ表示中)";
+            el.storyProgressFill.style.width = "0%";
+          }
+        }
+      }
+
+      function stopAutoPlay() {
+        if (animTimer) { clearInterval(animTimer); animTimer = null; }
+        state.animPlaying = false;
+        state.storyModeActive = false;
+        if (el.btnPlayToggle) el.btnPlayToggle.textContent = "▶ このテーマを再生";
+        if (el.btnStoryAutoPlay) el.btnStoryAutoPlay.textContent = "🎬 自然免疫 → 細胞性免疫 連続自動再生";
+      }
+
+      function stepForwardStory(loopEnabled) {
+        const modeIdx = STORY_FLOW_MODES.indexOf(state.animMode);
+        if (modeIdx < 0) {
+          state.animMode = STORY_FLOW_MODES[0];
+          state.animStep = 0;
+          return true;
+        }
+        const curStepsLen = ANIM_MODES[state.animMode].steps.length;
+        if (state.animStep + 1 < curStepsLen) {
+          state.animStep += 1;
+          return true;
+        }
+        if (modeIdx + 1 < STORY_FLOW_MODES.length) {
+          state.animMode = STORY_FLOW_MODES[modeIdx + 1];
+          state.animStep = 0;
+          return true;
+        }
+        if (loopEnabled) {
+          state.animMode = STORY_FLOW_MODES[0];
+          state.animStep = 0;
+          return true;
+        }
+        return false;
+      }
+
+      function startTimerLoop(isStory) {
+        if (animTimer) { clearInterval(animTimer); animTimer = null; }
+        state.animPlaying = true;
+        state.storyModeActive = isStory;
+        renderTheater();
+        animTimer = setInterval(() => {
+          if (state.storyModeActive) {
+            const loopOn = el.chkStoryLoop ? el.chkStoryLoop.checked : true;
+            const moved = stepForwardStory(loopOn);
+            if (!moved) {
+              stopAutoPlay();
+              renderTheater();
+              return;
+            }
+          } else {
+            const stepsLen = ANIM_MODES[state.animMode].steps.length;
+            if (stepsLen <= 1) {
+              const subs = ["allergy", "auto_hiv", "med"];
+              state.disorderSub = subs[(subs.indexOf(state.disorderSub) + 1) % subs.length];
+            } else {
+              state.animStep = (state.animStep + 1) % stepsLen;
+            }
+          }
+          renderTheater();
+        }, state.animSpeedMs || 2800);
+      }
+
+      function toggleAutoPlay() {
+        if (state.animPlaying && !state.storyModeActive) {
+          stopAutoPlay();
+          return;
+        }
+        startTimerLoop(false);
+      }
+
+      function toggleStoryAutoPlay() {
+        if (state.animPlaying && state.storyModeActive) {
+          stopAutoPlay();
+          return;
+        }
+        // 自然免疫〜細胞性免疫の範囲外、または最終ステップで止まっていたら最初からスタート
+        const curIdx = STORY_FLOW_MODES.indexOf(state.animMode);
+        const atVeryEnd = curIdx === STORY_FLOW_MODES.length - 1 && state.animStep >= ANIM_MODES.cellular.steps.length - 1;
+        if (curIdx < 0 || atVeryEnd) {
+          state.animMode = "innate";
+          state.animStep = 0;
+        }
+        startTimerLoop(true);
+      }
+
+      function renderCellGlossary() {
+        const label = '<span style="font-size:0.76rem;font-weight:900;color:var(--teal-hover);">🔍 細胞をクリックして役割を確認：</span>';
+        el.cellGlossary.innerHTML = label + CELL_GLOSSARY.map(c => `
+          <button type="button" class="cell-chip ${c.id === state.selectedCellId ? "active" : ""}" data-cell="${c.id}">${c.name}</button>
+        `).join("");
+        el.cellGlossary.querySelectorAll("[data-cell]").forEach(b => {
+          b.addEventListener("click", () => {
+            state.selectedCellId = b.dataset.cell;
+            renderCellGlossary();
+          });
+        });
+        const sel = CELL_GLOSSARY.find(x => x.id === state.selectedCellId) || CELL_GLOSSARY[0];
+        el.cellDetailBar.textContent = `${sel.name}：${sel.info}`;
+      }
+
+      // ===== 問題用ミニ図解SVG =====
+      function renderQuestionDiagram(d) {
+        if (!d) {
+          el.diagramBox.classList.add("hidden");
+          el.qLayout.classList.remove("has-diagram");
+          el.diagramBox.innerHTML = "";
+          return;
+        }
+        el.diagramBox.classList.remove("hidden");
+        el.qLayout.classList.add("has-diagram");
+        let svg = "";
+        if (d.type === "defenseLayers") {
+          svg = `<svg viewBox="0 0 300 156" style="width:100%;max-width:300px;"><rect x="10" y="14" width="280" height="38" rx="8" fill="#fef3c7" stroke="#d97706"/><text x="150" y="38" font-size="11" font-weight="800" fill="#92400e" text-anchor="middle">物理的：皮膚(角質層)・粘液と繊毛</text><rect x="10" y="60" width="280" height="38" rx="8" fill="#dbeafe" stroke="#2563eb"/><text x="150" y="84" font-size="11" font-weight="800" fill="#1e3a8a" text-anchor="middle">化学的：リゾチーム(涙/唾液)・胃酸</text><rect x="10" y="106" width="280" height="38" rx="8" fill="#dcfce7" stroke="#16a34a"/><text x="150" y="130" font-size="11" font-weight="800" fill="#14532d" text-anchor="middle">生物学的：皮膚・腸内の常在菌</text></svg>`;
+        } else if (d.type === "phagocytosis") {
+          svg = `<svg viewBox="0 0 300 150" style="width:100%;max-width:300px;"><text x="150" y="20" font-size="11.5" font-weight="900" fill="#0f766e" text-anchor="middle">自然免疫の3大食細胞</text><rect x="14" y="34" width="84" height="96" rx="10" fill="#dbeafe" stroke="#1d4ed8"/><text x="56" y="68" font-size="11" font-weight="900" fill="#1e3a8a" text-anchor="middle">好中球</text><text x="56" y="92" font-size="9.5" font-weight="700" fill="#334155" text-anchor="middle">白血球最多</text><text x="56" y="108" font-size="9.5" font-weight="700" fill="#334155" text-anchor="middle">死ぬと膿</text><rect x="108" y="34" width="84" height="96" rx="10" fill="#fef3c7" stroke="#d97706"/><text x="150" y="68" font-size="10.5" font-weight="900" fill="#92400e" text-anchor="middle">マクロ</text><text x="150" y="82" font-size="10.5" font-weight="900" fill="#92400e" text-anchor="middle">ファージ</text><text x="150" y="108" font-size="9.5" font-weight="700" fill="#334155" text-anchor="middle">大食＆掃除</text><rect x="202" y="34" width="84" height="96" rx="10" fill="#ccfbf1" stroke="#0f766e"/><text x="244" y="68" font-size="11" font-weight="900" fill="#0f766e" text-anchor="middle">樹状細胞</text><text x="244" y="92" font-size="9.5" font-weight="700" fill="#334155" text-anchor="middle">リンパ節へ</text><text x="244" y="108" font-size="9.5" font-weight="700" fill="#334155" text-anchor="middle">抗原提示</text></svg>`;
+        } else if (d.type === "adaptiveCompare" || d.type === "humoralFlow") {
+          svg = `<svg viewBox="0 0 300 156" style="width:100%;max-width:300px;"><rect x="90" y="10" width="120" height="32" rx="8" fill="#dbeafe" stroke="#1d4ed8"/><text x="150" y="30" font-size="10.5" font-weight="900" fill="#1e3a8a" text-anchor="middle">ヘルパーT(指令)</text><line x1="120" y1="42" x2="72" y2="70" stroke="#15803d" stroke-width="2"/><line x1="180" y1="42" x2="228" y2="70" stroke="#be123c" stroke-width="2"/><rect x="14" y="72" width="120" height="72" rx="10" fill="#dcfce7" stroke="#15803d"/><text x="74" y="92" font-size="10.5" font-weight="900" fill="#14532d" text-anchor="middle">体液性免疫</text><text x="74" y="112" font-size="9.5" font-weight="700" fill="#334155" text-anchor="middle">B細胞→形質細胞</text><text x="74" y="128" font-size="9.5" font-weight="900" fill="#0369a1" text-anchor="middle">Y字抗体で攻撃</text><rect x="166" y="72" width="120" height="72" rx="10" fill="#ffe4e6" stroke="#be123c"/><text x="226" y="92" font-size="10.5" font-weight="900" fill="#9f1239" text-anchor="middle">細胞性免疫</text><text x="226" y="112" font-size="9.5" font-weight="700" fill="#334155" text-anchor="middle">キラーT細胞が</text><text x="226" y="128" font-size="9.5" font-weight="900" fill="#be123c" text-anchor="middle">感染細胞ごと破壊</text></svg>`;
+        } else if (d.type === "antibodyStructure") {
+          svg = `<svg viewBox="0 0 300 150" style="width:100%;max-width:300px;"><path d="M150,126 L150,76 L112,42 M150,76 L188,42" stroke="#1d4ed8" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M116,64 L96,46 M184,64 L204,46" stroke="#0284c7" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="104" cy="36" r="10" fill="#ef4444"/><circle cx="196" cy="36" r="10" fill="#ef4444"/><text x="150" y="22" font-size="10.5" font-weight="900" fill="#dc2626" text-anchor="middle">可変部（特定の抗原に結合）</text><text x="150" y="142" font-size="10" font-weight="800" fill="#1e3a8a" text-anchor="middle">免疫グロブリン（Y字型タンパク質）</text></svg>`;
+        } else if (d.type === "memoryCurve" || d.type === "memoryCurveAB") {
+          svg = `<svg viewBox="0 0 300 150" style="width:100%;max-width:300px;"><line x1="34" y1="22" x2="34" y2="124" stroke="#334155" stroke-width="2"/><line x1="34" y1="124" x2="282" y2="124" stroke="#334155" stroke-width="2"/><path d="M36,120 L58,120 Q78,114 90,90 Q106,96 128,118 L156,118 Q174,108 188,30 Q206,36 240,116" fill="none" stroke="#1d4ed8" stroke-width="3"/><text x="90" y="82" font-size="9.5" font-weight="900" fill="#1d4ed8" text-anchor="middle">一次</text><text x="206" y="34" font-size="10" font-weight="900" fill="#be123c">二次(爆速・大量)</text></svg>`;
+        } else if (d.type === "vaccineVsSerum") {
+          svg = `<svg viewBox="0 0 300 144" style="width:100%;max-width:300px;"><rect x="12" y="18" width="132" height="108" rx="10" fill="#dcfce7" stroke="#16a34a"/><text x="78" y="42" font-size="11" font-weight="900" fill="#14532d" text-anchor="middle">予防接種</text><text x="78" y="68" font-size="9.5" font-weight="800" fill="#334155" text-anchor="middle">弱い「抗原」接種</text><text x="78" y="90" font-size="9.5" font-weight="900" fill="#15803d" text-anchor="middle">記憶細胞できる◎</text><text x="78" y="110" font-size="9" font-weight="700" fill="#475569" text-anchor="middle">能動・持続性長</text><rect x="156" y="18" width="132" height="108" rx="10" fill="#e0f2fe" stroke="#0284c7"/><text x="222" y="42" font-size="11" font-weight="900" fill="#0c4a6e" text-anchor="middle">血清療法</text><text x="222" y="68" font-size="9.5" font-weight="800" fill="#334155" text-anchor="middle">完成「抗体」注射</text><text x="222" y="90" font-size="9.5" font-weight="900" fill="#0369a1" text-anchor="middle">即効性あり◎</text><text x="222" y="110" font-size="9" font-weight="700" fill="#b91c1c" text-anchor="middle">受動・一時的</text></svg>`;
+        } else if (d.type === "allergyFlow") {
+          svg = `<svg viewBox="0 0 300 144" style="width:100%;max-width:300px;"><circle cx="52" cy="72" r="18" fill="#fde047" stroke="#ca8a04" stroke-width="2"/><text x="52" y="76" font-size="9.5" font-weight="900" fill="#854d0e" text-anchor="middle">抗原</text><line x1="72" y1="72" x2="108" y2="72" stroke="#d97706" stroke-width="2.5"/><circle cx="146" cy="72" r="32" fill="#fee2e2" stroke="#be123c" stroke-width="2"/><text x="146" y="68" font-size="9.5" font-weight="900" fill="#9f1239" text-anchor="middle">マスト細胞</text><text x="146" y="83" font-size="9" font-weight="900" fill="#1d4ed8" text-anchor="middle">+IgE抗体</text><line x1="180" y1="72" x2="212" y2="72" stroke="#dc2626" stroke-width="2.5"/><text x="252" y="68" font-size="10" font-weight="900" fill="#b91c1c" text-anchor="middle">ヒスタミン</text><text x="252" y="84" font-size="9.5" font-weight="800" fill="#475569" text-anchor="middle">放出！</text></svg>`;
+        } else if (d.type === "hivDrop") {
+          svg = `<svg viewBox="0 0 300 144" style="width:100%;max-width:300px;"><line x1="34" y1="20" x2="34" y2="120" stroke="#334155" stroke-width="2"/><line x1="34" y1="120" x2="278" y2="120" stroke="#334155" stroke-width="2"/><path d="M36,40 L74,70 L108,52 L210,74 L268,112" fill="none" stroke="#1d4ed8" stroke-width="2.8"/><path d="M36,118 L70,62 L106,96 L210,82 L268,36" fill="none" stroke="#7c3aed" stroke-width="2.5" stroke-dasharray="5 3"/><text x="108" y="42" font-size="9.5" font-weight="900" fill="#1d4ed8">ヘルパーT減少</text><text x="220" y="34" font-size="9.5" font-weight="900" fill="#7c3aed">HIV増加</text></svg>`;
+        }
+        el.diagramBox.innerHTML = svg + '<span class="diagram-cap">※免疫模式図</span>';
+      }
+
+      // ===== ガイド同期 =====
+      function syncGuide() {
+        const gKey = state.level === "mix" || state.level === "wrong" ? 1 : Number(state.level);
+        const g = GUIDES[gKey] || GUIDES[1];
+        el.guideCatch.textContent = `【${g.badge}】${g.catchcopy}`;
+        el.guideText.textContent = g.story;
+        el.guideFlow.innerHTML = (g.flow || []).map((st, idx) => `${idx > 0 ? '<span class="flow-arrow">→</span>' : ""}<span class="flow-step">${escapeHtml(st)}</span>`).join("");
+        el.guideKeywords.innerHTML = (g.keywords || []).map(kw => `<div class="kw-pill">${escapeHtml(kw)}</div>`).join("");
+        if (g.simMode && state.level !== "mix" && state.level !== "wrong") {
+          state.animMode = g.simMode;
+          state.animStep = 0;
+          stopAutoPlay();
+          renderTheater();
+        }
+      }
+
+      function syncControls() {
+        el.levelTabs.querySelectorAll(".level-tab").forEach(b => {
+          b.classList.toggle("active", String(state.level) === String(b.dataset.level));
+        });
+        el.wrongTabSub.textContent = `${state.wrongIds.length}問ストック中`;
+        el.limitSelect.value = state.limitMode;
+        const bestKey = state.level === "wrong" ? "L_wrong" : `L_${state.level}`;
+        const best = state.bestByLevel[bestKey];
+        el.bestVal.textContent = best ? `最高記録：${best.score}/${best.total}` : "最高記録：--";
+      }
+
+      function buildDeck() {
+        let pool;
+        if (state.level === "wrong") {
+          const s = new Set(state.wrongIds);
+          pool = QUESTIONS.filter(q => s.has(q.id));
+        } else if (state.level === "mix") {
+          pool = QUESTIONS.slice();
+        } else {
+          pool = QUESTIONS.filter(q => q.level === Number(state.level));
+        }
+        const sh = shuffle(pool);
+        const limit = state.limitMode === "all" ? sh.length : Math.min(Number(state.limitMode) || 10, sh.length);
+        state.deck = sh.slice(0, limit);
+        state.index = 0;
+        state.score = 0;
+        state.streak = 0;
+        state.answered = false;
+      }
+
+      function renderQuestion() {
+        syncControls();
+        el.scoreVal.textContent = String(state.score);
+        el.streakVal.textContent = String(state.streak);
+
+        if (state.level === "wrong" && state.deck.length === 0) {
+          el.questionArea.classList.add("hidden");
+          el.summaryArea.classList.add("hidden");
+          el.emptyWrongArea.classList.remove("hidden");
+          return;
+        }
+        if (state.index >= state.deck.length) {
+          showSummary();
+          return;
+        }
+
+        el.emptyWrongArea.classList.add("hidden");
+        el.summaryArea.classList.add("hidden");
+        el.questionArea.classList.remove("hidden");
+
+        const q = state.deck[state.index];
+        state.answered = false;
+        const total = state.deck.length;
+        el.progressFill.style.width = `${Math.round((state.index / Math.max(1, total)) * 100)}%`;
+        el.progressLabel.textContent = `${state.index + 1} / ${total}`;
+        el.topicBadge.textContent = `Stage ${q.level}｜${q.topic}`;
+        el.ruleBadge.textContent = q.ruleTag;
+        el.qPrompt.textContent = q.question;
+        renderQuestionDiagram(q.diagram || null);
+
+        el.hintBox.textContent = q.hint;
+        el.hintBox.classList.add("hidden");
+        el.hintToggleBtn.textContent = "💡 ヒントを見る";
+        el.feedbackPanel.classList.add("hidden");
+        el.feedbackPanel.classList.remove("ok", "ng");
+        el.nextBtn.classList.add("hidden");
+
+        const displayChoices = shuffle(q.choices);
+        el.choicesList.innerHTML = "";
+        displayChoices.forEach((choiceText, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "choice-btn";
+          btn.dataset.choice = choiceText;
+          btn.innerHTML = `<span class="choice-num">${idx + 1}</span><span>${escapeHtml(choiceText)}</span>`;
+          btn.addEventListener("click", () => handleAnswer(choiceText, btn));
+          el.choicesList.appendChild(btn);
+        });
+      }
+
+      function handleAnswer(selectedText, clickedBtn) {
+        if (state.answered) return;
+        state.answered = true;
+        const q = state.deck[state.index];
+        const ok = selectedText === q.answer;
+
+        if (ok) {
+          state.score += 1;
+          state.streak += 1;
+          state.wrongIds = state.wrongIds.filter(id => id !== q.id);
+        } else {
+          state.streak = 0;
+          if (!state.wrongIds.includes(q.id)) state.wrongIds.push(q.id);
+        }
+        saveState();
+
+        el.scoreVal.textContent = String(state.score);
+        el.streakVal.textContent = String(state.streak);
+        el.wrongTabSub.textContent = `${state.wrongIds.length}問ストック中`;
+
+        el.choicesList.querySelectorAll(".choice-btn").forEach(b => {
+          b.disabled = true;
+          if (b.dataset.choice === q.answer) b.classList.add("is-correct");
+          else if (b === clickedBtn && !ok) b.classList.add("is-wrong");
+        });
+
+        el.feedbackPanel.classList.remove("hidden", "ok", "ng");
+        el.feedbackPanel.classList.add(ok ? "ok" : "ng");
+        el.feedbackHead.textContent = ok ? `⭕ 正解！（${q.answer}）` : `❌ 正解は「${q.answer}」です`;
+        el.feedbackExp.textContent = q.exp;
+        el.nextBtn.textContent = state.index + 1 >= state.deck.length ? "結果を見る →" : "次の問題へ →";
+        el.nextBtn.classList.remove("hidden");
+      }
+
+      function showSummary() {
+        el.questionArea.classList.add("hidden");
+        el.emptyWrongArea.classList.add("hidden");
+        el.summaryArea.classList.remove("hidden");
+        const total = state.deck.length;
+        const pct = total ? Math.round((state.score / total) * 100) : 0;
+
+        if (state.level !== "wrong" && total > 0) {
+          const bestKey = `L_${state.level}`;
+          const prev = state.bestByLevel[bestKey];
+          if (!prev || state.score / total >= prev.score / prev.total) {
+            state.bestByLevel[bestKey] = { score: state.score, total };
+            saveState();
+          }
+        }
+        syncControls();
+
+        el.summaryTitle.textContent = state.level === "wrong"
+          ? "まちがえ復習 完了！"
+          : (state.level === "mix" ? "免疫・全80問ミックス 完了！" : `Stage ${state.level} 演習完了！`);
+        el.summaryScore.textContent = `${state.score} / ${total}（${pct}%）`;
+        el.summaryMsg.textContent = pct === 100
+          ? "パーフェクト！免疫の仕組みを細部まで完全に理解しています！"
+          : pct >= 80
+          ? "素晴らしい正答率です！次のステージや全問ミックスにも挑戦してみましょう。"
+          : "ナイスチャレンジ！上のアニメーション劇場で流れを見直してから再挑戦しよう。";
+
+        if (pct >= 80 && total >= 10 && window.INABA_BACKUP && window.INABA_BACKUP.notifyMilestone) {
+          window.INABA_BACKUP.notifyMilestone(`免疫学習ラボ（Stage ${state.level}）で ${state.score}/${total} を達成しました！`);
+        }
+
+        el.retryWrongBtn.classList.toggle("hidden", state.wrongIds.length === 0);
+        const hasNext = typeof state.level === "number" && state.level < 4;
+        el.goNextLevelBtn.classList.toggle("hidden", !hasNext);
+      }
+
+      // ===== イベント登録 =====
+      el.levelTabs.querySelectorAll(".level-tab").forEach(b => {
+        b.addEventListener("click", () => {
+          const lv = b.dataset.level;
+          state.level = (lv === "wrong" || lv === "mix") ? lv : Number(lv);
+          saveState();
+          syncGuide();
+          buildDeck();
+          renderQuestion();
+        });
+      });
+
+      el.limitSelect.addEventListener("change", () => {
+        state.limitMode = el.limitSelect.value;
+        saveState();
+        buildDeck();
+        renderQuestion();
+      });
+
+      el.restartBtn.addEventListener("click", () => { buildDeck(); renderQuestion(); });
+
+      el.modeTabs.querySelectorAll("[data-mode]").forEach(b => {
+        b.addEventListener("click", () => {
+          stopAutoPlay();
+          state.animMode = b.dataset.mode;
+          state.animStep = 0;
+          renderTheater();
+        });
+      });
+      el.btnPrevStep.addEventListener("click", () => {
+        stopAutoPlay();
+        if (STORY_FLOW_MODES.includes(state.animMode)) {
+          const idx = STORY_FLOW_MODES.indexOf(state.animMode);
+          if (state.animStep > 0) {
+            state.animStep -= 1;
+          } else if (idx > 0) {
+            state.animMode = STORY_FLOW_MODES[idx - 1];
+            state.animStep = ANIM_MODES[state.animMode].steps.length - 1;
+          } else {
+            state.animMode = STORY_FLOW_MODES[STORY_FLOW_MODES.length - 1];
+            state.animStep = ANIM_MODES[state.animMode].steps.length - 1;
+          }
+        } else {
+          const len = ANIM_MODES[state.animMode].steps.length;
+          state.animStep = (state.animStep - 1 + len) % len;
+        }
+        renderTheater();
+      });
+      el.btnNextStep.addEventListener("click", () => {
+        stopAutoPlay();
+        if (STORY_FLOW_MODES.includes(state.animMode)) {
+          stepForwardStory(true);
+        } else {
+          const len = ANIM_MODES[state.animMode].steps.length;
+          state.animStep = (state.animStep + 1) % len;
+        }
+        renderTheater();
+      });
+      el.btnPlayToggle.addEventListener("click", toggleAutoPlay);
+      if (el.btnStoryAutoPlay) {
+        el.btnStoryAutoPlay.addEventListener("click", toggleStoryAutoPlay);
+      }
+      if (el.storyFlowCrumbs) {
+        el.storyFlowCrumbs.querySelectorAll("[data-crumb]").forEach(pill => {
+          pill.style.cursor = "pointer";
+          pill.addEventListener("click", () => {
+            stopAutoPlay();
+            state.animMode = pill.dataset.crumb;
+            state.animStep = 0;
+            renderTheater();
+          });
+        });
+      }
+      if (el.animSpeedSelect) {
+        el.animSpeedSelect.addEventListener("change", () => {
+          state.animSpeedMs = Number(el.animSpeedSelect.value) || 2800;
+          if (state.animPlaying) {
+            startTimerLoop(state.storyModeActive);
+          }
+        });
+      }
+
+      el.hintToggleBtn.addEventListener("click", () => {
+        const h = el.hintBox.classList.toggle("hidden");
+        el.hintToggleBtn.textContent = h ? "💡 ヒントを見る" : "💡 ヒントを隠す";
+      });
+      el.nextBtn.addEventListener("click", () => { state.index += 1; renderQuestion(); });
+      el.retryWrongBtn.addEventListener("click", () => {
+        state.level = "wrong"; saveState(); buildDeck(); renderQuestion();
+      });
+      el.retrySameBtn.addEventListener("click", () => { buildDeck(); renderQuestion(); });
+      el.goNextLevelBtn.addEventListener("click", () => {
+        if (typeof state.level === "number" && state.level < 4) {
+          state.level += 1; saveState(); syncGuide(); buildDeck(); renderQuestion();
+        }
+      });
+      el.backToS1Btn.addEventListener("click", () => {
+        state.level = 1; saveState(); syncGuide(); buildDeck(); renderQuestion();
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "SELECT")) return;
+        if (!state.answered && ["1", "2", "3", "4"].includes(e.key)) {
+          const btn = el.choicesList.querySelectorAll(".choice-btn")[Number(e.key) - 1];
+          if (btn) btn.click();
+        } else if (state.answered && e.key === "Enter" && !el.nextBtn.classList.contains("hidden")) {
+          el.nextBtn.click();
+        }
+      });
+
+      // URLパラメータ反映 (?level=1|2|3|4|mix&count=...)
+      loadSaved();
+      const params = new URLSearchParams(window.location.search);
+      const pLv = params.get("level");
+      if (pLv && ["1", "2", "3", "4", "mix"].includes(pLv)) {
+        state.level = pLv === "mix" ? "mix" : Number(pLv);
+      }
+      const pCnt = params.get("count");
+      if (pCnt && Array.from(el.limitSelect.options).some(o => o.value === pCnt)) {
+        state.limitMode = pCnt;
+      }
+
+      renderCellGlossary();
+      syncGuide();
+      renderTheater();
+      buildDeck();
+      renderQuestion();
+    })();
+  </script>
+</body>
+</html>

@@ -519,6 +519,23 @@
           counts: ["10", "15", "20", "all"]
         },
         {
+          id: "immuneLab",
+          name: "生物：免疫スペシャル（アニメ＆全80問）",
+          icon: "🛡️",
+          tag: "アニメ解説＋全80問",
+          tagStyle: "green",
+          desc: "自然免疫の食作用・体液性/細胞性免疫・一次二次応答グラフ・アレルギー＆HIVを5つのアニメーションと80問で徹底演習。",
+          href: "./immune-lab.html",
+          levels: [
+            { value: "1", label: "Stage 1：自然免疫と食作用", desc: "皮膚/胃酸/リゾチーム/好中球" },
+            { value: "2", label: "Stage 2：体液性 vs 細胞性", desc: "抗原提示・T細胞・B細胞・抗体" },
+            { value: "3", label: "Stage 3：免疫記憶・医療", desc: "一次二次応答・ワクチン・血清療法" },
+            { value: "4", label: "Stage 4：免疫異常・総合考察", desc: "アレルギー/自己免疫/HIV/実験" },
+            { value: "mix", label: "総合：全80問ミックス", desc: "全ステージ横断ランダム出題" }
+          ],
+          counts: ["5", "10", "15", "20", "all"]
+        },
+        {
           id: "earthScience",
           name: "地学（中学基礎〜地学基礎）",
           icon: "🌋",
