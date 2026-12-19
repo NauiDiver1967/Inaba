@@ -49,11 +49,11 @@ window.FARM_AMENDMENTS = [
 
 window.FARM_FERTILIZERS = [
   { id: "none",    name: "今週は追肥なし (0-0-0)",     n: 0, p: 0, k: 0, desc: "土に残った栄養だけで育てます。肥料焼けを防ぎ、余計なつるぼけを止めます。" },
-  { id: "leaf",    name: "窒素中心：葉・茎ぐんぐん (3-1-1)", n: 3, p: 1, k: 1, desc: "葉や茎を大きく育てます。序盤や葉物に有効ですが、実の時期に多用すると『つるぼけ』の原因に。" },
-  { id: "flower",  name: "リン酸中心：花・実つきUP (1-3-1)", n: 1, p: 3, k: 1, desc: "開花数・着果率を高め、実の数を増やします。開花期〜着果期におすすめ。" },
-  { id: "fruit",   name: "カリウム中心：大玉＆甘み (1-1-3)", n: 1, p: 1, k: 3, desc: "根を丈夫にし、果実やイモの肥大・糖度・耐病性を高めます。中盤〜収穫前に最適。" },
-  { id: "balance", name: "バランス化成肥料 (2-2-2)",   n: 2, p: 2, k: 2, desc: "三大栄養素を均等に補給する定番肥料。連続投入すると肥料過多になりやすいので注意。" },
-  { id: "custom",  name: "自分で N・P・K を調合する", n: 1, p: 1, k: 1, desc: "窒素(N)・リン酸(P)・カリウム(K)を0〜3で細かくブレンドできます。" }
+  { id: "leaf",    name: "窒素中心：葉・茎ぐんぐん (3-1-1)", n: 3, p: 1, k: 1, desc: "葉や茎を大きく育てます。序盤やほうれんそう等の葉物に最適ですが、実の時期に多用すると『つるぼけ』の原因に。" },
+  { id: "flower",  name: "リン酸中心：花・実つきUP (1-3-1)", n: 1, p: 3, k: 1, desc: "開花数・着果率を高め、実の数を増やします。トマト・イチゴ・スイカ・メロン・ぶどうの開花〜着果期におすすめ。" },
+  { id: "fruit",   name: "カリウム中心：大玉＆甘み (1-1-3)", n: 1, p: 1, k: 3, desc: "根を丈夫にし、果実やイモの肥大・糖度・耐病性を高めます。じゃがいもや果菜・果物の中盤〜収穫前に最適。" },
+  { id: "balance", name: "バランス化成肥料 (2-2-2)",   n: 2, p: 2, k: 2, desc: "N・P・Kを均等に補給する万能肥料。水やり・土づくり・お手入れが噛み合えば高ランクも狙えます（EC過多時は追肥なしを挟もう）。" },
+  { id: "custom",  name: "自分で N・P・K を調合する", n: 1, p: 1, k: 1, desc: "窒素(N)・リン酸(P)・カリウム(K)を0〜3で細かくブレンドできます。1成分に偏りすぎると栄養欠乏になるので注意！" }
 ];
 
 window.FARM_ACTIONS = [
@@ -86,19 +86,24 @@ window.FARM_CROPS = [
     minDrainage: 55,
     idealMoisture: [42, 66],
     fertiTolerance: 68,
-    targetN: 48,
-    targetP: 65,
-    targetK: 68,
+    targetN: 46,
+    targetP: 62,
+    targetK: 64,
+    minN: 16,
+    minP: 18,
+    minK: 18,
+    defaultFertiId: "balance",
+    stageBest: { early: "n", mid: "p", late: "k" },
     lateDrySweet: true,
     isLeafCrop: false,
     unit: "個",
     baseCount: 28,
     baseWeightG: 20,
-    phaseGuide: "1〜2週目は葉茎づくり(N)、3〜5週目は開花・着果(P)、6〜8週目はKを増やし水をやや控えると極甘になります！窒素が多すぎると「つるぼけ」になるので注意。",
+    phaseGuide: "1〜2週目は葉茎づくり(3-1-1か2-2-2)、3〜5週目は開花・着果(1-3-1)、6〜8週目は1-1-3＋水やや控えめで極甘に！晴天に恵まれN・P・Kが揃えば伝説のSSも狙えます。",
     tips: [
       "適正pH 5.8〜6.7（弱酸性）",
-      "後半は水やり控えめ＋Kで高糖度化",
-      "わき芽かきが品質・病害防止のカギ"
+      "序盤N → 中盤P → 終盤K＋控えめ水やりが王道",
+      "Nだけ偏るとつるぼけ、KだけでもN・P不足で伸びない"
     ]
   },
   {
@@ -112,19 +117,24 @@ window.FARM_CROPS = [
     minDrainage: 65,
     idealMoisture: [46, 68],
     fertiTolerance: 52,
-    targetN: 42,
-    targetP: 68,
-    targetK: 72,
+    targetN: 36,
+    targetP: 58,
+    targetK: 58,
+    minN: 14,
+    minP: 18,
+    minK: 18,
+    defaultFertiId: "balance",
+    stageBest: { early: "balance", mid: "p", late: "k" },
     lateDrySweet: false,
     isLeafCrop: false,
     unit: "粒",
     baseCount: 18,
     baseWeightG: 22,
-    phaseGuide: "肥料のやりすぎ（肥料焼け）にとても弱い繊細な果物です！赤玉土ベースの水はけの良い土を選び、花が増える中盤からPとKを少量ずつ効かせると大粒で甘い実になります。",
+    phaseGuide: "肥料焼けに弱い繊細な果物！赤玉土ベースを選び、序盤は2-2-2、中盤は1-3-1(花)、終盤は1-1-3(甘み)を軸に、ECが高い週は『追肥なし(0-0-0)』を挟みましょう。",
     tips: [
       "適正pH 5.4〜6.3（少し酸性寄り）",
-      "肥料濃度が高すぎると即『肥料焼け』！",
-      "受粉サポートで数↑ / 摘果で大粒↑"
+      "PとKが主役だが、基礎のNも欠乏させないこと",
+      "受粉サポートで数↑ / 摘果＋晴天で大粒SS狙い"
     ]
   },
   {
@@ -138,20 +148,25 @@ window.FARM_CROPS = [
     minDrainage: 66,
     idealMoisture: [38, 62],
     fertiTolerance: 65,
-    targetN: 42,
-    targetP: 52,
-    targetK: 78,
+    targetN: 38,
+    targetP: 38,
+    targetK: 66,
+    minN: 14,
+    minP: 14,
+    minK: 22,
+    defaultFertiId: "balance",
+    stageBest: { early: "n", mid: "k", late: "k" },
     lateDrySweet: false,
     isLeafCrop: false,
     scabThresholdPh: 6.4,
     unit: "個",
     baseCount: 10,
     baseWeightG: 110,
-    phaseGuide: "【要注意】苦土石灰を入れすぎてpH 6.4以上になると表面がカサブタ状になる『そうか病』になります！酸性寄りの土＋水はけ重視＋カリウム(K)で大きなイモがたくさん取れます。",
+    phaseGuide: "【要注意】pH 6.4以上で『そうか病』になります！序盤に3-1-1や2-2-2で茎葉と根(N・P)を作ってから、中〜終盤にカリウム中心(1-1-3)へ切り替えると特大イモになります。",
     tips: [
       "適正pH 4.9〜5.9（石灰の入れすぎ厳禁！）",
-      "カリウム(K)がイモを大きくする主役",
-      "水はけが悪いと種イモが腐って枯れやすい"
+      "序盤にN・Pで葉を育て、中〜終盤はK中心(1-1-3)",
+      "Kだけでは葉が育たずイモが太らないのでバランス大事"
     ]
   },
   {
@@ -165,19 +180,24 @@ window.FARM_CROPS = [
     minDrainage: 48,
     idealMoisture: [50, 76],
     fertiTolerance: 66,
-    targetN: 76,
-    targetP: 48,
-    targetK: 52,
+    targetN: 68,
+    targetP: 34,
+    targetK: 34,
+    minN: 24,
+    minP: 14,
+    minK: 14,
+    defaultFertiId: "leaf",
+    stageBest: { early: "n", mid: "n", late: "balance" },
     lateDrySweet: false,
     isLeafCrop: true,
     unit: "株",
     baseCount: 8,
     baseWeightG: 85,
-    phaseGuide: "日本の酸性土が大の苦手！育てる前〜序盤に【苦土石灰】でpH 6.5以上の中性〜弱アルカリ性に調整するのが鉄則です。葉物なので窒素(N)と適度な水分をしっかり与えると肉厚に育ちます。",
+    phaseGuide: "酸性土が苦手なので【苦土石灰】でpH 6.4〜7.4へ！葉物なので窒素中心(3-1-1)を主役に、終盤は2-2-2も交えてP・Kを補うと肉厚で旨みのある最高級株に育ちます。",
     tips: [
       "適正pH 6.4〜7.4（酸性だと黄変して枯れる！）",
-      "窒素(N)と水切れ防止で葉が大きく肉厚に",
-      "育成期間が6週間と短くリトライしやすい"
+      "窒素中心(3-1-1)が主役！N不足だと全く育たない",
+      "晴天の恵み＋適度な水分で肉厚SS株に！"
     ]
   },
   {
@@ -192,17 +212,22 @@ window.FARM_CROPS = [
     idealMoisture: [36, 60],
     fertiTolerance: 62,
     targetN: 46,
-    targetP: 66,
-    targetK: 82,
+    targetP: 62,
+    targetK: 74,
+    minN: 16,
+    minP: 18,
+    minK: 22,
+    defaultFertiId: "balance",
+    stageBest: { early: "n", mid: "p", late: "k" },
     lateDrySweet: true,
     isLeafCrop: false,
     unit: "玉",
     baseCount: 2,
     baseWeightG: 3200,
-    phaseGuide: "超水はけ重視！1〜4週目はNと水でツルを伸ばし、5〜6週目に受粉サポート。実が膨らむ7〜10週目はKを多めにして水を控えめにすると、巨大＆高糖度スイカになります（過湿は裂果のもと）。",
+    phaseGuide: "超水はけ重視！1〜3週目は3-1-1(または2-2-2)でツルを伸ばし、4〜6週目は1-3-1＋受粉サポート、7〜10週目は1-1-3＋摘果＋控えめ水やりで特大＆高糖度スイカに！",
     tips: [
       "適正pH 5.8〜6.6 ／ 高い水はけが必須",
-      "摘果で1〜2玉に絞ると特大サイズに！",
+      "N→P→Kの段階リレー＋摘果＋晴天で特大SS！",
       "収穫前の長雨・水やり過多は裂果・水っぽさの原因"
     ]
   },
@@ -217,19 +242,24 @@ window.FARM_CROPS = [
     minDrainage: 65,
     idealMoisture: [45, 70],
     fertiTolerance: 48,
-    targetN: 40,
-    targetP: 64,
-    targetK: 70,
+    targetN: 34,
+    targetP: 52,
+    targetK: 56,
+    minN: 14,
+    minP: 16,
+    minK: 16,
+    defaultFertiId: "balance",
+    stageBest: { early: "balance", mid: "p", late: "k" },
     lateDrySweet: false,
     isLeafCrop: false,
     unit: "粒",
     baseCount: 45,
     baseWeightG: 3.5,
-    phaseGuide: "他の野菜と真逆で【強酸性（pH 4.3〜5.3）】が必須！ピートモス配合土をベースに選び、石灰は絶対NGです。浅根性なので乾燥に弱く、敷きわら(マルチング)と控えめな肥料で宝石のように実ります。",
+    phaseGuide: "強酸性（pH 4.3〜5.3）が必須！ピートモス配合土を選び、2-2-2・1-3-1・1-1-3と『追肥なし(0-0-0)』をうまく組み合わせて低ECを保ちつつN・P・Kを揃えると極上の実になります。",
     tips: [
       "適正pH 4.3〜5.3（中性以上だと鉄欠乏で枯死！）",
-      "肥料濃度の上げすぎに注意（控えめにP・K）",
-      "敷きわら(マルチ)＋適切な水分で鈴なり豊作"
+      "EC耐性が最も低いので『追肥なし』を適度に挟む",
+      "敷きわら(マルチ)＋適切な水分で鈴なり＆大粒"
     ]
   },
   {
@@ -243,9 +273,14 @@ window.FARM_CROPS = [
     minDrainage: 80,
     idealMoisture: [34, 56],
     fertiTolerance: 50,
-    targetN: 42,
-    targetP: 70,
-    targetK: 86,
+    targetN: 38,
+    targetP: 62,
+    targetK: 76,
+    minN: 14,
+    minP: 18,
+    minK: 22,
+    defaultFertiId: "balance",
+    stageBest: { early: "balance", mid: "p", late: "k" },
     lateDrySweet: true,
     sensitiveToWaterShock: true,
     needsMg: true,
@@ -255,10 +290,10 @@ window.FARM_CROPS = [
     baseWeightG: 1450,
     baseBrix: 10.6,
     maxBrix: 18.0,
-    phaseGuide: "根が酸素を大量に必要とするため水はけ80以上＋pH 6.0〜6.7（苦土石灰でCa・Mg補給）が必須！5〜7週目のネット形成期に水を一気に増やすと裂果・網目不良を起こすため乾燥気味をキープし、摘果で1〜2玉に絞って終盤は節水＋Kで糖度16度超を狙います。",
+    phaseGuide: "水はけ80以上＋pH 6.0〜6.7が必須！序盤は2-2-2、中盤は1-3-1、終盤は1-1-3を軸にECが高い週は追肥なし(0-0-0)を挟み、5週目以降の急な増水を避けて摘果＋晴天で糖度16度超SSを狙います。",
     tips: [
-      "適正pH 6.0〜6.7（苦土石灰でマグネシウム補給）",
-      "水はけ80以上必須＆肥料焼け(EC 50)に超敏感",
+      "適正pH 6.0〜6.7 ／ 水はけ80以上＆EC耐性50に注意",
+      "序盤2-2-2 → 中盤1-3-1 → 終盤1-1-3＋摘果が王道",
       "5週目以降の急な水増加・過湿は裂果とネット乱れの原因"
     ]
   },
@@ -273,9 +308,14 @@ window.FARM_CROPS = [
     minDrainage: 78,
     idealMoisture: [36, 60],
     fertiTolerance: 54,
-    targetN: 36,
-    targetP: 74,
-    targetK: 88,
+    targetN: 34,
+    targetP: 64,
+    targetK: 76,
+    minN: 14,
+    minP: 20,
+    minK: 22,
+    defaultFertiId: "balance",
+    stageBest: { early: "balance", mid: "p", late: "k" },
     lateDrySweet: true,
     flowerDropHighN: true,
     rainSensitive: true,
@@ -286,11 +326,11 @@ window.FARM_CROPS = [
     baseWeightG: 520,
     baseBrix: 11.5,
     maxBrix: 21.0,
-    phaseGuide: "開花期(3〜6週目)に窒素(N)過多や多湿になると『花振るい（実が落ちる現象）』を起こす超難関果樹！序盤のNは控えめにし、整枝(わき芽かき)と防虫・マルチで長雨病害（べと病・晩腐病）を防ぎ、摘果＋カリウム(K)＋終盤節水で宝石級の高糖度大粒房を目指します。",
+    phaseGuide: "開花期(3〜6週目)のN過多・多湿で『花振るい』が起きる難関果樹！序盤は2-2-2で基礎を作り、3〜6週目は1-3-1（＋整枝でN管理）、7〜11週目は1-1-3＋摘果＋晴天で宝石級SS大粒房を目指します。",
     tips: [
-      "開花期(3〜6週)のN過多・多湿は『花振るい』の原因！",
+      "開花期(3〜6週)は1-3-1でP補給＆N過多・多湿を避ける",
       "長雨時は整枝・マルチ・防虫でべと病・晩腐病をブロック",
-      "摘果＋K中心追肥＋後半節水で糖度18〜20度超え！"
+      "摘果＋1-1-3＋終盤節水＋晴天で糖度18〜20度超SS！"
     ]
   }
 ];

@@ -358,10 +358,25 @@
       padding: 8px;
       border-radius: 8px;
       background: var(--surface-subtle);
-      border: 1px solid var(--border);
+      border: 1.5px solid var(--border);
       text-align: center;
       font-size: 0.77rem;
       font-weight: 800;
+    }
+    .npk-card.is-ok { background: #f0fdf4; border-color: #4ade80; color: #166534; }
+    .npk-card.is-low { background: #fef2f2; border-color: #f87171; color: #991b1b; }
+    .npk-card.is-high { background: #fffbeb; border-color: #fbbf24; color: #92400e; }
+    .rec-chip {
+      display: inline-block;
+      margin-left: 4px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: #fef3c7;
+      border: 1px solid #f59e0b;
+      color: #92400e;
+      font-size: 0.66rem;
+      font-weight: 900;
+      vertical-align: middle;
     }
 
     .forecast-stats {
@@ -928,7 +943,7 @@
     </section>
   </div>
 
-  <script src="./farm-data.js?v=20261218b"></script>
+  <script src="./farm-data.js?v=20261219b"></script>
   <script src="./farm-art.js?v=20261218b"></script>
   <script src="../shared/backup-manager.js?v=20261218b"></script>
   <script>
@@ -1154,6 +1169,7 @@
             hasScab: game.hasScab,
             hasBlossomRot: game.hasBlossomRot,
             mgGood: game.mgGood,
+            goodSunWeeks: game.goodSunWeeks || 0,
             deathCause: game.deathCause,
             weather: game.weather,
             nextWeather: game.nextWeather,
@@ -1208,6 +1224,7 @@
             hasScab: Boolean(p.hasScab),
             hasBlossomRot: Boolean(p.hasBlossomRot),
             mgGood: Boolean(p.mgGood),
+            goodSunWeeks: Number(p.goodSunWeeks) || 0,
             deathCause: p.deathCause || "",
             weather: p.weather || pickWeather(1, crop.totalWeeks),
             nextWeather: p.nextWeather || pickWeather(2, crop.totalWeeks),
@@ -1383,6 +1400,7 @@
           hasScab: false,
           hasBlossomRot: false,
           mgGood: startAmend.id === "lime",
+          goodSunWeeks: 0,
           deathCause: "",
           weather: pickWeather(1, crop.totalWeeks),
           nextWeather: pickWeather(2, crop.totalWeeks),
@@ -1394,7 +1412,7 @@
         };
 
         weekWater = 2;
-        weekFertiId = crop.isLeafCrop ? "leaf" : "balance";
+        weekFertiId = crop.defaultFertiId || (crop.isLeafCrop ? "leaf" : "balance");
         weekAmendId = "none";
         weekActionId = "observe";
 
@@ -1640,13 +1658,45 @@
         maxEcHint.textContent = `(耐性上限 ${c.fertiTolerance})`;
         barEc.style.backgroundColor = g.ec > c.fertiTolerance ? "#dc2626" : "#eab308";
 
-        statN.innerHTML = `🍃 窒素(N)<br/><b>${Math.round(g.n)}</b> / 目標 ${c.targetN}`;
-        statP.innerHTML = `🌸 リン酸(P)<br/><b>${Math.round(g.p)}</b> / 目標 ${c.targetP}`;
-        statK.innerHTML = `🍎 カリウム(K)<br/><b>${Math.round(g.k)}</b> / 目標 ${c.targetK}`;
+        function getRecommendedFertiId(gObj) {
+          const cropObj = gObj.crop;
+          if (gObj.ec >= cropObj.fertiTolerance - 8) return "none";
+          const stage = gObj.week <= Math.ceil(cropObj.totalWeeks * 0.3)
+            ? "early"
+            : (gObj.week <= Math.ceil(cropObj.totalWeeks * 0.65) ? "mid" : "late");
+          const best = cropObj.stageBest ? cropObj.stageBest[stage] : "balance";
+          if (best === "n") return "leaf";
+          if (best === "p") return "flower";
+          if (best === "k") return "fruit";
+          return "balance";
+        }
 
-        predCount.textContent = g.fruitCountMod >= 1.25 ? "🌟 大豊作ペース" : (g.fruitCountMod >= 0.95 ? "標準" : "やや少なめ");
-        predSize.textContent = g.sizeMod >= 1.22 ? "👑 大玉傾向" : (g.sizeMod >= 0.95 ? "標準" : "小ぶり");
-        predSweet.textContent = g.sweetMod >= 1.22 ? "🍯 極甘ペース" : (g.sweetMod >= 0.95 ? "標準" : "やや薄め");
+        function formatNpkCard(elCard, label, val, target, minVal, isNExcess) {
+          const rounded = Math.round(val);
+          const okThreshold = Math.round(target * 0.70);
+          let cls = "npk-card";
+          let status = `目標 ${target}`;
+          if (isNExcess) {
+            cls += " is-high";
+            status = `⚠️多め (目標${target})`;
+          } else if (rounded < minVal && g.week >= 2) {
+            cls += " is-low";
+            status = `⚠️不足 (目標${target})`;
+          } else if (rounded >= okThreshold) {
+            cls += " is-ok";
+            status = `✅OK (目標${target})`;
+          }
+          elCard.className = cls;
+          elCard.innerHTML = `${label}<br/><b>${rounded}</b> / ${status}`;
+        }
+
+        formatNpkCard(statN, "🍃 窒素(N)", g.n, c.targetN, c.minN || 14, !c.isLeafCrop && g.n > c.targetN + 22 && g.n > g.p + 14);
+        formatNpkCard(statP, "🌸 リン酸(P)", g.p, c.targetP, c.minP || 16, false);
+        formatNpkCard(statK, "🍎 カリウム(K)", g.k, c.targetK, c.minK || 16, false);
+
+        predCount.textContent = g.fruitCountMod >= 1.35 ? "🌟 大豊作ペース" : (g.fruitCountMod >= 0.95 ? "標準" : "やや少なめ");
+        predSize.textContent = g.sizeMod >= (c.isLeafCrop ? 1.48 : 1.68) ? "👑 特大SSペース" : (g.sizeMod >= 1.24 ? "大玉傾向" : (g.sizeMod >= 0.95 ? "標準" : "小ぶり"));
+        predSweet.textContent = g.sweetMod >= (c.isLeafCrop ? 1.15 : 1.26) ? "🍯 極甘Sペース" : (g.sweetMod >= 0.95 ? "標準" : "やや薄め");
 
         phaseCoachTitle.textContent = `🧑‍🌾 Week ${g.week} のお世話プランを決める`;
         cropGuideTip.textContent = `📋 ${c.name}の育て方：${c.phaseGuide}`;
@@ -1661,12 +1711,18 @@
           b.addEventListener("click", () => { weekWater = parseInt(b.dataset.water, 10); saveActiveGame(); renderPlayScreen(); });
         });
 
-        // 肥料ボタン
-        fertiOptions.innerHTML = FERTILIZERS.map(f => `
-          <button type="button" class="opt-btn ${weekFertiId === f.id ? "active" : ""}" data-ferti="${f.id}">
-            ${f.name}
-          </button>
-        `).join("");
+        // 肥料ボタン（作物と生育週に応じたおすすめヒント付き）
+        const recFertiId = getRecommendedFertiId(g);
+        fertiOptions.innerHTML = FERTILIZERS.map(f => {
+          const recBadge = f.id === recFertiId
+            ? `<span class="rec-chip">${f.id === "none" ? "⚠️EC注意" : "★今週おすすめ"}</span>`
+            : "";
+          return `
+            <button type="button" class="opt-btn ${weekFertiId === f.id ? "active" : ""}" data-ferti="${f.id}">
+              ${f.name}${recBadge}
+            </button>
+          `;
+        }).join("");
         fertiOptions.querySelectorAll("[data-ferti]").forEach(b => {
           b.addEventListener("click", () => { weekFertiId = b.dataset.ferti; saveActiveGame(); renderPlayScreen(); });
         });
@@ -1754,13 +1810,13 @@
         const kAdd = ferti.id === "custom" ? parseInt(sliderK.value, 10) : ferti.k;
 
         const totalAdded = nAdd + pAdd + kAdd;
-        const ecGain = totalAdded * 4.4;
-        const ecLoss = 6.5 + g.drainage * 0.04;
+        const ecGain = totalAdded * 3.1;
+        const ecLoss = 8.5 + g.drainage * 0.06;
         g.ec = clamp(g.ec + ecGain - ecLoss, 0, 100);
 
-        g.n = clamp(g.n + nAdd * 5.2 - 3.8, 0, 120);
-        g.p = clamp(g.p + pAdd * 5.2 - 3.2, 0, 120);
-        g.k = clamp(g.k + kAdd * 5.2 - 3.4, 0, 120);
+        g.n = clamp(g.n + nAdd * 5.8 - 2.6, 0, 120);
+        g.p = clamp(g.p + pAdd * 5.8 - 2.4, 0, 120);
+        g.k = clamp(g.k + kAdd * 5.8 - 2.4, 0, 120);
 
         // 4. 肥料焼け判定
         if (g.ec > c.fertiTolerance + 14) {
@@ -1818,7 +1874,7 @@
 
         // 大粒ぶどう 開花〜着果期の「花振るい」（N過多または多湿で胚珠発育不良・落花）
         if (c.flowerDropHighN && g.week >= 3 && g.week <= 6) {
-          if (g.n > c.targetN + 12 || g.moisture > c.idealMoisture[1] + 6) {
+          if (g.n > c.targetN + 16 || g.moisture > c.idealMoisture[1] + 6) {
             g.fruitCountMod = Math.max(0.42, g.fruitCountMod - 0.14);
             g.tsurubokeScore += 1;
             if (logLevel === "normal") logLevel = "warn";
@@ -1927,27 +1983,111 @@
           weekNotes.push("🐛 アブラムシ等の害虫に少し吸汁されました");
         }
 
-        // 8. N-P-K 栄養バランス効果
+        // 8. N-P-K 栄養バランス効果＆必須栄養素の欠乏チェック
+        const minN = c.minN || 14;
+        const minP = c.minP || 16;
+        const minK = c.minK || 16;
+        const hasN = g.n >= minN;
+        const hasP = g.p >= minP;
+        const hasK = g.k >= minK;
+
+        // 欠乏ペナルティ（1成分だけに偏った 0-0-3 等では葉や花が育たない）
+        if (g.week >= 2 && !hasN) {
+          g.health -= 7;
+          g.sizeMod = Math.max(0.55, g.sizeMod - 0.06);
+          g.fruitCountMod = Math.max(0.50, g.fruitCountMod - 0.05);
+          if (logLevel === "normal") logLevel = "warn";
+          weekNotes.push("⚠️ 窒素(N)不足で葉が育たず光合成が落ちています！");
+        }
+        if (g.week >= 3 && !hasP) {
+          g.health -= 6;
+          g.fruitCountMod = Math.max(0.50, g.fruitCountMod - 0.07);
+          g.sizeMod = Math.max(0.55, g.sizeMod - 0.04);
+          if (logLevel === "normal") logLevel = "warn";
+          weekNotes.push("⚠️ リン酸(P)不足で根張り・花つきが悪くなっています！");
+        }
+        if (g.week >= 3 && !hasK) {
+          g.health -= 5;
+          g.sizeMod = Math.max(0.55, g.sizeMod - 0.05);
+          g.sweetMod = Math.max(0.65, g.sweetMod - 0.06);
+          if (logLevel === "normal") logLevel = "warn";
+          weekNotes.push("⚠️ カリウム(K)不足で実の肥大や甘みが伸び悩んでいます！");
+        }
+
+        // カリウム極端偏重による養分拮抗ペナルティ（NやPが欠乏した状態でKだけ過剰）
+        if (g.week >= 3 && g.k >= c.targetK * 1.15 && (!hasN || !hasP)) {
+          g.sizeMod = Math.max(0.55, g.sizeMod - 0.06);
+          g.sweetMod = Math.max(0.65, g.sweetMod - 0.08);
+          if (logLevel === "normal") logLevel = "warn";
+          weekNotes.push("⚠️ カリウム(K)だけに偏り養分バランスが崩れています（N・Pも補給しよう）");
+        }
+
+        // 作物ごとの生育ステージ適合ボーナス（プリセット肥料など3要素を含む施肥で発動）
+        const stage = g.week <= Math.ceil(c.totalWeeks * 0.3)
+          ? "early"
+          : (g.week <= Math.ceil(c.totalWeeks * 0.65) ? "mid" : "late");
+        const bestKind = c.stageBest ? c.stageBest[stage] : "balance";
+        const isBalancedBlend = nAdd >= 1 && pAdd >= 1 && kAdd >= 1;
+        if (isBalancedBlend) {
+          if (bestKind === "n") {
+            if (nAdd >= 3) { g.sizeMod += 0.04; g.health = clamp(g.health + 2, 0, 100); }
+            else if (nAdd >= 2) { g.sizeMod += 0.02; }
+          } else if (bestKind === "p") {
+            if (pAdd >= 3) { g.fruitCountMod += 0.06; }
+            else if (pAdd >= 2) { g.fruitCountMod += 0.02; }
+          } else if (bestKind === "k") {
+            if (kAdd >= 3) { g.sizeMod += 0.05; g.sweetMod += 0.05; }
+            else if (kAdd >= 2) { g.sizeMod += 0.02; g.sweetMod += 0.02; }
+          } else if (bestKind === "balance" && nAdd >= 2 && pAdd >= 2 && kAdd >= 2) {
+            g.sizeMod += 0.03;
+            g.sweetMod += 0.03;
+            g.fruitCountMod += 0.03;
+          }
+        }
+
         if (c.isLeafCrop) {
-          if (g.n >= c.targetN * 0.65) g.sizeMod += 0.07;
-          if (g.n >= c.targetN * 0.9) g.fruitCountMod += 0.05;
+          if (g.n >= c.targetN * 0.65 && hasP && hasK) {
+            g.sizeMod += 0.05;
+            g.sweetMod += 0.04;
+          }
+          if (g.n >= c.targetN * 0.85 && g.k >= c.targetK * 0.65) {
+            g.fruitCountMod += 0.06;
+            g.qualityMod += 0.04;
+          }
         } else {
           // 果菜・果物・根菜
-          if (g.week > c.totalWeeks * 0.35 && g.n > c.targetN + 22 && g.p < c.targetP - 8) {
+          if (g.week > c.totalWeeks * 0.35 && g.n > c.targetN + 22 && g.p < c.targetP - 8 && g.n > g.p + 14) {
             g.tsurubokeScore += 1;
             g.fruitCountMod = Math.max(0.45, g.fruitCountMod - 0.10);
             if (logLevel === "normal") logLevel = "warn";
             weekNotes.push("🌿 窒素(N)過多＋リン酸不足で『つるぼけ』気味になっています！");
           }
-          if (g.p >= c.targetP * 0.55) g.fruitCountMod += 0.05;
-          if (g.k >= c.targetK * 0.60) {
-            g.sizeMod += 0.05;
-            g.sweetMod += 0.05;
+          if (g.p >= c.targetP * 0.55 && hasN) g.fruitCountMod += 0.05;
+          if (g.k >= c.targetK * 0.60 && hasN && hasP) {
+            g.sizeMod += 0.04;
+            g.sweetMod += 0.04;
           }
         }
 
+        // 9. 天気・日照による光合成効果（晴天に恵まれるとSS品質へグッと近づく！）
+        const envGood = logLevel === "normal" && g.ph >= c.idealPh[0] && g.ph <= c.idealPh[1] && g.moisture >= c.idealMoisture[0] && g.moisture <= c.idealMoisture[1];
+        if (envGood && hasN && (g.week < 3 || (hasP && hasK))) {
+          if (w.id === "sunny" || w.id === "heatwave") {
+            g.sizeMod += 0.06;
+            g.sweetMod += 0.06;
+            g.goodSunWeeks = (g.goodSunWeeks || 0) + 1;
+            weekNotes.push("☀️ たっぷりの日差しで光合成が絶好調！（サイズ＆甘みUP）");
+          } else if (w.id === "mild") {
+            g.sizeMod += 0.025;
+            g.sweetMod += 0.025;
+            g.goodSunWeeks = (g.goodSunWeeks || 0) + 0.5;
+          }
+        } else if (w.id === "rainy" || w.id === "storm") {
+          g.sweetMod = Math.max(0.75, g.sweetMod - 0.03);
+        }
+
         // 順調ボーナス回復
-        if (logLevel === "normal" && g.ph >= c.idealPh[0] && g.ph <= c.idealPh[1] && g.moisture >= c.idealMoisture[0] && g.moisture <= c.idealMoisture[1]) {
+        if (envGood) {
           g.health = clamp(g.health + 4 + Math.round(w.sunBonus * 0.3), 0, 100);
           if (weekNotes.length === 0) weekNotes.push("✨ 環境がぴったり合い、元気いっぱいに成長しました！");
         }
@@ -1995,32 +2135,54 @@
             advice = `適正pH（${c.idealPh[0]}〜${c.idealPh[1]}）に合うように苦土石灰やピートモスで調整し、猛暑の週は水をたっぷり＋敷きわらを使いましょう！`;
           }
         } else {
-          // 生存収穫ルート分岐
+          // 生存収穫ルート分岐（S・SSにはN・P・Kすべてのバランス達成が必須／SSはさらに晴天の恵みも鍵）
           const phOk = g.ph >= c.idealPh[0] - 0.15 && g.ph <= c.idealPh[1] + 0.15;
-          const kGood = g.k >= c.targetK * 0.72;
-          const pGood = g.p >= c.targetP * 0.70;
           const nGood = g.n >= c.targetN * 0.70;
+          const pGood = g.p >= c.targetP * 0.70;
+          const kGood = g.k >= c.targetK * 0.70;
+          const allNpkGood = nGood && pGood && kGood;
+          const missingNpk = [];
+          if (!nGood) missingNpk.push("窒素(N)");
+          if (!pGood) missingNpk.push("リン酸(P)");
+          if (!kGood) missingNpk.push("カリウム(K)");
+
+          const severeDeficitCount =
+            (g.n < (c.minN || 14) ? 1 : 0) +
+            (g.p < (c.minP || 16) ? 1 : 0) +
+            (g.k < (c.minK || 16) ? 1 : 0);
+
+          const sunBlessed = (g.goodSunWeeks || 0) >= c.totalWeeks * 0.55;
+          const ssSizeOk = g.sizeMod >= (c.isLeafCrop ? 1.48 : 1.68);
+          const ssSweetOk = g.sweetMod >= (c.isLeafCrop ? 1.24 : 1.42);
 
           if (!c.isLeafCrop && g.tsurubokeScore >= 2) {
             endingId = "tsuruboke";
             advice = "葉ばかり育って実が少なくなる『つるぼけ』になりました！中盤からは窒素(N)を控え、リン酸(P)とカリウム(K)を中心に切り替えましょう。";
-          } else if (g.hasScab || g.diseasePoints >= 3) {
+          } else if (g.hasScab || g.diseasePoints >= 3 || severeDeficitCount >= 2) {
             endingId = "disease_spot";
-            advice = (g.hasScab || c.id === "potato")
-              ? "pHが高すぎてじゃがいもが『そうか病』になりました！石灰を入れすぎず弱酸性(pH 5.0〜5.8)を保ちましょう。"
-              : "長雨による病害が出ました。わき芽かきや敷きわら・防虫ケアを活用すると見た目のきれいな収穫になります！";
-          } else if (phOk && g.health >= 78 && g.sizeMod >= 1.28 && g.sweetMod >= 1.15 && (kGood || c.isLeafCrop)) {
+            if (severeDeficitCount >= 2) {
+              advice = `肥料が偏り、${missingNpk.join("・")}が大きく不足して不揃いな収穫になりました。画面に表示されているプリセット肥料（3-1-1 / 1-3-1 / 1-1-3 / 2-2-2）を作物の時期に合わせて使い分けましょう！`;
+            } else {
+              advice = (g.hasScab || c.id === "potato")
+                ? "pHが高すぎてじゃがいもが『そうか病』になりました！石灰を入れすぎず弱酸性(pH 5.0〜5.8)を保ちましょう。"
+                : "長雨による病害が出ました。わき芽かきや敷きわら・防虫ケアを活用すると見た目のきれいな収穫になります！";
+            }
+          } else if (phOk && g.health >= 80 && allNpkGood && sunBlessed && ssSizeOk && ssSweetOk) {
             endingId = "legend_giant";
-            advice = "完璧な土づくり・摘果・栄養バランスにより最高峰の特大プレミアム品質を達成しました！";
-          } else if (phOk && g.health >= 70 && g.fruitCountMod >= 1.24 && (pGood || (c.isLeafCrop && nGood))) {
+            advice = "恵まれた晴天と完璧な土づくり・摘果・N-P-Kバランスが噛み合い、最高峰の特大プレミアム品質（ランクSS）を達成しました！";
+          } else if (phOk && g.health >= 70 && allNpkGood && g.fruitCountMod >= 1.35) {
             endingId = "abundant_feast";
-            advice = "受粉サポートやリン酸(P)・窒素(N)のタイミングが絶妙で、収穫数が大幅に増えました！";
-          } else if (phOk && g.sweetMod >= 1.22 && kGood) {
+            advice = "受粉サポートやN・P・Kのタイミングが絶妙で、収穫数が大幅に増えました！（晴天に恵まれた年に摘果＋おすすめ肥料リレーを決めると伝説のSSも狙えます）";
+          } else if (phOk && g.health >= 70 && allNpkGood && g.sweetMod >= (c.isLeafCrop ? 1.15 : 1.26)) {
             endingId = "sweet_gourmet";
-            advice = "カリウム(K)と終盤の水加減が抜群に噛み合い、驚くほど甘いグルメ品質になりました！";
+            advice = !sunBlessed && ssSizeOk
+              ? "素晴らしいお世話で極上ランクSを達成！あと一歩で伝説のSSでした。晴天が続く当たり年に同じケアを決めると最高峰SSに届きます！"
+              : "N・P・Kのバランスと水加減が抜群に噛み合い、驚くほどおいしいグルメ品質（ランクS）になりました！";
           } else {
             endingId = "standard_harvest";
-            advice = "無事に収穫できました！次は「摘果＋K多めで巨大狙い」や「受粉＋P多めで大豊作狙い」など極上の結末にも挑戦してみましょう。";
+            advice = missingNpk.length > 0
+              ? `無事に収穫できましたが、${missingNpk.join("・")}が目標に届きませんでした。プリセット肥料（3-1-1 / 1-3-1 / 1-1-3 / 2-2-2）を作物の育て方に合わせて使い分けるとランクS・SSが狙えます！`
+              : "無事に収穫できました！次は「受粉サポートで大豊作S」「摘果＋おすすめ肥料リレー＆晴天の恵みで伝説のSS」にも挑戦してみましょう。";
           }
         }
 
