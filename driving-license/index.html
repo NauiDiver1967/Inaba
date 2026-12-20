@@ -780,6 +780,378 @@
       line-height: 1.5;
       color: #334155;
     }
+
+    /* ===== ゲーム演出：デジタル運転免許証＆マイカー ===== */
+    .license-card {
+      background: linear-gradient(145deg, #ffffff, #f8fafc);
+      border: 1.5px solid #cbd5e1;
+      border-radius: var(--radius-lg);
+      padding: 12px 14px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+      position: relative;
+      overflow: hidden;
+    }
+    .license-band {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 11px;
+      border-radius: 10px;
+      color: #ffffff;
+      font-size: 0.78rem;
+      font-weight: 900;
+      margin-bottom: 10px;
+      letter-spacing: 0.03em;
+    }
+    .license-band.rank-0 { background: linear-gradient(90deg, #64748b, #475569); }
+    .license-band.rank-1 { background: linear-gradient(90deg, #16a34a, #22c55e); }
+    .license-band.rank-2 { background: linear-gradient(90deg, #0284c7, #2563eb); }
+    .license-band.rank-3 { background: linear-gradient(90deg, #b45309, #eab308); }
+    .license-band.rank-4 { background: linear-gradient(90deg, #7c2d12, #d97706, #facc15); }
+
+    .license-body {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .license-photo {
+      width: 54px;
+      height: 54px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #e0f2fe, #f0f9ff);
+      border: 1.5px solid #bae6fd;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.85rem;
+      flex-shrink: 0;
+    }
+    .license-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .license-rank-name {
+      font-size: 0.96rem;
+      font-weight: 900;
+      color: var(--text);
+    }
+    .license-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.71rem;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+    .license-xp-bar {
+      height: 7px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      overflow: hidden;
+      margin-top: 2px;
+    }
+    .license-xp-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #f59e0b, #eab308);
+      transition: width 0.35s ease;
+    }
+
+    .garage-row {
+      margin-top: 10px;
+      padding-top: 9px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .garage-row::-webkit-scrollbar { display: none; }
+    .car-chip {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 9px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .car-chip.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .car-chip.locked {
+      opacity: 0.5;
+      background: #f1f5f9;
+      color: #64748b;
+    }
+
+    /* ハイウェイ・サバイバル特別ボタン */
+    .mode-btn.is-survival {
+      background: linear-gradient(135deg, #ea580c, #dc2626 55%, #991b1b);
+      border-color: transparent;
+      color: #ffffff;
+      box-shadow: 0 8px 22px rgba(220, 38, 38, 0.32);
+    }
+    .mode-btn.is-survival .mode-icon {
+      background: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+    }
+    .mode-btn.is-survival .mode-desc {
+      color: rgba(255, 255, 255, 0.92);
+    }
+    .hot-tag {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: #fef08a;
+      color: #9a3412;
+      font-size: 0.66rem;
+      font-weight: 900;
+      vertical-align: middle;
+    }
+
+    /* 効果音トグルボタン */
+    .sound-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .sound-btn.is-off {
+      opacity: 0.6;
+      color: var(--text-muted);
+    }
+
+    /* ===== ライブ・ミニドライブ道路ステージ ===== */
+    .drive-stage {
+      position: relative;
+      height: 86px;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1.5px solid #cbd5e1;
+      background: linear-gradient(180deg, #38bdf8 0%, #bae6fd 52%, #334155 52%, #1e293b 100%);
+      transition: background 0.5s ease, border-color 0.2s;
+      flex-shrink: 0;
+    }
+    .drive-stage.sky-sunset {
+      background: linear-gradient(180deg, #f97316 0%, #fde68a 52%, #334155 52%, #1e293b 100%);
+      border-color: #f59e0b;
+    }
+    .drive-stage.sky-night {
+      background: linear-gradient(180deg, #0f172a 0%, #312e81 52%, #1e293b 52%, #0f172a 100%);
+      border-color: #818cf8;
+    }
+    .drive-stage.is-brake {
+      animation: stageShake 0.34s ease;
+      box-shadow: inset 0 0 0 3px #ef4444;
+    }
+    @keyframes stageShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-5px); }
+      45% { transform: translateX(5px); }
+      70% { transform: translateX(-3px); }
+    }
+
+    .road-dashes {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 66px;
+      height: 4px;
+      background: repeating-linear-gradient(
+        90deg,
+        #f8fafc 0px,
+        #f8fafc 22px,
+        transparent 22px,
+        transparent 44px
+      );
+      animation: roadScroll 0.8s linear infinite;
+      opacity: 0.9;
+    }
+    .drive-stage.speed-fast .road-dashes { animation-duration: 0.42s; }
+    .drive-stage.speed-turbo .road-dashes { animation-duration: 0.24s; }
+    .drive-stage.is-stopped .road-dashes { animation-play-state: paused; }
+    @keyframes roadScroll {
+      from { background-position-x: 0; }
+      to { background-position-x: -44px; }
+    }
+
+    .drive-scenery {
+      position: absolute;
+      top: 25px;
+      left: 0;
+      right: 0;
+      font-size: 0.95rem;
+      letter-spacing: 28px;
+      white-space: nowrap;
+      opacity: 0.85;
+      pointer-events: none;
+    }
+
+    .drive-hud-top {
+      position: absolute;
+      top: 5px;
+      left: 8px;
+      right: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      z-index: 3;
+      pointer-events: none;
+    }
+    .hud-pill {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.72);
+      color: #ffffff;
+      font-size: 0.69rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .hud-pill.is-fever {
+      background: linear-gradient(90deg, #ea580c, #eab308);
+      color: #ffffff;
+    }
+    .hud-hearts {
+      letter-spacing: 1px;
+      font-size: 0.74rem;
+    }
+
+    .drive-car-wrap {
+      position: absolute;
+      left: 24px;
+      top: 34px;
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      transition: left 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .drive-car-emoji {
+      font-size: 2rem;
+      line-height: 1;
+      display: inline-block;
+      transform: scaleX(-1);
+      filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.35));
+      animation: carBounce 0.38s ease-in-out infinite alternate;
+    }
+    @keyframes carBounce {
+      from { transform: scaleX(-1) translateY(0px); }
+      to { transform: scaleX(-1) translateY(-1.8px); }
+    }
+    .drive-boost-fx {
+      font-size: 0.95rem;
+      margin-right: 2px;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+    .drive-stage.speed-fast .drive-boost-fx,
+    .drive-stage.speed-turbo .drive-boost-fx {
+      opacity: 1;
+    }
+
+    .drive-pop {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      z-index: 5;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 900;
+      color: #ffffff;
+      background: rgba(5, 150, 105, 0.92);
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.18s, transform 0.18s;
+      pointer-events: none;
+    }
+    .drive-pop.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .drive-pop.is-ng { background: rgba(225, 29, 72, 0.94); }
+    .drive-pop.is-fever { background: linear-gradient(90deg, #d97706, #ea580c); }
+
+    /* サバイバル用：1問カウントダウンバー */
+    .survival-timer-wrap {
+      display: none;
+      align-items: center;
+      gap: 8px;
+    }
+    .survival-timer-wrap.show {
+      display: flex;
+    }
+    .survival-bar-track {
+      flex: 1;
+      height: 8px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      overflow: hidden;
+    }
+    .survival-bar-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #10b981, #22c55e);
+      transition: width 0.1s linear;
+    }
+    .survival-bar-fill.is-warn { background: linear-gradient(90deg, #f59e0b, #eab308); }
+    .survival-bar-fill.is-danger { background: linear-gradient(90deg, #dc2626, #f43f5e); }
+    .survival-sec-label {
+      font-size: 0.74rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+      min-width: 36px;
+      text-align: right;
+    }
+
+    /* 結果画面のゲームスタッツ＆昇格バナー */
+    .result-game-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      width: 100%;
+      margin-top: 6px;
+    }
+    .result-unlock-banner {
+      display: none;
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #fef3c7, #fde68a);
+      border: 1.5px solid #f59e0b;
+      color: #78350f;
+      font-size: 0.82rem;
+      font-weight: 900;
+      text-align: center;
+      line-height: 1.5;
+    }
+    .result-unlock-banner.show { display: block; }
   </style>
 </head>
 <body>
@@ -792,10 +1164,31 @@
           <span class="top-title">運転免許 学科〇×</span>
           <span class="top-sub" id="topExamSub">仮免用（120問）</span>
         </div>
-        <span class="phone-pill">📱 スマホ専用</span>
+        <button type="button" class="sound-btn" id="btnHomeSound" aria-label="効果音切替">🔊 音ON</button>
       </header>
 
       <main class="home-scroll">
+        <!-- デジタル運転免許証＆マイカーガレージ -->
+        <section class="license-card" aria-label="デジタル運転免許証">
+          <div class="license-band rank-0" id="licenseBand">
+            <span id="licenseBandTitle">🪪 デジタル運転免許証</span>
+            <span id="licenseXpText">0 pt</span>
+          </div>
+          <div class="license-body">
+            <div class="license-photo" id="licenseCarIcon">🚙</div>
+            <div class="license-info">
+              <div class="license-rank-name" id="licenseRankName">🔰 仮免見習いドライバー</div>
+              <div class="license-meta-row">
+                <span id="licenseMaxCombo">🔥 最大コンボ 0</span>
+                <span id="licenseSurvBest">🏎️ サバイバル最高 0問</span>
+              </div>
+              <div class="license-xp-bar"><div class="license-xp-fill" id="licenseXpFill"></div></div>
+              <div style="font-size:0.68rem; font-weight:700; color:var(--text-muted);" id="licenseNextHint"></div>
+            </div>
+          </div>
+          <div class="garage-row" id="garageRow" aria-label="マイカー選択"></div>
+        </section>
+
         <!-- 仮免用・本免用の完全切替タブ -->
         <div class="exam-tabs" id="examTabs" role="tablist" aria-label="試験区分">
           <button type="button" class="exam-tab-btn active" data-exam="karimen" role="tab" aria-selected="true">
@@ -835,6 +1228,15 @@
         <div class="cat-strip-wrap">
           <span class="section-label">🎯 挑戦コースを選ぶ（何度でもチャレンジ可）</span>
           <div class="mode-list">
+            <button type="button" class="mode-btn is-survival" id="btnSurvival">
+              <div class="mode-icon">🏎️</div>
+              <div class="mode-body">
+                <div class="mode-title">ハイウェイ・サバイバル <span class="hot-tag">GAME</span></div>
+                <div class="mode-desc">1問15秒＆3ミスで免停！連続正解フィーバーでハイスコアを狙おう</div>
+              </div>
+              <span class="mode-arrow">→</span>
+            </button>
+
             <button type="button" class="mode-btn is-primary" id="btnQuick10">
               <div class="mode-icon">⚡</div>
               <div class="mode-body">
@@ -907,14 +1309,37 @@
             <span id="qCounter">1 / 10</span>
             <span style="color:var(--ok);" id="qLiveOk">⭕ 0</span>
           </div>
-          <span class="quiz-timer" id="qTimer">00:00</span>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <span class="quiz-timer" id="qTimer">00:00</span>
+            <button type="button" class="sound-btn" id="btnQuizSound" aria-label="効果音切替">🔊</button>
+          </div>
         </div>
-        <div class="progress-bar-track" style="height:6px;">
+        <div class="survival-timer-wrap" id="survivalTimerWrap">
+          <div class="survival-bar-track"><div class="survival-bar-fill" id="survivalBarFill"></div></div>
+          <span class="survival-sec-label" id="survivalSecLabel">15.0s</span>
+        </div>
+        <div class="progress-bar-track" style="height:6px;" id="quizProgressWrap">
           <div class="progress-bar-fill" id="qProgressFill"></div>
         </div>
       </div>
 
       <main class="quiz-scroll" id="quizScroll">
+        <!-- ライブ・ミニドライブ道路ステージ -->
+        <div class="drive-stage" id="driveStage" aria-label="ドライブ状況">
+          <div class="drive-hud-top">
+            <span class="hud-pill" id="hudSpeed">🚗 40 km/h · 0.0km</span>
+            <span class="hud-pill hud-hearts" id="hudLives" style="display:none;">❤️❤️❤️</span>
+            <span class="hud-pill" id="hudScore">0 pt</span>
+          </div>
+          <div class="drive-scenery" id="driveScenery">🌲 🏢 🌳 🏠 🌲 ⛰️</div>
+          <div class="road-dashes"></div>
+          <div class="drive-car-wrap" id="driveCarWrap">
+            <span class="drive-boost-fx" id="driveBoostFx">💨</span>
+            <span class="drive-car-emoji" id="driveCarEmoji">🚙</span>
+          </div>
+          <div class="drive-pop" id="drivePop">+100 pt!</div>
+        </div>
+
         <article class="q-card">
           <div class="q-tags">
             <span class="q-cat-pill" id="qCatPill">信号・標識</span>
@@ -965,6 +1390,12 @@
           <span class="pass-stamp is-pass" id="resStamp">🎉 合格ライン突破！</span>
           <div class="result-big-score" id="resScore">9 / 10（90%）</div>
           <p class="result-sub" id="resSubText">経過時間 01:24 ／ よくできました！</p>
+          <div class="result-game-grid">
+            <div class="stat-mini"><b id="resGameScore">0 pt</b><span>獲得スコア</span></div>
+            <div class="stat-mini"><b id="resMaxCombo">0 連続</b><span>最大コンボ</span></div>
+            <div class="stat-mini"><b id="resDistance">0.0 km</b><span>走破距離</span></div>
+          </div>
+          <div class="result-unlock-banner" id="resUnlockBanner"></div>
         </section>
 
         <div class="result-actions">
@@ -1013,6 +1444,24 @@
       const STORAGE_KEY = "driving_license_mobile_v1";
       const META = window.DRIVING_EXAM_META || {};
       const ALL_Q = Array.isArray(window.DRIVING_QUESTIONS) ? window.DRIVING_QUESTIONS : [];
+      const SURVIVAL_LIMIT_MS = 15000;
+
+      const LICENSE_RANKS = [
+        { idx: 0, badge: "🔰 仮免見習いドライバー", band: "🪪 仮免見習い", minSolved: 0,   minXp: 0 },
+        { idx: 1, badge: "🟩 グリーン免許ドライバー", band: "🪪 グリーン免許", minSolved: 20,  minXp: 500 },
+        { idx: 2, badge: "🟦 ブルー免許ドライバー",   band: "🪪 ブルー免許",   minSolved: 80,  minXp: 2000 },
+        { idx: 3, badge: "🥇 ゴールド免許ドライバー", band: "🪪 ゴールド免許（優良）", minSolved: 180, minXp: 5000 },
+        { idx: 4, badge: "👑 伝説のゴールドドライバー", band: "👑 伝説のゴールド免許", minSolved: 300, minXp: 10000 }
+      ];
+
+      const GARAGE_CARS = [
+        { id: "trainer",   icon: "🚙", name: "教習車",       needXp: 0 },
+        { id: "compact",   icon: "🚗", name: "コンパクト",   needXp: 300 },
+        { id: "sports",    icon: "🏎️", name: "スポーツカー", needXp: 1000 },
+        { id: "police",    icon: "🚓", name: "パトカー",     needXp: 2500 },
+        { id: "ambulance", icon: "🚑", name: "レスキュー",   needXp: 4500 },
+        { id: "supercar",  icon: "🚀", name: "スーパーカー", needXp: 8000 }
+      ];
 
       let state = loadState();
       let currentExam = "karimen"; // "karimen" | "honmen"
@@ -1027,6 +1476,21 @@
       let startTs = 0;
       let timerId = null;
 
+      // ゲーム演出・サバイバル用セッション状態
+      let isSurvival = false;
+      let lives = 3;
+      let combo = 0;
+      let sessionMaxCombo = 0;
+      let sessionScore = 0;
+      let speedKmh = 40;
+      let distanceKm = 0;
+      let survivalTimerId = null;
+      let survivalDeadline = 0;
+      let popTimeoutId = null;
+      let prevRankIdx = 0;
+      let prevUnlockedCars = [];
+      let audioCtx = null;
+
       const el = {
         phoneShell: document.getElementById("phoneShell"),
         homeView: document.getElementById("homeView"),
@@ -1034,6 +1498,18 @@
         resultView: document.getElementById("resultView"),
         examTabs: document.getElementById("examTabs"),
         topExamSub: document.getElementById("topExamSub"),
+        btnHomeSound: document.getElementById("btnHomeSound"),
+        btnQuizSound: document.getElementById("btnQuizSound"),
+        licenseBand: document.getElementById("licenseBand"),
+        licenseBandTitle: document.getElementById("licenseBandTitle"),
+        licenseXpText: document.getElementById("licenseXpText"),
+        licenseCarIcon: document.getElementById("licenseCarIcon"),
+        licenseRankName: document.getElementById("licenseRankName"),
+        licenseMaxCombo: document.getElementById("licenseMaxCombo"),
+        licenseSurvBest: document.getElementById("licenseSurvBest"),
+        licenseXpFill: document.getElementById("licenseXpFill"),
+        licenseNextHint: document.getElementById("licenseNextHint"),
+        garageRow: document.getElementById("garageRow"),
         statsBadge: document.getElementById("statsBadge"),
         statsDesc: document.getElementById("statsDesc"),
         homeProgressFill: document.getElementById("homeProgressFill"),
@@ -1041,6 +1517,7 @@
         statWrong: document.getElementById("statWrong"),
         statBest: document.getElementById("statBest"),
         catChips: document.getElementById("catChips"),
+        btnSurvival: document.getElementById("btnSurvival"),
         btnQuick10: document.getElementById("btnQuick10"),
         btnMockExam: document.getElementById("btnMockExam"),
         mockBtnTitle: document.getElementById("mockBtnTitle"),
@@ -1056,7 +1533,20 @@
         qCounter: document.getElementById("qCounter"),
         qLiveOk: document.getElementById("qLiveOk"),
         qTimer: document.getElementById("qTimer"),
+        survivalTimerWrap: document.getElementById("survivalTimerWrap"),
+        survivalBarFill: document.getElementById("survivalBarFill"),
+        survivalSecLabel: document.getElementById("survivalSecLabel"),
+        quizProgressWrap: document.getElementById("quizProgressWrap"),
         qProgressFill: document.getElementById("qProgressFill"),
+        driveStage: document.getElementById("driveStage"),
+        hudSpeed: document.getElementById("hudSpeed"),
+        hudLives: document.getElementById("hudLives"),
+        hudScore: document.getElementById("hudScore"),
+        driveScenery: document.getElementById("driveScenery"),
+        driveCarWrap: document.getElementById("driveCarWrap"),
+        driveBoostFx: document.getElementById("driveBoostFx"),
+        driveCarEmoji: document.getElementById("driveCarEmoji"),
+        drivePop: document.getElementById("drivePop"),
         quizScroll: document.getElementById("quizScroll"),
         qCatPill: document.getElementById("qCatPill"),
         qIdLabel: document.getElementById("qIdLabel"),
@@ -1075,6 +1565,10 @@
         resStamp: document.getElementById("resStamp"),
         resScore: document.getElementById("resScore"),
         resSubText: document.getElementById("resSubText"),
+        resGameScore: document.getElementById("resGameScore"),
+        resMaxCombo: document.getElementById("resMaxCombo"),
+        resDistance: document.getElementById("resDistance"),
+        resUnlockBanner: document.getElementById("resUnlockBanner"),
         btnRetryWrongOnly: document.getElementById("btnRetryWrongOnly"),
         resWrongBtnTitle: document.getElementById("resWrongBtnTitle"),
         btnRetryShuffle: document.getElementById("btnRetryShuffle"),
@@ -1087,20 +1581,263 @@
         return { solvedIds: [], wrongIds: [], bestMockPct: null };
       }
 
+      function defaultProfile() {
+        return {
+          xp: 0,
+          maxCombo: 0,
+          bestSurvivalScore: 0,
+          bestSurvivalStreak: 0,
+          selectedCar: "trainer",
+          soundOn: true
+        };
+      }
+
       function loadState() {
         try {
           const p = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
           return {
             karimen: Object.assign(emptyBucket(), p.karimen || {}),
-            honmen: Object.assign(emptyBucket(), p.honmen || {})
+            honmen: Object.assign(emptyBucket(), p.honmen || {}),
+            profile: Object.assign(defaultProfile(), p.profile || {})
           };
         } catch (_) {
-          return { karimen: emptyBucket(), honmen: emptyBucket() };
+          return { karimen: emptyBucket(), honmen: emptyBucket(), profile: defaultProfile() };
         }
       }
 
       function saveState() {
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+      }
+
+      // ===== 効果音（Web Audio API・外部ファイル不要） =====
+      function playSfx(kind, comboNum) {
+        if (!state.profile || !state.profile.soundOn) return;
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          if (!audioCtx) audioCtx = new Ctx();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          const now = audioCtx.currentTime;
+
+          const tone = (freq, startOffset, dur, type, vol) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type || "sine";
+            osc.frequency.setValueAtTime(freq, now + startOffset);
+            gain.gain.setValueAtTime(vol || 0.08, now + startOffset);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + startOffset + dur);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + startOffset);
+            osc.stop(now + startOffset + dur);
+          };
+
+          if (kind === "ok") {
+            const boost = Math.min(10, comboNum || 0) * 28;
+            tone(587 + boost, 0, 0.09, "triangle", 0.09);
+            tone(880 + boost, 0.07, 0.14, "triangle", 0.09);
+          } else if (kind === "fever") {
+            tone(659, 0, 0.09, "triangle", 0.09);
+            tone(784, 0.07, 0.09, "triangle", 0.09);
+            tone(1046, 0.14, 0.18, "triangle", 0.10);
+          } else if (kind === "ng") {
+            tone(220, 0, 0.14, "sawtooth", 0.07);
+            tone(155, 0.11, 0.22, "sawtooth", 0.07);
+          } else if (kind === "fanfare") {
+            tone(523, 0, 0.11, "triangle", 0.09);
+            tone(659, 0.10, 0.11, "triangle", 0.09);
+            tone(784, 0.20, 0.11, "triangle", 0.09);
+            tone(1046, 0.30, 0.28, "triangle", 0.11);
+          }
+        } catch (_) {}
+      }
+
+      function syncSoundButtons() {
+        const on = state.profile.soundOn !== false;
+        if (el.btnHomeSound) {
+          el.btnHomeSound.textContent = on ? "🔊 音ON" : "🔇 音OFF";
+          el.btnHomeSound.classList.toggle("is-off", !on);
+        }
+        if (el.btnQuizSound) {
+          el.btnQuizSound.textContent = on ? "🔊" : "🔇";
+          el.btnQuizSound.classList.toggle("is-off", !on);
+        }
+      }
+
+      function toggleSound() {
+        state.profile.soundOn = !(state.profile.soundOn !== false);
+        saveState();
+        syncSoundButtons();
+        if (state.profile.soundOn) playSfx("ok", 1);
+      }
+
+      // ===== 免許証ランク＆マイカー判定 =====
+      function getTotalSolvedCount() {
+        const allIds = new Set(ALL_Q.map(q => q.id));
+        const kCnt = state.karimen.solvedIds.filter(id => allIds.has(id)).length;
+        const hCnt = state.honmen.solvedIds.filter(id => allIds.has(id)).length;
+        return kCnt + hCnt;
+      }
+
+      function getLicenseRank() {
+        const solved = getTotalSolvedCount();
+        const xp = state.profile.xp || 0;
+        let current = LICENSE_RANKS[0];
+        for (const r of LICENSE_RANKS) {
+          if (solved >= r.minSolved || xp >= r.minXp) current = r;
+        }
+        return current;
+      }
+
+      function isCarUnlocked(car) {
+        const xp = state.profile.xp || 0;
+        const rank = getLicenseRank();
+        if (car.id === "supercar" && rank.idx >= 3) return true;
+        return xp >= car.needXp;
+      }
+
+      function getSelectedCar() {
+        const found = GARAGE_CARS.find(c => c.id === state.profile.selectedCar && isCarUnlocked(c));
+        return found || GARAGE_CARS[0];
+      }
+
+      function renderLicenseCard() {
+        const rank = getLicenseRank();
+        const nextRank = LICENSE_RANKS[rank.idx + 1] || null;
+        const xp = state.profile.xp || 0;
+        const solved = getTotalSolvedCount();
+        const car = getSelectedCar();
+
+        el.licenseBand.className = `license-band rank-${rank.idx}`;
+        el.licenseBandTitle.textContent = rank.band;
+        el.licenseXpText.textContent = `${xp.toLocaleString()} pt`;
+        el.licenseCarIcon.textContent = car.icon;
+        el.licenseRankName.textContent = rank.badge;
+        el.licenseMaxCombo.textContent = `🔥 最大コンボ ${state.profile.maxCombo || 0}`;
+        el.licenseSurvBest.textContent = `🏎️ サバイバル最高 ${state.profile.bestSurvivalStreak || 0}問`;
+
+        if (nextRank) {
+          const prevXp = rank.minXp;
+          const pct = Math.min(100, Math.max(0, Math.round(((xp - prevXp) / Math.max(1, nextRank.minXp - prevXp)) * 100)));
+          el.licenseXpFill.style.width = `${pct}%`;
+          const remainXp = Math.max(0, nextRank.minXp - xp);
+          const remainSolved = Math.max(0, nextRank.minSolved - solved);
+          el.licenseNextHint.textContent = `次ランク「${nextRank.band}」まで あと ${remainXp.toLocaleString()}pt（または累計クリアあと${remainSolved}問）`;
+        } else {
+          el.licenseXpFill.style.width = "100%";
+          el.licenseNextHint.textContent = "👑 最高ランク達成！無事故・無違反の伝説ドライバーです";
+        }
+
+        el.garageRow.innerHTML = `<span style="font-size:0.7rem;font-weight:900;color:var(--text-muted);flex-shrink:0;">マイカー:</span>` +
+          GARAGE_CARS.map(c => {
+            const unlocked = isCarUnlocked(c);
+            const active = c.id === car.id;
+            return `<button type="button" class="car-chip${active ? " active" : ""}${unlocked ? "" : " locked"}" data-car="${c.id}" title="${unlocked ? c.name : c.needXp + "ptで解放"}">${unlocked ? c.icon : "🔒"} ${escapeHtml(c.name)}${unlocked ? "" : ` (${c.needXp}pt)`}</button>`;
+          }).join("");
+
+        el.garageRow.querySelectorAll("[data-car]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const target = GARAGE_CARS.find(c => c.id === btn.dataset.car);
+            if (!target) return;
+            if (!isCarUnlocked(target)) {
+              alert(`「${target.name}」は累計 ${target.needXp.toLocaleString()} pt で解放されます！（現在 ${xp.toLocaleString()} pt）`);
+              return;
+            }
+            state.profile.selectedCar = target.id;
+            saveState();
+            playSfx("ok", 2);
+            renderLicenseCard();
+          });
+        });
+      }
+
+      // ===== ドライブ演出＆サバイバルタイマー =====
+      function stopSurvivalTimer() {
+        if (survivalTimerId) {
+          clearInterval(survivalTimerId);
+          survivalTimerId = null;
+        }
+      }
+
+      function showDrivePop(text, type) {
+        clearTimeout(popTimeoutId);
+        el.drivePop.textContent = text;
+        el.drivePop.className = `drive-pop show${type === "ng" ? " is-ng" : (type === "fever" ? " is-fever" : "")}`;
+        popTimeoutId = setTimeout(() => {
+          el.drivePop.classList.remove("show");
+        }, 1500);
+      }
+
+      function updateDriveStage(effect) {
+        const car = getSelectedCar();
+        el.driveCarEmoji.textContent = car.icon;
+
+        el.driveStage.classList.remove("sky-sunset", "sky-night", "speed-fast", "speed-turbo", "is-brake", "is-stopped");
+        if (combo >= 10) {
+          el.driveStage.classList.add("sky-night", "speed-turbo");
+          el.driveScenery.textContent = "🌃 ✨ 🌉 🏙️ ✨ 🌃";
+          el.driveBoostFx.textContent = "⚡";
+        } else if (combo >= 5) {
+          el.driveStage.classList.add("sky-sunset", "speed-fast");
+          el.driveScenery.textContent = "🌇 🌴 🏢 🌄 🌲 🌉";
+          el.driveBoostFx.textContent = "🔥";
+        } else {
+          el.driveScenery.textContent = "🌲 🏢 🌳 🏠 🌲 ⛰️";
+          el.driveBoostFx.textContent = "💨";
+          if (speedKmh >= 65) el.driveStage.classList.add("speed-fast");
+        }
+
+        const carLeft = Math.min(220, 22 + Math.min(12, combo) * 14);
+        el.driveCarWrap.style.left = `${carLeft}px`;
+
+        if (effect === "brake") {
+          void el.driveStage.offsetWidth;
+          el.driveStage.classList.add("is-brake", "is-stopped");
+          el.driveCarWrap.style.left = "18px";
+        }
+
+        el.hudSpeed.textContent = `${car.icon} ${speedKmh} km/h · ${distanceKm.toFixed(1)}km`;
+        if (isSurvival) {
+          el.hudLives.style.display = "inline-flex";
+          el.hudLives.textContent = "❤️".repeat(Math.max(0, lives)) + "🖤".repeat(Math.max(0, 3 - lives));
+        } else {
+          el.hudLives.style.display = "none";
+        }
+
+        const feverTag = combo >= 10 ? " ⚡3x" : (combo >= 5 ? " 🔥2x" : (combo >= 2 ? ` ${combo}連` : ""));
+        el.hudScore.textContent = `${sessionScore.toLocaleString()} pt${feverTag}`;
+        el.hudScore.classList.toggle("is-fever", combo >= 5);
+      }
+
+      function startSurvivalCountdown() {
+        stopSurvivalTimer();
+        if (!isSurvival) {
+          el.survivalTimerWrap.classList.remove("show");
+          return;
+        }
+        el.survivalTimerWrap.classList.add("show");
+        survivalDeadline = Date.now() + SURVIVAL_LIMIT_MS;
+        el.survivalBarFill.style.width = "100%";
+        el.survivalBarFill.className = "survival-bar-fill";
+        el.survivalSecLabel.textContent = `${(SURVIVAL_LIMIT_MS / 1000).toFixed(1)}s`;
+
+        survivalTimerId = setInterval(() => {
+          const remain = Math.max(0, survivalDeadline - Date.now());
+          const pct = (remain / SURVIVAL_LIMIT_MS) * 100;
+          el.survivalBarFill.style.width = `${pct}%`;
+          el.survivalSecLabel.textContent = `${(remain / 1000).toFixed(1)}s`;
+          if (remain <= 3500) {
+            el.survivalBarFill.className = "survival-bar-fill is-danger";
+          } else if (remain <= 6500) {
+            el.survivalBarFill.className = "survival-bar-fill is-warn";
+          } else {
+            el.survivalBarFill.className = "survival-bar-fill";
+          }
+          if (remain <= 0) {
+            stopSurvivalTimer();
+            if (!answered) submitAnswer(null, true);
+          }
+        }, 100);
       }
 
       function shuffle(arr) {
@@ -1403,6 +2140,9 @@
         const examPool = ALL_Q.filter(q => q.exam === currentExam);
         const bucket = state[currentExam];
 
+        syncSoundButtons();
+        renderLicenseCard();
+
         el.phoneShell.classList.toggle("mode-honmen", currentExam === "honmen");
         el.examTabs.querySelectorAll(".exam-tab-btn").forEach(btn => {
           const active = btn.dataset.exam === currentExam;
@@ -1455,6 +2195,9 @@
 
         if (Array.isArray(customQueue)) {
           queue = shuffle(customQueue);
+        } else if (mode === "survival") {
+          const others = examPool.filter(q => !catPool.some(cq => cq.id === q.id));
+          queue = shuffle(catPool).concat(shuffle(others));
         } else if (mode === "quick10") {
           queue = shuffle(catPool).slice(0, Math.min(10, catPool.length));
         } else if (mode === "mock") {
@@ -1486,18 +2229,31 @@
           return;
         }
 
+        isSurvival = mode === "survival";
+        lives = 3;
+        combo = 0;
+        sessionMaxCombo = 0;
+        sessionScore = 0;
+        speedKmh = 40;
+        distanceKm = 0;
+        prevRankIdx = getLicenseRank().idx;
+        prevUnlockedCars = GARAGE_CARS.filter(isCarUnlocked).map(c => c.id);
+
         qIdx = 0;
         okCount = 0;
         sessionWrongs = [];
         startTs = Date.now();
         clearInterval(timerId);
+        stopSurvivalTimer();
         el.qTimer.textContent = "00:00";
         timerId = setInterval(() => {
           const elapsed = Math.floor((Date.now() - startTs) / 1000);
           el.qTimer.textContent = formatTime(elapsed);
         }, 1000);
 
-        el.qModeBadge.textContent = meta.label;
+        el.qModeBadge.textContent = isSurvival ? `🏎️ サバイバル(${meta.label})` : meta.label;
+        el.quizProgressWrap.style.display = isSurvival ? "none" : "block";
+        syncSoundButtons();
         showView(el.quizView);
         renderQuestion();
       }
@@ -1506,7 +2262,7 @@
         const q = queue[qIdx];
         answered = false;
 
-        el.qCounter.textContent = `${qIdx + 1} / ${queue.length}`;
+        el.qCounter.textContent = isSurvival ? `第 ${qIdx + 1} 問` : `${qIdx + 1} / ${queue.length}`;
         el.qLiveOk.textContent = `⭕ ${okCount}`;
         el.qProgressFill.style.width = `${Math.round((qIdx / queue.length) * 100)}%`;
 
@@ -1528,27 +2284,63 @@
         el.oxGrid.style.display = "grid";
         el.btnNextQ.classList.remove("show");
         el.quizScroll.scrollTo(0, 0);
+
+        updateDriveStage();
+        startSurvivalCountdown();
       }
 
-      function submitAnswer(userAns) {
+      function submitAnswer(userAns, isTimeout) {
         if (answered) return;
         answered = true;
+        stopSurvivalTimer();
 
         const q = queue[qIdx];
-        const isCorrect = userAns === q.ans;
+        const isCorrect = !isTimeout && userAns === q.ans;
         const bucket = state[currentExam];
 
         if (isCorrect) {
           okCount += 1;
+          combo += 1;
+          sessionMaxCombo = Math.max(sessionMaxCombo, combo);
+          const mult = combo >= 10 ? 3 : (combo >= 5 ? 2 : 1);
+          const basePts = isSurvival ? 120 : 100;
+          const trapBonus = q.trap ? 60 : 0;
+          const gained = basePts * mult + trapBonus;
+          sessionScore += gained;
+          state.profile.xp = (state.profile.xp || 0) + gained;
+          state.profile.maxCombo = Math.max(state.profile.maxCombo || 0, combo);
+          speedKmh = Math.min(120, 40 + combo * 8);
+          distanceKm += Number((0.2 + speedKmh * 0.004).toFixed(2));
+
           if (!bucket.solvedIds.includes(q.id)) bucket.solvedIds.push(q.id);
           bucket.wrongIds = bucket.wrongIds.filter(id => id !== q.id);
           el.answerFeedback.className = "answer-feedback show is-ok";
-          el.fbTitle.textContent = `⭕ 正解！（答え：${q.ans ? "〇" : "×"}）`;
+          el.fbTitle.textContent = `⭕ 正解！（答え：${q.ans ? "〇" : "×"}） ＋${gained}pt`;
+
+          if (combo === 5 || combo === 10) {
+            playSfx("fever", combo);
+            showDrivePop(combo >= 10 ? `⚡ ${combo} COMBO! SUPER FEVER 3倍!` : `🔥 ${combo} COMBO! 安全運転フィーバー 2倍!`, "fever");
+          } else if (q.trap) {
+            playSfx("ok", combo);
+            showDrivePop(`🚨 トラップ回避！ +${gained}pt`, "fever");
+          } else {
+            playSfx("ok", combo);
+            showDrivePop(combo >= 2 ? `✨ ${combo} COMBO! +${gained}pt` : `⭕ GOOD! +${gained}pt`, "ok");
+          }
+          updateDriveStage("boost");
         } else {
+          combo = 0;
+          speedKmh = 30;
+          if (isSurvival) lives = Math.max(0, lives - 1);
           sessionWrongs.push(q);
           if (!bucket.wrongIds.includes(q.id)) bucket.wrongIds.push(q.id);
           el.answerFeedback.className = "answer-feedback show is-ng";
-          el.fbTitle.textContent = `❌ 不正解…（正解は ${q.ans ? "〇" : "×"}）`;
+          el.fbTitle.textContent = isTimeout
+            ? `⏱️ タイムアップ！（正解は ${q.ans ? "〇" : "×"}）`
+            : `❌ 不正解…（正解は ${q.ans ? "〇" : "×"}）`;
+          playSfx("ng", 0);
+          showDrivePop(isSurvival ? `⚠️ 違反減点！残りライフ ${lives}` : "⚠️ 急ブレーキ！解説をチェック", "ng");
+          updateDriveStage("brake");
         }
 
         saveState();
@@ -1557,37 +2349,102 @@
         el.fbExp.textContent = q.exp;
 
         el.oxGrid.style.display = "none";
-        el.btnNextQ.textContent = qIdx + 1 < queue.length ? "次の問題へ →" : "採点結果を見る →";
+        const isGameOver = isSurvival && lives <= 0;
+        if (isGameOver) {
+          el.btnNextQ.textContent = "🚨 免停… 結果を見る →";
+        } else {
+          el.btnNextQ.textContent = qIdx + 1 < queue.length ? "次の問題へ →" : "採点結果を見る →";
+        }
         el.btnNextQ.classList.add("show");
       }
 
       function showResult() {
         clearInterval(timerId);
-        const total = queue.length;
-        const pct = total ? Math.round((okCount / total) * 100) : 0;
+        stopSurvivalTimer();
+        const attempted = isSurvival ? (okCount + sessionWrongs.length) : queue.length;
+        const total = Math.max(1, attempted);
+        const pct = Math.round((okCount / total) * 100);
         const elapsed = Math.floor((Date.now() - startTs) / 1000);
         const meta = META[currentExam] || META.karimen;
         const bucket = state[currentExam];
 
         if (lastLaunchMode === "mock") {
           bucket.bestMockPct = bucket.bestMockPct === null ? pct : Math.max(bucket.bestMockPct, pct);
-          saveState();
         }
 
-        const passed = pct >= 90;
+        let isNewSurvRecord = false;
+        if (isSurvival) {
+          if (okCount > (state.profile.bestSurvivalStreak || 0)) {
+            state.profile.bestSurvivalStreak = okCount;
+            isNewSurvRecord = true;
+          }
+          if (sessionScore > (state.profile.bestSurvivalScore || 0)) {
+            state.profile.bestSurvivalScore = sessionScore;
+            isNewSurvRecord = true;
+          }
+        }
+        saveState();
+
+        const newRank = getLicenseRank();
+        const newlyUnlockedCars = GARAGE_CARS.filter(c => isCarUnlocked(c) && !prevUnlockedCars.includes(c.id));
+        const unlockMsgs = [];
+        if (newRank.idx > prevRankIdx) {
+          unlockMsgs.push(`🎉 免許証ランク昇格！「${newRank.badge}」になりました！`);
+        }
+        if (newlyUnlockedCars.length > 0) {
+          unlockMsgs.push(`🚗 新しいマイカー解放：${newlyUnlockedCars.map(c => `${c.icon} ${c.name}`).join("・")}`);
+        }
+        if (isNewSurvRecord && okCount >= 5) {
+          unlockMsgs.push(`🏆 サバイバル自己ベスト更新！（${okCount}問正解 / ${sessionScore.toLocaleString()}pt）`);
+        }
+
+        const passed = isSurvival ? (lives > 0 || okCount >= 10) : pct >= 90;
+        if (passed || unlockMsgs.length > 0) playSfx("fanfare", 5);
+
         if (window.INABA_BACKUP) {
           const totalForExam = ALL_Q.filter(q => q.exam === currentExam).length;
           if (totalForExam > 0 && bucket.solvedIds.length >= totalForExam) {
             window.INABA_BACKUP.notifyMilestone(`${meta.label} 全${totalForExam}問を制覇しました！`);
-          } else if (lastLaunchMode === "mock" && passed) {
+          } else if (lastLaunchMode === "mock" && pct >= 90) {
             window.INABA_BACKUP.notifyMilestone(`${meta.label} 模擬試験に合格しました！（${pct}%）`);
+          } else if (isSurvival && okCount >= 20) {
+            window.INABA_BACKUP.notifyMilestone(`ハイウェイ・サバイバルで ${okCount}問正解を達成しました！`);
           }
         }
-        el.resExamSub.textContent = `${meta.label}（${total}問）`;
-        el.resStamp.className = `pass-stamp ${passed ? "is-pass" : "is-fail"}`;
-        el.resStamp.textContent = passed ? "🎉 合格ライン突破！（90%以上）" : "💪 惜しい！合格ライン90%まであと一歩";
-        el.resScore.textContent = `${okCount} / ${total} 問（${pct}%）`;
-        el.resSubText.textContent = `タイム ${formatTime(elapsed)} ／ ミス ${sessionWrongs.length}問`;
+
+        if (isSurvival) {
+          el.resExamSub.textContent = `🏎️ ハイウェイ・サバイバル（${meta.label}）`;
+          if (lives > 0) {
+            el.resStamp.className = "pass-stamp is-pass";
+            el.resStamp.textContent = "👑 全問完全走破！無敵のゴールド運転！";
+          } else if (okCount >= 15) {
+            el.resStamp.className = "pass-stamp is-pass";
+            el.resStamp.textContent = `🔥 大健闘！${okCount}問突破ドライブ！`;
+          } else {
+            el.resStamp.className = "pass-stamp is-fail";
+            el.resStamp.textContent = "🚨 3回違反で免停… リベンジしよう！";
+          }
+          el.resScore.textContent = `${okCount} 問正解（${sessionScore.toLocaleString()} pt）`;
+          el.resSubText.textContent = `タイム ${formatTime(elapsed)} ／ 残りライフ ${lives} ／ ミス ${sessionWrongs.length}問`;
+        } else {
+          el.resExamSub.textContent = `${meta.label}（${total}問）`;
+          el.resStamp.className = `pass-stamp ${pct >= 90 ? "is-pass" : "is-fail"}`;
+          el.resStamp.textContent = pct >= 90 ? "🎉 合格ライン突破！（90%以上）" : "💪 惜しい！合格ライン90%まであと一歩";
+          el.resScore.textContent = `${okCount} / ${total} 問（${pct}%）`;
+          el.resSubText.textContent = `タイム ${formatTime(elapsed)} ／ ミス ${sessionWrongs.length}問`;
+        }
+
+        el.resGameScore.textContent = `${sessionScore.toLocaleString()} pt`;
+        el.resMaxCombo.textContent = `${sessionMaxCombo} 連続`;
+        el.resDistance.textContent = `${distanceKm.toFixed(1)} km`;
+
+        if (unlockMsgs.length > 0) {
+          el.resUnlockBanner.innerHTML = unlockMsgs.map(m => escapeHtml(m)).join("<br />");
+          el.resUnlockBanner.classList.add("show");
+        } else {
+          el.resUnlockBanner.classList.remove("show");
+          el.resUnlockBanner.innerHTML = "";
+        }
 
         if (sessionWrongs.length > 0) {
           el.btnRetryWrongOnly.style.display = "flex";
@@ -1614,16 +2471,14 @@
         btn.addEventListener("click", () => {
           currentExam = btn.dataset.exam;
           currentCat = "all";
-          const params = new URLSearchParams(window.location.search);
-      const pExam = params.get("exam");
-      if (pExam === "karimen" || pExam === "honmen") {
-        currentExam = pExam;
-      }
-
-      renderHome();
+          renderHome();
         });
       });
 
+      if (el.btnHomeSound) el.btnHomeSound.addEventListener("click", toggleSound);
+      if (el.btnQuizSound) el.btnQuizSound.addEventListener("click", toggleSound);
+
+      el.btnSurvival.addEventListener("click", () => startSession("survival"));
       el.btnQuick10.addEventListener("click", () => startSession("quick10"));
       el.btnMockExam.addEventListener("click", () => startSession("mock"));
       el.btnSigns20.addEventListener("click", () => startSession("signs20"));
@@ -1639,19 +2494,20 @@
         renderHome();
       });
 
-      el.btnMaru.addEventListener("click", () => submitAnswer(true));
-      el.btnBatsu.addEventListener("click", () => submitAnswer(false));
+      el.btnMaru.addEventListener("click", () => submitAnswer(true, false));
+      el.btnBatsu.addEventListener("click", () => submitAnswer(false, false));
       el.btnNextQ.addEventListener("click", () => {
-        if (qIdx + 1 < queue.length) {
+        if ((isSurvival && lives <= 0) || qIdx + 1 >= queue.length) {
+          showResult();
+        } else {
           qIdx += 1;
           renderQuestion();
-        } else {
-          showResult();
         }
       });
 
       el.btnQuitQuiz.addEventListener("click", () => {
         clearInterval(timerId);
+        stopSurvivalTimer();
         renderHome();
         showView(el.homeView);
       });
