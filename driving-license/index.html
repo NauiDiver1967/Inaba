@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>運転免許 学科試験〇×トレーニング（スマホ専用・仮免120問＋本免250問）</title>
+  <title>運転免許 学科試験〇×トレーニング（スマホ専用・仮免150問＋本免280問）</title>
   <link rel="icon" type="image/png" href="../favicon.png" />
   <link rel="apple-touch-icon" href="../favicon.png" />
   <style>
@@ -1162,7 +1162,7 @@
         <a href="../index.html" class="top-back">← ポータル</a>
         <div class="top-title-wrap">
           <span class="top-title">運転免許 学科〇×</span>
-          <span class="top-sub" id="topExamSub">仮免用（120問）</span>
+          <span class="top-sub" id="topExamSub">仮免用（150問）</span>
         </div>
         <button type="button" class="sound-btn" id="btnHomeSound" aria-label="効果音切替">🔊 音ON</button>
       </header>
@@ -1193,11 +1193,11 @@
         <div class="exam-tabs" id="examTabs" role="tablist" aria-label="試験区分">
           <button type="button" class="exam-tab-btn active" data-exam="karimen" role="tab" aria-selected="true">
             <strong>🔰 仮免用</strong>
-            <span>内蔵 120問・模擬50問</span>
+            <span>内蔵 150問・模擬50問</span>
           </button>
           <button type="button" class="exam-tab-btn" data-exam="honmen" role="tab" aria-selected="false">
             <strong>🚗 本免用</strong>
-            <span>内蔵 250問・模擬100問</span>
+            <span>内蔵 280問・模擬100問</span>
           </button>
         </div>
 
@@ -1258,8 +1258,8 @@
             <button type="button" class="mode-btn" id="btnSigns20">
               <div class="mode-icon">🪧</div>
               <div class="mode-body">
-                <div class="mode-title">標識・標示イラスト特訓（20問）</div>
-                <div class="mode-desc">道路標識や路面標示の図柄を見て〇×を判断します</div>
+                <div class="mode-title">標識・標示・信号 完全網羅特訓（全104種・20問）</div>
+                <div class="mode-desc">規制・指示・警戒・案内・補助標識・路面標示・信号を未クリア優先で出題</div>
               </div>
               <span class="mode-arrow">→</span>
             </button>
@@ -1436,7 +1436,8 @@
   </div>
 
   <script src="../shared/backup-manager.js"></script>
-  <script src="./questions.js"></script>
+  <script src="./signs-svg.js?v=20261220"></script>
+  <script src="./questions.js?v=20261220"></script>
   <script>
     (() => {
       "use strict";
@@ -1869,269 +1870,12 @@
         window.scrollTo(0, 0);
       }
 
-      // 道路標識・道路標示・信号機SVGビジュアル
+      // 道路標識・道路標示・信号機SVGビジュアル（signs-svg.js に全104種を外部定義）
       function renderIconSvg(icon) {
         if (!icon) return "";
-        // --- 規制標識・指示標識 ---
-        if (icon === "sign-stop") {
-          return `<svg width="96" height="86" viewBox="0 0 100 90" role="img" aria-label="一時停止標識">
-            <polygon points="10,12 90,12 50,82" fill="#dc2626" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" />
-            <text x="50" y="34" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="900">止まれ</text>
-            <text x="50" y="49" text-anchor="middle" fill="#ffffff" font-size="9" font-weight="800">STOP</text>
-          </svg>`;
-        }
-        if (icon === "sign-slow") {
-          return `<svg width="96" height="86" viewBox="0 0 100 90" role="img" aria-label="徐行標識">
-            <polygon points="10,12 90,12 50,82" fill="#ffffff" stroke="#dc2626" stroke-width="8" stroke-linejoin="round" />
-            <text x="50" y="38" text-anchor="middle" fill="#1d4ed8" font-size="15" font-weight="900">徐行</text>
-          </svg>`;
-        }
-        if (icon === "sign-noentry") {
-          return `<svg width="86" height="86" viewBox="0 0 90 90" role="img" aria-label="車両進入禁止標識">
-            <circle cx="45" cy="45" r="38" fill="#dc2626" stroke="#ffffff" stroke-width="3" />
-            <rect x="17" y="38" width="56" height="14" rx="2" fill="#ffffff" />
-          </svg>`;
-        }
-        if (icon === "sign-novehicle") {
-          return `<svg width="86" height="86" viewBox="0 0 90 90" role="img" aria-label="車両通行止め標識">
-            <circle cx="45" cy="45" r="38" fill="#ffffff" stroke="#dc2626" stroke-width="9" />
-            <line x1="20" y1="20" x2="70" y2="70" stroke="#dc2626" stroke-width="9" />
-          </svg>`;
-        }
-        if (icon === "sign-closed") {
-          return `<svg width="86" height="86" viewBox="0 0 90 90" role="img" aria-label="通行止め標識">
-            <circle cx="45" cy="45" r="38" fill="#ffffff" stroke="#dc2626" stroke-width="9" />
-            <line x1="20" y1="20" x2="70" y2="70" stroke="#dc2626" stroke-width="8" />
-            <line x1="70" y1="20" x2="20" y2="70" stroke="#dc2626" stroke-width="8" />
-          </svg>`;
-        }
-        if (icon === "sign-no-crossing") {
-          return `<svg width="86" height="86" viewBox="0 0 90 90" role="img" aria-label="車両横断禁止標識">
-            <circle cx="45" cy="45" r="38" fill="#ffffff" stroke="#dc2626" stroke-width="8" />
-            <path d="M 32 67 L 32 45 Q 32 37 40 37 L 60 37" fill="none" stroke="#1e293b" stroke-width="6.5" stroke-linecap="round" />
-            <polygon points="56,28 69,37 56,46" fill="#1e293b" />
-            <line x1="20" y1="20" x2="70" y2="70" stroke="#dc2626" stroke-width="7.5" />
-          </svg>`;
-        }
-        if (icon === "sign-no-uturn") {
-          return `<svg width="86" height="86" viewBox="0 0 90 90" role="img" aria-label="転回禁止標識">
-            <circle cx="45" cy="45" r="38" fill="#ffffff" stroke="#dc2626" stroke-width="8" />
-            <path d="M 33 64 L 33 38 A 12 12 0 0 1 57 38 L 57 57" fill="none" stroke="#1e293b" stroke-width="6.5" stroke-linecap="round" />
-            <polygon points="49,54 57,66 65,54" fill="#1e293b" />
-            <line x1="20" y1="20" x2="70" y2="70" stroke="#dc2626" stroke-width="7.5" />
-          </svg>`;
-        }
-        if (icon === "sign-no-pass-center" || icon === "sign-no-overtake") {
-          const hasSub = icon === "sign-no-overtake";
-          return `<svg width="96" height="${hasSub ? 116 : 88}" viewBox="0 0 100 ${hasSub ? 122 : 90}" role="img" aria-label="${hasSub ? "追越し禁止標識" : "追越しのための右側部分はみ出し通行禁止標識"}">
-            <circle cx="50" cy="45" r="38" fill="#ffffff" stroke="#dc2626" stroke-width="8" />
-            <line x1="39" y1="68" x2="39" y2="30" stroke="#1e293b" stroke-width="5.5" stroke-linecap="round" />
-            <polygon points="32,33 39,21 46,33" fill="#1e293b" />
-            <path d="M 59 68 L 59 54 C 59 44 69 44 69 36 L 69 30" fill="none" stroke="#1e293b" stroke-width="5.5" stroke-linecap="round" />
-            <polygon points="62,33 69,21 76,33" fill="#1e293b" />
-            <line x1="24" y1="19" x2="76" y2="71" stroke="#dc2626" stroke-width="7.5" />
-            ${hasSub ? `<rect x="14" y="89" width="72" height="27" rx="3" fill="#ffffff" stroke="#1e293b" stroke-width="2" />
-              <text x="50" y="107" text-anchor="middle" fill="#1e293b" font-size="11.5" font-weight="900">追越し禁止</text>` : ""}
-          </svg>`;
-        }
-        if (icon === "sign-max-speed" || icon === "sign-min-speed") {
-          const isMin = icon === "sign-min-speed";
-          return `<svg width="86" height="86" viewBox="0 0 90 90" role="img" aria-label="${isMin ? "最低速度50標識" : "最高速度40標識"}">
-            <circle cx="45" cy="45" r="38" fill="#ffffff" stroke="#dc2626" stroke-width="8.5" />
-            <text x="45" y="${isMin ? 54 : 56}" text-anchor="middle" fill="#1d4ed8" font-size="32" font-weight="900">${isMin ? "50" : "40"}</text>
-            ${isMin ? `<line x1="23" y1="62" x2="67" y2="62" stroke="#1d4ed8" stroke-width="4.5" stroke-linecap="round" />` : ""}
-          </svg>`;
-        }
-        if (icon === "sign-no-parking" || icon === "sign-no-stopping") {
-          const isStop = icon === "sign-no-stopping";
-          return `<svg width="86" height="86" viewBox="0 0 90 90" role="img" aria-label="${isStop ? "駐停車禁止標識" : "駐車禁止標識"}">
-            <circle cx="45" cy="45" r="38" fill="#1d4ed8" stroke="#dc2626" stroke-width="9" />
-            <line x1="20" y1="20" x2="70" y2="70" stroke="#dc2626" stroke-width="8" />
-            ${isStop ? `<line x1="70" y1="20" x2="20" y2="70" stroke="#dc2626" stroke-width="8" />` : ""}
-          </svg>`;
-        }
-        if (icon === "sign-pedestrian-only") {
-          return `<svg width="86" height="86" viewBox="0 0 90 90" role="img" aria-label="歩行者専用標識">
-            <circle cx="45" cy="45" r="38" fill="#1d4ed8" stroke="#ffffff" stroke-width="3" />
-            <circle cx="38" cy="24" r="5.5" fill="#ffffff" />
-            <path d="M 38 30 L 38 49 L 30 67 M 38 49 L 46 67 M 29 40 L 47 36" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
-            <circle cx="56" cy="36" r="4.2" fill="#ffffff" />
-            <path d="M 56 41 L 56 55 L 51 67 M 56 55 L 61 67 M 48 45 L 62 46" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" />
-          </svg>`;
-        }
-        if (icon === "sign-bike-ped") {
-          return `<svg width="86" height="86" viewBox="0 0 90 90" role="img" aria-label="自転車及び歩行者専用標識">
-            <circle cx="45" cy="45" r="38" fill="#1d4ed8" stroke="#ffffff" stroke-width="3" />
-            <circle cx="30" cy="60" r="7.5" fill="none" stroke="#ffffff" stroke-width="3" />
-            <circle cx="48" cy="60" r="7.5" fill="none" stroke="#ffffff" stroke-width="3" />
-            <path d="M 30 60 L 38 49 L 48 60 M 38 49 L 45 45 L 48 60" fill="none" stroke="#ffffff" stroke-width="2.8" />
-            <circle cx="60" cy="25" r="4.5" fill="#ffffff" />
-            <path d="M 60 31 L 60 47 L 54 64 M 60 47 L 66 64 M 53 38 L 67 38" fill="none" stroke="#ffffff" stroke-width="3.8" stroke-linecap="round" />
-          </svg>`;
-        }
-        if (icon === "sign-dir-only") {
-          return `<svg width="86" height="86" viewBox="0 0 90 90" role="img" aria-label="指定方向外進行禁止標識">
-            <circle cx="45" cy="45" r="38" fill="#1d4ed8" stroke="#ffffff" stroke-width="3" />
-            <line x1="48" y1="70" x2="48" y2="28" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round" />
-            <polygon points="40,30 48,17 56,30" fill="#ffffff" />
-            <path d="M 48 52 L 26 52" fill="none" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round" />
-            <polygon points="29,44 17,52 29,60" fill="#ffffff" />
-          </svg>`;
-        }
-        if (icon === "sign-two-stage" || icon === "sign-small-turn") {
-          const isTwo = icon === "sign-two-stage";
-          return `<svg width="86" height="86" viewBox="0 0 90 90" role="img" aria-label="${isTwo ? "原付二段階右折標識" : "原付小回り右折標識"}">
-            <circle cx="45" cy="45" r="38" fill="#1d4ed8" stroke="#ffffff" stroke-width="3" />
-            ${isTwo
-              ? `<path d="M 27 65 L 27 29 L 61 29" fill="none" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
-                 <polygon points="57,21 71,29 57,37" fill="#ffffff" />`
-              : `<path d="M 27 66 L 27 50 Q 27 32 45 32 L 60 32" fill="none" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round" />
-                 <polygon points="57,24 71,32 57,40" fill="#ffffff" />`}
-          </svg>`;
-        }
-        if (icon === "sign-oneway") {
-          return `<svg width="86" height="86" viewBox="0 0 90 90" role="img" aria-label="一方通行標識">
-            <rect x="14" y="10" width="62" height="70" rx="6" fill="#1d4ed8" stroke="#ffffff" stroke-width="3" />
-            <rect x="38" y="34" width="14" height="36" fill="#ffffff" />
-            <polygon points="24,38 45,16 66,38" fill="#ffffff" />
-          </svg>`;
-        }
-        if (icon === "sign-crosswalk") {
-          return `<svg width="86" height="86" viewBox="0 0 90 90" role="img" aria-label="横断歩道標識">
-            <polygon points="45,10 80,32 74,80 16,80 10,32" fill="#1d4ed8" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" />
-            <circle cx="44" cy="27" r="5" fill="#ffffff" />
-            <path d="M 44 33 L 44 49 L 36 62 M 44 49 L 52 62 M 35 41 L 53 39" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" />
-            <rect x="23" y="66" width="12" height="5" fill="#ffffff" />
-            <rect x="39" y="66" width="12" height="5" fill="#ffffff" />
-            <rect x="55" y="66" width="12" height="5" fill="#ffffff" />
-          </svg>`;
-        }
-        if (icon === "sign-safety-zone") {
-          return `<svg width="108" height="70" viewBox="0 0 112 72" role="img" aria-label="安全地帯標識">
-            <rect x="6" y="8" width="100" height="56" rx="6" fill="#1d4ed8" stroke="#ffffff" stroke-width="3" />
-            <polygon points="18,22 94,22 56,52" fill="#ffffff" />
-            <polygon points="34,27 78,27 56,44" fill="#1d4ed8" />
-          </svg>`;
-        }
-        if (icon === "sign-priority-road") {
-          return `<svg width="88" height="88" viewBox="0 0 92 92" role="img" aria-label="優先道路標識">
-            <polygon points="46,6 86,46 46,86 6,46" fill="#ffffff" stroke="#1e293b" stroke-width="2.5" stroke-linejoin="round" />
-            <polygon points="46,18 74,46 46,74 18,46" fill="#facc15" stroke="#1e293b" stroke-width="2" />
-          </svg>`;
-        }
-        // --- 警戒標識 ---
-        if (icon.startsWith("warn-")) {
-          let inner = "";
-          if (icon === "warn-school") {
-            inner = `<circle cx="38" cy="34" r="4.5" fill="#1e293b" />
-              <path d="M 38 39 L 38 52 L 33 63 M 38 52 L 43 63 M 32 44 L 44 43" fill="none" stroke="#1e293b" stroke-width="3.4" stroke-linecap="round" />
-              <circle cx="54" cy="39" r="4" fill="#1e293b" />
-              <path d="M 54 44 L 54 55 L 50 63 M 54 55 L 58 63 M 48 48 L 59 48" fill="none" stroke="#1e293b" stroke-width="3" stroke-linecap="round" />`;
-          } else if (icon === "warn-signal") {
-            inner = `<rect x="38" y="23" width="16" height="44" rx="5" fill="#1e293b" />
-              <circle cx="46" cy="32" r="4.2" fill="#ef4444" />
-              <circle cx="46" cy="45" r="4.2" fill="#facc15" />
-              <circle cx="46" cy="58" r="4.2" fill="#22c55e" />`;
-          } else if (icon === "warn-railroad") {
-            inner = `<rect x="31" y="29" width="30" height="30" rx="5" fill="#1e293b" />
-              <rect x="36" y="34" width="20" height="10" rx="2" fill="#facc15" />
-              <circle cx="38" cy="52" r="2.6" fill="#facc15" />
-              <circle cx="54" cy="52" r="2.6" fill="#facc15" />
-              <line x1="33" y1="64" x2="59" y2="64" stroke="#1e293b" stroke-width="3" />`;
-          } else if (icon === "warn-slippery") {
-            inner = `<rect x="34" y="27" width="24" height="14" rx="4" fill="#1e293b" />
-              <path d="M 34 45 C 28 52 40 57 32 64" fill="none" stroke="#1e293b" stroke-width="3.2" stroke-linecap="round" />
-              <path d="M 58 45 C 50 52 62 57 52 64" fill="none" stroke="#1e293b" stroke-width="3.2" stroke-linecap="round" />`;
-          } else if (icon === "warn-crosswind") {
-            inner = `<line x1="28" y1="65" x2="28" y2="27" stroke="#1e293b" stroke-width="4" stroke-linecap="round" />
-              <polygon points="30,30 66,35 64,44 30,43" fill="#1e293b" />
-              <line x1="42" y1="32" x2="42" y2="43" stroke="#facc15" stroke-width="3" />
-              <line x1="54" y1="34" x2="54" y2="44" stroke="#facc15" stroke-width="3" />`;
-          } else if (icon === "warn-merge") {
-            inner = `<line x1="41" y1="67" x2="41" y2="28" stroke="#1e293b" stroke-width="6.5" stroke-linecap="round" />
-              <polygon points="34,31 41,20 48,31" fill="#1e293b" />
-              <path d="M 60 58 L 43 41" fill="none" stroke="#1e293b" stroke-width="5.5" stroke-linecap="round" />`;
-          } else if (icon === "warn-curve") {
-            inner = `<path d="M 36 66 L 36 53 C 36 45 56 45 56 37 L 56 29" fill="none" stroke="#1e293b" stroke-width="6.5" stroke-linecap="round" />
-              <polygon points="49,31 56,20 63,31" fill="#1e293b" />`;
-          }
-          return `<svg width="92" height="92" viewBox="0 0 92 92" role="img" aria-label="警戒標識">
-            <polygon points="46,5 87,46 46,87 5,46" fill="#facc15" stroke="#1e293b" stroke-width="4.5" stroke-linejoin="round" />
-            ${inner}
-          </svg>`;
-        }
-        // --- 道路標示（路面ペイント） ---
-        if (icon.startsWith("mark-")) {
-          let paint = "";
-          if (icon === "mark-yellow-center") {
-            paint = `<line x1="90" y1="6" x2="90" y2="94" stroke="#facc15" stroke-width="5.5" />
-              <line x1="16" y1="6" x2="16" y2="94" stroke="#ffffff" stroke-width="3" />
-              <line x1="164" y1="6" x2="164" y2="94" stroke="#ffffff" stroke-width="3" />
-              <text x="52" y="55" text-anchor="middle" fill="#e2e8f0" font-size="12" font-weight="800">↑</text>
-              <text x="128" y="55" text-anchor="middle" fill="#e2e8f0" font-size="12" font-weight="800">↓</text>`;
-          } else if (icon === "mark-yellow-lane") {
-            paint = `<line x1="90" y1="6" x2="90" y2="94" stroke="#facc15" stroke-width="5" />
-              <line x1="16" y1="6" x2="16" y2="94" stroke="#ffffff" stroke-width="3" />
-              <line x1="164" y1="6" x2="164" y2="94" stroke="#ffffff" stroke-width="3" />
-              <text x="52" y="55" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="900">↑</text>
-              <text x="128" y="55" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="900">↑</text>`;
-          } else if (icon === "mark-diamond") {
-            paint = `<line x1="20" y1="6" x2="20" y2="94" stroke="#ffffff" stroke-width="3" />
-              <line x1="160" y1="6" x2="160" y2="94" stroke="#ffffff" stroke-width="3" />
-              <polygon points="90,14 108,50 90,86 72,50" fill="none" stroke="#ffffff" stroke-width="6" />`;
-          } else if (icon === "mark-stop-prohibit") {
-            paint = `<rect x="26" y="14" width="128" height="72" fill="none" stroke="#ffffff" stroke-width="4.5" />
-              <line x1="34" y1="86" x2="72" y2="14" stroke="#ffffff" stroke-width="4" />
-              <line x1="64" y1="86" x2="102" y2="14" stroke="#ffffff" stroke-width="4" />
-              <line x1="94" y1="86" x2="132" y2="14" stroke="#ffffff" stroke-width="4" />
-              <line x1="124" y1="86" x2="152" y2="34" stroke="#ffffff" stroke-width="4" />`;
-          } else if (icon === "mark-zebra") {
-            paint = `<line x1="36" y1="84" x2="74" y2="16" stroke="#ffffff" stroke-width="7" />
-              <line x1="66" y1="84" x2="104" y2="16" stroke="#ffffff" stroke-width="7" />
-              <line x1="96" y1="84" x2="134" y2="16" stroke="#ffffff" stroke-width="7" />
-              <line x1="126" y1="84" x2="154" y2="34" stroke="#ffffff" stroke-width="7" />`;
-          } else if (icon === "mark-no-enter-orange") {
-            paint = `<polygon points="36,14 144,14 156,86 24,86" fill="none" stroke="#f59e0b" stroke-width="5" />
-              <line x1="42" y1="84" x2="78" y2="16" stroke="#ffffff" stroke-width="5.5" />
-              <line x1="72" y1="84" x2="108" y2="16" stroke="#ffffff" stroke-width="5.5" />
-              <line x1="102" y1="84" x2="138" y2="16" stroke="#ffffff" stroke-width="5.5" />`;
-          } else if (icon === "mark-giveway-tri") {
-            paint = `<line x1="20" y1="6" x2="20" y2="94" stroke="#ffffff" stroke-width="3" />
-              <line x1="160" y1="6" x2="160" y2="94" stroke="#ffffff" stroke-width="3" />
-              <polygon points="56,22 124,22 90,80" fill="none" stroke="#ffffff" stroke-width="6" stroke-linejoin="round" />`;
-          } else if (icon === "mark-roadside-ped") {
-            paint = `<line x1="24" y1="6" x2="24" y2="94" stroke="#ffffff" stroke-width="5" />
-              <line x1="40" y1="6" x2="40" y2="94" stroke="#ffffff" stroke-width="5" />
-              <text x="110" y="55" text-anchor="middle" fill="#cbd5e1" font-size="12" font-weight="800">車道（白実線2本）</text>`;
-          } else if (icon === "mark-roadside-nopark") {
-            paint = `<line x1="24" y1="6" x2="24" y2="94" stroke="#ffffff" stroke-width="5" />
-              <line x1="40" y1="6" x2="40" y2="94" stroke="#ffffff" stroke-width="5" stroke-dasharray="10 8" />
-              <text x="110" y="55" text-anchor="middle" fill="#cbd5e1" font-size="12" font-weight="800">車道（実線＋破線）</text>`;
-          } else if (icon === "mark-stop-line") {
-            paint = `<line x1="18" y1="22" x2="162" y2="22" stroke="#ffffff" stroke-width="8" />
-              <text x="90" y="68" text-anchor="middle" fill="#ffffff" font-size="22" font-weight="900" letter-spacing="4">止まれ</text>`;
-          }
-          return `<svg width="180" height="100" viewBox="0 0 180 100" role="img" aria-label="道路標示図">
-            <rect x="2" y="2" width="176" height="96" rx="10" fill="#475569" stroke="#1e293b" stroke-width="2" />
-            ${paint}
-          </svg>`;
-        }
-        // --- 信号機 ---
-        if (icon.startsWith("signal-")) {
-          const isYellow = icon.includes("yellow");
-          const isRed = icon.includes("red") || icon === "signal-arrow";
-          const isBlink = icon.includes("blink");
-          const isArrow = icon === "signal-arrow";
-          return `<svg width="160" height="62" viewBox="0 0 160 62" role="img" aria-label="信号機図">
-            <rect x="10" y="8" width="140" height="46" rx="23" fill="#1e293b" />
-            <circle cx="42" cy="31" r="14" fill="#334155" />
-            <circle cx="80" cy="31" r="14" fill="${isYellow ? "#facc15" : "#334155"}" />
-            <circle cx="118" cy="31" r="14" fill="${isRed ? "#ef4444" : "#334155"}" />
-            ${isBlink ? `<text x="80" y="12" text-anchor="middle" fill="#fbbf24" font-size="10" font-weight="900">点滅</text>` : ""}
-            ${isArrow ? `<text x="118" y="36" text-anchor="middle" fill="#22c55e" font-size="17" font-weight="900">→</text>` : ""}
-          </svg>`;
-        }
-        return "";
+        return typeof window.renderDrivingSignSvg === "function"
+          ? window.renderDrivingSignSvg(icon)
+          : "";
       }
 
       // ホーム画面描画
@@ -2203,10 +1947,28 @@
         } else if (mode === "mock") {
           queue = shuffle(examPool).slice(0, Math.min(meta.mockCount, examPool.length));
         } else if (mode === "signs20") {
-          const withIcon = catPool.filter(q => Boolean(q.icon));
-          const noIcon = catPool.filter(q => !q.icon && q.cat === "信号・標識");
-          const source = withIcon.length >= 10 ? withIcon : withIcon.concat(noIcon);
-          queue = shuffle(source.length ? source : catPool).slice(0, Math.min(20, (source.length ? source : catPool).length));
+          const allIcons = ALL_Q.filter(q => Boolean(q.icon));
+          const unseenIcons = shuffle(allIcons.filter(q => !(state[q.exam] && state[q.exam].solvedIds.includes(q.id))));
+          const seenIcons = shuffle(allIcons.filter(q => state[q.exam] && state[q.exam].solvedIds.includes(q.id)));
+          const ordered = unseenIcons.concat(seenIcons);
+          const picked = [];
+          const usedIcon = new Set();
+          for (const q of ordered) {
+            if (!usedIcon.has(q.icon)) {
+              usedIcon.add(q.icon);
+              picked.push(q);
+              if (picked.length >= 20) break;
+            }
+          }
+          if (picked.length < 20) {
+            for (const q of ordered) {
+              if (!picked.some(p => p.id === q.id)) {
+                picked.push(q);
+                if (picked.length >= 20) break;
+              }
+            }
+          }
+          queue = picked.length ? picked : shuffle(catPool).slice(0, Math.min(20, catPool.length));
         } else if (mode === "trap20") {
           const traps = catPool.filter(q => q.trap);
           const others = catPool.filter(q => !q.trap);
@@ -2296,7 +2058,7 @@
 
         const q = queue[qIdx];
         const isCorrect = !isTimeout && userAns === q.ans;
-        const bucket = state[currentExam];
+        const bucket = state[q.exam] || state[currentExam];
 
         if (isCorrect) {
           okCount += 1;
