@@ -596,7 +596,7 @@
     </header>
 
     <div class="notice-banner hidden" id="gradeNotice">
-      🔒 英検5級・4級には英作文（ライティング）試験がないため、英検3級以上の練習問題を表示しています。
+      🔒 英検7級(予想)・6級(予想)・5級・4級には英作文（ライティング）試験がないため、英検3級以上の練習問題を表示しています。
     </div>
 
     <section class="control-bar">
@@ -1437,7 +1437,7 @@
       syncApiUI();
       const params = new URLSearchParams(window.location.search);
       const pLv = params.get("level");
-      if (pLv === "5" || pLv === "4") {
+      if (pLv === "7" || pLv === "6" || pLv === "5" || pLv === "4") {
         el.gradeNotice.classList.remove("hidden");
         currentGrade = "3";
       } else if (pLv === "3" || pLv === "pre2" || pLv === "pre2plus" || pLv === "2") {

@@ -517,6 +517,23 @@ body {
   background: #f1f5f9;
 }
 
+.option-card.is-yosou {
+  border-color: #93c5fd;
+  background: #f8fbff;
+}
+
+.eiken-grade-badge {
+  display: inline-block;
+  margin-left: 5px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: #1d4ed8;
+  background: #dbeafe;
+  vertical-align: middle;
+}
+
 .eiken-writing-info {
   padding: 11px 14px;
   border-radius: var(--radius-md);

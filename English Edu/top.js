@@ -608,7 +608,7 @@
     if (el.eikenPartWritingDesc) {
       el.eikenPartWritingDesc.textContent = canWriteEiken
         ? "AI添削＆解答例2パターン付き（各級15問）"
-        : "🔒 3級・準2級・準2級＋・2級を選択すると挑戦できます（5級・4級は英作文未対応）";
+        : "🔒 3級・準2級・準2級＋・2級を選択すると挑戦できます（7級予想・6級予想・5級・4級は英作文未対応）";
     }
     const ekPart = document.querySelector('input[name="eikenPart"]:checked')?.value || "vocab";
     if (el.eikenVocabCountGroup) el.eikenVocabCountGroup.classList.toggle("hidden", ekPart !== "vocab");
@@ -689,7 +689,10 @@
     const printKey = unit === "eiken" ? ((ekGrade === "7" || ekGrade === "6") ? "eiken_5" : ekGrade === "pre2plus" ? "eiken_pre2" : `eiken_${ekGrade}`) : unit;
     const printMeta = PRINT_DOCX_MAP[printKey];
     if (printMeta && el.selectedPrintUnitName && el.selectedPrintDocxBtn && el.selectedAnswerDocxBtn) {
-      el.selectedPrintUnitName.textContent = printMeta.label;
+      el.selectedPrintUnitName.textContent =
+        unit === "eiken" && (ekGrade === "7" || ekGrade === "6")
+          ? `10. 英検5級 総合（英検${ekGrade}級予想の基礎確認用・A4 2ページ）`
+          : printMeta.label;
       el.selectedPrintDocxBtn.href = printMeta.printHref;
       el.selectedPrintDocxBtn.setAttribute("download", printMeta.printName);
       el.selectedAnswerDocxBtn.href = printMeta.ansHref;
