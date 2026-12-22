@@ -163,10 +163,10 @@
               <div class="unit-card-head">
                 <span class="unit-icon">🎓</span>
                 <strong>英検対策</strong>
-                <span class="unit-tag unit-tag-be">5級〜2級（準2級＋対応）・単語/対話/長文/英作文</span>
+                <span class="unit-tag unit-tag-be">7級予想〜2級（準2級＋対応）・表現帳/単語/対話/長文/作文</span>
               </div>
               <p class="unit-desc">
-                英検5級〜2級（新設「準2級＋」対応）を収録。「単語（大問1・各100問）」「対話文（大問2・各50問）」「長文読解（著作権配慮オリジナル・各20問）」、さらに3級・準2級・準2級＋・2級は「英作文・ライティング（AI添削＆解答例付き・各15問）」に挑戦できます。
+                英検7級(予想)・6級(予想)・5級〜2級（新設「準2級＋」対応）を収録。「各級の単語と表現コーナー」「単語（大問1・各100問）」「対話文（大問2・各50問）」「長文読解（オリジナル・各20問）」、さらに3級〜2級は「英作文・ライティング（AI添削付き）」に挑戦できます。
               </p>
             </div>
           </label>
@@ -1081,13 +1081,27 @@
         <h2 class="panel-title">2. 英検対策：級と分野（単語・対話文・長文読解・英作文）を選ぶ</h2>
 
         <div class="sub-group">
-          <span class="sub-label">STEP 1：学習する級を選ぶ（5級〜2級・準2級＋ ※英作文は3級・準2級・準2級＋・2級対応）</span>
-          <div class="choice-row choice-row-3">
+          <span class="sub-label">STEP 1：学習する級を選ぶ（7級予想・6級予想・5級〜2級・準2級＋ ※英作文は3級〜2級対応）</span>
+          <div class="choice-row choice-row-4">
+            <label class="option-card">
+              <input type="radio" name="eikenGrade" value="7" />
+              <div>
+                <strong>英検 7級（予想）</strong>
+                <small>英語入門（表現帳・単語・対話・読解 ※作文なし）</small>
+              </div>
+            </label>
+            <label class="option-card">
+              <input type="radio" name="eikenGrade" value="6" />
+              <div>
+                <strong>英検 6級（予想）</strong>
+                <small>小高〜中1入門（表現帳・単語・対話・読解 ※作文なし）</small>
+              </div>
+            </label>
             <label class="option-card">
               <input type="radio" name="eikenGrade" value="5" checked />
               <div>
                 <strong>英検 5級</strong>
-                <small>中学初級（単語・対話・長文 ※作文なし）</small>
+                <small>中学初級（表現帳・単語・対話・長文 ※作文なし）</small>
               </div>
             </label>
             <label class="option-card">
@@ -1131,6 +1145,13 @@
         <div class="sub-group">
           <span class="sub-label">STEP 2：対策分野を選ぶ</span>
           <div class="choice-row choice-row-4">
+            <label class="option-card">
+              <input type="radio" name="eikenPart" value="lexicon" />
+              <div>
+                <strong>📚 各級の単語・表現を学ぶ</strong>
+                <small>意味・例文・音声・赤シート・暗記カード＆4択確認（全級対応）</small>
+              </div>
+            </label>
             <label class="option-card">
               <input type="radio" name="eikenPart" value="vocab" checked />
               <div>
@@ -1264,6 +1285,13 @@
           </div>
         </div>
 
+        <div class="sub-group hidden" id="eikenLexiconInfoGroup">
+          <span class="sub-label">STEP 3：各級の単語と表現コーナーについて</span>
+          <div class="eiken-writing-info">
+            📚 7級(予想)〜2級すべての重要単語・熟語・会話表現を収録！一覧＆赤シート暗記、めくるフラッシュカード、その場で解けるミニ4択テスト＋英語音声再生でしっかり覚えてから問題演習へ進めます。
+          </div>
+        </div>
+
         <div class="sub-group hidden" id="eikenWritingInfoGroup">
           <span class="sub-label">STEP 3：英作文・ライティング演習について</span>
           <div class="eiken-writing-info" id="eikenWritingInfoText">
@@ -1358,11 +1386,13 @@
           <span>／</span>
           <a href="./語形変化/index.html">書いて覚える語形変化</a>
           <span>／</span>
-          <a href="./英検単語/index.html">英検単語（5級〜2級・準2級＋）</a>
+          <a href="./英検単語表現/index.html">英検 単語・表現マスター帳（7級予想〜2級）</a>
           <span>／</span>
-          <a href="./英検対話/index.html">英検対話文（5級〜2級・準2級＋）</a>
+          <a href="./英検単語/index.html">英検単語（7級予想〜2級・準2級＋）</a>
           <span>／</span>
-          <a href="./英検長文/index.html">英検長文読解（5級〜2級・準2級＋）</a>
+          <a href="./英検対話/index.html">英検対話文（7級予想〜2級・準2級＋）</a>
+          <span>／</span>
+          <a href="./英検長文/index.html">英検長文読解（7級予想〜2級・準2級＋）</a>
           <span>／</span>
           <a href="./英検作文/index.html">英検英作文（3級〜2級・準2級＋）</a>
         </div>

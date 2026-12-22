@@ -39,6 +39,7 @@
     eikenVocabCountGroup: document.getElementById("eikenVocabCountGroup"),
     eikenDialogueCountGroup: document.getElementById("eikenDialogueCountGroup"),
     eikenReadingCountGroup: document.getElementById("eikenReadingCountGroup"),
+    eikenLexiconInfoGroup: document.getElementById("eikenLexiconInfoGroup"),
     eikenWritingInfoGroup: document.getElementById("eikenWritingInfoGroup"),
     pronounLocalSummary: document.getElementById("pronounLocalSummary"),
     topGeminiBox: document.getElementById("topGeminiBox"),
@@ -509,10 +510,10 @@
 
     // 英検対策の復元（旧単位からの引き継ぎにも対応）
     const eikenSettings = readJson(EIKEN_SETTINGS_KEY, {});
-    const ekGrade = ["5", "4", "3", "pre2", "pre2plus", "2"].includes(String(eikenSettings.grade)) ? String(eikenSettings.grade) : "5";
+    const ekGrade = ["7", "6", "5", "4", "3", "pre2", "pre2plus", "2"].includes(String(eikenSettings.grade)) ? String(eikenSettings.grade) : "5";
     const ekGradeRadio = document.querySelector(`input[name="eikenGrade"][value="${ekGrade}"]`);
     if (ekGradeRadio) ekGradeRadio.checked = true;
-    const ekPart = ["vocab", "dialogue", "reading", "writing"].includes(String(eikenSettings.part)) ? String(eikenSettings.part) : "vocab";
+    const ekPart = ["lexicon", "vocab", "dialogue", "reading", "writing"].includes(String(eikenSettings.part)) ? String(eikenSettings.part) : "vocab";
     const safeEkPart = (ekPart === "writing" && !["3", "pre2", "pre2plus", "2"].includes(ekGrade)) ? "vocab" : ekPart;
     const ekPartRadio = document.querySelector(`input[name="eikenPart"][value="${safeEkPart}"]`);
     if (ekPartRadio) ekPartRadio.checked = true;
@@ -613,11 +614,12 @@
     if (el.eikenVocabCountGroup) el.eikenVocabCountGroup.classList.toggle("hidden", ekPart !== "vocab");
     if (el.eikenDialogueCountGroup) el.eikenDialogueCountGroup.classList.toggle("hidden", ekPart !== "dialogue");
     if (el.eikenReadingCountGroup) el.eikenReadingCountGroup.classList.toggle("hidden", ekPart !== "reading");
+    if (el.eikenLexiconInfoGroup) el.eikenLexiconInfoGroup.classList.toggle("hidden", ekPart !== "lexicon");
     if (el.eikenWritingInfoGroup) el.eikenWritingInfoGroup.classList.toggle("hidden", ekPart !== "writing");
 
     const isExtraAiUnit =
       ["generalVerb", "presentPerfect", "progressive", "passive", "postModifier", "fivePatterns", "wordForms"].includes(unit) ||
-      (unit === "eiken" && ekPart !== "writing");
+      (unit === "eiken" && ekPart !== "writing" && ekPart !== "lexicon");
     const resolvedAiUnit = unit === "eiken"
       ? (ekPart === "dialogue" ? "eikenDialogue" : ekPart === "reading" ? "eikenReading" : "eikenVocab")
       : unit;
@@ -667,9 +669,11 @@
       const wfNames = { "1": "複数形", "2": "三単現のs", "3": "〜ing形", "4": "過去分詞" };
       el.launchBtn.textContent = `▶ 書いて覚える語形変化（${wfNames[wfLv] || "Lv." + wfLv}）をスタート${aiSuffix}`;
     } else if (unit === "eiken") {
-      const ekNames = { "5": "5級", "4": "4級", "3": "3級", "pre2": "準2級", "pre2plus": "準2級＋", "2": "2級" };
+      const ekNames = { "7": "7級（予想）", "6": "6級（予想）", "5": "5級", "4": "4級", "3": "3級", "pre2": "準2級", "pre2plus": "準2級＋", "2": "2級" };
       if (ekPart === "writing" && canWriteEiken) {
         el.launchBtn.textContent = `▶ 英検 ${ekNames[ekGrade] || ekGrade} 英作文（AI添削・解答例）をスタート`;
+      } else if (ekPart === "lexicon") {
+        el.launchBtn.textContent = `▶ 英検 ${ekNames[ekGrade] || ekGrade} 単語と表現コーナーを開く`;
       } else {
         const partLabel =
           ekPart === "dialogue" ? "対話文（大問2対策）" :
@@ -682,7 +686,7 @@
     }
 
     // 選択中単元に対応するWordプリントダウンロードUIを同期（英検は選択級ごと）
-    const printKey = unit === "eiken" ? (ekGrade === "pre2plus" ? "eiken_pre2" : `eiken_${ekGrade}`) : unit;
+    const printKey = unit === "eiken" ? ((ekGrade === "7" || ekGrade === "6") ? "eiken_5" : ekGrade === "pre2plus" ? "eiken_pre2" : `eiken_${ekGrade}`) : unit;
     const printMeta = PRINT_DOCX_MAP[printKey];
     if (printMeta && el.selectedPrintUnitName && el.selectedPrintDocxBtn && el.selectedAnswerDocxBtn) {
       el.selectedPrintUnitName.textContent = printMeta.label;
@@ -748,7 +752,7 @@
       unit === "postModifier" ||
       unit === "fivePatterns" ||
       unit === "wordForms" ||
-      (unit === "eiken" && selectedEkPart !== "writing")
+      (unit === "eiken" && selectedEkPart !== "writing" && selectedEkPart !== "lexicon")
     ) {
       const extraSource = document.querySelector('input[name="extraSource"]:checked')?.value || "local";
       const extraKey = el.extraApiKeyInput ? el.extraApiKeyInput.value.trim() : "";
@@ -948,6 +952,9 @@
       if (ekPart === "writing") {
         const params = new URLSearchParams({ level: ekGrade });
         window.location.href = `./英検作文/index.html?${params.toString()}`;
+      } else if (ekPart === "lexicon") {
+        const params = new URLSearchParams({ level: ekGrade });
+        window.location.href = `./英検単語表現/index.html?${params.toString()}`;
       } else if (ekPart === "dialogue") {
         const params = new URLSearchParams({ level: ekGrade, count: edCount });
         window.location.href = `./英検対話/index.html?${params.toString()}`;

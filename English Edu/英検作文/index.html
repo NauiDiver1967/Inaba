@@ -586,6 +586,7 @@
       </div>
       <nav class="header-links">
         <button type="button" id="audioToggleBtn" class="nav-pill">🔊 自動音声：ON</button>
+        <a href="../英検単語表現/index.html?level=3" id="crossLexiconLink" class="nav-pill">📚 単語・表現を学ぶ</a>
         <a href="../英検単語/index.html?level=3" id="crossVocabLink" class="nav-pill">🎓 大問1 単語へ</a>
         <a href="../英検対話/index.html?level=3" id="crossDialogueLink" class="nav-pill">💬 大問2 対話文へ</a>
         <a href="../英検長文/index.html?level=3" id="crossReadingLink" class="nav-pill">📖 長文読解へ</a>
@@ -769,6 +770,7 @@
 
       const el = {
         audioToggleBtn: document.getElementById("audioToggleBtn"),
+        crossLexiconLink: document.getElementById("crossLexiconLink"),
         crossVocabLink: document.getElementById("crossVocabLink"),
         crossDialogueLink: document.getElementById("crossDialogueLink"),
         crossReadingLink: document.getElementById("crossReadingLink"),
@@ -885,6 +887,7 @@
           curIdx = 0;
         }
         el.promptSelect.value = String(curIdx);
+        if (el.crossLexiconLink) el.crossLexiconLink.href = `../英検単語表現/index.html?level=${encodeURIComponent(currentGrade)}`;
         el.crossVocabLink.href = `../英検単語/index.html?level=${encodeURIComponent(currentGrade)}`;
         el.crossDialogueLink.href = `../英検対話/index.html?level=${encodeURIComponent(currentGrade)}`;
         if (el.crossReadingLink) el.crossReadingLink.href = `../英検長文/index.html?level=${encodeURIComponent(currentGrade)}`;

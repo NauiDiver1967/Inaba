@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>英検対策 対話文の空所補充（大問2・5級〜2級・準2級＋ 各50問）｜英文法トレーニング</title>
+  <title>英検対策 対話文の空所補充（大問2・7級予想〜2級・準2級＋ 各50問）｜英文法トレーニング</title>
   <link rel="icon" type="image/png" href="../../favicon.png" />
   <link rel="apple-touch-icon" href="../../favicon.png" />
   <style>
@@ -494,12 +494,13 @@
       <div class="brand">
         <div class="brand-badge">大問2</div>
         <div>
-          <h1 class="brand-title">英検対策 対話文の空所補充（大問2形式・全300問）</h1>
-          <p class="brand-sub">英検 5級・4級・3級・準2級・準2級＋・2級の各50問を、吹き出し会話＆話者交代音声・和訳・表現解説で徹底対策</p>
+          <h1 class="brand-title">英検対策 対話文の空所補充（大問2形式・全400問）</h1>
+          <p class="brand-sub">英検 7級(予想)・6級(予想)・5級・4級・3級・準2級・準2級＋・2級の各50問を、吹き出し会話＆話者交代音声・和訳・表現解説で徹底対策</p>
         </div>
       </div>
       <nav class="header-links">
         <button type="button" id="audioToggleBtn" class="nav-pill">🔊 自動音声：ON</button>
+        <a href="../英検単語表現/index.html" id="crossLexiconLink" class="nav-pill">📚 単語・表現を学ぶ</a>
         <a href="../英検単語/index.html" id="crossPartLink" class="nav-pill">🎓 大問1 単語へ</a>
         <a href="../英検長文/index.html" id="crossReadingLink" class="nav-pill">📖 長文読解へ</a>
         <a href="../英検作文/index.html?level=3" id="crossWritingLink" class="nav-pill hidden">✍️ 英作文へ</a>
@@ -510,6 +511,8 @@
 
     <section class="control-bar">
       <div class="grade-tabs" id="gradeTabs">
+        <button type="button" class="grade-tab" data-grade="7"><strong>英検 7級(予想)</strong><span>英語入門レベル（50問）</span></button>
+        <button type="button" class="grade-tab" data-grade="6"><strong>英検 6級(予想)</strong><span>小高〜中1入門（50問）</span></button>
         <button type="button" class="grade-tab active" data-grade="5"><strong>英検 5級</strong><span>中学初級レベル（50問）</span></button>
         <button type="button" class="grade-tab" data-grade="4"><strong>英検 4級</strong><span>中学中級レベル（50問）</span></button>
         <button type="button" class="grade-tab" data-grade="3"><strong>英検 3級</strong><span>中学卒業レベル（50問）</span></button>
@@ -544,7 +547,7 @@
         <div class="score-chips">
           <span class="chip">正解: <b id="statCorrect">0</b> / <b id="statAnswered">0</b></span>
           <span class="chip">連続: <b id="statStreak">0</b></span>
-          <span class="chip">クリア済: <b id="statSolvedTotal">0</b> / 300</span>
+          <span class="chip">クリア済: <b id="statSolvedTotal">0</b> / 400</span>
         </div>
       </div>
     </section>
@@ -616,6 +619,8 @@
   </div>
 
   <script src="../audio-pref.js?v=20261212"></script>
+  <script src="./grade7.js?v=20261222"></script>
+  <script src="./grade6.js?v=20261222"></script>
   <script src="./grade5.js?v=20261214"></script>
   <script src="./grade4.js?v=20261214"></script>
   <script src="./grade3.js?v=20261214"></script>
@@ -628,6 +633,8 @@
 
       const STORAGE_KEY = "english_eiken_dialogue_state_v1";
       const ALL_Q = []
+        .concat(window.EIKEN_D7 || [])
+        .concat(window.EIKEN_D6 || [])
         .concat(window.EIKEN_D5 || [])
         .concat(window.EIKEN_D4 || [])
         .concat(window.EIKEN_D3 || [])
@@ -636,6 +643,16 @@
         .concat(window.EIKEN_D2 || []);
 
       const GRADE_META = {
+        "7": {
+          label: "英検 7級（予想）",
+          desc: "小学校中学年〜英語入門向けの予想対話50問。あいさつ（Hello! / Good morning!）、色・動物・好きなもののやり取りを音声付きで楽しく練習できます。",
+          tips: ["Thank you. → You're welcome. / I'm sorry. → That's OK. の決まり文句を音で覚えよう", "What's this?（何？）と Who is 〜?（だれ？）を見分けよう", "Do you 〜? には do / don't、Can you 〜? には can / can't で答える"]
+        },
+        "6": {
+          label: "英検 6級（予想）",
+          desc: "小学校高学年〜中学入門向けの予想対話50問。時刻・曜日・天気・買い物注文・週末の予定・学校生活のやり取りを50問収録しています。",
+          tips: ["What time（時刻）/ What day（曜日）/ How's the weather（天気）への答え方を整理", "買い物・注文では Here you are. / Yes, please. / I'd like 〜 が頻出", "誘い（Let's 〜 / Shall we 〜?）への賛成（Sure!）と断り（Sorry, I can't.）を区別しよう"]
+        },
         "5": {
           label: "英検 5級",
           desc: "あいさつ・時刻・曜日・買い物・誘いなど、中学1年レベルの基本的なやり取りを50問収録しています。",
@@ -730,6 +747,7 @@
 
       const el = {
         audioToggleBtn: document.getElementById("audioToggleBtn"),
+        crossLexiconLink: document.getElementById("crossLexiconLink"),
         crossPartLink: document.getElementById("crossPartLink"),
         crossReadingLink: document.getElementById("crossReadingLink"),
         crossWritingLink: document.getElementById("crossWritingLink"),
@@ -787,12 +805,14 @@
         el.guideTitle.textContent = `📘 ${meta.label} 大問2（対話文）の攻略ポイント`;
         el.guideDesc.textContent = meta.desc;
         el.guideTips.innerHTML = meta.tips.map(t => `<span class="tip-pill">🔑 ${escapeHtml(t)}</span>`).join("");
+        const g = currentGrade === "wrong" ? "5" : currentGrade;
+        if (el.crossLexiconLink) {
+          el.crossLexiconLink.href = `../英検単語表現/index.html?level=${encodeURIComponent(g)}`;
+        }
         if (el.crossPartLink) {
-          const g = currentGrade === "wrong" ? "5" : currentGrade;
           el.crossPartLink.href = `../英検単語/index.html?level=${encodeURIComponent(g)}`;
         }
         if (el.crossReadingLink) {
-          const g = currentGrade === "wrong" ? "5" : currentGrade;
           el.crossReadingLink.href = `../英検長文/index.html?level=${encodeURIComponent(g)}`;
         }
         if (el.crossWritingLink) {
