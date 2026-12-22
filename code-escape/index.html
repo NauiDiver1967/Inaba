@@ -1240,6 +1240,8 @@
           <textarea
             id="codeEditor"
             class="code-editor"
+            rows="7"
+            enterkeyhint="enter"
             spellcheck="false"
             autocapitalize="off"
             autocomplete="off"
@@ -1358,11 +1360,13 @@
             <textarea
               id="reviewEditor"
               class="code-editor"
+              rows="7"
+              enterkeyhint="enter"
               spellcheck="false"
               autocapitalize="off"
               autocomplete="off"
               autocorrect="off"
-              placeholder="ここにキーボードでコードを入力してください（Tabで字下げ / Ctrl+Enterで実行）..."
+              placeholder="ここにキーボードでコードを入力してください（Enterで改行 / Tabで字下げ / Ctrl+Enterで実行）..."
               aria-label="復習用プログラムコード入力欄"
             ></textarea>
           </div>
@@ -1917,19 +1921,19 @@
 
       function renderQuickKeys(stage, cfg) {
         const baseSymbols = cfg.isSqlStage
-          ? ["SELECT ", "FROM ", "WHERE ", "ORDER BY ", "JOIN ", "ON ", "AND ", "COUNT(*)"]
+          ? ["\n", "SELECT ", "FROM ", "WHERE ", "ORDER BY ", "JOIN ", "ON ", "AND ", "COUNT(*)"]
           : state.lang === "js"
-          ? ["{ ", "}", "(", ")", ";", " = ", " && ", " === "]
+          ? ["\n", "{ ", "}", "(", ")", ";", " = ", " && ", " === "]
           : state.lang === "python"
-          ? [":", "    ", "(", ")", " = ", " and ", " == ", "# "]
-          : ["もし ", " ならば:", "そうでなければ:", "    ", "かつ", "表示する(", "要素数(", " = "];
+          ? ["\n", ":", "    ", "(", ")", " = ", " and ", " == ", "# "]
+          : ["\n", "もし ", " ならば:", "そうでなければ:", "    ", "かつ", "表示する(", "要素数(", " = "];
         const allChips = (cfg.quickChips || []).concat(baseSymbols);
         el.quickBar.innerHTML = '<span style="font-size:0.74rem;color:#94a3b8;font-weight:800;">補助キー：</span>';
         allChips.forEach(ch => {
           const b = document.createElement("button");
           b.type = "button";
           b.className = "qkey";
-          b.textContent = ch === "    " ? "⇥字下げ(4)" : ch.replace(/\n/g, "↵");
+          b.textContent = ch === "\n" ? "↵ 改行" : ch === "    " ? "⇥字下げ(4)" : ch.replace(/\n/g, "↵");
           b.addEventListener("click", () => insertIntoEditor(ch));
           el.quickBar.appendChild(b);
         });
@@ -2439,18 +2443,18 @@
         if (el.btnReviewTrace) el.btnReviewTrace.classList.toggle("hidden", !!cfg.isSqlStage);
 
         const baseSymbols = cfg.isSqlStage
-          ? ["SELECT ", "FROM ", "WHERE ", "ORDER BY ", "JOIN ", "ON ", "AND ", "ASC", "DESC"]
+          ? ["\n", "SELECT ", "FROM ", "WHERE ", "ORDER BY ", "JOIN ", "ON ", "AND ", "ASC", "DESC"]
           : lang === "js"
-          ? ["let ", "{ ", "}", "(", ")", ";", " = ", " === ", " && ", " || "]
+          ? ["\n", "let ", "{ ", "}", "(", ")", ";", " = ", " === ", " && ", " || "]
           : lang === "python"
-          ? [":", "    ", "(", ")", " = ", " == ", " and ", " or "]
-          : ["もし ", " ならば:", "そうでなければ:", "    ", "かつ", "または", "表示する(", "要素数("];
+          ? ["\n", ":", "    ", "(", ")", " = ", " == ", " and ", " or "]
+          : ["\n", "もし ", " ならば:", "そうでなければ:", "    ", "かつ", "または", "表示する(", "要素数("];
         el.reviewQuickBar.innerHTML = '<span style="font-size:0.74rem;color:#94a3b8;font-weight:800;">入力補助キー：</span>';
         baseSymbols.forEach(ch => {
           const b = document.createElement("button");
           b.type = "button";
           b.className = "qkey";
-          b.textContent = ch === "    " ? "⇥字下げ(4)" : ch;
+          b.textContent = ch === "\n" ? "↵ 改行" : ch === "    " ? "⇥字下げ(4)" : ch;
           b.addEventListener("click", () => insertIntoReviewEditor(ch));
           el.reviewQuickBar.appendChild(b);
         });
@@ -2634,6 +2638,7 @@
           }
         });
         el.reviewEditor.addEventListener("keydown", (e) => {
+          if (e.isComposing || e.keyCode === 229) return;
           if (e.key === "Tab") {
             e.preventDefault();
             insertIntoReviewEditor(state.lang === "js" ? "  " : "    ");
@@ -2733,6 +2738,7 @@
         if (!el.flowPanel.classList.contains("hidden")) renderFlowchart();
       });
       el.codeEditor.addEventListener("keydown", (e) => {
+        if (e.isComposing || e.keyCode === 229) return;
         if (e.key === "Tab") {
           e.preventDefault();
           insertIntoEditor(state.lang === "python" ? "    " : "  ");
