@@ -196,6 +196,147 @@
       gap: 6px;
     }
 
+    /* モード切替タブ（本編脱出 / キーボード復習コーナー） */
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    @media (max-width: 640px) {
+      .mode-tabs { grid-template-columns: 1fr; }
+    }
+    .mode-tab-btn {
+      appearance: none;
+      border: 1.5px solid var(--border);
+      background: #0c1426;
+      color: #cbd5e1;
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: all 0.14s ease;
+    }
+    .mode-tab-btn:hover { border-color: var(--accent); color: #ffffff; }
+    .mode-tab-btn.is-active {
+      border-color: var(--accent);
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(14, 165, 233, 0.12));
+      color: #ffffff;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.22);
+    }
+    .mode-tab-btn.is-review.is-active {
+      border-color: #facc15;
+      background: linear-gradient(135deg, rgba(250, 204, 21, 0.2), rgba(245, 158, 11, 0.1));
+      color: #fef9c3;
+      box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.24);
+    }
+    .mode-tab-sub {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      color: #e2e8f0;
+      white-space: nowrap;
+    }
+
+    /* 復習コーナー専用 */
+    .stage-node-review {
+      border-style: dashed;
+      border-color: rgba(250, 204, 21, 0.65);
+      background: rgba(250, 204, 21, 0.1);
+      color: #fef08a;
+    }
+    .stage-node-review:hover {
+      border-style: solid;
+      border-color: #facc15;
+      background: rgba(250, 204, 21, 0.22);
+    }
+    .review-shell {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .review-nav-card {
+      background: var(--surface);
+      border: 1.5px solid rgba(250, 204, 21, 0.45);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .review-nav-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.84rem;
+      font-weight: 900;
+      color: #fef08a;
+    }
+    .review-q-strip {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+    }
+    @media (max-width: 720px) {
+      .review-q-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .review-q-strip > :last-child { grid-column: 1 / -1; }
+    }
+    .review-scope-pill {
+      font-size: 0.74rem;
+      font-weight: 900;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.2);
+      color: #fde68a;
+      border: 1px solid rgba(245, 158, 11, 0.55);
+    }
+    .review-keyboard-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.74rem;
+      font-weight: 900;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.5);
+    }
+    .review-schema-box {
+      background: #09101f;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .review-schema-title {
+      font-size: 0.77rem;
+      font-weight: 900;
+      color: #7dd3fc;
+    }
+    .review-complete-banner {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(56, 189, 248, 0.14));
+      border: 1.5px solid rgba(16, 185, 129, 0.7);
+      border-radius: var(--radius-sm);
+      padding: 10px 13px;
+      font-size: 0.84rem;
+      font-weight: 900;
+      color: #a7f3d0;
+    }
+
     /* ルーム＆ステージ進捗バー */
     .map-bar {
       background: var(--surface);
@@ -265,11 +406,12 @@
     }
     .stage-strip {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(5, minmax(0, 1fr));
       gap: 6px;
     }
     @media (max-width: 640px) {
       .stage-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .stage-node-review { grid-column: 1 / -1; }
     }
     .stage-node {
       appearance: none;
@@ -1023,19 +1165,31 @@
     </header>
 
     <section class="map-bar" aria-label="脱出ステージ進捗">
-      <div class="map-top">
-        <span id="mapRoomLabel">Lv.1 表示と順番：まずは1行ずつ文字や計算を画面に出してみよう</span>
-        <div class="skill-pills">
-          <span class="chip">クリア進捗: <b id="statSkillsCount">0</b> / <b id="statSkillsTotal">44</b></span>
-          <span class="chip" id="bilingualBadge">🌐 言語コース: JavaScript</span>
-          <span class="chip" id="saveStatusBadge" style="color:#6ee7b7;border-color:rgba(16,185,129,0.5);">💾 自動保存済</span>
-        </div>
+      <div class="mode-tabs" role="tablist" aria-label="学習モード切替">
+        <button type="button" class="mode-tab-btn is-active" id="btnModeStory">
+          <span>🔐 本編：脱出ストーリー（全11レベル）</span>
+          <span class="mode-tab-sub" id="storyModeCount">0 / 44</span>
+        </button>
+        <button type="button" class="mode-tab-btn is-review" id="btnModeReview">
+          <span>⌨️ キーボード復習コーナー（各Lv 5問・下位Lv含む）</span>
+          <span class="mode-tab-sub" id="reviewModeCount">0 / 55</span>
+        </button>
       </div>
-      <div class="level-strip" id="levelStrip"></div>
-      <div class="stage-strip" id="stageStrip"></div>
+      <div id="storyMapBody" style="display:flex;flex-direction:column;gap:8px;">
+        <div class="map-top">
+          <span id="mapRoomLabel">Lv.1 表示と順番：まずは1行ずつ文字や計算を画面に出してみよう</span>
+          <div class="skill-pills">
+            <span class="chip">クリア進捗: <b id="statSkillsCount">0</b> / <b id="statSkillsTotal">44</b></span>
+            <span class="chip" id="bilingualBadge">🌐 言語コース: JavaScript</span>
+            <span class="chip" id="saveStatusBadge" style="color:#6ee7b7;border-color:rgba(16,185,129,0.5);">💾 自動保存済</span>
+          </div>
+        </div>
+        <div class="level-strip" id="levelStrip"></div>
+        <div class="stage-strip" id="stageStrip"></div>
+      </div>
     </section>
 
-    <main class="main-grid">
+    <main class="main-grid" id="mainStoryGrid">
       <!-- 左：脱出部屋・探索パート -->
       <section class="panel" aria-label="脱出ルーム探索">
         <div class="room-head">
@@ -1151,6 +1305,119 @@
         <div class="compare-panel hidden" id="comparePanel"></div>
       </section>
     </main>
+
+    <!-- 任意選択：各Levelキーボード復習コーナー（各5問・下位レベル累積対応） -->
+    <section class="review-shell hidden" id="reviewSection" aria-label="レベル別キーボード復習コーナー">
+      <div class="review-nav-card">
+        <div class="review-nav-head">
+          <span id="reviewHeaderLabel">⌨️ Lv.1 キーボード復習（全5問・ブロックなし自力入力）</span>
+          <div class="skill-pills">
+            <span class="chip" id="reviewLangBadge">🌐 言語コース: JavaScript</span>
+            <span class="chip" style="color:#fde68a;border-color:rgba(250,204,21,0.5);" id="reviewTotalBadge">復習クリア: 0 / 55</span>
+            <button type="button" class="btn-sec" id="btnBackToStory">🔐 本編に戻る</button>
+          </div>
+        </div>
+        <div class="level-strip" id="reviewLevelStrip"></div>
+        <div class="review-q-strip" id="reviewQuestionStrip"></div>
+      </div>
+
+      <div class="review-complete-banner hidden" id="reviewLevelCompleteBanner"></div>
+
+      <div class="main-grid">
+        <section class="panel" aria-label="復習問題の内容">
+          <div class="room-head">
+            <span class="room-badge" id="reviewStageBadge">Lv.1 復習 - 第1問 / 全5問</span>
+            <span class="review-scope-pill" id="reviewScopeBadge">復習範囲：Lv.1</span>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;">
+            <h2 class="room-title" id="reviewTitle">文字を画面に表示しよう</h2>
+            <span class="skill-badge" id="reviewSkillBadge">スキル：文字列の出力</span>
+          </div>
+          <div class="story-box" id="reviewPurposeBox"></div>
+          <div class="mission-box" id="reviewMissionBox"></div>
+
+          <div class="review-schema-box hidden" id="reviewEnvBox">
+            <div class="review-schema-title" id="reviewEnvTitle">📥 あらかじめ用意されたデータ</div>
+            <div class="env-bar" id="reviewEnvBar" style="border:none;padding:0;background:transparent;"></div>
+            <div id="reviewSqlTablesWrap" class="hidden" style="display:flex;flex-direction:column;gap:8px;"></div>
+          </div>
+
+          <div class="inspect-dialog" style="min-height:auto;">
+            ⌨️ <strong>復習ルール</strong>：ここでは命令ブロックを使わず、自分のキーボードで直接コードを入力して実力を定着させます（下位レベルの内容も含みます）。上のタブから好きな Level・問題へいつでも切り替えられます。
+          </div>
+        </section>
+
+        <section class="panel" aria-label="復習キーボード入力端末">
+          <div class="terminal-head">
+            <div class="terminal-title" id="reviewTerminalTitle">🟨 JavaScript キーボード入力端末</div>
+            <span class="review-keyboard-badge">⌨️ キーボード自力入力</span>
+          </div>
+
+          <div>
+            <div class="quick-bar" id="reviewQuickBar" style="margin-bottom:7px;"></div>
+            <textarea
+              id="reviewEditor"
+              class="code-editor"
+              spellcheck="false"
+              autocapitalize="off"
+              autocomplete="off"
+              autocorrect="off"
+              placeholder="ここにキーボードでコードを入力してください（Tabで字下げ / Ctrl+Enterで実行）..."
+              aria-label="復習用プログラムコード入力欄"
+            ></textarea>
+          </div>
+
+          <div class="action-row">
+            <button type="button" class="btn-run" id="btnReviewRun">▶ 実行して答え合わせ！</button>
+            <button type="button" class="btn-sec btn-trace" id="btnReviewTrace">👣 1行ずつトレース</button>
+            <button type="button" class="btn-sec btn-flow" id="btnReviewFlow">🔀 フローチャート</button>
+            <button type="button" class="btn-sec" id="btnReviewClear">🧹 エディタを空にする</button>
+            <button type="button" class="btn-sec" id="btnReviewHint">💡 ヒント</button>
+            <button type="button" class="btn-sec" id="btnReviewSolution">🗝️ 解答例</button>
+            <button type="button" class="btn-sec" id="btnReviewCompare">🔄 他言語で見る</button>
+          </div>
+
+          <div class="result-banner hidden" id="reviewResultBanner">
+            <div id="reviewResultMsg"></div>
+            <div class="console-log hidden" id="reviewConsoleLog"></div>
+            <div class="sim-chart-box hidden" id="reviewTableBox"></div>
+            <div class="glossary-box hidden" id="reviewGlossaryBox"></div>
+            <div class="action-row hidden" id="reviewNextRow">
+              <button type="button" class="btn-run" id="btnReviewNext">➡ 次の復習問題へ進む</button>
+            </div>
+          </div>
+
+          <div class="flow-panel hidden" id="reviewFlowPanel">
+            <div class="flow-head">
+              <span>🔀 フローチャート（入力コードの流れ図）</span>
+              <button type="button" class="btn-sec" id="btnReviewFlowClose">✕</button>
+            </div>
+            <div class="flow-svg-wrap">
+              <svg class="flow-svg" id="reviewFlowSvg" viewBox="0 0 420 200" aria-label="復習フローチャート図"></svg>
+            </div>
+          </div>
+
+          <div class="trace-panel hidden" id="reviewTracePanel">
+            <div class="trace-head">
+              <span>👣 変数トレース表（1行ごとの変化）</span>
+              <div class="trace-controls">
+                <button type="button" class="btn-sec" id="btnReviewTracePrev">◀ 前</button>
+                <span id="reviewTraceStepLabel" style="font-size:0.78rem;color:#e2e8f0;">0 / 0</span>
+                <button type="button" class="btn-sec" id="btnReviewTraceNext">次 ▶</button>
+                <button type="button" class="btn-sec" id="btnReviewTraceClose">✕</button>
+              </div>
+            </div>
+            <div class="trace-step-card" id="reviewTraceStepCard"></div>
+            <div class="trace-table-wrap">
+              <table class="trace-table" id="reviewTraceTable"></table>
+            </div>
+          </div>
+
+          <div class="hint-panel hidden" id="reviewHintPanel"></div>
+          <div class="compare-panel hidden" id="reviewComparePanel"></div>
+        </section>
+      </div>
+    </section>
   </div>
 
   <!-- 全10ステージ脱出クリアモーダル -->
@@ -1194,6 +1461,7 @@
   <script src="./engine.js?v=20261218f"></script>
   <script src="./stages.js?v=20261218f"></script>
   <script src="./stages-part3.js?v=20261218f"></script>
+  <script src="./review.js?v=20261222a"></script>
   <script>
     (() => {
       "use strict";
@@ -1201,6 +1469,7 @@
       const STORAGE_KEY = "inaba_code_escape_state_v2";
       const LEVELS = Array.isArray(window.CODE_ESCAPE_LEVELS) ? window.CODE_ESCAPE_LEVELS : [];
       const STAGES = Array.isArray(window.CODE_ESCAPE_STAGES) ? window.CODE_ESCAPE_STAGES : [];
+      const REVIEWS = Array.isArray(window.CODE_ESCAPE_REVIEWS) ? window.CODE_ESCAPE_REVIEWS : [];
       const ENGINE = window.CODE_ESCAPE_ENGINE;
 
       function loadState() {
@@ -1215,10 +1484,28 @@
               dncl: Array.isArray(p.solved?.dncl) ? p.solved.dncl : []
             },
             foundSpots: p.foundSpots && typeof p.foundSpots === "object" ? p.foundSpots : {},
-            drafts: p.drafts && typeof p.drafts === "object" ? p.drafts : {}
+            drafts: p.drafts && typeof p.drafts === "object" ? p.drafts : {},
+            reviewSolved: {
+              js: Array.isArray(p.reviewSolved?.js) ? p.reviewSolved.js : [],
+              python: Array.isArray(p.reviewSolved?.python) ? p.reviewSolved.python : [],
+              dncl: Array.isArray(p.reviewSolved?.dncl) ? p.reviewSolved.dncl : []
+            },
+            reviewDrafts: p.reviewDrafts && typeof p.reviewDrafts === "object" ? p.reviewDrafts : {},
+            reviewLevel: Number.isInteger(p.reviewLevel) && p.reviewLevel >= 1 && p.reviewLevel <= LEVELS.length ? p.reviewLevel : 1,
+            reviewQNum: Number.isInteger(p.reviewQNum) && p.reviewQNum >= 1 && p.reviewQNum <= 5 ? p.reviewQNum : 1
           };
         } catch (_) {
-          return { lang: "js", stageIdx: 0, solved: { js: [], python: [], dncl: [] }, foundSpots: {}, drafts: {} };
+          return {
+            lang: "js",
+            stageIdx: 0,
+            solved: { js: [], python: [], dncl: [] },
+            foundSpots: {},
+            drafts: {},
+            reviewSolved: { js: [], python: [], dncl: [] },
+            reviewDrafts: {},
+            reviewLevel: 1,
+            reviewQNum: 1
+          };
         }
       }
       let state = loadState();
@@ -1241,8 +1528,65 @@
       let traceList = [];
       let traceCursor = 0;
       let traceTimer = null;
+      let activeMode = "story";
+      let reviewHintStep = 0;
+      let reviewTraceList = [];
+      let reviewTraceCursor = 0;
 
       const el = {
+        btnModeStory: document.getElementById("btnModeStory"),
+        btnModeReview: document.getElementById("btnModeReview"),
+        storyModeCount: document.getElementById("storyModeCount"),
+        reviewModeCount: document.getElementById("reviewModeCount"),
+        storyMapBody: document.getElementById("storyMapBody"),
+        mainStoryGrid: document.getElementById("mainStoryGrid"),
+        reviewSection: document.getElementById("reviewSection"),
+        reviewHeaderLabel: document.getElementById("reviewHeaderLabel"),
+        reviewLangBadge: document.getElementById("reviewLangBadge"),
+        reviewTotalBadge: document.getElementById("reviewTotalBadge"),
+        btnBackToStory: document.getElementById("btnBackToStory"),
+        reviewLevelStrip: document.getElementById("reviewLevelStrip"),
+        reviewQuestionStrip: document.getElementById("reviewQuestionStrip"),
+        reviewLevelCompleteBanner: document.getElementById("reviewLevelCompleteBanner"),
+        reviewStageBadge: document.getElementById("reviewStageBadge"),
+        reviewScopeBadge: document.getElementById("reviewScopeBadge"),
+        reviewTitle: document.getElementById("reviewTitle"),
+        reviewSkillBadge: document.getElementById("reviewSkillBadge"),
+        reviewPurposeBox: document.getElementById("reviewPurposeBox"),
+        reviewMissionBox: document.getElementById("reviewMissionBox"),
+        reviewEnvBox: document.getElementById("reviewEnvBox"),
+        reviewEnvTitle: document.getElementById("reviewEnvTitle"),
+        reviewEnvBar: document.getElementById("reviewEnvBar"),
+        reviewSqlTablesWrap: document.getElementById("reviewSqlTablesWrap"),
+        reviewTerminalTitle: document.getElementById("reviewTerminalTitle"),
+        reviewQuickBar: document.getElementById("reviewQuickBar"),
+        reviewEditor: document.getElementById("reviewEditor"),
+        btnReviewRun: document.getElementById("btnReviewRun"),
+        btnReviewTrace: document.getElementById("btnReviewTrace"),
+        btnReviewFlow: document.getElementById("btnReviewFlow"),
+        btnReviewClear: document.getElementById("btnReviewClear"),
+        btnReviewHint: document.getElementById("btnReviewHint"),
+        btnReviewSolution: document.getElementById("btnReviewSolution"),
+        btnReviewCompare: document.getElementById("btnReviewCompare"),
+        reviewResultBanner: document.getElementById("reviewResultBanner"),
+        reviewResultMsg: document.getElementById("reviewResultMsg"),
+        reviewConsoleLog: document.getElementById("reviewConsoleLog"),
+        reviewTableBox: document.getElementById("reviewTableBox"),
+        reviewGlossaryBox: document.getElementById("reviewGlossaryBox"),
+        reviewNextRow: document.getElementById("reviewNextRow"),
+        btnReviewNext: document.getElementById("btnReviewNext"),
+        reviewFlowPanel: document.getElementById("reviewFlowPanel"),
+        btnReviewFlowClose: document.getElementById("btnReviewFlowClose"),
+        reviewFlowSvg: document.getElementById("reviewFlowSvg"),
+        reviewTracePanel: document.getElementById("reviewTracePanel"),
+        btnReviewTracePrev: document.getElementById("btnReviewTracePrev"),
+        reviewTraceStepLabel: document.getElementById("reviewTraceStepLabel"),
+        btnReviewTraceNext: document.getElementById("btnReviewTraceNext"),
+        btnReviewTraceClose: document.getElementById("btnReviewTraceClose"),
+        reviewTraceStepCard: document.getElementById("reviewTraceStepCard"),
+        reviewTraceTable: document.getElementById("reviewTraceTable"),
+        reviewHintPanel: document.getElementById("reviewHintPanel"),
+        reviewComparePanel: document.getElementById("reviewComparePanel"),
         btnLangJs: document.getElementById("btnLangJs"),
         btnLangPy: document.getElementById("btnLangPy"),
         btnLangDncl: document.getElementById("btnLangDncl"),
@@ -1327,8 +1671,25 @@
         return STAGES[state.stageIdx] || STAGES[0];
       }
 
+      function currentReview() {
+        return (
+          REVIEWS.find(r => r.level === state.reviewLevel && r.qNum === state.reviewQNum) ||
+          REVIEWS.find(r => r.level === state.reviewLevel) ||
+          REVIEWS[0]
+        );
+      }
+
       function draftKey(stageId, lang) {
         return `${stageId}__${lang}`;
+      }
+
+      function renderSqlTableHtml(title, table) {
+        const ths = table.columns.map(c => `<th>${escapeHtml(c)}</th>`).join("");
+        const trs = (table.rows || []).length > 0
+          ? table.rows.map(r => `<tr>${table.columns.map(c => `<td>${escapeHtml(String(r[c] ?? ""))}</td>`).join("")}</tr>`).join("")
+          : `<tr><td colspan="${table.columns.length}" style="text-align:center;color:#94a3b8;">（該当データ 0件）</td></tr>`;
+        return `<div class="sim-chart-title">${escapeHtml(title)}</div>` +
+          `<div class="db-table-wrap"><table class="db-table"><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table></div>`;
       }
 
       // ===== 部屋SVGビジュアル生成（仕掛けや達成状態に応じて反応） =====
@@ -1429,6 +1790,9 @@
         const solvedArr = state.solved[lang] || [];
         el.statSkillsCount.textContent = String(solvedArr.length);
         if (el.statSkillsTotal) el.statSkillsTotal.textContent = String(STAGES.length);
+        if (el.storyModeCount) el.storyModeCount.textContent = `${solvedArr.length} / ${STAGES.length}`;
+        const reviewSolvedArr = state.reviewSolved[lang] || [];
+        if (el.reviewModeCount) el.reviewModeCount.textContent = `${reviewSolvedArr.length} / ${REVIEWS.length}`;
         el.bilingualBadge.textContent = lang === "js"
           ? "🟨 JavaScript モード"
           : lang === "python"
@@ -1479,6 +1843,24 @@
           });
           el.stageStrip.appendChild(b);
         });
+
+        // 各Levelの最後尾に「キーボード復習」ショートカットを追加
+        const lvRevs = REVIEWS.filter(r => r.level === st.level);
+        if (lvRevs.length > 0) {
+          const lvRevDone = lvRevs.filter(r => reviewSolvedArr.includes(r.id)).length;
+          const rb = document.createElement("button");
+          rb.type = "button";
+          rb.className = "stage-node stage-node-review" + (lvRevDone === lvRevs.length ? " is-solved" : "");
+          rb.innerHTML = `<span>${lvRevDone === lvRevs.length ? "🏆" : "⌨️"} Lv.${st.level} 復習</span><small style="font-size:0.68rem;opacity:0.9;">キーボード ${lvRevDone}/${lvRevs.length}</small>`;
+          rb.title = `Lv.${st.level} のキーボード復習コーナー（下位Lv含む5問）へ`;
+          rb.addEventListener("click", () => {
+            state.reviewLevel = st.level;
+            state.reviewQNum = 1;
+            saveState();
+            switchMode("review");
+          });
+          el.stageStrip.appendChild(rb);
+        }
       }
 
       function insertIntoEditor(snippet) {
@@ -1675,12 +2057,13 @@
         return nodes;
       }
 
-      function renderFlowchart() {
-        const nodes = buildFlowNodes(el.codeEditor.value);
+      function renderFlowchartToSvg(svgEl, codeText) {
+        if (!svgEl) return;
+        const nodes = buildFlowNodes(codeText);
         const stepH = 60;
         const padTop = 18;
         const totalH = padTop * 2 + nodes.length * stepH;
-        el.flowSvg.setAttribute("viewBox", `0 0 420 ${totalH}`);
+        svgEl.setAttribute("viewBox", `0 0 420 ${totalH}`);
 
         let svgParts = [
           `<defs><marker id="flowArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8" /></marker></defs>`
@@ -1720,7 +2103,11 @@
           }
         });
 
-        el.flowSvg.innerHTML = svgParts.join("");
+        svgEl.innerHTML = svgParts.join("");
+      }
+
+      function renderFlowchart() {
+        renderFlowchartToSvg(el.flowSvg, el.codeEditor.value);
       }
 
       function stopTracePlay() {
@@ -1738,20 +2125,22 @@
         return String(v);
       }
 
-      function renderTraceStep() {
-        if (!traceList.length) return;
-        const cur = traceList[traceCursor];
-        const prev = traceCursor > 0 ? traceList[traceCursor - 1] : null;
-        el.traceStepLabel.textContent = `Step ${traceCursor + 1} / ${traceList.length}`;
+      function renderTraceInto(opts) {
+        const list = opts.list;
+        const cursor = opts.cursor;
+        if (!list.length) return;
+        const cur = list[cursor];
+        const prev = cursor > 0 ? list[cursor - 1] : null;
+        opts.labelEl.textContent = `Step ${cursor + 1} / ${list.length}`;
 
         const allKeys = [];
-        traceList.forEach(item => {
+        list.forEach(item => {
           Object.keys(item.vars || {}).forEach(k => {
             if (!allKeys.includes(k)) allKeys.push(k);
           });
         });
 
-        el.traceStepCard.innerHTML =
+        opts.cardEl.innerHTML =
           `<div><strong>${cur.line}行目</strong>：<code>${escapeHtml(cur.text)}</code></div>` +
           `<div class="trace-vars-row">` +
             (allKeys.length
@@ -1761,31 +2150,44 @@
                   const changed = prev ? valStr !== prevStr : cur.vars[k] !== undefined;
                   return `<span class="trace-var-pill${changed ? " is-changed" : ""}">${escapeHtml(k)} = ${escapeHtml(valStr)}</span>`;
                 }).join("")
-              : '<span style="color:#94a3b8;">（このステージでは出力命令のみ実行されました）</span>') +
+              : '<span style="color:#94a3b8;">（この問題では出力命令のみ実行されました）</span>') +
           `</div>`;
 
         const headHtml = `<thead><tr><th>Step</th><th>行</th><th>命令</th>${allKeys.map(k => `<th>${escapeHtml(k)}</th>`).join("")}</tr></thead>`;
-        const rowsHtml = traceList.map((item, idx) => {
-          const pItem = idx > 0 ? traceList[idx - 1] : null;
+        const rowsHtml = list.map((item, idx) => {
+          const pItem = idx > 0 ? list[idx - 1] : null;
           const cells = allKeys.map(k => {
             const valStr = formatTraceCell(item.vars[k]);
             const prevStr = pItem ? formatTraceCell(pItem.vars[k]) : null;
             const changed = pItem && valStr !== prevStr;
             return `<td class="${changed ? "is-changed" : ""}">${escapeHtml(valStr)}</td>`;
           }).join("");
-          return `<tr data-trace-idx="${idx}" class="${idx === traceCursor ? "is-active" : ""}"><td>${idx + 1}</td><td>${item.line}</td><td>${escapeHtml(item.text)}</td>${cells}</tr>`;
+          return `<tr data-trace-idx="${idx}" class="${idx === cursor ? "is-active" : ""}"><td>${idx + 1}</td><td>${item.line}</td><td>${escapeHtml(item.text)}</td>${cells}</tr>`;
         }).join("");
 
-        el.traceTable.innerHTML = headHtml + `<tbody>${rowsHtml}</tbody>`;
-        el.traceTable.querySelectorAll("tr[data-trace-idx]").forEach(tr => {
+        opts.tableEl.innerHTML = headHtml + `<tbody>${rowsHtml}</tbody>`;
+        opts.tableEl.querySelectorAll("tr[data-trace-idx]").forEach(tr => {
           tr.addEventListener("click", () => {
-            stopTracePlay();
-            traceCursor = Number(tr.dataset.traceIdx) || 0;
-            renderTraceStep();
+            opts.onSelectIdx(Number(tr.dataset.traceIdx) || 0);
           });
         });
-        const activeRow = el.traceTable.querySelector("tr.is-active");
+        const activeRow = opts.tableEl.querySelector("tr.is-active");
         if (activeRow) activeRow.scrollIntoView({ block: "nearest" });
+      }
+
+      function renderTraceStep() {
+        renderTraceInto({
+          list: traceList,
+          cursor: traceCursor,
+          labelEl: el.traceStepLabel,
+          cardEl: el.traceStepCard,
+          tableEl: el.traceTable,
+          onSelectIdx: (idx) => {
+            stopTracePlay();
+            traceCursor = idx;
+            renderTraceStep();
+          }
+        });
       }
 
       function runTraceView() {
@@ -1833,13 +2235,7 @@
 
         if (outcome.table && Array.isArray(outcome.table.columns) && outcome.table.columns.length > 0) {
           el.simChartBox.classList.remove("hidden");
-          const ths = outcome.table.columns.map(c => `<th>${escapeHtml(c)}</th>`).join("");
-          const trs = (outcome.table.rows || []).length > 0
-            ? outcome.table.rows.map(r => `<tr>${outcome.table.columns.map(c => `<td>${escapeHtml(String(r[c] ?? ""))}</td>`).join("")}</tr>`).join("")
-            : `<tr><td colspan="${outcome.table.columns.length}" style="text-align:center;color:#94a3b8;">（該当データ 0件）</td></tr>`;
-          el.simChartBox.innerHTML =
-            `<div class="sim-chart-title">🗄️ SQL 検索結果テーブル（${(outcome.table.rows || []).length}件）</div>` +
-            `<div class="db-table-wrap"><table class="db-table"><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table></div>`;
+          el.simChartBox.innerHTML = renderSqlTableHtml(`🗄️ SQL 検索結果テーブル（${(outcome.table.rows || []).length}件）`, outcome.table);
         } else if (outcome.chart && Array.isArray(outcome.chart.items) && outcome.chart.items.length > 0) {
           const maxV = outcome.chart.items.reduce((acc, it) => Math.max(acc, Number(it.max || it.value) || 1), 1);
           el.simChartBox.classList.remove("hidden");
@@ -1902,27 +2298,428 @@
         el.endingModal.classList.remove("hidden");
       }
 
+      // ===== レベル別キーボード復習コーナー =====
+      function switchMode(mode) {
+        activeMode = mode === "review" ? "review" : "story";
+        const isRev = activeMode === "review";
+        if (el.btnModeStory) el.btnModeStory.classList.toggle("is-active", !isRev);
+        if (el.btnModeReview) el.btnModeReview.classList.toggle("is-active", isRev);
+        if (el.storyMapBody) el.storyMapBody.classList.toggle("hidden", isRev);
+        if (el.mainStoryGrid) el.mainStoryGrid.classList.toggle("hidden", isRev);
+        if (el.reviewSection) el.reviewSection.classList.toggle("hidden", !isRev);
+        if (isRev) {
+          renderReviewSection();
+        } else {
+          loadStage();
+        }
+      }
+
+      function insertIntoReviewEditor(snippet) {
+        const ta = el.reviewEditor;
+        if (!ta) return;
+        const start = ta.selectionStart ?? ta.value.length;
+        const end = ta.selectionEnd ?? ta.value.length;
+        ta.value = ta.value.slice(0, start) + snippet + ta.value.slice(end);
+        const pos = start + snippet.length;
+        ta.focus();
+        ta.setSelectionRange(pos, pos);
+        const rv = currentReview();
+        if (rv) {
+          state.reviewDrafts[draftKey(rv.id, state.lang)] = ta.value;
+          saveState();
+        }
+        if (el.reviewFlowPanel && !el.reviewFlowPanel.classList.contains("hidden")) {
+          renderFlowchartToSvg(el.reviewFlowSvg, ta.value);
+        }
+      }
+
+      function renderReviewSection() {
+        const rv = currentReview();
+        if (!rv) return;
+        const lang = state.lang;
+        const cfg = rv[lang];
+        const reviewSolvedArr = state.reviewSolved[lang] || [];
+        reviewHintStep = 0;
+
+        // 上部ヘッダー・言語同期
+        renderMapAndHeader();
+        const lvMeta = LEVELS.find(l => l.level === state.reviewLevel) || { title: `Lv.${state.reviewLevel}` };
+        const scopeDesc = state.reviewLevel === 1 ? "Lv.1 の基礎定着" : `Lv.1〜Lv.${state.reviewLevel}（下位レベル含む累積復習）`;
+        el.reviewHeaderLabel.textContent = `⌨️ ${lvMeta.title} キーボード復習（全5問・${scopeDesc}）`;
+        el.reviewLangBadge.textContent = lang === "js"
+          ? "🟨 JavaScript モード"
+          : lang === "python"
+          ? "🐍 Python モード"
+          : "📘 共通テスト擬似言語モード";
+        el.reviewTotalBadge.textContent = `復習クリア: ${reviewSolvedArr.length} / ${REVIEWS.length}`;
+
+        // レベル選択バー（Lv.1〜Lv.11）
+        el.reviewLevelStrip.innerHTML = "";
+        LEVELS.forEach(lv => {
+          const lvRevs = REVIEWS.filter(r => r.level === lv.level);
+          const lvDone = lvRevs.filter(r => reviewSolvedArr.includes(r.id)).length;
+          const isAll = lvRevs.length > 0 && lvDone === lvRevs.length;
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "level-node" + (isAll ? " is-solved" : "") + (lv.level === state.reviewLevel ? " is-current" : "");
+          const rangeText = lv.level === 1 ? "Lv.1" : `Lv.1〜${lv.level}`;
+          b.innerHTML = `<span>${isAll ? "🏆" : "⌨️"} ${escapeHtml(lv.title)}</span><small style="font-size:0.68rem;opacity:0.85;">${lvDone} / ${lvRevs.length}問（${rangeText}）</small>`;
+          b.addEventListener("click", () => {
+            state.reviewLevel = lv.level;
+            state.reviewQNum = 1;
+            saveState();
+            renderReviewSection();
+          });
+          el.reviewLevelStrip.appendChild(b);
+        });
+
+        // 5問の選択タブ
+        const curLvRevs = REVIEWS.filter(r => r.level === state.reviewLevel);
+        const curLvDoneCount = curLvRevs.filter(r => reviewSolvedArr.includes(r.id)).length;
+        if (curLvDoneCount === curLvRevs.length && curLvRevs.length > 0) {
+          el.reviewLevelCompleteBanner.classList.remove("hidden");
+          el.reviewLevelCompleteBanner.textContent = `🏆 ${lvMeta.title} のキーボード復習（${scopeDesc}）全${curLvRevs.length}問をクリアしました！他のLevelや別の言語コースにも挑戦してみよう！`;
+        } else {
+          el.reviewLevelCompleteBanner.classList.add("hidden");
+        }
+
+        el.reviewQuestionStrip.innerHTML = "";
+        curLvRevs.forEach(q => {
+          const isDone = reviewSolvedArr.includes(q.id);
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "stage-node" + (isDone ? " is-solved" : "") + (q.qNum === state.reviewQNum ? " is-current" : "");
+          b.innerHTML = `<span>${isDone ? "✅" : "⌨️"} 第${q.qNum}問</span><small style="font-size:0.66rem;opacity:0.9;">${escapeHtml(q.scopeLabel.replace("復習範囲：", ""))}</small>`;
+          b.addEventListener("click", () => {
+            state.reviewQNum = q.qNum;
+            saveState();
+            renderReviewSection();
+          });
+          el.reviewQuestionStrip.appendChild(b);
+        });
+
+        // 問題情報表示
+        el.reviewStageBadge.textContent = `Lv.${rv.level} 復習 - 第${rv.qNum}問 / 全${curLvRevs.length}問`;
+        el.reviewScopeBadge.textContent = rv.scopeLabel;
+        el.reviewTitle.textContent = rv.title;
+        el.reviewSkillBadge.textContent = `テーマ：${rv.skillTag}`;
+        el.reviewPurposeBox.innerHTML = `<div class="story-badge">📌 この問題のねらい・復習内容</div><p class="story-text">${formatHighlightedText(rv.purpose)}</p>`;
+        el.reviewMissionBox.innerHTML = `<div class="mission-badge">🎯 クリア条件（キーボードで入力）</div><p class="mission-text">${formatHighlightedText(rv.mission)}</p>`;
+
+        // 初期変数またはSQLテーブル一覧を表示
+        const envKeys = Object.keys(cfg.initialEnv || {});
+        if (cfg.isSqlStage && rv._sqlTables) {
+          el.reviewEnvBox.classList.remove("hidden");
+          el.reviewEnvTitle.textContent = "🗄️ 参照できるデータベースの表（列名とデータ）";
+          el.reviewEnvBar.classList.add("hidden");
+          el.reviewSqlTablesWrap.classList.remove("hidden");
+          el.reviewSqlTablesWrap.innerHTML = Object.keys(rv._sqlTables).map(tName => {
+            const rows = rv._sqlTables[tName] || [];
+            const cols = rows.length ? Object.keys(rows[0]) : [];
+            return renderSqlTableHtml(`テーブル名: ${tName}（列: ${cols.join(", ")}）`, { columns: cols, rows });
+          }).join("");
+        } else if (envKeys.length > 0) {
+          el.reviewEnvBox.classList.remove("hidden");
+          el.reviewEnvTitle.textContent = "📥 あらかじめ用意された変数（定義済み・let不要）";
+          el.reviewEnvBar.classList.remove("hidden");
+          el.reviewSqlTablesWrap.classList.add("hidden");
+          el.reviewEnvBar.innerHTML = envKeys.map(k => `<span class="env-pill">${escapeHtml(k)} = ${escapeHtml(JSON.stringify(cfg.initialEnv[k]))}</span>`).join("");
+        } else {
+          el.reviewEnvBox.classList.add("hidden");
+        }
+
+        // 端末タイトル＆補助キー（ブロックなし・文字入力補助のみ）
+        el.reviewTerminalTitle.textContent = cfg.isSqlStage
+          ? "🗄️ SQL キーボード入力端末"
+          : lang === "js"
+          ? "🟨 JavaScript キーボード入力端末"
+          : lang === "python"
+          ? "🐍 Python キーボード入力端末"
+          : "📘 共通テスト擬似言語 キーボード入力端末";
+        if (el.btnReviewTrace) el.btnReviewTrace.classList.toggle("hidden", !!cfg.isSqlStage);
+
+        const baseSymbols = cfg.isSqlStage
+          ? ["SELECT ", "FROM ", "WHERE ", "ORDER BY ", "JOIN ", "ON ", "AND ", "ASC", "DESC"]
+          : lang === "js"
+          ? ["let ", "{ ", "}", "(", ")", ";", " = ", " === ", " && ", " || "]
+          : lang === "python"
+          ? [":", "    ", "(", ")", " = ", " == ", " and ", " or "]
+          : ["もし ", " ならば:", "そうでなければ:", "    ", "かつ", "または", "表示する(", "要素数("];
+        el.reviewQuickBar.innerHTML = '<span style="font-size:0.74rem;color:#94a3b8;font-weight:800;">入力補助キー：</span>';
+        baseSymbols.forEach(ch => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "qkey";
+          b.textContent = ch === "    " ? "⇥字下げ(4)" : ch;
+          b.addEventListener("click", () => insertIntoReviewEditor(ch));
+          el.reviewQuickBar.appendChild(b);
+        });
+
+        const draft = state.reviewDrafts[draftKey(rv.id, lang)];
+        el.reviewEditor.value = typeof draft === "string" ? draft : "";
+
+        el.reviewResultBanner.classList.add("hidden");
+        el.reviewTableBox.classList.add("hidden");
+        el.reviewGlossaryBox.classList.add("hidden");
+        el.reviewNextRow.classList.add("hidden");
+        el.reviewTracePanel.classList.add("hidden");
+        el.reviewHintPanel.classList.add("hidden");
+        el.reviewComparePanel.classList.add("hidden");
+        if (!el.reviewFlowPanel.classList.contains("hidden")) {
+          renderFlowchartToSvg(el.reviewFlowSvg, el.reviewEditor.value);
+        }
+      }
+
+      function executeCurrentReview() {
+        const rv = currentReview();
+        if (!rv) return;
+        const lang = state.lang;
+        const code = el.reviewEditor.value;
+        const outcome = rv.validate(ENGINE, lang, code);
+
+        el.reviewResultBanner.classList.remove("hidden", "is-pass", "is-fail");
+        el.reviewResultBanner.classList.add(outcome.pass ? "is-pass" : "is-fail");
+        el.reviewResultMsg.textContent = (outcome.pass ? "✅ " : "❌ ") + outcome.msg;
+
+        if (outcome.logs && outcome.logs.length > 0) {
+          el.reviewConsoleLog.classList.remove("hidden");
+          el.reviewConsoleLog.textContent = "📤 出力ログ:\n" + outcome.logs.join("\n");
+        } else {
+          el.reviewConsoleLog.classList.add("hidden");
+        }
+
+        if (outcome.table && Array.isArray(outcome.table.columns) && outcome.table.columns.length > 0) {
+          el.reviewTableBox.classList.remove("hidden");
+          el.reviewTableBox.innerHTML = renderSqlTableHtml(`🗄️ SQL 検索結果テーブル（${(outcome.table.rows || []).length}件）`, outcome.table);
+        } else {
+          el.reviewTableBox.classList.add("hidden");
+        }
+
+        if (outcome.pass) {
+          if (!state.reviewSolved[lang].includes(rv.id)) {
+            state.reviewSolved[lang].push(rv.id);
+            saveState();
+          }
+          const terms = Array.isArray(rv[lang]?.terms) ? rv[lang].terms : [];
+          if (terms.length > 0) {
+            el.reviewGlossaryBox.classList.remove("hidden");
+            el.reviewGlossaryBox.innerHTML =
+              `<div class="glossary-title">📖 復習ポイントの確認</div>` +
+              `<div class="glossary-list">` +
+              terms.map(t => `<div class="glossary-item"><span class="glossary-token">${escapeHtml(t.token)}</span><span>${escapeHtml(t.meaning)}</span></div>`).join("") +
+              `</div>`;
+          } else {
+            el.reviewGlossaryBox.classList.add("hidden");
+          }
+
+          el.reviewNextRow.classList.remove("hidden");
+          const isLastOfLevel = rv.qNum >= 5;
+          el.btnReviewNext.textContent = !isLastOfLevel
+            ? `➡ 第${rv.qNum + 1}問へ進む`
+            : rv.level < LEVELS.length
+            ? `🚀 Lv.${rv.level + 1} の復習へ進む`
+            : "🏆 全レベル復習クリア！本編へ戻る";
+
+          // タブ・進捗バッジだけ更新（入力中のコードは保持）
+          renderMapAndHeader();
+          const curLvRevs = REVIEWS.filter(r => r.level === state.reviewLevel);
+          const curDone = curLvRevs.filter(r => state.reviewSolved[lang].includes(r.id)).length;
+          if (el.reviewTotalBadge) el.reviewTotalBadge.textContent = `復習クリア: ${state.reviewSolved[lang].length} / ${REVIEWS.length}`;
+          if (curDone === curLvRevs.length && curLvRevs.length > 0) {
+            const lvMeta = LEVELS.find(l => l.level === state.reviewLevel) || { title: `Lv.${state.reviewLevel}` };
+            el.reviewLevelCompleteBanner.classList.remove("hidden");
+            el.reviewLevelCompleteBanner.textContent = `🏆 ${lvMeta.title} のキーボード復習全${curLvRevs.length}問をクリアしました！`;
+          }
+          el.reviewQuestionStrip.querySelectorAll("button").forEach((btn, idx) => {
+            const q = curLvRevs[idx];
+            if (q && state.reviewSolved[lang].includes(q.id)) {
+              btn.classList.add("is-solved");
+              btn.querySelector("span").textContent = `✅ 第${q.qNum}問`;
+            }
+          });
+          el.reviewLevelStrip.querySelectorAll("button").forEach((btn, idx) => {
+            const lv = LEVELS[idx];
+            if (!lv) return;
+            const lRevs = REVIEWS.filter(r => r.level === lv.level);
+            const lDone = lRevs.filter(r => state.reviewSolved[lang].includes(r.id)).length;
+            const isAll = lRevs.length > 0 && lDone === lRevs.length;
+            btn.classList.toggle("is-solved", isAll);
+            const rangeText = lv.level === 1 ? "Lv.1" : `Lv.1〜${lv.level}`;
+            btn.innerHTML = `<span>${isAll ? "🏆" : "⌨️"} ${escapeHtml(lv.title)}</span><small style="font-size:0.68rem;opacity:0.85;">${lDone} / ${lRevs.length}問（${rangeText}）</small>`;
+          });
+        } else {
+          el.reviewGlossaryBox.classList.add("hidden");
+          el.reviewNextRow.classList.add("hidden");
+        }
+      }
+
+      function renderReviewTraceStep() {
+        renderTraceInto({
+          list: reviewTraceList,
+          cursor: reviewTraceCursor,
+          labelEl: el.reviewTraceStepLabel,
+          cardEl: el.reviewTraceStepCard,
+          tableEl: el.reviewTraceTable,
+          onSelectIdx: (idx) => {
+            reviewTraceCursor = idx;
+            renderReviewTraceStep();
+          }
+        });
+      }
+
+      function runReviewTraceView() {
+        const rv = currentReview();
+        if (!rv) return;
+        const lang = state.lang;
+        const cfg = rv[lang];
+        const res = ENGINE.trace(lang, el.reviewEditor.value, JSON.parse(JSON.stringify(cfg.initialEnv || {})), cfg.exportNames || []);
+        el.reviewTracePanel.classList.remove("hidden");
+        if (!res.ok) {
+          reviewTraceList = [];
+          el.reviewTraceStepLabel.textContent = "エラー";
+          el.reviewTraceStepCard.innerHTML = `<div style="color:#fecdd3;">❌ トレース中にエラー：${escapeHtml(res.error)}</div>`;
+          el.reviewTraceTable.innerHTML = "";
+          return;
+        }
+        reviewTraceList = Array.isArray(res.trace) ? res.trace : [];
+        if (reviewTraceList.length === 0) {
+          el.reviewTraceStepLabel.textContent = "0 / 0";
+          el.reviewTraceStepCard.innerHTML = '<div style="color:#94a3b8;">トレース対象の行がありません。コードを入力してから試してみましょう。</div>';
+          el.reviewTraceTable.innerHTML = "";
+          return;
+        }
+        reviewTraceCursor = 0;
+        renderReviewTraceStep();
+      }
+
       // ===== イベント =====
+      if (el.btnModeStory) el.btnModeStory.addEventListener("click", () => switchMode("story"));
+      if (el.btnModeReview) el.btnModeReview.addEventListener("click", () => switchMode("review"));
+      if (el.btnBackToStory) el.btnBackToStory.addEventListener("click", () => switchMode("story"));
+
       el.btnLangJs.addEventListener("click", () => {
         if (state.lang === "js") return;
         state.lang = "js";
         saveState();
-        loadStage();
+        if (activeMode === "review") renderReviewSection();
+        else loadStage();
       });
       el.btnLangPy.addEventListener("click", () => {
         if (state.lang === "python") return;
         state.lang = "python";
         saveState();
-        loadStage();
+        if (activeMode === "review") renderReviewSection();
+        else loadStage();
       });
       if (el.btnLangDncl) {
         el.btnLangDncl.addEventListener("click", () => {
           if (state.lang === "dncl") return;
           state.lang = "dncl";
           saveState();
-          loadStage();
+          if (activeMode === "review") renderReviewSection();
+          else loadStage();
         });
       }
+
+      // 復習コーナー イベント
+      if (el.reviewEditor) {
+        el.reviewEditor.addEventListener("input", () => {
+          const rv = currentReview();
+          if (rv) {
+            state.reviewDrafts[draftKey(rv.id, state.lang)] = el.reviewEditor.value;
+            saveState();
+          }
+          if (!el.reviewFlowPanel.classList.contains("hidden")) {
+            renderFlowchartToSvg(el.reviewFlowSvg, el.reviewEditor.value);
+          }
+        });
+        el.reviewEditor.addEventListener("keydown", (e) => {
+          if (e.key === "Tab") {
+            e.preventDefault();
+            insertIntoReviewEditor(state.lang === "js" ? "  " : "    ");
+          } else if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+            e.preventDefault();
+            executeCurrentReview();
+          }
+        });
+      }
+      if (el.btnReviewRun) el.btnReviewRun.addEventListener("click", executeCurrentReview);
+      if (el.btnReviewTrace) el.btnReviewTrace.addEventListener("click", runReviewTraceView);
+      if (el.btnReviewTracePrev) el.btnReviewTracePrev.addEventListener("click", () => {
+        if (reviewTraceCursor > 0) { reviewTraceCursor--; renderReviewTraceStep(); }
+      });
+      if (el.btnReviewTraceNext) el.btnReviewTraceNext.addEventListener("click", () => {
+        if (reviewTraceCursor + 1 < reviewTraceList.length) { reviewTraceCursor++; renderReviewTraceStep(); }
+      });
+      if (el.btnReviewTraceClose) el.btnReviewTraceClose.addEventListener("click", () => el.reviewTracePanel.classList.add("hidden"));
+      if (el.btnReviewFlow) el.btnReviewFlow.addEventListener("click", () => {
+        const willOpen = el.reviewFlowPanel.classList.contains("hidden");
+        el.reviewFlowPanel.classList.toggle("hidden", !willOpen);
+        if (willOpen) renderFlowchartToSvg(el.reviewFlowSvg, el.reviewEditor.value);
+      });
+      if (el.btnReviewFlowClose) el.btnReviewFlowClose.addEventListener("click", () => el.reviewFlowPanel.classList.add("hidden"));
+      if (el.btnReviewClear) el.btnReviewClear.addEventListener("click", () => {
+        const rv = currentReview();
+        if (rv) {
+          delete state.reviewDrafts[draftKey(rv.id, state.lang)];
+          saveState();
+        }
+        el.reviewEditor.value = "";
+        el.reviewResultBanner.classList.add("hidden");
+        el.reviewEditor.focus();
+      });
+      if (el.btnReviewHint) el.btnReviewHint.addEventListener("click", () => {
+        const rv = currentReview();
+        if (!rv) return;
+        const cfg = rv[state.lang];
+        reviewHintStep = reviewHintStep === 1 ? 2 : 1;
+        el.reviewHintPanel.classList.remove("hidden");
+        el.reviewHintPanel.textContent = reviewHintStep === 1 ? `💡 ヒント1：${cfg.hint1}` : `💡 ヒント2（ほぼ答え）：${cfg.hint2}`;
+      });
+      if (el.btnReviewSolution) el.btnReviewSolution.addEventListener("click", () => {
+        const rv = currentReview();
+        if (!rv) return;
+        if (!confirm("この復習問題の解答例をエディタに入力しますか？（まずは自力で打ってみるのがおすすめです！）")) return;
+        const sol = rv[state.lang]?.solution || "";
+        el.reviewEditor.value = sol;
+        state.reviewDrafts[draftKey(rv.id, state.lang)] = sol;
+        saveState();
+        if (!el.reviewFlowPanel.classList.contains("hidden")) renderFlowchartToSvg(el.reviewFlowSvg, sol);
+      });
+      if (el.btnReviewCompare) el.btnReviewCompare.addEventListener("click", () => {
+        const rv = currentReview();
+        if (!rv) return;
+        const isHidden = el.reviewComparePanel.classList.toggle("hidden");
+        if (!isHidden) {
+          const allLangs = [
+            { id: "js", label: "🟨 JavaScript" },
+            { id: "python", label: "🐍 Python" },
+            { id: "dncl", label: "📘 共通テスト擬似言語" }
+          ].filter(x => x.id !== state.lang);
+          el.reviewComparePanel.innerHTML =
+            `<div><strong>🔄 他の言語での解答例</strong></div>` +
+            allLangs.map(item =>
+              `<div style="margin-top:6px;font-size:0.78rem;">▼ ${item.label}：</div>` +
+              `<div class="compare-code">${escapeHtml(rv[item.id]?.solution || "")}</div>`
+            ).join("");
+        }
+      });
+      if (el.btnReviewNext) el.btnReviewNext.addEventListener("click", () => {
+        const rv = currentReview();
+        if (!rv) return;
+        if (rv.qNum < 5) {
+          state.reviewQNum = rv.qNum + 1;
+          saveState();
+          renderReviewSection();
+        } else if (rv.level < LEVELS.length) {
+          state.reviewLevel = rv.level + 1;
+          state.reviewQNum = 1;
+          saveState();
+          renderReviewSection();
+        } else {
+          switchMode("story");
+        }
+      });
 
       el.btnToggleDirectEdit.addEventListener("click", () => {
         forceDirectEdit = !forceDirectEdit;
@@ -2045,16 +2842,30 @@
       el.btnCloseEnding.addEventListener("click", () => el.endingModal.classList.add("hidden"));
 
       el.btnResetProgress.addEventListener("click", () => {
-        if (!confirm("コード脱出ラボのクリア状況と下書きを初期化しますか？")) return;
-        state = { lang: state.lang, stageIdx: 0, solved: { js: [], python: [], dncl: [] }, foundSpots: {}, drafts: {} };
+        if (!confirm("コード脱出ラボのクリア状況・復習記録・下書きをすべて初期化しますか？")) return;
+        state = {
+          lang: state.lang,
+          stageIdx: 0,
+          solved: { js: [], python: [], dncl: [] },
+          foundSpots: {},
+          drafts: {},
+          reviewSolved: { js: [], python: [], dncl: [] },
+          reviewDrafts: {},
+          reviewLevel: 1,
+          reviewQNum: 1
+        };
         saveState();
-        loadStage();
+        if (activeMode === "review") renderReviewSection();
+        else loadStage();
       });
 
       // 現在の下書きを確実に保存して離脱時モーダルを開く
       function flushDraftAndState() {
         if (el.codeEditor && currentStage()) {
           state.drafts[draftKey(currentStage().id, state.lang)] = el.codeEditor.value;
+        }
+        if (el.reviewEditor && currentReview()) {
+          state.reviewDrafts[draftKey(currentReview().id, state.lang)] = el.reviewEditor.value;
         }
         saveState();
       }
@@ -2064,11 +2875,12 @@
           e.preventDefault();
           flushDraftAndState();
           const total = STAGES.length;
+          const rTotal = REVIEWS.length;
           if (el.leaveProgRow) {
             el.leaveProgRow.innerHTML =
-              `<span class="chip">🟨 JS: ${(state.solved.js || []).length}/${total}</span>` +
-              `<span class="chip">🐍 Python: ${(state.solved.python || []).length}/${total}</span>` +
-              `<span class="chip">📘 共通テスト擬似言語: ${(state.solved.dncl || []).length}/${total}</span>`;
+              `<span class="chip">🟨 JS: ${(state.solved.js || []).length}/${total}（復習 ${(state.reviewSolved.js || []).length}/${rTotal}）</span>` +
+              `<span class="chip">🐍 Python: ${(state.solved.python || []).length}/${total}（復習 ${(state.reviewSolved.python || []).length}/${rTotal}）</span>` +
+              `<span class="chip">📘 擬似言語: ${(state.solved.dncl || []).length}/${total}（復習 ${(state.reviewSolved.dncl || []).length}/${rTotal}）</span>`;
           }
           el.leaveModal.classList.remove("hidden");
         });
