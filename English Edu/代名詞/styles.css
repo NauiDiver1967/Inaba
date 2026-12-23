@@ -753,7 +753,8 @@ body {
 
 /* 日本語（人称・格）を非表示にするモード */
 .pronoun-table-wrap.hide-pronoun-labels .pronoun-table {
-  min-width: 320px;
+  width: 70%;
+  min-width: 280px;
 }
 
 .pronoun-table-wrap.hide-pronoun-labels thead,
@@ -763,11 +764,12 @@ body {
 }
 
 .pronoun-table {
-  width: 100%;
+  width: 70%;
+  margin: 0 auto;
   border-collapse: separate;
   border-spacing: 3px;
   table-layout: fixed;
-  min-width: 460px;
+  min-width: 390px;
 }
 
 .pronoun-table th {
@@ -780,7 +782,7 @@ body {
 }
 
 .pronoun-table th.col-row-label {
-  width: 88px;
+  width: 74px;
   text-align: left;
   padding-left: 6px;
 }
@@ -1102,6 +1104,11 @@ body {
 
   .pronoun-table th small {
     display: none;
+  }
+
+  .pronoun-btn {
+    font-size: 0.76rem;
+    padding: 3px 2px;
   }
 
   .form-row,
