@@ -1,0 +1,1401 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>数学検定対策コーナー（2級〜11級・全800問）｜数学トレーニング</title>
+  <link rel="icon" type="image/png" href="../favicon.png" />
+  <link rel="apple-touch-icon" href="../favicon.png" />
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-sub: #f8fafc;
+      --border: #dce3ee;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --emerald: #0f766e;
+      --emerald-soft: #f0fdfa;
+      --violet: #7c3aed;
+      --violet-soft: #f5f3ff;
+      --ok: #15803d;
+      --ok-soft: #f0fdf4;
+      --ng: #b91c1c;
+      --ng-soft: #fef2f2;
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .hidden { display: none !important; }
+
+    .app-shell {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 16px 14px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* ヘッダー */
+    .app-header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-badge {
+      min-width: 52px;
+      height: 46px;
+      padding: 0 10px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #2563eb, #0f766e);
+      color: #fff;
+      font-weight: 800;
+      font-size: 1rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .brand-title { margin: 0; font-size: 1.18rem; font-weight: 800; color: #0f172a; }
+    .brand-sub { margin: 2px 0 0; font-size: 0.82rem; color: var(--text-muted); }
+
+    .header-links {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-sub);
+      color: var(--primary);
+      text-decoration: none;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    .nav-pill:hover { background: var(--primary-soft); border-color: var(--primary); }
+
+    /* コントロールパネル */
+    .control-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      padding: 15px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .sec-label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 6px;
+      letter-spacing: 0.02em;
+    }
+    .grade-group-title {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      margin: 6px 0 4px;
+    }
+    .grade-tabs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(122px, 1fr));
+      gap: 8px;
+    }
+    .grade-tab {
+      appearance: none;
+      border: 1.5px solid var(--border);
+      background: var(--surface-sub);
+      border-radius: var(--radius-md);
+      padding: 8px 10px;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.14s;
+    }
+    .grade-tab strong { display: block; font-size: 0.9rem; color: #0f172a; }
+    .grade-tab span { display: block; font-size: 0.7rem; color: var(--text-muted); margin-top: 2px; }
+    .grade-tab:hover { border-color: #93c5fd; }
+    .grade-tab.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.14);
+    }
+    .grade-tab.active strong { color: var(--primary); }
+    .grade-tab.is-elem.active {
+      border-color: var(--emerald);
+      background: var(--emerald-soft);
+      box-shadow: 0 3px 10px rgba(15, 118, 110, 0.14);
+    }
+    .grade-tab.is-elem.active strong { color: var(--emerald); }
+    .grade-tab.review-tab.active {
+      border-color: var(--violet);
+      background: var(--violet-soft);
+    }
+    .grade-tab.review-tab.active strong { color: var(--violet); }
+
+    /* STEP 2: 1次 / 2次 検定種別 */
+    .stage-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .stage-tab {
+      appearance: none;
+      border: 1.5px solid var(--border);
+      background: var(--surface-sub);
+      border-radius: var(--radius-md);
+      padding: 11px 14px;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.14s;
+    }
+    .stage-tab strong { display: block; font-size: 0.94rem; color: #0f172a; }
+    .stage-tab span { display: block; font-size: 0.75rem; color: var(--text-muted); margin-top: 2px; }
+    .stage-tab:hover { border-color: #93c5fd; }
+    .stage-tab.active[data-stage="1"] {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.14);
+    }
+    .stage-tab.active[data-stage="1"] strong { color: var(--primary); }
+    .stage-tab.active[data-stage="2"] {
+      border-color: var(--emerald);
+      background: var(--emerald-soft);
+      box-shadow: 0 3px 10px rgba(15, 118, 110, 0.14);
+    }
+    .stage-tab.active[data-stage="2"] strong { color: var(--emerald); }
+
+    .stage-notice {
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid #99f6e4;
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    /* STEP 3: 分野フィルタ・問題数 */
+    .cat-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .cat-chip {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-sub);
+      color: #334155;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .cat-chip:hover { border-color: #93c5fd; }
+    .cat-chip.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .control-subrow {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+    .limit-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+    .limit-select {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      font-family: inherit;
+      font-size: 0.84rem;
+      background: #fff;
+      font-weight: 700;
+    }
+    .score-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+    .chip {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-sub);
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .chip b { color: var(--primary); }
+
+    /* ガイドドロワー */
+    .guide-drawer {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .guide-summary {
+      padding: 12px 16px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 800;
+      font-size: 0.9rem;
+      color: #0f172a;
+      background: #f8fafc;
+      list-style: none;
+    }
+    .guide-summary::-webkit-details-marker { display: none; }
+    .guide-body { padding: 12px 16px 14px; border-top: 1px solid var(--border); font-size: 0.85rem; }
+    .guide-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+    .guide-tag {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    /* クイズカード */
+    .quiz-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      padding: 18px 20px;
+    }
+    .q-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .q-badges { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .badge {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .badge.stage1 { background: #dbeafe; color: #1d4ed8; }
+    .badge.stage2 { background: var(--emerald-soft); color: var(--emerald); }
+    .badge.cat { background: var(--amber-soft); color: var(--amber); }
+    .q-num { font-size: 0.84rem; font-weight: 800; color: var(--text-muted); }
+
+    .progress-track {
+      height: 8px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #2563eb, #0f766e);
+      transition: width 0.25s ease;
+    }
+
+    .q-box {
+      margin-top: 14px;
+      padding: 16px 18px;
+      border-radius: var(--radius-md);
+      background: var(--surface-sub);
+      border: 1.5px solid #cbd5e1;
+      font-size: 1.04rem;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.75;
+    }
+
+    /* 図形・グラフ表示領域 */
+    .q-diag-wrap {
+      margin-top: 12px;
+      display: flex;
+      justify-content: center;
+    }
+    .q-diag-card {
+      width: 100%;
+      max-width: 440px;
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: var(--radius-md);
+      padding: 10px 14px 8px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      text-align: center;
+    }
+    .q-diag-svg {
+      display: block;
+      width: 100%;
+      max-height: 220px;
+      height: auto;
+      margin: 0 auto;
+    }
+    .q-diag-cap {
+      margin-top: 4px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    /* 数式フォーマット */
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 3px;
+      font-size: 0.86em;
+      line-height: 1.1;
+    }
+    .frac-top {
+      border-bottom: 1.5px solid currentColor;
+      padding: 0 4px 1px;
+      text-align: center;
+    }
+    .frac-bot {
+      padding: 1px 4px 0;
+      text-align: center;
+    }
+    .vec {
+      position: relative;
+      display: inline-block;
+      padding-top: 4px;
+    }
+    .vec::before {
+      content: "→";
+      position: absolute;
+      top: -6px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.72em;
+      line-height: 1;
+    }
+    sub, sup { font-size: 0.74em; line-height: 0; }
+
+    /* 選択肢 */
+    .choices-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .choice-btn {
+      appearance: none;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.14s;
+    }
+    .choice-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+    .choice-btn:disabled { cursor: default; }
+    .choice-key {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #e2e8f0;
+      color: #334155;
+      font-size: 0.78rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .choice-btn.is-correct {
+      border-color: var(--ok);
+      background: var(--ok-soft);
+      color: var(--ok);
+    }
+    .choice-btn.is-correct .choice-key { background: var(--ok); color: #fff; }
+    .choice-btn.is-wrong {
+      border-color: var(--ng);
+      background: var(--ng-soft);
+      color: var(--ng);
+    }
+    .choice-btn.is-wrong .choice-key { background: var(--ng); color: #fff; }
+
+    /* ボタン群 */
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .btn-primary {
+      appearance: none;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: #334155;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-secondary:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
+
+    /* 途中計算メモパッド */
+    .scratch-wrap {
+      margin-top: 14px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: var(--radius-md);
+      background: #f8fafc;
+      padding: 10px 12px;
+    }
+    .scratch-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .scratch-tools-left, .scratch-tools-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .pen-btn {
+      appearance: none;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      border-radius: 7px;
+      padding: 4px 9px;
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .pen-btn.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .scratch-canvas {
+      display: block;
+      width: 100%;
+      height: 220px;
+      background: #ffffff;
+      border: 1px dashed #94a3b8;
+      border-radius: 8px;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    /* ヒント・解説・結果 */
+    .hint-box {
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background: var(--amber-soft);
+      border: 1px solid #fde68a;
+      color: #78350f;
+      font-size: 0.86rem;
+      font-weight: 600;
+      display: none;
+    }
+    .hint-box.show { display: block; }
+
+    .exp-box {
+      margin-top: 12px;
+      padding: 12px 15px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border);
+      background: var(--surface-sub);
+      display: none;
+      font-size: 0.88rem;
+      line-height: 1.65;
+    }
+    .exp-box.show { display: block; }
+    .exp-box.is-ok { border-color: #86efac; background: var(--ok-soft); }
+    .exp-box.is-ng { border-color: #fecaca; background: var(--ng-soft); }
+    .exp-head { font-weight: 800; font-size: 0.96rem; margin-bottom: 4px; }
+    .exp-box.is-ok .exp-head { color: var(--ok); }
+    .exp-box.is-ng .exp-head { color: var(--ng); }
+
+    .empty-box, .result-box {
+      display: none;
+      text-align: center;
+      padding: 28px 16px;
+    }
+    .empty-box.show, .result-box.show { display: block; }
+    .result-score {
+      font-size: 2rem;
+      font-weight: 900;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+    .result-msg { font-size: 0.95rem; font-weight: 700; color: #334155; margin-bottom: 16px; }
+    .result-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+
+    @media (max-width: 700px) {
+      .choices-grid, .stage-tabs { grid-template-columns: 1fr; }
+      .grade-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .scratch-canvas { height: 190px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-badge">数検</div>
+        <div>
+          <h1 class="brand-title">数学検定対策コーナー（2級〜11級・全800問）</h1>
+          <p class="brand-sub">2級〜5級は「1次：計算技能検定／2次：数理技能検定」に対応、6級〜11級（算数検定）は総合演習</p>
+        </div>
+      </div>
+      <nav class="header-links" id="headerNav" aria-label="ナビゲーション">
+        <a href="./index.html" class="nav-pill">← 数学メニューへ</a>
+        <a href="../index.html" class="nav-pill">🏠 ポータルへ</a>
+      </nav>
+    </header>
+
+    <section class="control-bar" aria-label="級・検定種別・出題設定">
+      <div>
+        <span class="sec-label">STEP 1：級を選ぶ（2級〜11級・各コーナー50問）</span>
+        <div class="grade-group-title">📐 数学検定（2級〜5級｜1次：計算技能・2次：数理技能）</div>
+        <div class="grade-tabs" id="gradeTabsMath">
+          <button type="button" class="grade-tab" data-grade="2"><strong>数検 2級</strong><span>高2・数ⅡBC（各50問）</span></button>
+          <button type="button" class="grade-tab" data-grade="pre2"><strong>数検 準2級</strong><span>高1・数ⅠA（各50問）</span></button>
+          <button type="button" class="grade-tab" data-grade="3"><strong>数検 3級</strong><span>中3程度（各50問）</span></button>
+          <button type="button" class="grade-tab" data-grade="4"><strong>数検 4級</strong><span>中2程度（各50問）</span></button>
+          <button type="button" class="grade-tab active" data-grade="5"><strong>数検 5級</strong><span>中1程度（各50問）</span></button>
+        </div>
+        <div class="grade-group-title">✏️ 算数検定（6級〜11級｜総合50問）＆ 復習</div>
+        <div class="grade-tabs" id="gradeTabsElem">
+          <button type="button" class="grade-tab is-elem" data-grade="6"><strong>数検 6級</strong><span>小6程度（50問）</span></button>
+          <button type="button" class="grade-tab is-elem" data-grade="7"><strong>数検 7級</strong><span>小5程度（50問）</span></button>
+          <button type="button" class="grade-tab is-elem" data-grade="8"><strong>数検 8級</strong><span>小4程度（50問）</span></button>
+          <button type="button" class="grade-tab is-elem" data-grade="9"><strong>数検 9級</strong><span>小3程度（50問）</span></button>
+          <button type="button" class="grade-tab is-elem" data-grade="10"><strong>数検 10級</strong><span>小2程度（50問）</span></button>
+          <button type="button" class="grade-tab is-elem" data-grade="11"><strong>数検 11級</strong><span>小1程度（50問）</span></button>
+          <button type="button" class="grade-tab review-tab" data-grade="wrong"><strong>復習：まちがえ</strong><span id="wrongTabCount">ミス 0問</span></button>
+        </div>
+      </div>
+
+      <div id="stageSection">
+        <span class="sec-label" id="step2Label">STEP 2：【数検 5級】の検定種別を選ぶ（1次・2次 各50問）</span>
+        <div class="stage-tabs" id="stageTabs">
+          <button type="button" class="stage-tab active" data-stage="1">
+            <strong>🧮 1次：計算技能検定（50問）</strong>
+            <span>基本的な計算の正確さと処理スピードを鍛える</span>
+          </button>
+          <button type="button" class="stage-tab" data-stage="2">
+            <strong>💡 2次：数理技能検定（50問）</strong>
+            <span>文章題・グラフ・図形応用・思考力問題を鍛える</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="stage-notice hidden" id="stageNoticeBox">
+        ✏️ 6級〜11級（算数検定）は 1次・2次の区別なく、計算・図形・文章題をまとめた総合問題（50問）として演習できます。
+      </div>
+
+      <div id="catSection">
+        <span class="sec-label">STEP 3：分野で絞り込む（任意）</span>
+        <div class="cat-chips" id="catChips"></div>
+      </div>
+
+      <div class="control-subrow">
+        <div class="limit-wrap">
+          <label for="countSelect">出題数:</label>
+          <select id="countSelect" class="limit-select">
+            <option value="5">5問（サクッと）</option>
+            <option value="10" selected>10問（標準）</option>
+            <option value="15">15問（しっかり）</option>
+            <option value="20">20問（実戦テスト）</option>
+            <option value="30">30問（総復習）</option>
+            <option value="all">全問（50問／選択分野すべて）</option>
+          </select>
+          <button type="button" id="btnRestart" class="btn-secondary">↻ 引き直してスタート</button>
+        </div>
+        <div class="score-chips">
+          <span class="chip">正解: <b id="statCorrect">0</b> / <b id="statAnswered">0</b></span>
+          <span class="chip">連続: <b id="statStreak">0</b></span>
+          <span class="chip">クリア済: <b id="statSolvedTotal">0</b> / <b id="statTotalAll">800</b></span>
+        </div>
+      </div>
+    </section>
+
+    <details class="guide-drawer" id="guideDrawer">
+      <summary class="guide-summary">
+        <span id="guideTitle">📘 数検 5級｜1次：計算技能検定 攻略ガイド</span>
+        <span>クリックで開閉 ▾</span>
+      </summary>
+      <div class="guide-body" id="guideBody"></div>
+    </details>
+
+    <main class="quiz-card">
+      <div id="quizBody">
+        <div class="q-meta">
+          <div class="q-badges">
+            <span class="badge" id="qGradeBadge">数検 5級</span>
+            <span class="badge stage1" id="qStageBadge">1次：計算技能検定</span>
+            <span class="badge cat" id="qCatBadge">正負の数</span>
+          </div>
+          <span class="q-num" id="qProgressText">1 / 10</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+
+        <div class="q-box" id="qBox"></div>
+        <div id="qDiagramWrap" class="q-diag-wrap hidden"></div>
+
+        <div class="choices-grid" id="choicesGrid"></div>
+
+        <div class="action-row">
+          <button type="button" class="btn-secondary" id="btnHint">💡 ヒントを見る (H)</button>
+          <button type="button" class="btn-secondary" id="btnToggleScratch">📝 計算メモを開く</button>
+          <button type="button" class="btn-primary hidden" id="btnNext">次の問題へ → (Enter)</button>
+        </div>
+
+        <div class="scratch-wrap hidden" id="scratchWrap">
+          <div class="scratch-toolbar">
+            <div class="scratch-tools-left">
+              <span>📝 途中計算メモ：</span>
+              <button type="button" class="pen-btn active" data-pen="black">黒ペン</button>
+              <button type="button" class="pen-btn" data-pen="blue">青ペン</button>
+              <button type="button" class="pen-btn" data-pen="red">赤ペン</button>
+              <button type="button" class="pen-btn" data-pen="eraser">消しゴム</button>
+            </div>
+            <div class="scratch-tools-right">
+              <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;">
+                <input type="checkbox" id="chkAutoClearPad" checked /> 次の問題で自動消去
+              </label>
+              <button type="button" class="pen-btn" id="btnClearPad">🗑 全消去</button>
+            </div>
+          </div>
+          <canvas id="scratchCanvas" class="scratch-canvas"></canvas>
+        </div>
+
+        <div class="hint-box" id="hintBox"></div>
+        <div class="exp-box" id="expBox">
+          <div class="exp-head" id="expHead"></div>
+          <div id="expText"></div>
+        </div>
+      </div>
+
+      <div class="empty-box" id="emptyBox">
+        <div style="font-size:2rem;">🎉</div>
+        <div style="font-weight:800;color:var(--text-muted);margin-top:6px;">
+          復習リスト（まちがえた問題）は空です！上の級を選んで演習を始めましょう。
+        </div>
+      </div>
+
+      <div class="result-box" id="resultBox">
+        <div class="result-score" id="resultScore">0 / 0</div>
+        <div class="result-msg" id="resultMsg"></div>
+        <div class="result-actions">
+          <button type="button" class="btn-primary" id="btnRetrySet">もう1回同じ条件で挑戦</button>
+          <button type="button" class="btn-secondary" id="btnSmartNext">次のステップへ →</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="../shared/backup-manager.js"></script>
+  <script src="./suken-data/grade-11-9.js"></script>
+  <script src="./suken-data/grade-8-6.js"></script>
+  <script src="./suken-data/grade-5-4.js"></script>
+  <script src="./suken-data/grade-3.js"></script>
+  <script src="./suken-data/grade-pre2.js"></script>
+  <script src="./suken-data/grade-2.js"></script>
+  <script src="./suken-data/diagrams.js"></script>
+  <script>
+    (function () {
+      const STORAGE_KEY = "math_suken_progress_v1";
+      const DATA = window.SUKEN_DATA || {};
+      const HAS_STAGE = new Set(["2", "pre2", "3", "4", "5"]);
+      const GRADE_ORDER = ["11", "10", "9", "8", "7", "6", "5", "4", "3", "pre2", "2"];
+
+      const GRADE_META = {
+        "2": { label: "数検 2級", level: "高校2年程度（数Ⅱ・B・C中心）", pass1: "70%程度（15問中11問目安）", pass2: "60%程度（5問中3点目安）", desc1: "二項定理・複素数と高次方程式・図形と方程式・三角関数・指数対数・微積分・数列・ベクトル・統計的な推測の計算を正確かつ素早く解く力を養います。", desc2: "相加相乗平均、円と軌跡、線形計画法、3次関数の極値・定積分面積、漸化式・数学的帰納法、空間ベクトルなどの応用・思考力問題を演習します。" },
+        "pre2": { label: "数検 準2級", level: "高校1年程度（数Ⅰ・A中心）", pass1: "70%程度", pass2: "60%程度", desc1: "3次公式・たすき掛け・二重根号・絶対値不等式・集合と命題・2次関数と2次不等式・三角比・順列組合せ確率・分散標準偏差の基本計算を確実に身につけます。", desc2: "2次関数の軸分け最小最大、測量や円に内接する四角形、チェバ・メネラウス・方べきの定理、不定方程式・n進法・条件付き確率など実戦的な応用力を問います。" },
+        "3": { label: "数検 3級", level: "中学3年程度", pass1: "70%程度", pass2: "60%程度", desc1: "多項式の展開・因数分解、平方根の有理化と加減乗除、2次方程式（解の公式含む）、y=ax²、相似比、円周角、三平方の定理の基本計算を確認します。", desc2: "整数性質の証明、道の幅や動点の2次方程式文章題、放物線と直線の面積、折り返しや立体への三平方応用（円錐最短距離など）、標本調査を演習します。" },
+        "4": { label: "数検 4級", level: "中学2年程度", pass1: "70%程度", pass2: "60%程度", desc1: "単項式・多項式の四則、等式の変形、連立方程式、1次関数の傾き・切片と交点、多角形の内角/外角、直角三角形の合同、基本確率を鍛えます。", desc2: "文字式による整数説明、連立方程式の文章題（速さ・割合・増減）、1次関数ダイヤグラム、平行線やブーメラン型の角度、箱ひげ図と四分位範囲を扱います。" },
+        "5": { label: "数検 5級", level: "中学1年程度", pass1: "70%程度", pass2: "60%程度", desc1: "正負の数の四則・累乗、文字式の表し方と1次式計算、1次方程式・比例式、比例反比例の式、おうぎ形・柱錐の計量、相対度数を練習します。", desc2: "基準との差の平均、文字式の表現、過不足・追いつき・食塩水の1次方程式文章題、歯車・作図の性質・展開図・規則性などの思考問題に取り組みます。" },
+        "6": { label: "数検 6級", level: "小学6年程度（算数検定）", pass1: "70%程度（総合1回）", desc1: "分数のかけ算・わり算と逆数、比と比例式・比例反比例入門、対称な図形、円の面積、角柱円柱の体積、速さの単位変換、場合の数、代表値（平均・中央値・最頻値）を総合練習します。" },
+        "7": { label: "数検 7級", level: "小学5年程度（算数検定）", pass1: "70%程度（総合1回）", desc1: "小数のかけ算・わり算、倍数と約数、異分母分数の加減、平均・人口密度、割合（％・割）、三角形・台形・ひし形の面積、円周（3.14）、直方体・立方体の体積を練習します。" },
+        "8": { label: "数検 8級", level: "小学4年程度（算数検定）", pass1: "70%程度（総合1回）", desc1: "億・兆の大きな数と四捨五入の概数、2桁でわる筆算、計算のきまりと分配法則、小数の加減・整数倍/整数除、帯分数と仮分数、角度、垂直平行と面積（a・ha）を学びます。" },
+        "9": { label: "数検 9級", level: "小学3年程度（算数検定）", pass1: "70%程度（総合1回）", desc1: "万の位、2桁×2桁のかけ算、あまりのあるわり算、小数・同分母分数のたし算ひき算、km・kg・t・秒の単位、円と球の半径直径、ぼうグラフ、□を使った式を練習します。" },
+        "10": { label: "数検 10級", level: "小学2年程度（算数検定）", pass1: "70%程度（総合1回）", desc1: "千までの数、2〜3桁のたし算・ひき算の筆算、かけ算九九、cm・mm・m、L・dL・mL、時計の時刻と時間、三角形・長方形・正方形・直角、分数入門（1/2）を練習します。" },
+        "11": { label: "数検 11級", level: "小学1年程度（算数検定）", pass1: "70%程度（総合1回）", desc1: "100までの数と順番、くり上がり・くり下がりのある1けたのたし算ひき算、時計（〇時・〇時半）、長さ・かさくらべ、お金の計算、基本的な文章題をやさしく練習します。" }
+      };
+
+      const el = {
+        gradeTabsMath: document.getElementById("gradeTabsMath"),
+        gradeTabsElem: document.getElementById("gradeTabsElem"),
+        wrongTabCount: document.getElementById("wrongTabCount"),
+        stageSection: document.getElementById("stageSection"),
+        step2Label: document.getElementById("step2Label"),
+        stageTabs: document.getElementById("stageTabs"),
+        stageNoticeBox: document.getElementById("stageNoticeBox"),
+        catSection: document.getElementById("catSection"),
+        catChips: document.getElementById("catChips"),
+        countSelect: document.getElementById("countSelect"),
+        btnRestart: document.getElementById("btnRestart"),
+        statCorrect: document.getElementById("statCorrect"),
+        statAnswered: document.getElementById("statAnswered"),
+        statStreak: document.getElementById("statStreak"),
+        statSolvedTotal: document.getElementById("statSolvedTotal"),
+        statTotalAll: document.getElementById("statTotalAll"),
+        guideTitle: document.getElementById("guideTitle"),
+        guideBody: document.getElementById("guideBody"),
+        quizBody: document.getElementById("quizBody"),
+        emptyBox: document.getElementById("emptyBox"),
+        resultBox: document.getElementById("resultBox"),
+        qGradeBadge: document.getElementById("qGradeBadge"),
+        qStageBadge: document.getElementById("qStageBadge"),
+        qCatBadge: document.getElementById("qCatBadge"),
+        qProgressText: document.getElementById("qProgressText"),
+        progressFill: document.getElementById("progressFill"),
+        qBox: document.getElementById("qBox"),
+        qDiagramWrap: document.getElementById("qDiagramWrap"),
+        choicesGrid: document.getElementById("choicesGrid"),
+        btnHint: document.getElementById("btnHint"),
+        btnToggleScratch: document.getElementById("btnToggleScratch"),
+        btnNext: document.getElementById("btnNext"),
+        scratchWrap: document.getElementById("scratchWrap"),
+        scratchCanvas: document.getElementById("scratchCanvas"),
+        chkAutoClearPad: document.getElementById("chkAutoClearPad"),
+        btnClearPad: document.getElementById("btnClearPad"),
+        hintBox: document.getElementById("hintBox"),
+        expBox: document.getElementById("expBox"),
+        expHead: document.getElementById("expHead"),
+        expText: document.getElementById("expText"),
+        resultScore: document.getElementById("resultScore"),
+        resultMsg: document.getElementById("resultMsg"),
+        btnRetrySet: document.getElementById("btnRetrySet"),
+        btnSmartNext: document.getElementById("btnSmartNext")
+      };
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function formatMathHtml(rawText) {
+        let s = escapeHtml(rawText || "");
+        s = s.replace(/\\vec\{([^}]+)\}/g, '<span class="vec">$1</span>');
+        s = s.replace(/_{([^}]+)}/g, "<sub>$1</sub>");
+        s = s.replace(/\^\{([^}]+)\}/g, "<sup>$1</sup>");
+        s = s.replace(/\[\[([^|\]]+)\|([^\]]+)\]\]/g, (_, top, bot) => {
+          return `<span class="frac"><span class="frac-top">${top}</span><span class="frac-bot">${bot}</span></span>`;
+        });
+        return s;
+      }
+
+      function shuffleArray(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      // 全コーナーの統合マップ構築（復習検索用）
+      const ALL_BY_ID = new Map();
+      const CORNER_INFO_BY_ID = new Map();
+      let TOTAL_PROBLEMS = 0;
+
+      Object.keys(DATA).forEach((key) => {
+        const list = Array.isArray(DATA[key]) ? DATA[key] : [];
+        const parts = key.split("_");
+        const g = parts[0];
+        const st = parts[1] || "";
+        list.forEach((item) => {
+          ALL_BY_ID.set(item.id, item);
+          CORNER_INFO_BY_ID.set(item.id, { grade: g, stage: st });
+          TOTAL_PROBLEMS++;
+        });
+      });
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const p = JSON.parse(raw);
+            return {
+              grade: p.grade || "5",
+              stage: p.stage === "2" ? "2" : "1",
+              solvedIds: Array.isArray(p.solvedIds) ? p.solvedIds : [],
+              wrongIds: Array.isArray(p.wrongIds) ? p.wrongIds : []
+            };
+          }
+        } catch (_) { /* ignore */ }
+        return { grade: "5", stage: "1", solvedIds: [], wrongIds: [] };
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            grade: currentGrade,
+            stage: currentStage,
+            solvedIds: saved.solvedIds,
+            wrongIds: saved.wrongIds
+          }));
+        } catch (_) { /* ignore */ }
+      }
+
+      const saved = loadState();
+      let currentGrade = GRADE_META[saved.grade] || saved.grade === "wrong" ? saved.grade : "5";
+      let currentStage = saved.stage === "2" ? "2" : "1";
+      let currentCat = "all";
+
+      let queue = [];
+      let qIdx = 0;
+      let answeredCount = 0;
+      let correctCount = 0;
+      let streak = 0;
+      let hasAnswered = false;
+      let displayChoices = [];
+
+      function getActiveKey() {
+        if (currentGrade === "wrong") return "wrong";
+        return HAS_STAGE.has(currentGrade) ? `${currentGrade}_${currentStage}` : currentGrade;
+      }
+
+      function getRawPool() {
+        if (currentGrade === "wrong") {
+          return saved.wrongIds.map((id) => ALL_BY_ID.get(id)).filter(Boolean);
+        }
+        const key = getActiveKey();
+        return Array.isArray(DATA[key]) ? DATA[key] : [];
+      }
+
+      function getFilteredPool() {
+        const raw = getRawPool();
+        if (currentCat === "all") return raw;
+        return raw.filter((item) => item.cat === currentCat);
+      }
+
+      function syncTabsAndMeta() {
+        document.querySelectorAll(".grade-tab").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.grade === currentGrade);
+        });
+        const isWrong = currentGrade === "wrong";
+        const hasStage = !isWrong && HAS_STAGE.has(currentGrade);
+        el.stageSection.classList.toggle("hidden", !hasStage);
+        el.stageNoticeBox.classList.toggle("hidden", isWrong || hasStage);
+        el.catSection.classList.toggle("hidden", isWrong);
+
+        if (hasStage) {
+          const meta = GRADE_META[currentGrade];
+          el.step2Label.textContent = `STEP 2：【${meta.label}】の検定種別を選ぶ（1次：計算 ／ 2次：数理）`;
+          el.stageTabs.querySelectorAll(".stage-tab").forEach((btn) => {
+            btn.classList.toggle("active", btn.dataset.stage === currentStage);
+          });
+        }
+
+        el.wrongTabCount.textContent = `ミス ${saved.wrongIds.length}問`;
+        el.statSolvedTotal.textContent = String(saved.solvedIds.length);
+        el.statTotalAll.textContent = String(TOTAL_PROBLEMS);
+        renderGuide();
+        renderCatChips();
+      }
+
+      function renderGuide() {
+        if (currentGrade === "wrong") {
+          el.guideTitle.textContent = "📘 復習リスト（まちがえた問題）";
+          el.guideBody.innerHTML = "<p style='margin:0;'>これまでに間違えた問題をまとめて解き直せます。正解すると復習リストから自動で外れます。</p>";
+          return;
+        }
+        const meta = GRADE_META[currentGrade];
+        const hasStage = HAS_STAGE.has(currentGrade);
+        const stageLabel = hasStage
+          ? (currentStage === "1" ? "1次：計算技能検定" : "2次：数理技能検定")
+          : "総合問題（算数検定）";
+        const passLabel = hasStage
+          ? (currentStage === "1" ? meta.pass1 : meta.pass2)
+          : meta.pass1;
+        const desc = hasStage && currentStage === "2" ? meta.desc2 : meta.desc1;
+
+        el.guideTitle.textContent = `📘 ${meta.label}｜${stageLabel} 攻略ガイド`;
+        el.guideBody.innerHTML = `
+          <div class="guide-meta">
+            <span class="guide-tag">目安学年：${meta.level}</span>
+            <span class="guide-tag">合格基準の目安：${passLabel}</span>
+            <span class="guide-tag">収録問題数：50問</span>
+          </div>
+          <p style="margin:0;color:#334155;">${desc}</p>
+        `;
+      }
+
+      function renderCatChips() {
+        if (currentGrade === "wrong") return;
+        const raw = getRawPool();
+        const counts = new Map();
+        raw.forEach((item) => {
+          counts.set(item.cat, (counts.get(item.cat) || 0) + 1);
+        });
+        if (currentCat !== "all" && !counts.has(currentCat)) {
+          currentCat = "all";
+        }
+        const chipsHtml = [`<button type="button" class="cat-chip ${currentCat === "all" ? "active" : ""}" data-cat="all">すべて（${raw.length}問）</button>`];
+        counts.forEach((cnt, catName) => {
+          chipsHtml.push(`<button type="button" class="cat-chip ${currentCat === catName ? "active" : ""}" data-cat="${escapeHtml(catName)}">${escapeHtml(catName)} (${cnt})</button>`);
+        });
+        el.catChips.innerHTML = chipsHtml.join("");
+        el.catChips.querySelectorAll(".cat-chip").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            currentCat = btn.dataset.cat || "all";
+            renderCatChips();
+            startQuiz();
+          });
+        });
+      }
+
+      function updateScoreChips() {
+        el.statCorrect.textContent = String(correctCount);
+        el.statAnswered.textContent = String(answeredCount);
+        el.statStreak.textContent = String(streak);
+        el.wrongTabCount.textContent = `ミス ${saved.wrongIds.length}問`;
+        el.statSolvedTotal.textContent = String(saved.solvedIds.length);
+      }
+
+      function startQuiz() {
+        saveState();
+        const pool = getFilteredPool();
+        answeredCount = 0;
+        correctCount = 0;
+        streak = 0;
+        qIdx = 0;
+        hasAnswered = false;
+        el.resultBox.classList.remove("show");
+
+        if (pool.length === 0) {
+          el.quizBody.classList.add("hidden");
+          el.emptyBox.classList.add("show");
+          updateScoreChips();
+          return;
+        }
+
+        el.emptyBox.classList.remove("show");
+        el.quizBody.classList.remove("hidden");
+
+        const val = el.countSelect.value;
+        const shuffled = shuffleArray(pool);
+        queue = val === "all" ? shuffled : shuffled.slice(0, Math.min(Number(val) || 10, shuffled.length));
+        updateScoreChips();
+        renderQuestion();
+      }
+
+      function renderQuestion() {
+        if (qIdx >= queue.length) {
+          showResult();
+          return;
+        }
+        hasAnswered = false;
+        const item = queue[qIdx];
+        const info = CORNER_INFO_BY_ID.get(item.id) || { grade: currentGrade, stage: currentStage };
+        const meta = GRADE_META[info.grade] || { label: `数検 ${info.grade}級` };
+
+        el.qGradeBadge.textContent = meta.label;
+        if (HAS_STAGE.has(info.grade)) {
+          el.qStageBadge.classList.remove("hidden", "stage1", "stage2");
+          el.qStageBadge.classList.add(info.stage === "2" ? "stage2" : "stage1");
+          el.qStageBadge.textContent = info.stage === "2" ? "2次：数理技能" : "1次：計算技能";
+        } else {
+          el.qStageBadge.classList.remove("stage1", "stage2");
+          el.qStageBadge.classList.add("stage1");
+          el.qStageBadge.textContent = "総合問題";
+        }
+        el.qCatBadge.textContent = item.cat;
+
+        el.qProgressText.textContent = `${qIdx + 1} / ${queue.length}`;
+        el.progressFill.style.width = `${Math.round((qIdx / queue.length) * 100)}%`;
+
+        el.qBox.innerHTML = formatMathHtml(item.q);
+        const diagHtml = typeof window.getSukenDiagramSvg === "function" ? window.getSukenDiagramSvg(item) : "";
+        if (el.qDiagramWrap) {
+          if (diagHtml) {
+            el.qDiagramWrap.innerHTML = diagHtml;
+            el.qDiagramWrap.classList.remove("hidden");
+          } else {
+            el.qDiagramWrap.innerHTML = "";
+            el.qDiagramWrap.classList.add("hidden");
+          }
+        }
+
+        // 選択肢を毎回ランダムに並び替え（正解位置の偏りを防止）
+        displayChoices = shuffleArray(
+          item.choices.map((text, origIdx) => ({
+            text,
+            isCorrect: origIdx === item.ans
+          }))
+        );
+
+        el.choicesGrid.innerHTML = displayChoices.map((c, idx) => `
+          <button type="button" class="choice-btn" data-idx="${idx}">
+            <span class="choice-key">${idx + 1}</span>
+            <span>${formatMathHtml(c.text)}</span>
+          </button>
+        `).join("");
+
+        el.choicesGrid.querySelectorAll(".choice-btn").forEach((btn) => {
+          btn.addEventListener("click", () => selectChoice(Number(btn.dataset.idx)));
+        });
+
+        el.hintBox.classList.remove("show");
+        el.hintBox.innerHTML = `💡 ヒント：${formatMathHtml(item.hint)}`;
+        el.expBox.classList.remove("show", "is-ok", "is-ng");
+        el.btnHint.disabled = false;
+        el.btnNext.classList.add("hidden");
+
+        if (el.chkAutoClearPad && el.chkAutoClearPad.checked && typeof clearScratchCanvas === "function") {
+          clearScratchCanvas();
+        }
+      }
+
+      function selectChoice(chosenIdx) {
+        if (hasAnswered) return;
+        hasAnswered = true;
+        const item = queue[qIdx];
+        const chosen = displayChoices[chosenIdx];
+        const isOk = Boolean(chosen && chosen.isCorrect);
+
+        answeredCount++;
+        if (isOk) {
+          correctCount++;
+          streak++;
+          if (!saved.solvedIds.includes(item.id)) saved.solvedIds.push(item.id);
+          saved.wrongIds = saved.wrongIds.filter((id) => id !== item.id);
+        } else {
+          streak = 0;
+          if (!saved.wrongIds.includes(item.id)) saved.wrongIds.push(item.id);
+        }
+        saveState();
+        updateScoreChips();
+
+        el.choicesGrid.querySelectorAll(".choice-btn").forEach((btn, idx) => {
+          btn.disabled = true;
+          const dc = displayChoices[idx];
+          if (dc && dc.isCorrect) {
+            btn.classList.add("is-correct");
+          } else if (idx === chosenIdx && !isOk) {
+            btn.classList.add("is-wrong");
+          }
+        });
+
+        el.expBox.classList.remove("is-ok", "is-ng");
+        el.expBox.classList.add("show", isOk ? "is-ok" : "is-ng");
+        const correctChoice = displayChoices.find((c) => c.isCorrect);
+        el.expHead.textContent = isOk ? "⭕ 正解！お見事です！" : "❌ おしい！もう一度ポイントを確認しよう";
+        el.expText.innerHTML = (!isOk && correctChoice
+          ? `<div><strong>正解：</strong>${formatMathHtml(correctChoice.text)}</div>`
+          : "") + `<div>${formatMathHtml(item.exp)}</div>`;
+
+        el.btnHint.disabled = true;
+        el.btnNext.classList.remove("hidden");
+        el.btnNext.textContent = qIdx + 1 >= queue.length ? "結果を見る → (Enter)" : "次の問題へ → (Enter)";
+      }
+
+      function showResult() {
+        el.quizBody.classList.add("hidden");
+        el.resultBox.classList.add("show");
+        el.progressFill.style.width = "100%";
+
+        const rate = queue.length > 0 ? Math.round((correctCount / queue.length) * 100) : 0;
+        el.resultScore.textContent = `${correctCount} / ${queue.length} 問正解（${rate}%）`;
+
+        let msg = "よく頑張りました！解説を見直して再挑戦するとさらに定着します。";
+        if (rate === 100) msg = "パーフェクト達成！合格レベルの力がしっかり身についています！";
+        else if (rate >= 70) msg = "合格ライン（70%目安）クリア！この調子で次のステップへ進みましょう。";
+        else if (rate >= 60) msg = "あと少しで7割！間違えた問題を復習タブで解き直しましょう。";
+        el.resultMsg.textContent = msg;
+
+        // 次ステップボタンの表示
+        if (currentGrade === "wrong") {
+          el.btnSmartNext.textContent = "数検 5級へ戻る →";
+        } else if (HAS_STAGE.has(currentGrade) && currentStage === "1") {
+          el.btnSmartNext.textContent = `同じ級の「2次：数理技能検定」へ進む →`;
+        } else {
+          const idx = GRADE_ORDER.indexOf(currentGrade);
+          const nextG = idx >= 0 && idx + 1 < GRADE_ORDER.length ? GRADE_ORDER[idx + 1] : null;
+          el.btnSmartNext.textContent = nextG ? `次の級「${GRADE_META[nextG].label}」へ進む →` : "2級 1次をもう1回挑戦 →";
+        }
+
+        if (window.INABA_BACKUP && typeof window.INABA_BACKUP.notifyMilestone === "function") {
+          window.INABA_BACKUP.notifyMilestone(`数検セット完了 (${correctCount}/${queue.length})`);
+        }
+      }
+
+      // ===== 途中計算メモ用キャンバス =====
+      let padCtx = null;
+      let padInitialized = false;
+      let padColor = "#0f172a";
+      let padLineWidth = 2.4;
+      let isDrawing = false;
+
+      function setupScratchPad() {
+        const canvas = el.scratchCanvas;
+        if (!canvas) return;
+        const rect = canvas.getBoundingClientRect();
+        const w = Math.max(280, Math.floor(rect.width));
+        const h = Math.max(160, Math.floor(rect.height));
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        // 既存内容を保持したい場合はスキップ、初回またはサイズ変更時のみ再設定
+        if (canvas.width === w * dpr && canvas.height === h * dpr && padCtx) return;
+
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+        padCtx = canvas.getContext("2d");
+        padCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        padCtx.lineCap = "round";
+        padCtx.lineJoin = "round";
+        padCtx.fillStyle = "#ffffff";
+        padCtx.fillRect(0, 0, w, h);
+
+        if (padInitialized) return;
+        padInitialized = true;
+
+        const getPos = (e) => {
+          const r = canvas.getBoundingClientRect();
+          return { x: e.clientX - r.left, y: e.clientY - r.top };
+        };
+
+        canvas.addEventListener("pointerdown", (e) => {
+          if (!padCtx) return;
+          e.preventDefault();
+          canvas.setPointerCapture(e.pointerId);
+          isDrawing = true;
+          const pos = getPos(e);
+          padCtx.beginPath();
+          padCtx.moveTo(pos.x, pos.y);
+          padCtx.strokeStyle = padColor;
+          padCtx.lineWidth = padLineWidth;
+        });
+
+        canvas.addEventListener("pointermove", (e) => {
+          if (!isDrawing || !padCtx) return;
+          e.preventDefault();
+          const pos = getPos(e);
+          padCtx.lineTo(pos.x, pos.y);
+          padCtx.stroke();
+        });
+
+        const endDraw = () => {
+          if (!isDrawing || !padCtx) return;
+          isDrawing = false;
+          padCtx.closePath();
+        };
+        canvas.addEventListener("pointerup", endDraw);
+        canvas.addEventListener("pointercancel", endDraw);
+      }
+
+      function clearScratchCanvas() {
+        const canvas = el.scratchCanvas;
+        if (!canvas || !padCtx) return;
+        const rect = canvas.getBoundingClientRect();
+        padCtx.save();
+        padCtx.setTransform(1, 0, 0, 1, 0, 0);
+        padCtx.fillStyle = "#ffffff";
+        padCtx.fillRect(0, 0, canvas.width, canvas.height);
+        padCtx.restore();
+      }
+
+      el.btnToggleScratch.addEventListener("click", () => {
+        const willOpen = el.scratchWrap.classList.contains("hidden");
+        el.scratchWrap.classList.toggle("hidden", !willOpen);
+        el.btnToggleScratch.textContent = willOpen ? "📝 計算メモを閉じる" : "📝 計算メモを開く";
+        if (willOpen) {
+          requestAnimationFrame(setupScratchPad);
+        }
+      });
+
+      document.querySelectorAll(".pen-btn[data-pen]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".pen-btn[data-pen]").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          const kind = btn.dataset.pen;
+          if (kind === "blue") { padColor = "#2563eb"; padLineWidth = 2.4; }
+          else if (kind === "red") { padColor = "#dc2626"; padLineWidth = 2.4; }
+          else if (kind === "eraser") { padColor = "#ffffff"; padLineWidth = 18; }
+          else { padColor = "#0f172a"; padLineWidth = 2.4; }
+        });
+      });
+      el.btnClearPad.addEventListener("click", clearScratchCanvas);
+
+      // ===== イベント登録 =====
+      document.querySelectorAll(".grade-tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          currentGrade = btn.dataset.grade || "5";
+          currentCat = "all";
+          syncTabsAndMeta();
+          startQuiz();
+        });
+      });
+
+      el.stageTabs.querySelectorAll(".stage-tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          currentStage = btn.dataset.stage === "2" ? "2" : "1";
+          currentCat = "all";
+          syncTabsAndMeta();
+          startQuiz();
+        });
+      });
+
+      el.countSelect.addEventListener("change", startQuiz);
+      el.btnRestart.addEventListener("click", startQuiz);
+
+      el.btnHint.addEventListener("click", () => {
+        el.hintBox.classList.toggle("show");
+      });
+
+      el.btnNext.addEventListener("click", () => {
+        qIdx++;
+        renderQuestion();
+      });
+
+      el.btnRetrySet.addEventListener("click", startQuiz);
+      el.btnSmartNext.addEventListener("click", () => {
+        if (currentGrade === "wrong") {
+          currentGrade = "5";
+          currentStage = "1";
+        } else if (HAS_STAGE.has(currentGrade) && currentStage === "1") {
+          currentStage = "2";
+        } else {
+          const idx = GRADE_ORDER.indexOf(currentGrade);
+          const nextG = idx >= 0 && idx + 1 < GRADE_ORDER.length ? GRADE_ORDER[idx + 1] : "2";
+          currentGrade = nextG;
+          currentStage = "1";
+        }
+        currentCat = "all";
+        syncTabsAndMeta();
+        startQuiz();
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        const tag = (e.target && e.target.tagName) || "";
+        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+        if (!hasAnswered && ["1", "2", "3", "4"].includes(e.key)) {
+          const idx = Number(e.key) - 1;
+          if (idx < displayChoices.length) selectChoice(idx);
+        } else if ((e.key === "h" || e.key === "H") && !hasAnswered && !el.quizBody.classList.contains("hidden")) {
+          el.hintBox.classList.toggle("show");
+        } else if (e.key === "Enter" && hasAnswered && !el.btnNext.classList.contains("hidden")) {
+          e.preventDefault();
+          qIdx++;
+          renderQuestion();
+        }
+      });
+
+      // URLパラメータ反映（math/index.html からの遷移）
+      const params = new URLSearchParams(window.location.search);
+      const pGrade = params.get("grade") || params.get("level");
+      if (pGrade && (GRADE_META[pGrade] || pGrade === "wrong")) {
+        currentGrade = pGrade;
+      }
+      const pPart = params.get("part") || params.get("stage");
+      if (pPart === "stage2" || pPart === "2") {
+        currentStage = "2";
+      } else if (pPart === "stage1" || pPart === "1") {
+        currentStage = "1";
+      }
+      const pCount = params.get("count");
+      if (pCount && ["5", "10", "15", "20", "30", "all"].includes(pCount)) {
+        el.countSelect.value = pCount;
+      }
+
+      if (window.INABA_BACKUP) {
+        const headerNav = document.getElementById("headerNav");
+        if (headerNav) {
+          window.INABA_BACKUP.mountButtons(headerNav, { showStatus: false });
+        }
+      }
+
+      syncTabsAndMeta();
+      startQuiz();
+    })();
+  </script>
+</body>
+</html>

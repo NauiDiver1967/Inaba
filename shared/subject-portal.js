@@ -259,39 +259,53 @@
       el.clearUnitBankBtn.disabled = savedCnt === 0;
     }
 
-    function syncLaunchButtonLabel(unit) {
+    function syncLaunchButtonLabel(unit, visibleParts) {
       if (!el.launchBtn) return;
-      if (Array.isArray(unit.parts) && unit.parts.length > 0) {
-        const curLv = unitLevels[unit.id] || (unit.levels && unit.levels[0].value) || "";
-        const lvObj = (unit.levels || []).find(l => l.value === curLv);
-        const curPt = unitParts[unit.id] || unit.parts[0].value;
-        const ptObj = unit.parts.find(p => p.value === curPt) || unit.parts[0];
-        const lvLabel = lvObj ? lvObj.label : curLv;
+      const curLv = unitLevels[unit.id] || (unit.levels && unit.levels[0].value) || "";
+      const lvObj = (unit.levels || []).find(l => l.value === curLv);
+      const lvLabel = lvObj ? lvObj.label : curLv;
+      const pts = Array.isArray(visibleParts)
+        ? visibleParts
+        : (Array.isArray(unit.parts)
+            ? unit.parts.filter(p => !Array.isArray(p.grades) || p.grades.includes(curLv))
+            : []);
+      if (pts.length > 0) {
+        const curPt = unitParts[unit.id] || pts[0].value;
+        const ptObj = pts.find(p => p.value === curPt) || pts[0];
         el.launchBtn.textContent = `▶ 【${lvLabel}】${ptObj.label} をスタートする`;
+      } else if (Array.isArray(unit.parts) && unit.parts.length > 0) {
+        el.launchBtn.textContent = `▶ 【${lvLabel}】をスタートする`;
       } else {
         el.launchBtn.textContent = "▶ この設定でスタートする";
       }
     }
 
     function renderPartsSubGroup(unit) {
-      const hasParts = Array.isArray(unit.parts) && unit.parts.length > 0;
+      const curLv = unitLevels[unit.id] || (unit.levels && unit.levels[0].value) || "";
+      const visibleParts = Array.isArray(unit.parts)
+        ? unit.parts.filter(p => !Array.isArray(p.grades) || p.grades.includes(curLv))
+        : [];
+      const hasParts = visibleParts.length > 0;
       partsSubGroup.classList.toggle("hidden", !hasParts);
       if (!hasParts) {
-        syncLaunchButtonLabel(unit);
+        syncLaunchButtonLabel(unit, []);
         return;
       }
-      const curLv = unitLevels[unit.id] || (unit.levels && unit.levels[0].value) || "";
       const lvObj = (unit.levels || []).find(l => l.value === curLv);
-      partsLabelEl.textContent = lvObj
-        ? `【${lvObj.label}】の対策項目（手書き・読み・部首・類義語/対義語・四字熟語）を選ぶ`
-        : "対策項目（分野）を選ぶ";
+      if (typeof unit.partsLabel === "string") {
+        partsLabelEl.textContent = lvObj ? unit.partsLabel.replace(/\{grade\}/g, lvObj.label) : unit.partsLabel;
+      } else {
+        partsLabelEl.textContent = lvObj
+          ? `【${lvObj.label}】の対策項目（手書き・読み・部首・類義語/対義語・四字熟語）を選ぶ`
+          : "対策項目（分野）を選ぶ";
+      }
 
-      const curPt = (unitParts[unit.id] && unit.parts.some(p => p.value === unitParts[unit.id]))
+      const curPt = (unitParts[unit.id] && visibleParts.some(p => p.value === unitParts[unit.id]))
         ? unitParts[unit.id]
-        : unit.parts[0].value;
+        : visibleParts[0].value;
       unitParts[unit.id] = curPt;
 
-      partsWrapEl.innerHTML = unit.parts.map(pt => `
+      partsWrapEl.innerHTML = visibleParts.map(pt => `
         <label class="option-card">
           <input type="radio" name="unitPart" value="${esc(pt.value)}" ${pt.value === curPt ? "checked" : ""} />
           <div>
@@ -304,10 +318,10 @@
         r.addEventListener("change", () => {
           unitParts[unit.id] = r.value;
           persistSel();
-          syncLaunchButtonLabel(unit);
+          syncLaunchButtonLabel(unit, visibleParts);
         });
       });
-      syncLaunchButtonLabel(unit);
+      syncLaunchButtonLabel(unit, visibleParts);
     }
 
     document.querySelectorAll('input[name="questionSource"]').forEach(r => {
@@ -397,21 +411,26 @@
       // 内蔵モード：既存の単元ページへ設定を引き継いで遷移
       const params = new URLSearchParams();
       if (Array.isArray(unit.parts) && unit.parts.length > 0) {
-        const curPt = unitParts[unit.id] || unit.parts[0].value;
-        const ptObj = unit.parts.find(p => p.value === curPt);
-        if (ptObj && ptObj.href) {
-          params.set("grade", lv);
+        const visibleParts = unit.parts.filter(p => !Array.isArray(p.grades) || p.grades.includes(lv));
+        if (visibleParts.length > 0) {
+          const curPt = (unitParts[unit.id] && visibleParts.some(p => p.value === unitParts[unit.id]))
+            ? unitParts[unit.id]
+            : visibleParts[0].value;
+          const ptObj = visibleParts.find(p => p.value === curPt);
+          if (ptObj && ptObj.href) {
+            params.set("grade", lv);
+            if (!unit.hideCount) params.set("count", cnt);
+            const sep = ptObj.href.includes("?") ? "&" : "?";
+            window.location.href = `${ptObj.href}${sep}${params.toString()}`;
+            return;
+          }
+          params.set(unit.paramNameLevel || "level", lv);
+          params.set("part", curPt);
           if (!unit.hideCount) params.set("count", cnt);
-          const sep = ptObj.href.includes("?") ? "&" : "?";
-          window.location.href = `${ptObj.href}${sep}${params.toString()}`;
+          const sep = unit.href.includes("?") ? "&" : "?";
+          window.location.href = `${unit.href}${sep}${params.toString()}`;
           return;
         }
-        params.set(unit.paramNameLevel || "level", lv);
-        params.set("part", curPt);
-        if (!unit.hideCount) params.set("count", cnt);
-        const sep = unit.href.includes("?") ? "&" : "?";
-        window.location.href = `${unit.href}${sep}${params.toString()}`;
-        return;
       }
       params.set(unit.paramNameLevel || "level", lv);
       if (!unit.hideCount) {
