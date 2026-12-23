@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>漢字検定対策コーナー（6級〜2級・全5分野）｜国語トレーニング</title>
+  <title>漢字検定対策コーナー（9級〜2級・全5分野）｜国語トレーニング</title>
   <link rel="icon" type="image/png" href="../favicon.png" />
   <link rel="apple-touch-icon" href="../favicon.png" />
   <style>
@@ -585,7 +585,7 @@
       <div class="brand">
         <div class="brand-badge">漢検</div>
         <div>
-          <h1 class="brand-title">漢字検定対策コーナー（6級〜2級・全5分野）</h1>
+          <h1 class="brand-title">漢字検定対策コーナー（9級〜2級・全5分野）</h1>
           <p class="brand-sub">各級ごとに「手書き書き取り・漢字の読み・漢字の部首・類義語・対義語・四字熟語」を徹底練習</p>
         </div>
       </div>
@@ -598,8 +598,11 @@
 
     <section class="control-bar">
       <div>
-        <span class="sec-label">STEP 1：級を選ぶ（6級〜2級）</span>
+        <span class="sec-label">STEP 1：級を選ぶ（9級〜2級）</span>
         <div class="grade-tabs" id="gradeTabs">
+          <button type="button" class="grade-tab" data-grade="9"><strong>漢検 9級</strong><span>小2修了レベル</span></button>
+          <button type="button" class="grade-tab" data-grade="8"><strong>漢検 8級</strong><span>小3修了レベル</span></button>
+          <button type="button" class="grade-tab" data-grade="7"><strong>漢検 7級</strong><span>小4修了レベル</span></button>
           <button type="button" class="grade-tab active" data-grade="6"><strong>漢検 6級</strong><span>小5修了レベル</span></button>
           <button type="button" class="grade-tab" data-grade="5"><strong>漢検 5級</strong><span>小6修了レベル</span></button>
           <button type="button" class="grade-tab" data-grade="4"><strong>漢検 4級</strong><span>中学前半レベル</span></button>
@@ -652,7 +655,7 @@
         <div class="score-chips">
           <span class="chip">正解: <b id="statCorrect">0</b> / <b id="statAnswered">0</b></span>
           <span class="chip">連続: <b id="statStreak">0</b></span>
-          <span class="chip">クリア済: <b id="statSolvedTotal">0</b> / <b id="statTotalAll">1200</b></span>
+          <span class="chip">クリア済: <b id="statSolvedTotal">0</b> / <b id="statTotalAll">2000</b></span>
         </div>
       </div>
     </section>
@@ -765,10 +768,10 @@
   </div>
 
   <script src="../shared/backup-manager.js?v=20261216"></script>
-  <script src="./kanken-reading-data.js?v=20261218b"></script>
-  <script src="./kanken-radical-data.js?v=20261218b"></script>
-  <script src="./kanken-synant-data.js?v=20261218b"></script>
-  <script src="./kanken-yoji-data.js?v=20261218b"></script>
+  <script src="./kanken-reading-data.js?v=20261223b"></script>
+  <script src="./kanken-radical-data.js?v=20261223b"></script>
+  <script src="./kanken-synant-data.js?v=20261223b"></script>
+  <script src="./kanken-yoji-data.js?v=20261223b"></script>
   <script>
     (() => {
       "use strict";
@@ -781,6 +784,21 @@
         .concat(window.KANKEN_YOJI_DATA || []);
 
       const GRADE_INFO = {
+        "9": {
+          label: "漢検 9級",
+          sub: "小学校2年修了レベル（教育漢字240字相当）",
+          writeLinks: [{ label: "▶ 9級 手書き書き取り（50問）を開く", href: "./kanji-write.html?grade=9" }]
+        },
+        "8": {
+          label: "漢検 8級",
+          sub: "小学校3年修了レベル（教育漢字440字相当）",
+          writeLinks: [{ label: "▶ 8級 手書き書き取り（50問）を開く", href: "./kanji-write.html?grade=8" }]
+        },
+        "7": {
+          label: "漢検 7級",
+          sub: "小学校4年修了レベル（教育漢字642字相当）",
+          writeLinks: [{ label: "▶ 7級 手書き書き取り（50問）を開く", href: "./kanji-write.html?grade=7" }]
+        },
         "6": {
           label: "漢検 6級",
           sub: "小学校5年修了レベル（教育漢字835字相当）",
