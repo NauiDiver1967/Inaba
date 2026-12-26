@@ -407,15 +407,16 @@
     }
 
     .blackboard-bar {
-      display: flex;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
       align-items: center;
-      justify-content: center;
-      gap: 10px;
+      gap: 12px;
       flex-shrink: 0;
     }
 
     .blackboard {
-      width: min(62%, 680px);
+      grid-column: 2;
+      width: clamp(220px, 40vw, 540px);
       height: 90px;
       border-radius: 12px;
       background: linear-gradient(180deg, #1d5b49 0%, #154537 100%);
@@ -430,18 +431,70 @@
       box-shadow: 0 3px 10px rgba(15, 41, 87, 0.16);
     }
 
-    .teacher-desk {
-      padding: 0 18px;
-      height: 54px;
-      border-radius: 9px;
-      background: #e0f2fe;
+    .class-info-box {
+      grid-column: 3;
+      justify-self: end;
+      min-height: 74px;
+      padding: 8px 16px;
+      border-radius: 12px;
+      background: #f0f9ff;
       border: 2px solid #7dd3fc;
-      color: #0369a1;
-      font-size: 1.05rem;
-      font-weight: 800;
+      color: var(--primary-dark);
       display: flex;
-      align-items: center;
+      flex-direction: column;
       justify-content: center;
+      gap: 3px;
+      max-width: 100%;
+      cursor: pointer;
+      transition: background-color 0.14s, border-color 0.14s;
+    }
+
+    .class-info-box:hover {
+      background: #e0f2fe;
+      border-color: var(--primary);
+    }
+
+    .class-info-main {
+      font-size: clamp(0.95rem, 1.35vw, 1.18rem);
+      font-weight: 900;
+      color: var(--primary-dark);
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+
+    .class-info-teacher {
+      font-size: clamp(0.84rem, 1.15vw, 1rem);
+      font-weight: 800;
+      color: #0369a1;
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+
+    .class-info-empty {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    .drawer-class-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .drawer-class-field {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--text-sub);
+    }
+
+    .drawer-class-field .select-input,
+    .drawer-class-field .text-input {
+      min-width: 0;
+      width: 100%;
     }
 
     .grid-with-sides {
@@ -454,10 +507,10 @@
     }
 
     .side-marker {
-      background: var(--surface-soft);
-      border: 2px solid var(--border);
+      background: #e2e8f0;
+      border: 2px solid #94a3b8;
       border-radius: 12px;
-      color: var(--text-sub);
+      color: #334155;
       font-size: 1.35rem;
       font-weight: 800;
       display: flex;
@@ -1859,6 +1912,25 @@
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
       }
+
+      .side-marker {
+        background: #e2e8f0 !important;
+        border-color: #64748b !important;
+        color: #334155 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .class-info-box {
+        background: #f8fafc !important;
+        border-color: #334155 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .class-info-box.is-empty {
+        display: none !important;
+      }
     }
   </style>
 </head>
@@ -1939,7 +2011,10 @@
         <div class="classroom-wrap">
           <div id="blackboard-top" class="blackboard-bar">
             <div class="blackboard">黒 板</div>
-            <div class="teacher-desk">教卓</div>
+            <div class="class-info-box" data-class-display="top" title="クリックして「設定・名簿」から変更" role="button" tabindex="0">
+              <div class="class-info-main" data-class-main="1"></div>
+              <div class="class-info-teacher" data-class-teacher="1"></div>
+            </div>
           </div>
 
           <div class="grid-with-sides">
@@ -1950,7 +2025,10 @@
 
           <div id="blackboard-bottom" class="blackboard-bar" hidden>
             <div class="blackboard">黒 板</div>
-            <div class="teacher-desk">教卓</div>
+            <div class="class-info-box" data-class-display="bottom" title="クリックして「設定・名簿」から変更" role="button" tabindex="0">
+              <div class="class-info-main" data-class-main="1"></div>
+              <div class="class-info-teacher" data-class-teacher="1"></div>
+            </div>
           </div>
         </div>
 
@@ -2027,6 +2105,71 @@
         <div class="drawer-body">
           <!-- タブ1: 名簿 -->
           <div class="tab-pane is-active" data-pane="roster">
+            <div class="panel-box" id="class-info-panel">
+              <div class="panel-title">
+                <span>学級・月・担任の設定</span>
+              </div>
+              <div class="drawer-class-grid">
+                <label class="drawer-class-field">
+                  <span>学年（年）</span>
+                  <select id="class-grade-input" class="select-input" data-class-field="classGrade">
+                    <option value="">未設定</option>
+                    <option value="1">1年</option>
+                    <option value="2">2年</option>
+                    <option value="3">3年</option>
+                    <option value="4">4年</option>
+                    <option value="5">5年</option>
+                    <option value="6">6年</option>
+                  </select>
+                </label>
+                <label class="drawer-class-field">
+                  <span>組</span>
+                  <input type="text" id="class-group-input" class="text-input" data-class-field="classGroup" list="class-group-presets" maxlength="8" placeholder="例：1, A">
+                  <datalist id="class-group-presets">
+                    <option value="1"></option>
+                    <option value="2"></option>
+                    <option value="3"></option>
+                    <option value="4"></option>
+                    <option value="5"></option>
+                    <option value="6"></option>
+                    <option value="7"></option>
+                    <option value="8"></option>
+                    <option value="A"></option>
+                    <option value="B"></option>
+                    <option value="C"></option>
+                    <option value="D"></option>
+                    <option value="普通"></option>
+                    <option value="工業"></option>
+                    <option value="商業"></option>
+                    <option value="情報"></option>
+                    <option value="農業"></option>
+                  </datalist>
+                </label>
+                <label class="drawer-class-field">
+                  <span>月（月用）</span>
+                  <select id="class-month-input" class="select-input" data-class-field="classMonth">
+                    <option value="">未設定</option>
+                    <option value="1">1月用</option>
+                    <option value="2">2月用</option>
+                    <option value="3">3月用</option>
+                    <option value="4">4月用</option>
+                    <option value="5">5月用</option>
+                    <option value="6">6月用</option>
+                    <option value="7">7月用</option>
+                    <option value="8">8月用</option>
+                    <option value="9">9月用</option>
+                    <option value="10">10月用</option>
+                    <option value="11">11月用</option>
+                    <option value="12">12月用</option>
+                  </select>
+                </label>
+              </div>
+              <label class="drawer-class-field">
+                <span>担任の名前</span>
+                <input type="text" id="teacher-name-input" class="text-input" data-class-field="teacherName" maxlength="20" placeholder="例：山田 太郎">
+              </label>
+            </div>
+
             <div class="panel-box">
               <div class="panel-title">
                 <span>名簿の一括登録</span>
@@ -2305,6 +2448,10 @@
         rows: 6,
         cols: 6,
         seatingMethod: "random", // "random" | "amida"
+        classGrade: "1",
+        classGroup: "1",
+        classMonth: String(new Date().getMonth() + 1),
+        teacherName: "",
         blackboardBottom: false,
         windowOnLeft: true, // 黒板が上のときの左右（黒板が下なら反転表示）
         hideMarks: false,
@@ -2515,6 +2662,10 @@
             rows: state.rows,
             cols: state.cols,
             seatingMethod: state.seatingMethod,
+            classGrade: state.classGrade,
+            classGroup: state.classGroup,
+            classMonth: state.classMonth,
+            teacherName: state.teacherName,
             blackboardBottom: state.blackboardBottom,
             windowOnLeft: state.windowOnLeft,
             hideMarks: state.hideMarks,
@@ -2552,6 +2703,10 @@
           if (Number.isInteger(saved.rows) && saved.rows >= 2 && saved.rows <= 10) state.rows = saved.rows;
           if (Number.isInteger(saved.cols) && saved.cols >= 2 && saved.cols <= 10) state.cols = saved.cols;
           if (saved.seatingMethod === "random" || saved.seatingMethod === "amida") state.seatingMethod = saved.seatingMethod;
+          if (typeof saved.classGrade === "string") state.classGrade = saved.classGrade;
+          if (typeof saved.classGroup === "string") state.classGroup = saved.classGroup;
+          if (typeof saved.classMonth === "string") state.classMonth = saved.classMonth;
+          if (typeof saved.teacherName === "string") state.teacherName = saved.teacherName;
           if (typeof saved.blackboardBottom === "boolean") state.blackboardBottom = saved.blackboardBottom;
           if (typeof saved.windowOnLeft === "boolean") state.windowOnLeft = saved.windowOnLeft;
           if (typeof saved.hideMarks === "boolean") state.hideMarks = saved.hideMarks;
@@ -3050,7 +3205,7 @@
             } else {
               if (fixedId) cell.classList.add("is-fixed");
               if (isFemaleStudent(student)) cell.classList.add("is-female");
-              else if (isMaleStudent(student)) cell.classList.add("is-male");
+              else cell.classList.add("is-male");
               if (viol.seatKeys.has(key) && !rollingKeys) cell.classList.add("is-ng-violation");
               const photoSrc = getStudentPhoto(student);
               if (student.name) {
@@ -3190,9 +3345,8 @@
           const sortedForGender = [...state.students].sort((a, b) => a.num - b.num);
           for (const s of sortedForGender) {
             const female = isFemaleStudent(s);
-            const male = isMaleStudent(s);
             const row = document.createElement("div");
-            row.className = `item-row${female ? " is-female" : male ? " is-male" : ""}`;
+            row.className = `item-row${female ? " is-female" : " is-male"}`;
 
             const numSpan = document.createElement("span");
             numSpan.className = "edit-num";
@@ -3388,18 +3542,115 @@
         }
       }
 
+      const classInfoInputs = document.querySelectorAll("[data-class-field]");
+      const classInfoDisplays = document.querySelectorAll("[data-class-display]");
+
+      function renderClassInfoDisplay() {
+        const label = buildClassInfoLabel();
+        const teacher = (state.teacherName || "").trim();
+        const isEmpty = !label && !teacher;
+
+        classInfoDisplays.forEach((box) => {
+          const mainEl = box.querySelector("[data-class-main]");
+          const teacherEl = box.querySelector("[data-class-teacher]");
+          box.classList.toggle("is-empty", isEmpty);
+          if (isEmpty) {
+            mainEl.textContent = "学級・担任 未設定";
+            mainEl.className = "class-info-empty";
+            teacherEl.textContent = "設定・名簿から入力";
+            teacherEl.className = "class-info-empty";
+            teacherEl.hidden = false;
+          } else {
+            mainEl.className = "class-info-main";
+            mainEl.textContent = label;
+            mainEl.hidden = !label;
+            teacherEl.className = "class-info-teacher";
+            teacherEl.textContent = teacher ? `担任：${teacher}` : "";
+            teacherEl.hidden = !teacher;
+          }
+        });
+      }
+
+      function syncClassInfoInputs() {
+        classInfoInputs.forEach((inp) => {
+          const field = inp.dataset.classField;
+          const val = state[field] ?? "";
+          if (document.activeElement !== inp && inp.value !== val) {
+            inp.value = val;
+          }
+        });
+        renderClassInfoDisplay();
+      }
+
+      function openClassInfoSettings() {
+        if (drawer.classList.contains("is-collapsed")) {
+          drawer.classList.remove("is-collapsed");
+          toggleDrawerBtn.setAttribute("aria-expanded", "true");
+          toggleDrawerLabel.textContent = "パネルを閉じる";
+        }
+        drawerTabs.forEach((t) => {
+          const active = t.dataset.tab === "roster";
+          t.classList.toggle("is-active", active);
+          t.setAttribute("aria-selected", String(active));
+        });
+        tabPanes.forEach((p) => p.classList.toggle("is-active", p.dataset.pane === "roster"));
+        const panel = document.getElementById("class-info-panel");
+        if (panel) panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+
+      classInfoDisplays.forEach((box) => {
+        box.addEventListener("click", openClassInfoSettings);
+        box.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            openClassInfoSettings();
+          }
+        });
+      });
+
+      classInfoInputs.forEach((inp) => {
+        const onClassInfoUpdate = () => {
+          const field = inp.dataset.classField;
+          state[field] = inp.value;
+          saveState();
+          renderClassInfoDisplay();
+          updatePrintMeta();
+        };
+        inp.addEventListener("input", onClassInfoUpdate);
+        inp.addEventListener("change", onClassInfoUpdate);
+      });
+
       function renderAll() {
         updateHeaderUI();
+        syncClassInfoInputs();
         renderGrid();
         renderDrawer();
         updatePrintMeta();
       }
 
+      function buildClassInfoLabel() {
+        const g = (state.classGrade || "").trim();
+        const c = (state.classGroup || "").trim();
+        const m = (state.classMonth || "").trim();
+        const parts = [];
+        if (g || c) parts.push(`${g ? g + "年" : ""}${c ? c + "組" : ""}`);
+        if (m) parts.push(`${m}月用`);
+        return parts.join(" ");
+      }
+
       function updatePrintMeta() {
         const now = new Date();
         const dateStr = `${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日`;
-        printTitle.textContent = `座席表（${state.cols}列 × ${state.rows}行）`;
-        printMeta.textContent = `${dateStr} ／ ${state.blackboardBottom ? "教師視点（黒板が下）" : "児童・生徒視点（黒板が上）"} ／ 人数 ${state.students.length}人`;
+        const classLabel = buildClassInfoLabel();
+        const teacher = (state.teacherName || "").trim();
+        printTitle.textContent = classLabel
+          ? `${classLabel} 座席表（${state.cols}列 × ${state.rows}行）`
+          : `座席表（${state.cols}列 × ${state.rows}行）`;
+        const metaParts = [dateStr];
+        if (teacher) metaParts.push(`担任：${teacher}`);
+        metaParts.push(state.blackboardBottom ? "教師視点（黒板が下）" : "児童・生徒視点（黒板が上）");
+        metaParts.push(`人数 ${state.students.length}人`);
+        printMeta.textContent = metaParts.join(" ／ ");
       }
 
       function escapeHtml(str) {
@@ -3853,7 +4104,7 @@
               const st = getStudentById(sid);
               btn.classList.add("is-picked");
               if (isFemaleStudent(st)) btn.classList.add("is-female");
-              else if (isMaleStudent(st)) btn.classList.add("is-male");
+              else btn.classList.add("is-male");
               if (amida.phase === "pullup") {
                 btn.classList.add("is-ghost");
               }
@@ -3908,7 +4159,7 @@
             item.disabled = true;
           } else {
             if (isFemaleStudent(s)) item.classList.add("is-female");
-            else if (isMaleStudent(s)) item.classList.add("is-male");
+            else item.classList.add("is-male");
             if (s.id === amida.activeStudentId) item.classList.add("is-active");
             item.disabled = amida.phase !== "pick";
             item.addEventListener("click", () => {
@@ -4189,7 +4440,7 @@
           const el = document.createElement("div");
           el.className = "amida-runner";
           if (isFemaleStudent(p.student)) el.classList.add("is-female");
-          else if (isMaleStudent(p.student)) el.classList.add("is-male");
+          else el.classList.add("is-male");
           el.style.width = `${runnerW}px`;
           el.textContent = p.student ? (p.student.name || `${p.student.num}番`) : "";
           amidaRunnersLayer.appendChild(el);
