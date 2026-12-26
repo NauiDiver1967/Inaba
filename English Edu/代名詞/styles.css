@@ -711,7 +711,7 @@ body {
   background: var(--surface);
   border-top: 2px solid var(--border);
   box-shadow: 0 -4px 18px rgba(15, 23, 42, 0.06);
-  padding: 6px 12px 8px;
+  padding: 8px 14px 12px;
 }
 
 .board-header {
@@ -719,18 +719,18 @@ body {
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-  margin-bottom: 4px;
+  margin-bottom: 6px;
   flex-wrap: wrap;
 }
 
 .board-title {
-  font-size: 0.78rem;
+  font-size: 0.84rem;
   font-weight: 700;
   color: var(--text);
 }
 
 .board-hint {
-  font-size: 0.72rem;
+  font-size: 0.76rem;
   color: var(--text-muted);
 }
 
@@ -742,8 +742,8 @@ body {
 }
 
 .toggle-labels-btn {
-  padding: 2px 8px;
-  font-size: 0.72rem;
+  padding: 3px 9px;
+  font-size: 0.76rem;
   white-space: nowrap;
 }
 
@@ -751,10 +751,62 @@ body {
   overflow-x: auto;
 }
 
+.pronoun-split-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  align-items: stretch;
+}
+
+.pronoun-group-panel {
+  background: #f8fafc;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 8px 10px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.pronoun-group-panel.is-singular {
+  border-color: #bfdbfe;
+  background: #f8fbff;
+}
+
+.pronoun-group-panel.is-plural {
+  border-color: #c7d2fe;
+  background: #fafaff;
+}
+
+.pronoun-group-heading {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  padding: 2px 12px;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.is-singular .pronoun-group-heading {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.is-plural .pronoun-group-heading {
+  background: #e0e7ff;
+  color: #4338ca;
+}
+
 /* 日本語（人称・格）を非表示にするモード */
 .pronoun-table-wrap.hide-pronoun-labels .pronoun-table {
-  width: 70%;
-  min-width: 280px;
+  width: 100%;
+  min-width: 0;
 }
 
 .pronoun-table-wrap.hide-pronoun-labels thead,
@@ -764,78 +816,86 @@ body {
 }
 
 .pronoun-table {
-  width: 70%;
-  margin: 0 auto;
+  width: 100%;
+  margin: 0;
   border-collapse: separate;
-  border-spacing: 3px;
+  border-spacing: 5px;
   table-layout: fixed;
-  min-width: 390px;
+  min-width: 0;
 }
 
 .pronoun-table th {
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: var(--text-muted);
-  padding: 1px 2px 3px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #475569;
+  padding: 2px 3px 4px;
   text-align: center;
   white-space: nowrap;
 }
 
 .pronoun-table th.col-row-label {
-  width: 74px;
+  width: 84px;
   text-align: left;
   padding-left: 6px;
 }
 
 .pronoun-table th small {
-  display: inline;
-  margin-left: 3px;
-  font-weight: 500;
-  font-size: 0.64rem;
-  color: #94a3b8;
+  display: block;
+  margin-left: 0;
+  font-weight: 600;
+  font-size: 0.68rem;
+  color: #64748b;
 }
 
 .row-label-cell {
-  font-size: 0.72rem;
-  font-weight: 700;
-  line-height: 1.15;
-  color: #334155;
-  padding: 2px 6px;
-  background: #f8fafc;
-  border-radius: 5px;
+  font-size: 0.86rem;
+  font-weight: 800;
+  line-height: 1.2;
+  color: #1e293b;
+  padding: 6px 8px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
   white-space: nowrap;
 }
 
 .row-label-cell small {
   display: block;
-  font-weight: 500;
-  font-size: 0.6rem;
-  line-height: 1.1;
+  font-weight: 600;
+  font-size: 0.66rem;
+  line-height: 1.15;
   color: var(--text-muted);
 }
 
 .pronoun-cell-empty {
   text-align: center;
   color: #cbd5e1;
-  font-size: 0.8rem;
-  background: #f8fafc;
-  border-radius: 6px;
+  font-size: 1rem;
+  background: #f1f5f9;
+  border-radius: 9px;
 }
 
 .pronoun-btn {
   width: 100%;
-  padding: 3px 4px;
-  border: 1px solid #cbd5e1;
-  border-radius: 6px;
+  min-height: 48px;
+  padding: 10px 4px;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 9px;
   background: #ffffff;
   color: #0f172a;
   font-family: inherit;
-  font-size: 0.84rem;
-  font-weight: 700;
-  line-height: 1.25;
+  font-size: 1.22rem;
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
   cursor: pointer;
   transition: all 0.14s ease;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  box-shadow: 0 2px 4px rgba(15, 23, 42, 0.06);
+}
+
+.pronoun-split-grid.has-reflexive .pronoun-btn {
+  font-size: clamp(0.92rem, 1.3vw, 1.1rem);
+  padding: 10px 2px;
 }
 
 .pronoun-btn:hover:not(:disabled) {
@@ -1078,6 +1138,19 @@ body {
 }
 
 /* モバイル・低画面高最適化 */
+@media (max-width: 860px) {
+  .pronoun-split-grid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .pronoun-btn {
+    min-height: 42px;
+    padding: 8px 4px;
+    font-size: 1.06rem;
+  }
+}
+
 @media (max-width: 680px) {
   .app-header {
     flex-wrap: wrap;
@@ -1107,8 +1180,9 @@ body {
   }
 
   .pronoun-btn {
-    font-size: 0.76rem;
-    padding: 3px 2px;
+    min-height: 38px;
+    font-size: 0.98rem;
+    padding: 6px 3px;
   }
 
   .form-row,
@@ -1122,7 +1196,7 @@ body {
   }
 }
 
-@media (max-height: 660px) {
+@media (max-height: 740px) {
   .main-stage {
     padding: 6px 14px;
   }
@@ -1136,7 +1210,7 @@ body {
   }
 
   .sentence-display {
-    font-size: 1.08rem;
+    font-size: 1.12rem;
     margin-bottom: 4px;
   }
 
@@ -1156,20 +1230,21 @@ body {
   }
 
   .pronoun-board-footer {
-    padding: 4px 10px 6px;
+    padding: 6px 12px 8px;
   }
 
   .board-header {
-    margin-bottom: 2px;
+    margin-bottom: 4px;
   }
 
   .pronoun-table {
-    border-spacing: 2px;
+    border-spacing: 4px;
   }
 
   .pronoun-btn {
-    padding: 2px 3px;
-    font-size: 0.8rem;
+    min-height: 40px;
+    padding: 7px 4px;
+    font-size: 1.08rem;
   }
 
   .row-label-cell small {

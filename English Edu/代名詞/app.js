@@ -401,65 +401,86 @@
     el.progressBar.style.width = `${Math.min(100, Math.max(5, completedRatio))}%`;
   }
 
-  // 画面下部の代名詞一覧テーブルを描画
+  // 画面下部の代名詞一覧テーブルを描画（左：単数 ／ 右：複数）
   function renderPronounBoard() {
     const columns = window.PRONOUN_COLUMNS.filter(
       (col) => !col.optional || state.settings.includeReflexive
     );
 
-    const table = document.createElement("table");
-    table.className = "pronoun-table";
+    const pluralIds = new Set(["we", "you_plural", "they"]);
+    const singularRows = window.PRONOUN_ROWS.filter((r) => !pluralIds.has(r.id));
+    const pluralRows = window.PRONOUN_ROWS.filter((r) => pluralIds.has(r.id));
 
-    const thead = document.createElement("thead");
-    const headRow = document.createElement("tr");
+    const buildGroupPanel = (title, groupClass, rows) => {
+      const panel = document.createElement("div");
+      panel.className = `pronoun-group-panel ${groupClass}`;
 
-    const cornerTh = document.createElement("th");
-    cornerTh.className = "col-row-label";
-    cornerTh.textContent = "人称 / 格";
-    headRow.appendChild(cornerTh);
+      const heading = document.createElement("div");
+      heading.className = "pronoun-group-heading";
+      heading.textContent = title;
+      panel.appendChild(heading);
 
-    for (const col of columns) {
-      const th = document.createElement("th");
-      th.innerHTML = `${col.label}<small>${col.sub}</small>`;
-      headRow.appendChild(th);
-    }
-    thead.appendChild(headRow);
-    table.appendChild(thead);
+      const table = document.createElement("table");
+      table.className = "pronoun-table";
 
-    const tbody = document.createElement("tbody");
-    for (const row of window.PRONOUN_ROWS) {
-      const tr = document.createElement("tr");
+      const thead = document.createElement("thead");
+      const headRow = document.createElement("tr");
 
-      const rowLabelTd = document.createElement("td");
-      rowLabelTd.className = "row-label-cell";
-      rowLabelTd.innerHTML = `${row.ja}<small>${row.label}</small>`;
-      tr.appendChild(rowLabelTd);
+      const cornerTh = document.createElement("th");
+      cornerTh.className = "col-row-label";
+      cornerTh.textContent = "人称 / 格";
+      headRow.appendChild(cornerTh);
 
       for (const col of columns) {
-        const td = document.createElement("td");
-        const word = row.forms[col.key];
-        if (!word) {
-          td.className = "pronoun-cell-empty";
-          td.textContent = "—";
-        } else {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "pronoun-btn";
-          btn.textContent = word;
-          btn.dataset.word = word;
-          btn.dataset.case = col.key;
-          btn.addEventListener("click", () => handleAnswer(word, col.key, btn));
-          td.appendChild(btn);
-        }
-        tr.appendChild(td);
+        const th = document.createElement("th");
+        th.innerHTML = `${col.label}<small>${col.sub}</small>`;
+        headRow.appendChild(th);
       }
+      thead.appendChild(headRow);
+      table.appendChild(thead);
 
-      tbody.appendChild(tr);
-    }
-    table.appendChild(tbody);
+      const tbody = document.createElement("tbody");
+      for (const row of rows) {
+        const tr = document.createElement("tr");
+
+        const rowLabelTd = document.createElement("td");
+        rowLabelTd.className = "row-label-cell";
+        rowLabelTd.innerHTML = `${row.ja}<small>${row.label}</small>`;
+        tr.appendChild(rowLabelTd);
+
+        for (const col of columns) {
+          const td = document.createElement("td");
+          const word = row.forms[col.key];
+          if (!word) {
+            td.className = "pronoun-cell-empty";
+            td.textContent = "—";
+          } else {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "pronoun-btn";
+            btn.textContent = word;
+            btn.dataset.word = word;
+            btn.dataset.case = col.key;
+            btn.addEventListener("click", () => handleAnswer(word, col.key, btn));
+            td.appendChild(btn);
+          }
+          tr.appendChild(td);
+        }
+
+        tbody.appendChild(tr);
+      }
+      table.appendChild(tbody);
+      panel.appendChild(table);
+      return panel;
+    };
+
+    const splitGrid = document.createElement("div");
+    splitGrid.className = `pronoun-split-grid${state.settings.includeReflexive ? " has-reflexive" : ""}`;
+    splitGrid.appendChild(buildGroupPanel("単数（1人・1つ）", "is-singular", singularRows));
+    splitGrid.appendChild(buildGroupPanel("複数（2人以上）", "is-plural", pluralRows));
 
     el.pronounTableWrap.innerHTML = "";
-    el.pronounTableWrap.appendChild(table);
+    el.pronounTableWrap.appendChild(splitGrid);
   }
 
   // 現在の問題を表示

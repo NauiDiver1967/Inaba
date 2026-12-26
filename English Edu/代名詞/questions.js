@@ -23,7 +23,7 @@ window.PRONOUN_ROWS = [
   },
   {
     id: "you",
-    label: "2人称",
+    label: "2人称単数",
     ja: "あなた",
     forms: {
       subject: "you",
@@ -82,6 +82,18 @@ window.PRONOUN_ROWS = [
     }
   },
   {
+    id: "you_plural",
+    label: "2人称複数",
+    ja: "あなたたち",
+    forms: {
+      subject: "you",
+      possessive: "your",
+      object: "you",
+      possessivePronoun: "yours",
+      reflexive: "yourselves"
+    }
+  },
+  {
     id: "they",
     label: "3人称複数",
     ja: "彼ら・彼女ら",
@@ -115,19 +127,20 @@ window.PRONOUN_LEVEL_LABELS = {
 window.BUILTIN_QUESTIONS = [
   /* =========================================================
    * 中学1年レベル (jhs1: 22問)
+   * 学習範囲：be動詞・現在形の一般動詞（3単現含む）・命令文・Let's のみ
    * ========================================================= */
   // --- 主格 (7問) ---
   {
-    sentence: "___ play tennis after school every Tuesday.",
-    translation: "私は毎週火曜日の放課後にテニスをします。",
+    sentence: "___ play tennis after school.",
+    translation: "私は放課後にテニスをします。",
     answer: "I",
     caseType: "subject",
     level: "jhs1",
     explanation: "文の主語（私は）の位置なので、1人称単数の主格「I」を使います。"
   },
   {
-    sentence: "___ are very good at cooking Japanese food.",
-    translation: "あなたは日本料理を作るのがとても上手ですね。",
+    sentence: "___ are a kind student.",
+    translation: "あなたは親切な生徒です。",
     answer: "you",
     caseType: "subject",
     level: "jhs1",
@@ -150,24 +163,24 @@ window.BUILTIN_QUESTIONS = [
     explanation: "「彼女は」という主語なので、3人称単数女性の主格「she」を使います。"
   },
   {
-    sentence: "Look at that old clock. ___ still works well.",
-    translation: "あの古い時計を見て。それは今でもよく動きます。",
+    sentence: "Look at that dog. ___ is very cute.",
+    translation: "あの犬を見て。それはとてもかわいいです。",
     answer: "it",
     caseType: "subject",
     level: "jhs1",
-    explanation: "「that old clock（それ）」を受ける主語なので、主格「it」を使います。"
+    explanation: "「that dog（それ）」を受ける主語なので、主格「it」を使います。"
   },
   {
-    sentence: "___ study English at school every day.",
-    translation: "私たちは毎日学校で英語を勉強します。",
+    sentence: "___ study English at school.",
+    translation: "私たちは学校で英語を勉強します。",
     answer: "we",
     caseType: "subject",
     level: "jhs1",
     explanation: "「私たちは」という主語なので、1人称複数の主格「we」を使います。"
   },
   {
-    sentence: "___ live in a quiet town near the station.",
-    translation: "彼らは駅の近くの静かな町に住んでいます。",
+    sentence: "___ live in Tokyo.",
+    translation: "彼らは東京に住んでいます。",
     answer: "they",
     caseType: "subject",
     level: "jhs1",
@@ -176,48 +189,48 @@ window.BUILTIN_QUESTIONS = [
 
   // --- 所有格 (7問) ---
   {
-    sentence: "I have ___ notebook in my bag.",
-    translation: "私は私のかばんの中に私のノートを持っています。",
+    sentence: "This is ___ new bag.",
+    translation: "これは私の新しいかばんです。",
     answer: "my",
     caseType: "possessive",
     level: "jhs1",
-    explanation: "名詞 notebook の前に置いて「私の〜」を表すので、所有格「my」を使います。"
+    explanation: "名詞（new bag）の前に置いて「私の〜」を表すので、所有格「my」を使います。"
   },
   {
-    sentence: "Is this ___ pencil on the desk?",
-    translation: "机の上にあるこれはあなたの鉛筆ですか。",
+    sentence: "Is this ___ pen?",
+    translation: "これはあなたのペンですか。",
     answer: "your",
     caseType: "possessive",
     level: "jhs1",
-    explanation: "名詞 pencil を修飾して「あなたの〜」を表す所有格「your」を使います。"
+    explanation: "名詞 pen の前で「あなたの〜」を表す所有格「your」を使います。"
   },
   {
-    sentence: "Tom always keeps ___ desk very clean.",
-    translation: "トムはいつも彼の机をとてもきれいに保っています。",
+    sentence: "Tom is in ___ room now.",
+    translation: "トムは今、彼の部屋にいます。",
     answer: "his",
     caseType: "possessive",
     level: "jhs1",
-    explanation: "名詞 desk の前で「彼の〜」を表すので、所有格「his」を使います。"
+    explanation: "名詞 room の前で「彼の〜」を表すので、所有格「his」を使います。"
   },
   {
-    sentence: "Yuki showed me ___ favorite picture book.",
-    translation: "ユキは私に彼女のお気に入りの絵本を見せてくれました。",
+    sentence: "Yuki loves ___ little cat.",
+    translation: "ユキは彼女の小さな猫を大好きです。",
     answer: "her",
     caseType: "possessive",
     level: "jhs1",
-    explanation: "名詞（favorite picture book）の前で「彼女の〜」を表す所有格「her」を使います。"
+    explanation: "名詞（little cat）の前で「彼女の〜」を表す所有格「her」を使います。"
   },
   {
-    sentence: "This dog is cute. Look at ___ small ears.",
-    translation: "この犬はかわいいです。それの小さな耳を見て。",
+    sentence: "This cat is cute. Look at ___ small ears.",
+    translation: "この猫はかわいいです。それの小さな耳を見て。",
     answer: "its",
     caseType: "possessive",
     level: "jhs1",
-    explanation: "動物（この犬）の「それの〜」を表す所有格なので、「its」を使います（it's ではありません）。"
+    explanation: "動物（この猫）の「それの〜」を表す所有格なので、「its」を使います（it's ではありません）。"
   },
   {
-    sentence: "___ school has a big library.",
-    translation: "私たちの学校には大きな図書館があります。",
+    sentence: "___ school is very big.",
+    translation: "私たちの学校はとても大きいです。",
     answer: "our",
     caseType: "possessive",
     level: "jhs1",
@@ -234,31 +247,31 @@ window.BUILTIN_QUESTIONS = [
 
   // --- 目的格 (5問) ---
   {
-    sentence: "Please call ___ after dinner.",
-    translation: "夕食のあとで私に電話してください。",
+    sentence: "Please call ___ tonight.",
+    translation: "今夜、私に電話してください。",
     answer: "me",
     caseType: "object",
     level: "jhs1",
     explanation: "動詞 call の目的語（私に）なので、目的格「me」を使います。"
   },
   {
-    sentence: "I have a birthday present for ___.",
-    translation: "私はあなたへの誕生日プレゼントを持っています。",
+    sentence: "I have a nice gift for ___.",
+    translation: "私はあなたへのすてきなプレゼントを持っています。",
     answer: "you",
     caseType: "object",
     level: "jhs1",
-    explanation: "前置詞 for の後ろに置く目的語なので、目的格「you」を使います。"
+    explanation: "前置詞 for の後ろに置く目的語（あなたに）なので、目的格「you」を使います。"
   },
   {
-    sentence: "Everyone in our class likes ___.",
-    translation: "私たちのクラスの誰もが彼のことを好きです。",
+    sentence: "I like ___ very much. He is my good friend.",
+    translation: "私は彼がとても好きです。彼は私のよい友達です。",
     answer: "him",
     caseType: "object",
     level: "jhs1",
-    explanation: "動詞 likes の目的語（彼を）なので、目的格「him」を使います。"
+    explanation: "動詞 like の目的語（彼を）なので、目的格「him」を使います。"
   },
   {
-    sentence: "I know ___ very well. She is my classmate.",
+    sentence: "I know ___ well. She is my classmate.",
     translation: "私は彼女をよく知っています。彼女は私のクラスメイトです。",
     answer: "her",
     caseType: "object",
@@ -266,34 +279,34 @@ window.BUILTIN_QUESTIONS = [
     explanation: "動詞 know の目的語（彼女を）なので、目的格「her」を使います。"
   },
   {
-    sentence: "This movie is great. Let's watch ___ together.",
-    translation: "この映画はすばらしいです。一緒にそれを見ましょう。",
+    sentence: "This book is fun. Let's read ___ together.",
+    translation: "この本はおもしろいです。一緒にそれを読みましょう。",
     answer: "it",
     caseType: "object",
     level: "jhs1",
-    explanation: "動詞 watch の目的語（それを）なので、目的格「it」を使います。"
+    explanation: "動詞 read の目的語（それを）なので、目的格「it」を使います。"
   },
 
   // --- 所有代名詞 (3問) ---
   {
-    sentence: "That blue notebook on the table is ___.",
-    translation: "テーブルの上にあるあの青いノートは私のものです。",
+    sentence: "That blue pen is ___.",
+    translation: "あの青いペンは私のものです。",
     answer: "mine",
     caseType: "possessivePronoun",
     level: "jhs1",
-    explanation: "「私のもの（= my notebook）」を表すので、所有代名詞「mine」を使います。"
+    explanation: "「私のもの（= my pen）」を表すので、所有代名詞「mine」を使います。"
   },
   {
-    sentence: "Is this green pen ___?",
-    translation: "この緑のペンはあなたのものですか。",
+    sentence: "Is this green notebook ___?",
+    translation: "この緑のノートはあなたのものですか。",
     answer: "yours",
     caseType: "possessivePronoun",
     level: "jhs1",
-    explanation: "「あなたのもの（= your pen）」を表すので、所有代名詞「yours」を使います。"
+    explanation: "「あなたのもの（= your notebook）」を表すので、所有代名詞「yours」を使います。"
   },
   {
-    sentence: "My bag is black, and ___ is light green.",
-    translation: "私のかばんは黒で、彼女のものは薄緑色です。",
+    sentence: "My bag is black, and ___ is blue.",
+    translation: "私のかばんは黒で、彼女のものは青です。",
     answer: "hers",
     caseType: "possessivePronoun",
     level: "jhs1",
@@ -302,11 +315,13 @@ window.BUILTIN_QUESTIONS = [
 
   /* =========================================================
    * 中学2・3年レベル (jhs23: 24問)
+   * 学習範囲：過去形・過去進行形・未来・接続詞(when/if/because)・
+   *          不定詞・動名詞・助動詞・第4文型・受動態・基本の再帰代名詞
    * ========================================================= */
   // --- 主格 (4問) ---
   {
-    sentence: "Although it was raining, ___ decided to go hiking.",
-    translation: "雨が降っていたけれども、私たちはハイキングに行くことに決めました。",
+    sentence: "Because it was sunny, ___ went to the park together.",
+    translation: "晴れていたので、私たちは一緒に公園へ行きました。",
     answer: "we",
     caseType: "subject",
     level: "jhs23",
@@ -321,15 +336,15 @@ window.BUILTIN_QUESTIONS = [
     explanation: "接続詞 and の後の主語「彼女は」なので、主格「she」を使います。"
   },
   {
-    sentence: "When the students arrived at the station, ___ looked very excited.",
-    translation: "生徒たちが駅に着いたとき、彼らはとてもワクワクしているように見えました。",
+    sentence: "When the students arrived at the station, ___ looked very happy.",
+    translation: "生徒たちが駅に着いたとき、彼らはとてもうれしそうに見えました。",
     answer: "they",
     caseType: "subject",
     level: "jhs23",
     explanation: "「生徒たち（彼ら）」を指す主語なので、複数形の主格「they」を使います。"
   },
   {
-    sentence: "Ken wanted to become a pilot when ___ was twelve years old.",
+    sentence: "Ken wanted to be a pilot when ___ was twelve years old.",
     translation: "ケンは12歳のとき、パイロットになりたいと思っていました。",
     answer: "he",
     caseType: "subject",
@@ -339,32 +354,32 @@ window.BUILTIN_QUESTIONS = [
 
   // --- 所有格 (4問) ---
   {
-    sentence: "I forgot ___ umbrella on the train on my way to school.",
-    translation: "学校へ行く途中の電車の中に私の傘を忘れてしまいました。",
+    sentence: "I left ___ umbrella on the bus yesterday.",
+    translation: "私は昨日、バスの中に私の傘を忘れてしまいました。",
     answer: "my",
     caseType: "possessive",
     level: "jhs23",
     explanation: "名詞 umbrella の前で「私の〜」を表す所有格「my」を使います。"
   },
   {
-    sentence: "We should do ___ best to finish the science project by Friday.",
-    translation: "私たちは金曜日までに理科の課題を終わらせるために最善を尽くすべきです。",
+    sentence: "We should do ___ best for the school sports day.",
+    translation: "私たちは学校の体育祭のために最善を尽くすべきです。",
     answer: "our",
     caseType: "possessive",
     level: "jhs23",
     explanation: "「do one's best（最善を尽くす）」の表現で、主語が We なので所有格「our」を使います。"
   },
   {
-    sentence: "The musicians practiced hard for ___ first concert in Kyoto.",
-    translation: "その音楽家たちは京都での彼らの初めてのコンサートに向けて一生懸命練習しました。",
+    sentence: "The students practiced hard for ___ school concert.",
+    translation: "生徒たちは彼らの学校のコンサートに向けて一生懸命練習しました。",
     answer: "their",
     caseType: "possessive",
     level: "jhs23",
-    explanation: "複数名詞 The musicians の「彼らの〜」なので、所有格「their」を使います。"
+    explanation: "複数名詞 The students の「彼らの〜」なので、所有格「their」を使います。"
   },
   {
-    sentence: "The cat was sleeping quietly in ___ warm basket near the window.",
-    translation: "その猫は窓のそばのそれの暖かいカゴの中で静かに眠っていました。",
+    sentence: "The cat was sleeping quietly in ___ warm basket.",
+    translation: "その猫はそれの暖かいカゴの中で静かに眠っていました。",
     answer: "its",
     caseType: "possessive",
     level: "jhs23",
@@ -373,32 +388,32 @@ window.BUILTIN_QUESTIONS = [
 
   // --- 目的格 (5問) ---
   {
-    sentence: "Ms. Sato teaches ___ English history every Monday.",
-    translation: "佐藤先生は毎週月曜日に私たちにイギリスの歴史を教えてくれます。",
+    sentence: "Ms. Sato teaches ___ English every Monday.",
+    translation: "佐藤先生は毎週月曜日に私たちに英語を教えてくれます。",
     answer: "us",
     caseType: "object",
     level: "jhs23",
     explanation: "「teach ＋ 人 ＋ 物」の第4文型で、人（私たちに）にあたる目的格「us」を使います。"
   },
   {
-    sentence: "I bought some cookies and shared ___ with my classmates.",
-    translation: "私はクッキーをいくつか買い、クラスメイトとそれらを分け合いました。",
+    sentence: "I bought some cookies and shared ___ with my friends.",
+    translation: "私はクッキーをいくつか買い、友達とそれらを分け合いました。",
     answer: "them",
     caseType: "object",
     level: "jhs23",
     explanation: "複数名詞 some cookies を受ける動詞 shared の目的語なので、「them」を使います。"
   },
   {
-    sentence: "Thank you for inviting ___ to your birthday party last week.",
-    translation: "先週、私たちをあなたの誕生日パーティーに招待してくれてありがとう。",
+    sentence: "Thank you for inviting ___ to your birthday party.",
+    translation: "私たちをあなたの誕生日パーティーに招待してくれてありがとう。",
     answer: "us",
     caseType: "object",
     level: "jhs23",
     explanation: "動名詞 inviting の目的語（私たちを）なので、目的格「us」を使います。"
   },
   {
-    sentence: "My grandfather told ___ an exciting story about his childhood.",
-    translation: "祖父は私に子ども時代のわくわくする話をしてくれました。",
+    sentence: "My grandfather told ___ an interesting story yesterday.",
+    translation: "祖父は昨日、私におもしろい話をしてくれました。",
     answer: "me",
     caseType: "object",
     level: "jhs23",
@@ -423,12 +438,12 @@ window.BUILTIN_QUESTIONS = [
     explanation: "「あなたのもの（= your bicycle）」を表す所有代名詞「yours」を使います。"
   },
   {
-    sentence: "This tennis racket is not mine; it is ___.",
+    sentence: "This tennis racket is not mine. It is ___.",
     translation: "このテニスラケットは私のものではありません。彼のものです。",
     answer: "his",
     caseType: "possessivePronoun",
     level: "jhs23",
-    explanation: "「彼の（もの）」を表す所有代名詞は、所有格と同じ形の「his」を使います。"
+    explanation: "「彼のもの」を表す所有代名詞は、所有格と同じ形の「his」を使います。"
   },
   {
     sentence: "Their classroom is on the second floor, and ___ is on the third floor.",
@@ -439,42 +454,42 @@ window.BUILTIN_QUESTIONS = [
     explanation: "「私たちのもの（= our classroom）」を表すので、所有代名詞「ours」を使います。"
   },
   {
-    sentence: "Our seats are in Row A, while ___ are in Row C.",
-    translation: "私たちの席はA列で、彼らのものはC列です。",
+    sentence: "Our seats are near the window, and ___ are near the door.",
+    translation: "私たちの席は窓の近くで、彼らのものはドアの近くです。",
     answer: "theirs",
     caseType: "possessivePronoun",
     level: "jhs23",
     explanation: "「彼らのもの（= their seats）」を表すので、所有代名詞「theirs」を使います。"
   },
   {
-    sentence: "I couldn't find my key, so Ken kindly lent me ___.",
-    translation: "私は鍵が見つからなかったので、ケンが親切に彼のもの（彼の鍵）を貸してくれました。",
+    sentence: "I couldn't find my pen, so Ken kindly lent me ___.",
+    translation: "私はペンが見つからなかったので、ケンが親切に彼のもの（彼のペン）を貸してくれました。",
     answer: "his",
     caseType: "possessivePronoun",
     level: "jhs23",
-    explanation: "「彼のもの（= his key）」を表すので、所有代名詞「his」を使います。"
+    explanation: "「彼のもの（= his pen）」を表すので、所有代名詞「his」を使います。"
   },
   {
-    sentence: "A friend of ___ is going to visit from Osaka this weekend.",
-    translation: "私の友達の一人が今週末、大阪から訪ねてくる予定です。",
+    sentence: "Her umbrella is pink, and ___ is yellow.",
+    translation: "彼女の傘はピンクで、私のものは黄色です。",
     answer: "mine",
     caseType: "possessivePronoun",
     level: "jhs23",
-    explanation: "「a ＋ 名詞 ＋ of ＋ 所有代名詞」で「〜の…のうちの一つ」を表すため、「mine」を使います。"
+    explanation: "「私のもの（= my umbrella）」を表すので、所有代名詞「mine」を使います。"
   },
 
   // --- 再帰代名詞 (5問：設定ON時に出題) ---
   {
-    sentence: "I made this wooden chair by ___ last summer.",
-    translation: "私は去年の夏、この木製のいすを自分自身で（一人で）作りました。",
+    sentence: "I made this wooden box by ___ last summer.",
+    translation: "私は去年の夏、この木箱を自分自身で（一人で）作りました。",
     answer: "myself",
     caseType: "reflexive",
     level: "jhs23",
     explanation: "「by myself（一人で／自分自身で）」を表す再帰代名詞「myself」を使います。"
   },
   {
-    sentence: "Please take care of ___ while staying in London.",
-    translation: "ロンドン滞在中は、あなた自身の体調に気をつけてください。",
+    sentence: "Please take care of ___ when you go to Tokyo.",
+    translation: "東京へ行くときは、あなた自身の体調に気をつけてください。",
     answer: "yourself",
     caseType: "reflexive",
     level: "jhs23",
@@ -489,16 +504,16 @@ window.BUILTIN_QUESTIONS = [
     explanation: "主語 He と同じ人物を目的語にするため、再帰代名詞「himself」を使います。"
   },
   {
-    sentence: "She taught ___ how to play the acoustic guitar.",
-    translation: "彼女は彼女自身で（独学で）アコースティックギターの弾き方を学びました。",
+    sentence: "She introduced ___ in English to the new class.",
+    translation: "彼女は新しいクラスに英語で彼女自身の自己紹介をしました。",
     answer: "herself",
     caseType: "reflexive",
     level: "jhs23",
-    explanation: "「teach oneself（独学する）」という表現で、主語が She なので「herself」を使います。"
+    explanation: "「introduce oneself（自己紹介する）」の表現で、主語が She なので「herself」を使います。"
   },
   {
-    sentence: "We really enjoyed ___ at the summer music festival.",
-    translation: "私たちは夏の音楽フェスティバルでとても楽しい時間を過ごしました（私たち自身を楽しみました）。",
+    sentence: "We really enjoyed ___ at the summer festival.",
+    translation: "私たちは夏祭りでとても楽しい時間を過ごしました（私たち自身を楽しみました）。",
     answer: "ourselves",
     caseType: "reflexive",
     level: "jhs23",
@@ -507,47 +522,49 @@ window.BUILTIN_QUESTIONS = [
 
   /* =========================================================
    * 高校レベル (high: 24問)
+   * 学習範囲：仮定法・分詞構文・倒置・形式目的語・動名詞の意味上の主語・
+   *          Although/whereas/while対比・二重所有格・強意用法の再帰代名詞
    * ========================================================= */
   // --- 主格 (5問) ---
   {
-    sentence: "Had ___ known about the schedule change earlier, we would have caught the earlier train.",
-    translation: "もし私たちがその予定変更をもっと早く知っていたら、一つ前の電車に乗れただろうに。",
+    sentence: "If ___ had left home earlier, we would have caught the first train.",
+    translation: "もし私たちがもっと早く家を出ていたら、始発電車に乗れただろうに。",
     answer: "we",
     caseType: "subject",
     level: "high",
-    explanation: "仮定法過去完了の if が省略されて倒置した構文で、主語「私たちが」にあたる主格「we」が入ります。"
+    explanation: "仮定法過去完了の if 節の主語「私たちが」にあたるため、主格「we」が入ります。"
   },
   {
-    sentence: "Not only did ___ win the national debate contest, but she also received a special award.",
-    translation: "彼女は全国ディベート大会で優勝しただけでなく、特別賞も受賞しました。",
+    sentence: "Not only did ___ win the speech contest, but she also got a special prize.",
+    translation: "彼女はスピーチコンテストで優勝しただけでなく、特別賞も受賞しました。",
     answer: "she",
     caseType: "subject",
     level: "high",
     explanation: "否定語句 Not only が文頭に出て「did ＋ 主語 ＋ 原形」と倒置した文で、主語「彼女は」の「she」を使います。"
   },
   {
-    sentence: "Being deeply moved by the documentary, ___ decided to volunteer for the organization.",
-    translation: "そのドキュメンタリーに深く感動したので、彼らは団体でボランティアをすることに決めました。",
+    sentence: "Being moved by the movie, ___ decided to read the original book.",
+    translation: "その映画に感動して、彼らは原作の本を読むことにしました。",
     answer: "they",
     caseType: "subject",
     level: "high",
     explanation: "分詞構文に続く主節の主語「彼らは」を表すため、主格「they」を使います。"
   },
   {
-    sentence: "No matter how hard ___ tried to persuade the committee, he could not change their decision.",
-    translation: "彼がどれほど熱心に委員会を説得しようとしても、決定を変えることはできませんでした。",
+    sentence: "No matter how hard ___ tried, he could not solve the math problem.",
+    translation: "彼がどれほど一生懸命頑張っても、その数学の問題を解くことはできませんでした。",
     answer: "he",
     caseType: "subject",
     level: "high",
     explanation: "譲歩を表す「No matter how ＋ 副詞 ＋ S ＋ V」の主語（彼は）なので、主格「he」が入ります。"
   },
   {
-    sentence: "It is essential that ___ submit the research proposal before the deadline.",
-    translation: "あなたが締め切り前に研究計画書を提出することが不可欠です。",
+    sentence: "It is important that ___ check the schedule before the trip.",
+    translation: "あなたが旅行の前に予定を確認することが重要です。",
     answer: "you",
     caseType: "subject",
     level: "high",
-    explanation: "重要性を表す形容詞 essential に続く that 節（仮定法現在）の主語「あなたが」として「you」が入ります。"
+    explanation: "重要性を表す形容詞 important に続く that 節の主語「あなたが」として主格「you」が入ります。"
   },
 
   // --- 所有格 (5問) ---
@@ -560,32 +577,32 @@ window.BUILTIN_QUESTIONS = [
     explanation: "単数扱いの Every company を受けて「その企業の」を表すため、所有格「its」を使います。"
   },
   {
-    sentence: "Despite ___ repeated efforts to negotiate, the two companies failed to reach an agreement.",
-    translation: "交渉しようとする彼らの度重なる努力にもかかわらず、両社は合意に至りませんでした。",
+    sentence: "Despite ___ hard work, the two teams could not reach an agreement.",
+    translation: "彼らの懸命な努力にもかかわらず、両チームは合意に至りませんでした。",
     answer: "their",
     caseType: "possessive",
     level: "high",
-    explanation: "前置詞 Despite に続く名詞句（repeated efforts）を修飾し、「彼らの」を表す所有格「their」を使います。"
+    explanation: "前置詞 Despite に続く名詞句（hard work）を修飾し、「彼らの」を表す所有格「their」を使います。"
   },
   {
-    sentence: "I appreciate ___ taking the time to review my draft so carefully.",
-    translation: "あなたが時間を割いて私の下書きを丁寧に確認してくださったことに感謝します。",
+    sentence: "I appreciate ___ taking the time to check my report.",
+    translation: "あなたが時間を割いて私のレポートを確認してくれたことに感謝します。",
     answer: "your",
     caseType: "possessive",
     level: "high",
-    explanation: "動名詞（taking）の意味上の主語を名詞・動名詞の前に置くため、所有格「your」を使います。"
+    explanation: "動名詞（taking）の意味上の主語を前に置くため、所有格「your」を使います。"
   },
   {
-    sentence: "The professor praised the student for ___ insightful analysis of the historical documents.",
-    translation: "教授はその女子学生が歴史資料を鋭く分析した（彼女の洞察に満ちた分析）ことを称賛しました。",
+    sentence: "The teacher praised the girl for ___ clear explanation during the discussion.",
+    translation: "先生はその女子生徒の討論でのわかりやすい（彼女の明確な）説明を称賛しました。",
     answer: "her",
     caseType: "possessive",
     level: "high",
-    explanation: "名詞句「insightful analysis」を修飾し、その女子学生の「彼女の」を表す所有格「her」を使います。"
+    explanation: "名詞句「clear explanation」を修飾し、その女子生徒の「彼女の」を表す所有格「her」を使います。"
   },
   {
-    sentence: "In spite of ___ busy schedule, the manager attended every regional meeting in person.",
-    translation: "彼自身の（彼の）多忙なスケジュールにもかかわらず、その部長はすべての地域会議に直接出席しました。",
+    sentence: "In spite of ___ busy schedule, he always finds time to help his students.",
+    translation: "彼の忙しいスケジュールにもかかわらず、彼はいつも生徒たちを助ける時間を見つけます。",
     answer: "his",
     caseType: "possessive",
     level: "high",
@@ -594,119 +611,119 @@ window.BUILTIN_QUESTIONS = [
 
   // --- 目的格 (5問) ---
   {
-    sentence: "Between you and ___, I doubt whether the new policy will actually work.",
-    translation: "ここだけの話（あなたと私の間では）、その新しい方針が本当に機能するか疑問に思っています。",
+    sentence: "Between you and ___, I am not sure if the plan will work.",
+    translation: "ここだけの話（あなたと私の間では）、その計画がうまくいくか確信がありません。",
     answer: "me",
     caseType: "object",
     level: "high",
     explanation: "前置詞 between の後ろには必ず目的格を置くため、「I」ではなく「me」を使います。"
   },
   {
-    sentence: "The manager assigned ___ the challenging task of reorganizing the international department.",
-    translation: "部長は私たちに、国際部門を再編成するという難しい仕事を割り当てました。",
+    sentence: "The teacher asked ___ to prepare a short presentation in English.",
+    translation: "先生は私たちに、英語で短いプレゼンテーションを準備するよう頼みました。",
     answer: "us",
     caseType: "object",
     level: "high",
-    explanation: "「assign ＋ 人 ＋ 仕事」の第4文型で、「私たちに」を表す目的格「us」が入ります。"
+    explanation: "「ask ＋ 人 ＋ to不定詞（人に〜するよう頼む）」の目的語（私たちに）なので、目的格「us」を使います。"
   },
   {
-    sentence: "Because of his remarkable achievements, many young researchers deeply respect ___.",
-    translation: "彼の目覚ましい業績のおかげで、多くの若手研究者が彼を深く尊敬しています。",
+    sentence: "Because of his great achievements, many young players deeply respect ___.",
+    translation: "彼の素晴らしい業績のおかげで、多くの若い選手が彼を深く尊敬しています。",
     answer: "him",
     caseType: "object",
     level: "high",
     explanation: "動詞 respect の目的語（彼を）にあたるため、目的格「him」を使います。"
   },
   {
-    sentence: "The newly published guidelines make ___ much easier to compare environmental data.",
-    translation: "新しく公開された指針により、環境データを比較すること（それ）がずっと容易になります。",
+    sentence: "This new app makes ___ much easier to study English words.",
+    translation: "この新しいアプリのおかげで、英単語を勉強すること（それ）がずっと簡単になります。",
     answer: "it",
     caseType: "object",
     level: "high",
     explanation: "「make it ＋ 形容詞 ＋ to不定詞」の形式目的語構文なので、仮の目的語「it」が入ります。"
   },
   {
-    sentence: "The committee interviewed three candidates, but none of ___ met all the requirements.",
-    translation: "委員会は3人の候補者を面接しましたが、彼らのうち誰もすべての要件を満たしていませんでした。",
+    sentence: "The club interviewed three students, but none of ___ had any experience.",
+    translation: "その部は3人の生徒に面接しましたが、彼らのうち誰も経験がありませんでした。",
     answer: "them",
     caseType: "object",
     level: "high",
-    explanation: "前置詞 of の目的語として「3人の候補者（彼ら）」を受けるため、目的格「them」を使います。"
+    explanation: "前置詞 of の目的語として「3人の生徒（彼ら）」を受けるため、目的格「them」を使います。"
   },
 
   // --- 所有代名詞 (5問) ---
   {
-    sentence: "She compared her research paper with ___ and noticed several key differences.",
-    translation: "彼女は自分の研究論文を私のものと比べて、いくつかの重要な違いに気づきました。",
+    sentence: "She compared her report with ___ and noticed several key differences.",
+    translation: "彼女は自分のレポートを私のものと比べて、いくつかの重要な違いに気づきました。",
     answer: "mine",
     caseType: "possessivePronoun",
     level: "high",
-    explanation: "比較対象「私の論文（= my research paper）」を1語で言い換える所有代名詞「mine」を使います。"
+    explanation: "比較対象「私のレポート（= my report）」を1語で言い換える所有代名詞「mine」を使います。"
   },
   {
-    sentence: "Your proposal is practical, whereas ___ focuses more on long-term innovation.",
-    translation: "あなたの提案は実用的である一方、彼女のものは長期的な革新により焦点を当てています。",
+    sentence: "Your idea is practical, whereas ___ is much more creative.",
+    translation: "あなたのアイデアは実用的である一方、彼女のものはずっと独創的です。",
     answer: "hers",
     caseType: "possessivePronoun",
     level: "high",
-    explanation: "対比の接続詞 whereas 以下の主語「彼女の提案（= her proposal）」を表す所有代名詞「hers」を使います。"
+    explanation: "対比の接続詞 whereas 以下の主語「彼女のアイデア（= her idea）」を表す所有代名詞「hers」を使います。"
   },
   {
-    sentence: "A former colleague of ___ recommended this technical book on artificial intelligence.",
-    translation: "私の元同僚の一人が、人工知能に関するこの専門書を勧めてくれました。",
+    sentence: "A close friend of ___ is studying music in London.",
+    translation: "私の親しい友達の一人がロンドンで音楽を学んでいます。",
     answer: "mine",
     caseType: "possessivePronoun",
     level: "high",
-    explanation: "二重所有格「a ＋ 名詞 ＋ of ＋ 所有代名詞」の表現で、「私の元同僚の一人」には「mine」を使います。"
+    explanation: "二重所有格「a ＋ 名詞 ＋ of ＋ 所有代名詞」の表現で、「私の親しい友達の一人」には「mine」を使います。"
   },
   {
-    sentence: "The neighbors have already renovated their house, so we should repair ___ before winter.",
-    translation: "隣人たちはすでに彼らの家を改装したので、私たちも冬前に私たちのもの（私たちの家）を修理すべきです。",
+    sentence: "Our neighbors have already painted their house, so we will paint ___ next month.",
+    translation: "隣人たちはすでに彼らの家を塗り直したので、私たちも来月私たちのもの（私たちの家）を塗り直す予定です。",
     answer: "ours",
     caseType: "possessivePronoun",
     level: "high",
     explanation: "目的語として「私たちの家（= our house）」を指すため、所有代名詞「ours」を使います。"
   },
   {
-    sentence: "Our laboratory uses traditional methods, while ___ relies heavily on automated simulations.",
-    translation: "私たちの研究室は伝統的な手法を用いている一方、彼らのもの（彼らの研究室）は自動シミュレーションに大きく依存しています。",
+    sentence: "Our club uses the main gym on Mondays, while ___ uses it on Tuesdays.",
+    translation: "私たちの部は月曜日にメイン体育館を使い、一方、彼らのもの（彼らの部）は火曜日に使います。",
     answer: "theirs",
     caseType: "possessivePronoun",
     level: "high",
-    explanation: "「彼らの研究室（= their laboratory）」が単数扱い動詞 relies の主語になっており、所有代名詞「theirs」が入ります。"
+    explanation: "対比の while 以下で「彼らの部（= their club）」が単数扱い動詞 uses の主語になっており、所有代名詞「theirs」が入ります。"
   },
 
   // --- 再帰代名詞 (4問：設定ON時に出題) ---
   {
-    sentence: "The automatic system adjusted ___ to the sudden rise in room temperature.",
-    translation: "その自動システムは、室温の急上昇に合わせてそれ自身（自ら）を自動調整しました。",
+    sentence: "The machine turns ___ off automatically after ten minutes.",
+    translation: "その機械は10分後にそれ自身（自動）で電源が切れます。",
     answer: "itself",
     caseType: "reflexive",
     level: "high",
-    explanation: "主語 The automatic system（それ）が自分自身を調整するため、再帰代名詞「itself」を使います。"
+    explanation: "主語 The machine（それ）の電源を自ら切るという意味なので、再帰代名詞「itself」を使います。"
   },
   {
-    sentence: "The participants introduced ___ briefly before starting the international workshop.",
-    translation: "参加者たちは国際ワークショップを始める前に、彼ら自身の自己紹介を簡潔に行いました。",
+    sentence: "The players encouraged ___ before the final match began.",
+    translation: "選手たちは決勝戦が始まる前に彼ら自身を励まし合いました。",
     answer: "themselves",
     caseType: "reflexive",
     level: "high",
-    explanation: "主語 The participants（彼ら）が目的語と一致するため、複数の再帰代名詞「themselves」を使います。"
+    explanation: "主語 The players（彼ら）が目的語と一致するため、複数の再帰代名詞「themselves」を使います。"
   },
   {
-    sentence: "You should not blame ___ for an outcome that was completely beyond your control.",
-    translation: "あなた自身の力ではまったく制御できなかった結果について、あなた自身を責めるべきではありません。",
+    sentence: "You should not blame ___ for a mistake that anyone could make.",
+    translation: "誰でも起こしうるミスについて、あなた自身を責めるべきではありません。",
     answer: "yourself",
     caseType: "reflexive",
     level: "high",
     explanation: "「blame oneself（自分を責める）」という表現で、主語が You なので「yourself」を使います。"
   },
   {
-    sentence: "The prime minister ___ attended the emergency summit to explain the economic measures.",
-    translation: "首相自身がその経済対策を説明するために緊急首脳会議に出席しました。",
+    sentence: "The captain ___ came to the station to welcome the new players.",
+    translation: "キャプテン自身が新しい選手たちを迎えるために駅へ来ました。",
     answer: "himself",
     caseType: "reflexive",
     level: "high",
-    explanation: "主語（男性の首相）を強調する強意用法の再帰代名詞「himself（〜自身が）」です。"
+    explanation: "主語（男性のキャプテン）を強調する強意用法の再帰代名詞「himself（〜自身が）」です。"
   }
 ];
