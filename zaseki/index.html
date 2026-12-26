@@ -1,0 +1,5335 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>席替えアプリ</title>
+  <link rel="icon" type="image/png" href="../favicon.png">
+  <link rel="apple-touch-icon" href="../favicon.png">
+  <style>
+    :root {
+      --bg-top: #edf6ff;
+      --bg-mid: #e4f2ff;
+      --bg-bottom: #d8ecff;
+      --surface: #ffffff;
+      --surface-soft: #f3f9ff;
+      --border: #bddaff;
+      --border-strong: #6aa9ff;
+      --primary: #1d63dc;
+      --primary-hover: #1551bc;
+      --primary-dark: #0e3278;
+      --number-color: #0b3388;
+      --accent: #0ea5e9;
+      --accent-light: #e0f2fe;
+      --text-main: #0f2957;
+      --text-sub: #47628f;
+      --fixed-bg: #fffbeb;
+      --fixed-border: #f59e0b;
+      --fixed-text: #92400e;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --danger-border: #fca5a5;
+      --empty-bg: #eef2f7;
+      --empty-border: #cbd5e1;
+      --empty-text: #94a3b8;
+      --shadow-sm: 0 2px 8px rgba(15, 55, 130, 0.08);
+      --shadow-md: 0 10px 28px rgba(21, 79, 178, 0.12);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    html,
+    body {
+      height: 100%;
+    }
+
+    body {
+      font-family: "BIZ UDPGothic", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", "Meiryo", system-ui, -apple-system, sans-serif;
+      color: var(--text-main);
+      background: linear-gradient(160deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bottom) 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 90;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      min-height: 620px;
+      max-width: 1840px;
+      margin: 0 auto;
+      padding: 12px 16px 14px;
+      gap: 10px;
+    }
+
+    /* 上部コントロールバー */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 14px;
+      background: rgba(255, 255, 255, 0.95);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 8px 14px;
+      box-shadow: var(--shadow-sm);
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-shrink: 0;
+    }
+
+    .portal-back-link {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--primary-dark);
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background-color 0.14s, border-color 0.14s;
+    }
+
+    .portal-back-link:hover {
+      background: var(--accent-light);
+      border-color: var(--border-strong);
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb, #0ea5e9);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 1rem;
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.28);
+    }
+
+    .brand-title {
+      font-size: 1.18rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      white-space: nowrap;
+    }
+
+    .topbar-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dim-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 4px 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    .dim-input {
+      width: 50px;
+      height: 30px;
+      border: 1.5px solid #93c5fd;
+      border-radius: 7px;
+      background: #fff;
+      color: var(--primary-dark);
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 800;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .dim-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(29, 99, 220, 0.2);
+    }
+
+    .seg-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 3px 6px 3px 9px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    .seg-btn {
+      appearance: none;
+      height: 28px;
+      padding: 0 10px;
+      border: 1.5px solid transparent;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.12s;
+    }
+
+    .seg-btn:hover {
+      background: #e0f0ff;
+      color: var(--primary);
+    }
+
+    .seg-btn.is-active {
+      background: var(--primary);
+      border-color: var(--primary-dark);
+      color: #ffffff;
+    }
+
+    .ctrl-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 36px;
+      padding: 0 11px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: #fff;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.14s;
+    }
+
+    .ctrl-btn:hover:not(:disabled) {
+      background: var(--surface-soft);
+      border-color: var(--border-strong);
+      color: var(--primary);
+    }
+
+    .ctrl-btn.is-active,
+    .ctrl-btn[aria-pressed="true"] {
+      background: var(--accent-light);
+      border-color: var(--accent);
+      color: var(--primary-dark);
+    }
+
+    .ctrl-btn.is-primary-outline {
+      border-color: #60a5fa;
+      color: var(--primary-dark);
+      background: #eff6ff;
+    }
+
+    .ctrl-btn.is-primary-outline:hover:not(:disabled) {
+      background: #dbeafe;
+      border-color: var(--primary);
+    }
+
+    .ctrl-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* 通知・エラーバナー */
+    .banner {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.92rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .banner.visible {
+      display: flex;
+    }
+
+    .banner.is-error {
+      background: var(--danger-bg);
+      border: 1.5px solid var(--danger-border);
+      color: var(--danger);
+    }
+
+    .banner.is-info {
+      background: #eff6ff;
+      border: 1.5px solid #93c5fd;
+      color: var(--primary-dark);
+    }
+
+    /* メイン領域（左：座席ステージ、右：折りたたみドロワー） */
+    .workspace {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      gap: 12px;
+    }
+
+    .stage-panel {
+      flex: 1;
+      min-width: 0;
+      min-height: 0;
+      background: rgba(255, 255, 255, 0.96);
+      border: 2.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      padding: 12px 16px 10px;
+      gap: 8px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stage-status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+      flex-shrink: 0;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 15px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      color: var(--text-sub);
+      font-size: 0.92rem;
+      font-weight: 800;
+    }
+
+    .status-pill.is-rolling {
+      background: #e0f2fe;
+      border-color: #38bdf8;
+      color: #0369a1;
+    }
+
+    .status-pill.is-done {
+      background: #dbeafe;
+      border-color: #60a5fa;
+      color: var(--primary-dark);
+    }
+
+    .status-pill.is-warn {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #92400e;
+    }
+
+    .meta-badges {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .meta-badge {
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: #f0f9ff;
+      border: 1.5px solid #bae6fd;
+      color: #0369a1;
+      font-size: 0.84rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .meta-badge.is-locked {
+      background: #fef3c7;
+      border-color: #fbbf24;
+      color: #92400e;
+    }
+
+    .meta-badge.is-ng {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: var(--danger);
+    }
+
+    /* 座席表の枠（黒板・窓・廊下を含む） */
+    .classroom-wrap {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .blackboard-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .blackboard {
+      width: min(62%, 680px);
+      height: 90px;
+      border-radius: 12px;
+      background: linear-gradient(180deg, #1d5b49 0%, #154537 100%);
+      border: 3px solid #9a6b3d;
+      color: #f0fdf4;
+      font-size: 1.7rem;
+      font-weight: 800;
+      letter-spacing: 0.35em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 10px rgba(15, 41, 87, 0.16);
+    }
+
+    .teacher-desk {
+      padding: 0 18px;
+      height: 54px;
+      border-radius: 9px;
+      background: #e0f2fe;
+      border: 2px solid #7dd3fc;
+      color: #0369a1;
+      font-size: 1.05rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .grid-with-sides {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 84px minmax(0, 1fr) 84px;
+      gap: 10px;
+      align-items: stretch;
+    }
+
+    .side-marker {
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      color: var(--text-sub);
+      font-size: 1.35rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      writing-mode: vertical-rl;
+      letter-spacing: 0.4em;
+      user-select: none;
+    }
+
+    .seat-grid {
+      display: grid;
+      gap: clamp(6px, 0.9vw, 12px);
+      min-height: 0;
+      min-width: 0;
+    }
+
+    /* 座席カード */
+    .seat {
+      position: relative;
+      background: #ffffff;
+      border: 2.5px solid #6aa9ff;
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 6px;
+      min-height: 0;
+      min-width: 0;
+      cursor: pointer;
+      user-select: none;
+      box-shadow: 0 3px 0 rgba(29, 99, 220, 0.14);
+      transition: transform 0.1s ease, border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+      overflow: hidden;
+    }
+
+    .seat:hover {
+      border-color: var(--primary);
+      background: #f5faff;
+      transform: translateY(-1px);
+    }
+
+    .seat.is-disabled {
+      background: var(--empty-bg);
+      border: 2px dashed var(--empty-border);
+      box-shadow: none;
+      color: var(--empty-text);
+    }
+
+    .seat.is-disabled:hover {
+      border-color: #94a3b8;
+      background: #e2e8f0;
+    }
+
+    .seat.is-unassigned {
+      background: #f8fbff;
+      border: 2px dashed #93c5fd;
+      box-shadow: none;
+      color: #93b4dc;
+    }
+
+    .seat.is-fixed {
+      background: var(--fixed-bg);
+      border-color: var(--fixed-border);
+      box-shadow: 0 3px 0 rgba(245, 158, 11, 0.22);
+    }
+
+    .seat.is-male {
+      background: #e0f2fe;
+      border-color: #3b82f6;
+      box-shadow: 0 3px 0 rgba(37, 99, 235, 0.18);
+    }
+
+    .seat.is-male:hover {
+      background: #bae6fd;
+      border-color: var(--primary);
+    }
+
+    .seat.is-female {
+      background: #fce7f3;
+      border-color: #ec4899;
+      box-shadow: 0 3px 0 rgba(236, 72, 153, 0.24);
+    }
+
+    .seat.is-female:hover {
+      border-color: #db2777;
+      background: #fbcfe8;
+    }
+
+    .seat.is-female .seat-num {
+      color: #dc2626;
+    }
+
+    .seat.is-female .seat-name {
+      color: #dc2626;
+    }
+
+    .seat.is-selected {
+      background: #dbeafe;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(29, 99, 220, 0.28);
+      transform: scale(1.03);
+      z-index: 2;
+    }
+
+    .seat.is-drag-over {
+      background: #e0f2fe;
+      border-color: #0284c7;
+      box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.35);
+      transform: scale(1.03);
+      z-index: 2;
+    }
+
+    .seat.is-rolling {
+      background: #eff8ff;
+      border-color: #38bdf8;
+    }
+
+    .seat.is-reveal {
+      animation: seat-pop 0.36s cubic-bezier(0.2, 1.35, 0.35, 1);
+      border-color: var(--primary);
+      background: #dbeafe;
+    }
+
+    .seat.is-ng-violation {
+      border-color: var(--danger);
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.25);
+    }
+
+    .seat.is-locked {
+      cursor: default;
+    }
+
+    .seat.is-locked:hover {
+      transform: none;
+    }
+
+    .seat.is-front-highlight::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 11px;
+      border: 2px solid rgba(14, 165, 233, 0.28);
+      pointer-events: none;
+    }
+
+    .seat-num {
+      font-size: clamp(0.75rem, 1.25vw, 1rem);
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 2px;
+    }
+
+    .seat-name-row {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      max-width: 100%;
+      min-width: 0;
+    }
+
+    .seat-name {
+      font-size: clamp(0.92rem, 1.65vw, 1.55rem);
+      font-weight: 900;
+      color: var(--number-color);
+      line-height: 1.18;
+      text-align: center;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+      max-width: 100%;
+      min-width: 0;
+    }
+
+    .seat-name-row .seat-name {
+      font-size: clamp(0.86rem, 1.45vw, 1.38rem);
+    }
+
+    .seat-name-row .seat-name.is-long {
+      font-size: clamp(0.74rem, 1.15vw, 1.08rem);
+    }
+
+    .seat-photo {
+      width: clamp(28px, 3.3vw, 50px);
+      height: clamp(28px, 3.3vw, 50px);
+      flex-shrink: 0;
+      border-radius: 8px;
+      object-fit: cover;
+      background: #ffffff;
+      border: 1.5px solid #93c5fd;
+      box-shadow: 0 1px 3px rgba(15, 41, 87, 0.14);
+    }
+
+    .seat.is-female .seat-photo {
+      border-color: #f472b6;
+    }
+
+    .seat.is-male .seat-photo {
+      border-color: #60a5fa;
+    }
+
+    .seat-name.is-long {
+      font-size: clamp(0.78rem, 1.25vw, 1.18rem);
+    }
+
+    .seat-name.is-num-only {
+      font-size: clamp(1.4rem, 2.8vw, 2.6rem);
+    }
+
+    .seat-empty-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--empty-text);
+    }
+
+    .seat-badges {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      display: flex;
+      gap: 3px;
+      pointer-events: none;
+    }
+
+    .seat-badge {
+      font-size: 0.66rem;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 5px;
+      line-height: 1.3;
+    }
+
+    .seat-badge.is-fixed {
+      background: #fef3c7;
+      border: 1px solid #f59e0b;
+      color: var(--fixed-text);
+    }
+
+    .seat-badge.is-front {
+      background: #e0f2fe;
+      border: 1px solid #38bdf8;
+      color: #0369a1;
+    }
+
+    .seat-badge.is-ng {
+      background: #fee2e2;
+      border: 1px solid #ef4444;
+      color: var(--danger);
+    }
+
+    body.hide-marks .seat-badges {
+      display: none;
+    }
+
+    body.hide-marks .seat.is-fixed {
+      background: #ffffff;
+      border-color: #6aa9ff;
+      box-shadow: 0 3px 0 rgba(29, 99, 220, 0.14);
+    }
+
+    body.hide-marks .seat.is-fixed.is-male {
+      background: #e0f2fe;
+      border-color: #3b82f6;
+      box-shadow: 0 3px 0 rgba(37, 99, 235, 0.18);
+    }
+
+    body.hide-marks .seat.is-fixed.is-female {
+      background: #fce7f3;
+      border-color: #ec4899;
+      box-shadow: 0 3px 0 rgba(236, 72, 153, 0.24);
+    }
+
+    body.hide-marks .seat.is-ng-violation {
+      border-color: #6aa9ff;
+      box-shadow: 0 3px 0 rgba(29, 99, 220, 0.14);
+    }
+
+    body.hide-marks .seat.is-ng-violation.is-male {
+      background: #e0f2fe;
+      border-color: #3b82f6;
+      box-shadow: 0 3px 0 rgba(37, 99, 235, 0.18);
+    }
+
+    body.hide-marks .seat.is-ng-violation.is-female {
+      background: #fce7f3;
+      border-color: #ec4899;
+      box-shadow: 0 3px 0 rgba(236, 72, 153, 0.24);
+    }
+
+    .roll-progress {
+      height: 7px;
+      background: #e0f2fe;
+      border-radius: 999px;
+      overflow: hidden;
+      flex-shrink: 0;
+      opacity: 0;
+      transition: opacity 0.15s;
+    }
+
+    .roll-progress.is-visible {
+      opacity: 1;
+    }
+
+    .roll-progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8, #1d63dc);
+    }
+
+    /* ステージ下部アクション */
+    .stage-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px 10px;
+      flex-shrink: 0;
+      padding-top: 2px;
+    }
+
+    .btn-shuffle {
+      appearance: none;
+      border: none;
+      cursor: pointer;
+      min-width: 220px;
+      padding: 11px 32px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #2b79f5 0%, #1d63dc 100%);
+      color: #fff;
+      font-family: inherit;
+      font-size: 1.25rem;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      box-shadow: 0 5px 0 #1244a0, 0 8px 18px rgba(29, 99, 220, 0.28);
+      transition: transform 0.09s ease, box-shadow 0.09s ease, filter 0.14s ease;
+    }
+
+    .btn-shuffle:hover:not(:disabled) {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+
+    .btn-shuffle:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #1244a0;
+    }
+
+    .btn-shuffle:disabled {
+      cursor: not-allowed;
+      background: linear-gradient(180deg, #93b8ee 0%, #7aa5e3 100%);
+      box-shadow: 0 4px 0 #5f86c4;
+      transform: translateY(1px);
+    }
+
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 40px;
+      padding: 0 13px;
+      border: 1.5px solid var(--border-strong);
+      border-radius: 999px;
+      background: #fff;
+      color: var(--primary-dark);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.14s;
+    }
+
+    .action-btn:hover:not(:disabled) {
+      background: #eff6ff;
+      border-color: var(--primary);
+    }
+
+    .action-btn.is-active {
+      background: var(--primary);
+      border-color: var(--primary-dark);
+      color: #fff;
+    }
+
+    .action-btn.is-warn.is-active {
+      background: #d97706;
+      border-color: #b45309;
+      color: #fff;
+    }
+
+    .action-btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    /* 右側折りたたみ設定ドロワー */
+    .drawer {
+      width: clamp(320px, 28vw, 390px);
+      flex-shrink: 0;
+      min-height: 0;
+      background: rgba(255, 255, 255, 0.96);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .drawer.is-collapsed {
+      display: none;
+    }
+
+    .drawer-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--surface-soft);
+      border-bottom: 2px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .drawer-tab {
+      appearance: none;
+      border: none;
+      background: transparent;
+      padding: 11px 6px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--text-sub);
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      transition: all 0.14s;
+    }
+
+    .drawer-tab:hover {
+      background: #e8f3ff;
+      color: var(--primary);
+    }
+
+    .drawer-tab.is-active {
+      background: #fff;
+      color: var(--primary-dark);
+      border-bottom-color: var(--primary);
+    }
+
+    .drawer-body {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .tab-pane {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .tab-pane.is-active {
+      display: flex;
+    }
+
+    .panel-box {
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .panel-title {
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .panel-help {
+      font-size: 0.78rem;
+      line-height: 1.48;
+      color: var(--text-sub);
+      font-weight: 600;
+    }
+
+    .roster-textarea {
+      width: 100%;
+      height: 190px;
+      resize: vertical;
+      border: 1.5px solid #93c5fd;
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      line-height: 1.55;
+      color: var(--text-main);
+      background: #fff;
+    }
+
+    .roster-textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(29, 99, 220, 0.18);
+    }
+
+    .row-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .sm-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1.5px solid #93c5fd;
+      background: #fff;
+      color: var(--primary-dark);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+
+    .sm-btn:hover:not(:disabled) {
+      background: #eff6ff;
+      border-color: var(--primary);
+    }
+
+    .sm-btn.is-primary {
+      background: var(--primary);
+      border-color: var(--primary-dark);
+      color: #fff;
+    }
+
+    .sm-btn.is-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .sm-btn.is-danger {
+      border-color: var(--danger-border);
+      color: var(--danger);
+    }
+
+    .sm-btn.is-danger:hover:not(:disabled) {
+      background: var(--danger-bg);
+      border-color: var(--danger);
+    }
+
+    .sm-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .form-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .select-input,
+    .text-input {
+      height: 34px;
+      border: 1.5px solid #93c5fd;
+      border-radius: 8px;
+      background: #fff;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 0 8px;
+    }
+
+    .select-input {
+      flex: 1;
+      min-width: 110px;
+    }
+
+    .text-input {
+      flex: 1;
+      min-width: 120px;
+    }
+
+    .item-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 155px;
+      overflow-y: auto;
+    }
+
+    .item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 9px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .item-row.is-male {
+      background: #e0f2fe;
+      border-color: #60a5fa;
+      color: #0e3278;
+    }
+
+    .item-row.is-female {
+      background: #fce7f3;
+      border-color: #ec4899;
+      color: #dc2626;
+    }
+
+    .edit-num {
+      min-width: 28px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 0.82rem;
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    .name-edit-input {
+      flex: 1;
+      min-width: 80px;
+      height: 29px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 7px;
+      padding: 0 7px;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-main);
+      background: #ffffff;
+    }
+
+    .item-row.is-female .name-edit-input {
+      border-color: #f472b6;
+      color: #dc2626;
+    }
+
+    .item-row.is-male .name-edit-input {
+      border-color: #93c5fd;
+      color: #0b3388;
+    }
+
+    .name-edit-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(29, 99, 220, 0.2);
+    }
+
+    .roster-thumb {
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+      border-radius: 6px;
+      object-fit: cover;
+      background: #ffffff;
+      border: 1.5px solid #93c5fd;
+    }
+
+    .item-row.is-female .roster-thumb {
+      border-color: #f472b6;
+    }
+
+    .item-row.is-male .roster-thumb {
+      border-color: #60a5fa;
+    }
+
+    .dirty-badge {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #92400e;
+      background: #fef3c7;
+      border: 1.5px solid #f59e0b;
+      border-radius: 999px;
+      padding: 1px 8px;
+      white-space: nowrap;
+    }
+
+    .csv-status {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 9px;
+      word-break: break-all;
+    }
+
+    .sm-btn.is-save-ready {
+      background: #d97706;
+      border-color: #b45309;
+      color: #ffffff;
+    }
+
+    .sm-btn.is-save-ready:hover:not(:disabled) {
+      background: #b45309;
+    }
+
+    .gender-toggle-btn {
+      min-width: 56px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1.5px solid #93c5fd;
+      background: #eff6ff;
+      color: var(--primary-dark);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+
+    .gender-toggle-btn:hover {
+      border-color: var(--primary);
+      background: #dbeafe;
+    }
+
+    .gender-toggle-btn.is-female {
+      border-color: #ec4899;
+      background: #fdf2f8;
+      color: #be185d;
+    }
+
+    .gender-toggle-btn.is-female:hover {
+      border-color: #db2777;
+      background: #fce7f3;
+    }
+
+    .item-empty {
+      font-size: 0.8rem;
+      color: #6f8ab5;
+      font-weight: 600;
+      padding: 4px 2px;
+    }
+
+    .history-card {
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .history-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--text-sub);
+      font-weight: 700;
+    }
+
+    .history-memo {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    /* トースト */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      transform: translateX(-50%) translateY(18px);
+      background: #0f2957;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      box-shadow: 0 10px 26px rgba(15, 41, 87, 0.28);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 100;
+    }
+
+    .toast.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .print-header {
+      display: none;
+    }
+
+    @keyframes seat-pop {
+      0% {
+        transform: scale(0.84);
+      }
+
+      55% {
+        transform: scale(1.07);
+      }
+
+      100% {
+        transform: scale(1);
+      }
+    }
+
+    @media (max-width: 1040px) {
+      .app {
+        height: auto;
+        min-height: 100vh;
+      }
+
+      .workspace {
+        flex-direction: column;
+      }
+
+      .drawer {
+        width: 100%;
+        max-height: 520px;
+      }
+
+      .seat-grid {
+        min-height: 360px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .seat.is-reveal {
+        animation: none;
+      }
+    }
+
+    /* ===== あみだくじ方式 UI & アニメーション ===== */
+    .seat.is-amida-num {
+      background: linear-gradient(180deg, #eff6ff 0%, #dbeafe 100%);
+      border-color: #3b82f6;
+      border-width: 2.5px;
+      cursor: default;
+    }
+
+    .seat-amida-num {
+      font-size: clamp(1.45rem, 3.4vw, 2.7rem);
+      font-weight: 900;
+      color: var(--number-color);
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .seat-amida-sub {
+      font-size: clamp(0.68rem, 1.1vw, 0.84rem);
+      font-weight: 800;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+
+    .amida-step1-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 2px;
+      flex-shrink: 0;
+    }
+
+    .amida-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      background: linear-gradient(180deg, #f8fbff 0%, #ffffff 100%);
+      display: flex;
+      flex-direction: column;
+      padding: 10px 14px 12px;
+      gap: 8px;
+      overflow: hidden;
+    }
+
+    .amida-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .amida-header-btns {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .amida-body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      gap: 12px;
+    }
+
+    .amida-board-scroll {
+      flex: 1;
+      min-width: 0;
+      min-height: 0;
+      overflow-x: auto;
+      overflow-y: hidden;
+      background: #ffffff;
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .amida-board {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      width: 100%;
+    }
+
+    .amida-top-row,
+    .amida-bottom-row {
+      display: grid;
+      gap: 3px;
+      flex-shrink: 0;
+      z-index: 3;
+    }
+
+    .amida-top-row {
+      height: 92px;
+      align-items: stretch;
+    }
+
+    .amida-bottom-row {
+      height: 44px;
+      align-items: stretch;
+    }
+
+    .amida-top-slot {
+      border: 2px solid #93c5fd;
+      border-radius: 7px;
+      background: linear-gradient(180deg, #ffffff 0%, #eff6ff 100%);
+      color: var(--primary-dark);
+      font-family: inherit;
+      font-weight: 900;
+      font-size: var(--amida-num-font, 0.92rem);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 1px;
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease, opacity 0.2s ease;
+      overflow: hidden;
+      min-width: 0;
+      user-select: none;
+    }
+
+    .amida-top-slot:hover:not(:disabled):not(.is-picked):not(.is-unused) {
+      transform: translateY(-2px);
+      background: #dbeafe;
+      border-color: var(--primary);
+      box-shadow: 0 4px 12px rgba(29, 99, 220, 0.22);
+    }
+
+    .amida-top-slot.is-picked {
+      writing-mode: vertical-rl;
+      text-orientation: upright;
+      font-size: var(--amida-name-font, 0.76rem);
+      line-height: 1.02;
+      letter-spacing: 0.01em;
+      background: #e0f2fe;
+      border-color: #2563eb;
+      color: #0b3388;
+      cursor: default;
+      padding: 3px 1px;
+    }
+
+    .amida-top-slot.is-picked.is-female {
+      background: #fce7f3;
+      border-color: #ec4899;
+      color: #dc2626;
+    }
+
+    .amida-top-slot.is-picked.is-male {
+      background: #dbeafe;
+      border-color: #2563eb;
+      color: #0e3278;
+    }
+
+    .amida-top-slot.is-ghost {
+      opacity: 0.32;
+    }
+
+    .amida-top-slot.is-unused {
+      background: #f1f5f9;
+      border: 1.5px dashed #cbd5e1;
+      color: #94a3b8;
+      cursor: default;
+      font-size: 0.78rem;
+    }
+
+    .amida-ladder-stage {
+      flex: 1;
+      min-height: 180px;
+      position: relative;
+      overflow: visible;
+    }
+
+    .amida-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      overflow: visible;
+    }
+
+    .amida-runners-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 6;
+    }
+
+    .amida-runner {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 30px;
+      min-height: 48px;
+      max-height: 78px;
+      border-radius: 7px;
+      border: 2px solid #1d63dc;
+      background: #eff6ff;
+      color: #0b3388;
+      font-size: var(--amida-name-font, 0.72rem);
+      font-weight: 900;
+      writing-mode: vertical-rl;
+      text-orientation: upright;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3px 1px;
+      line-height: 1.02;
+      box-shadow: 0 4px 12px rgba(15, 41, 87, 0.25);
+      will-change: transform, opacity;
+      overflow: hidden;
+      white-space: nowrap;
+      opacity: 0;
+      transition: opacity 0.14s ease;
+    }
+
+    .amida-runner.is-active {
+      opacity: 1;
+    }
+
+    .amida-runner.is-female {
+      background: #fce7f3;
+      border-color: #ec4899;
+      color: #be123c;
+    }
+
+    .amida-runner.is-male {
+      background: #dbeafe;
+      border-color: #2563eb;
+      color: #0e3278;
+    }
+
+    .amida-bottom-slot {
+      border: 2px solid #cbd5e1;
+      border-radius: 7px;
+      background: #f1f5f9;
+      color: #64748b;
+      font-weight: 900;
+      font-size: var(--amida-bot-font, 0.94rem);
+      font-variant-numeric: tabular-nums;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 0;
+      overflow: hidden;
+      transition: transform 0.25s ease, background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+    }
+
+    .amida-bottom-slot.is-revealed {
+      background: linear-gradient(180deg, #fefce8 0%, #fef08a 100%);
+      border-color: #f59e0b;
+      color: #92400e;
+      animation: amidaPop 0.38s cubic-bezier(0.2, 1.35, 0.35, 1);
+    }
+
+    .amida-bottom-slot.is-arrived {
+      background: linear-gradient(180deg, #dbeafe 0%, #93c5fd 100%);
+      border-color: #1d63dc;
+      color: #0e3278;
+      transform: scale(1.06);
+      box-shadow: 0 3px 10px rgba(29, 99, 220, 0.28);
+    }
+
+    @keyframes amidaPop {
+      0% { transform: scale(0.6); opacity: 0.3; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .amida-sidebar {
+      width: clamp(185px, 19vw, 240px);
+      flex-shrink: 0;
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 0;
+    }
+
+    .amida-sidebar-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .amida-current-card {
+      background: linear-gradient(135deg, #2563eb 0%, #0ea5e9 100%);
+      color: #ffffff;
+      border-radius: 12px;
+      padding: 10px 12px;
+      box-shadow: 0 6px 16px rgba(29, 99, 220, 0.25);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .amida-current-card.is-female {
+      background: linear-gradient(135deg, #db2777 0%, #f43f5e 100%);
+      box-shadow: 0 6px 16px rgba(219, 39, 119, 0.25);
+    }
+
+    .amida-current-card.is-done {
+      background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+      box-shadow: 0 6px 16px rgba(5, 150, 105, 0.22);
+    }
+
+    .amida-current-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      opacity: 0.9;
+    }
+
+    .amida-current-name {
+      font-size: 1.25rem;
+      font-weight: 900;
+      line-height: 1.25;
+      word-break: break-word;
+    }
+
+    .amida-current-hint {
+      font-size: 0.74rem;
+      font-weight: 700;
+      opacity: 0.92;
+    }
+
+    .amida-student-queue {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .amida-queue-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 9px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.12s, background-color 0.12s;
+    }
+
+    .amida-queue-item.is-female {
+      background: #fff1f5;
+      border-color: #f9a8d4;
+      color: #be123c;
+    }
+
+    .amida-queue-item.is-male {
+      background: #eff6ff;
+      border-color: #93c5fd;
+      color: #0e3278;
+    }
+
+    .amida-queue-item.is-active {
+      border-color: #1d63dc;
+      box-shadow: 0 0 0 2px rgba(29, 99, 220, 0.22);
+    }
+
+    .amida-queue-item.is-done {
+      opacity: 0.55;
+      cursor: default;
+      background: #f8fafc;
+      border-color: #cbd5e1;
+      color: #64748b;
+    }
+
+    .amida-queue-badge {
+      font-size: 0.72rem;
+      font-weight: 900;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: #e0f2fe;
+      color: #0369a1;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* 2秒かけて座席画面を下から引っ張り上げる演出 */
+    .classroom-wrap.is-pullup-prep {
+      position: absolute;
+      z-index: 35;
+      background: rgba(255, 255, 255, 0.99);
+      border-radius: var(--radius-md);
+      box-shadow: 0 -18px 42px rgba(15, 41, 87, 0.28);
+      transform: translateY(118%);
+      transition: none;
+      will-change: transform;
+    }
+
+    .classroom-wrap.is-pullup-run {
+      transform: translateY(0%);
+      transition: transform 2000ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @media (max-width: 900px) {
+      .amida-body {
+        flex-direction: column;
+      }
+
+      .amida-sidebar {
+        width: 100%;
+        max-height: 170px;
+      }
+    }
+
+    /* A4横向き 印刷用スタイル */
+    @page {
+      size: A4 landscape;
+      margin: 10mm;
+    }
+
+    @media print {
+      body {
+        background: #fff !important;
+      }
+
+      #confetti-canvas,
+      .topbar,
+      .drawer,
+      .banner,
+      .stage-status-row,
+      .roll-progress,
+      .stage-actions,
+      .amida-step1-actions,
+      .amida-overlay,
+      .toast {
+        display: none !important;
+      }
+
+      .app {
+        height: auto;
+        min-height: 0;
+        padding: 0;
+        margin: 0;
+        max-width: none;
+      }
+
+      .print-header {
+        display: flex !important;
+        align-items: baseline;
+        justify-content: space-between;
+        border-bottom: 2px solid #0f2957;
+        padding-bottom: 6px;
+        margin-bottom: 10px;
+      }
+
+      .print-header h1 {
+        font-size: 18pt;
+        color: #0f2957;
+      }
+
+      .print-header span {
+        font-size: 10pt;
+        color: #334155;
+        font-weight: 700;
+      }
+
+      .workspace,
+      .stage-panel {
+        display: block;
+        border: none;
+        box-shadow: none;
+        padding: 0;
+        background: #fff;
+        overflow: visible;
+      }
+
+      .classroom-wrap {
+        height: 162mm;
+      }
+
+      .grid-with-sides {
+        height: calc(162mm - 102px);
+      }
+
+      .seat {
+        box-shadow: none !important;
+        border-width: 1.5px !important;
+        border-color: #1e3a8a !important;
+        background: #fff !important;
+        break-inside: avoid;
+      }
+
+      .seat.is-disabled {
+        border-color: #94a3b8 !important;
+        background: #f8fafc !important;
+      }
+
+      .seat.is-male {
+        background: #e0f2fe !important;
+        border-color: #2563eb !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .seat.is-female {
+        background: #fce7f3 !important;
+        border-color: #db2777 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .seat.is-female .seat-num,
+      .seat.is-female .seat-name {
+        color: #dc2626 !important;
+      }
+
+      .seat-photo {
+        width: 34px !important;
+        height: 34px !important;
+        box-shadow: none !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .seat-badges {
+        display: none !important;
+      }
+
+      .blackboard {
+        background: #e2e8f0 !important;
+        color: #0f172a !important;
+        border-color: #334155 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <div class="app">
+    <div class="print-header">
+      <h1 id="print-title">座席表</h1>
+      <span id="print-meta"></span>
+    </div>
+
+    <header class="topbar">
+      <div class="brand">
+        <a href="../index.html" class="portal-back-link">← ポータル</a>
+        <div class="brand-icon" aria-hidden="true">席</div>
+        <h1 class="brand-title">席替えアプリ</h1>
+      </div>
+
+      <div class="topbar-controls">
+        <div class="dim-group" aria-label="座席の列数と行数">
+          <label for="cols-input">列</label>
+          <input type="number" id="cols-input" class="dim-input" min="2" max="10" value="6" aria-label="列数">
+          <span>×</span>
+          <label for="rows-input">行</label>
+          <input type="number" id="rows-input" class="dim-input" min="2" max="10" value="6" aria-label="行数">
+        </div>
+
+        <div class="seg-group" role="group" aria-label="席替え方式">
+          <span>方式</span>
+          <button type="button" id="method-random-btn" class="seg-btn is-active" aria-pressed="true">ランダム</button>
+          <button type="button" id="method-amida-btn" class="seg-btn" aria-pressed="false">あみだくじ</button>
+        </div>
+
+        <button type="button" id="flip-view-btn" class="ctrl-btn" title="黒板を画面の上にするか下にするか切り替えます">
+          <span id="flip-view-label">視点：黒板が上</span>
+        </button>
+
+        <div class="seg-group" role="group" aria-label="廊下の位置">
+          <span>廊下</span>
+          <button type="button" id="hallway-left-btn" class="seg-btn" aria-pressed="false">左</button>
+          <button type="button" id="hallway-right-btn" class="seg-btn" aria-pressed="true">右</button>
+        </div>
+
+        <button type="button" id="hide-marks-btn" class="ctrl-btn" aria-pressed="false" title="投影時に固定・前・NGのマークを隠します">
+          <span id="hide-marks-label">配慮マーク表示</span>
+        </button>
+
+        <button type="button" id="sound-btn" class="ctrl-btn" aria-pressed="false" title="効果音のオン／オフ">
+          <span id="sound-label">音 OFF</span>
+        </button>
+
+        <button type="button" id="fullscreen-btn" class="ctrl-btn" title="全画面表示の切り替え">
+          <span id="fullscreen-label">全画面</span>
+        </button>
+
+        <button type="button" id="toggle-drawer-btn" class="ctrl-btn is-primary-outline" aria-expanded="false">
+          <span id="toggle-drawer-label">設定・名簿</span>
+        </button>
+      </div>
+    </header>
+
+    <div id="error-banner" class="banner is-error" role="alert"></div>
+    <div id="info-banner" class="banner is-info" role="status"></div>
+
+    <div class="workspace">
+      <main class="stage-panel">
+        <div class="stage-status-row">
+          <div id="status-pill" class="status-pill" aria-live="polite">「席替えする！」を押してください</div>
+          <div class="meta-badges">
+            <span id="summary-badge" class="meta-badge">名簿 35人 ／ 有効 36席</span>
+            <span id="ng-badge" class="meta-badge is-ng" hidden>隣接NG 0件</span>
+            <span id="lock-badge" class="meta-badge is-locked" hidden>ロック中</span>
+          </div>
+        </div>
+
+        <div class="classroom-wrap">
+          <div id="blackboard-top" class="blackboard-bar">
+            <div class="blackboard">黒 板</div>
+            <div class="teacher-desk">教卓</div>
+          </div>
+
+          <div class="grid-with-sides">
+            <div id="side-left" class="side-marker">窓側</div>
+            <div id="seat-grid" class="seat-grid" aria-label="座席表"></div>
+            <div id="side-right" class="side-marker">廊下側</div>
+          </div>
+
+          <div id="blackboard-bottom" class="blackboard-bar" hidden>
+            <div class="blackboard">黒 板</div>
+            <div class="teacher-desk">教卓</div>
+          </div>
+        </div>
+
+        <div id="roll-progress" class="roll-progress" aria-hidden="true">
+          <div id="roll-progress-bar" class="roll-progress-bar"></div>
+        </div>
+
+        <div class="stage-actions" id="stage-actions">
+          <button type="button" id="shuffle-btn" class="btn-shuffle">席替えする！</button>
+          <button type="button" id="skip-anim-btn" class="action-btn" hidden>今すぐ確定</button>
+          <button type="button" id="swap-mode-btn" class="action-btn is-active"
+            title="2席をクリックまたはドラッグして入れ替えます">入れ替え</button>
+          <button type="button" id="empty-mode-btn" class="action-btn is-warn"
+            title="クリックした席を使用しない（空き席）にします">空き席設定</button>
+          <button type="button" id="undo-btn" class="action-btn" disabled>元に戻す</button>
+          <button type="button" id="lock-btn" class="action-btn" aria-pressed="false">ロック</button>
+          <button type="button" id="print-btn" class="action-btn">印刷</button>
+        </div>
+
+        <div class="amida-step1-actions" id="amida-step1-actions" hidden>
+          <button type="button" id="amida-to-pick-btn" class="btn-shuffle">あみだくじへ進む →</button>
+          <button type="button" id="amida-cancel-step1-btn" class="action-btn">キャンセル</button>
+        </div>
+
+        <!-- あみだくじ専用ステージ -->
+        <div class="amida-overlay" id="amida-overlay" hidden>
+          <div class="amida-header">
+            <div id="amida-status-pill" class="status-pill is-rolling">ステップ2：あみだくじの番号を選んでください</div>
+            <div class="amida-header-btns">
+              <button type="button" id="amida-undo-pick-btn" class="action-btn" disabled>1つ戻す</button>
+              <button type="button" id="amida-auto-pick-btn" class="action-btn">残りを自動で選ぶ</button>
+              <button type="button" id="amida-skip-trace-btn" class="action-btn" hidden>結果へスキップ</button>
+              <button type="button" id="amida-back-step1-btn" class="action-btn">座席番号を見る</button>
+              <button type="button" id="amida-cancel-btn" class="action-btn">キャンセル</button>
+            </div>
+          </div>
+
+          <div class="amida-body">
+            <div class="amida-board-scroll" id="amida-board-scroll">
+              <div class="amida-board" id="amida-board">
+                <div class="amida-top-row" id="amida-top-row" aria-label="あみだくじの番号枠"></div>
+                <div class="amida-ladder-stage" id="amida-ladder-stage">
+                  <svg class="amida-svg" id="amida-svg" aria-label="あみだくじの線"></svg>
+                  <div class="amida-runners-layer" id="amida-runners-layer"></div>
+                </div>
+                <div class="amida-bottom-row" id="amida-bottom-row" aria-label="座席番号"></div>
+              </div>
+            </div>
+
+            <aside class="amida-sidebar" id="amida-sidebar" aria-label="選ぶ生徒の順番">
+              <div class="amida-sidebar-head">
+                <span>ランダム指名順</span>
+                <span id="amida-progress-text">0 / 35人</span>
+              </div>
+              <div class="amida-current-card" id="amida-current-card">
+                <div class="amida-current-label" id="amida-current-label">次に選ぶ生徒</div>
+                <div class="amida-current-name" id="amida-current-name">—</div>
+                <div class="amida-current-hint" id="amida-current-hint">左の上段から番号をクリック！</div>
+              </div>
+              <div class="amida-student-queue" id="amida-student-queue"></div>
+            </aside>
+          </div>
+        </div>
+      </main>
+
+      <aside id="drawer" class="drawer is-collapsed" aria-label="設定・名簿パネル">
+        <div class="drawer-tabs" role="tablist">
+          <button type="button" class="drawer-tab is-active" data-tab="roster" role="tab"
+            aria-selected="true">名簿</button>
+          <button type="button" class="drawer-tab" data-tab="rules" role="tab" aria-selected="false">固定・条件</button>
+          <button type="button" class="drawer-tab" data-tab="history" role="tab" aria-selected="false">履歴・出力</button>
+        </div>
+
+        <div class="drawer-body">
+          <!-- タブ1: 名簿 -->
+          <div class="tab-pane is-active" data-pane="roster">
+            <div class="panel-box">
+              <div class="panel-title">
+                <span>名簿の一括登録</span>
+                <span id="roster-count" style="font-size:0.8rem;color:var(--primary);">35名</span>
+              </div>
+              <p class="panel-help">
+                1行に1人ずつ「出席番号 氏名 [男/女]」（スペース・タブ・カンマ区切り）を入力して「名簿を反映」を押してください。「女」「女子」「F」などで自動的にピンク枠になります。
+              </p>
+              <textarea id="roster-textarea" class="roster-textarea"
+                placeholder="例：&#10;1 山田 太郎 男&#10;2 佐藤 花子 女&#10;3 鈴木 一郎"></textarea>
+              <div class="row-btns">
+                <button type="button" id="apply-roster-btn" class="sm-btn is-primary">名簿を反映</button>
+                <button type="button" id="load-sample-btn" class="sm-btn">1〜35の初期値</button>
+                <button type="button" id="clear-roster-btn" class="sm-btn is-danger">クリア</button>
+              </div>
+            </div>
+
+            <div class="panel-box">
+              <div class="panel-title">
+                <span>名簿の編集（名前・性別）</span>
+                <span id="female-count" style="font-size:0.78rem;color:#be185d;">女子 0名</span>
+              </div>
+              <p class="panel-help">名前を直接入力・修正し、右のボタンで性別（男子／女子）を切り替えられます。変更はすぐ座席表に反映されます。</p>
+              <div id="gender-list" class="item-list" style="max-height:240px;"></div>
+              <div class="row-btns" style="align-items:center;justify-content:space-between;">
+                <button type="button" id="save-csv-inline-btn" class="sm-btn is-primary">CSVに上書き保存</button>
+                <span id="save-dirty-badge" class="dirty-badge" hidden>未保存の変更あり</span>
+              </div>
+            </div>
+
+            <div class="panel-box">
+              <div class="panel-title">CSVファイル読込・上書き保存</div>
+              <p class="panel-help">
+                出席番号, 氏名, 性別（任意）, Base64画像（D列・任意）のCSVを読み込めます。D列の画像データは座席表・名簿一覧の名前の右に表示されます。Chrome / Edge では元のCSVファイルへ直接上書き保存できます。
+              </p>
+              <div id="csv-status" class="csv-status">連携CSV：未選択（保存時にファイル名を指定）</div>
+              <input type="file" id="csv-file-input" accept=".csv,text/csv" style="display:none;">
+              <div class="row-btns">
+                <button type="button" id="csv-import-btn" class="sm-btn is-primary">CSVを選択して読込</button>
+                <button type="button" id="csv-overwrite-btn" class="sm-btn">CSVに上書き保存</button>
+                <button type="button" id="csv-save-as-btn" class="sm-btn">別名保存</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- タブ2: 固定・条件 -->
+          <div class="tab-pane" data-pane="rules">
+            <div class="panel-box">
+              <div class="panel-title">
+                <span>教室の左右目印</span>
+              </div>
+              <div class="row-btns">
+                <button type="button" id="swap-sides-btn" class="sm-btn">窓側・廊下側を左右入替</button>
+              </div>
+            </div>
+
+            <div class="panel-box">
+              <div class="panel-title">
+                <span>固定席の設定</span>
+                <button type="button" id="clear-fixed-btn" class="sm-btn is-danger"
+                  style="padding:3px 8px;font-size:0.75rem;">全解除</button>
+              </div>
+              <p class="panel-help">
+                生徒を選んで「席を選択して固定」を押し、座席表の席をクリックしてください（もう一度押すと解除）。
+              </p>
+              <div class="form-row">
+                <select id="fix-student-select" class="select-input" aria-label="固定する生徒"></select>
+                <button type="button" id="fix-mode-btn" class="sm-btn is-primary">席を選んで固定</button>
+              </div>
+              <div id="fixed-list" class="item-list"></div>
+            </div>
+
+            <div class="panel-box">
+              <div class="panel-title">
+                <span>前方固定（エリア希望）</span>
+              </div>
+              <div class="form-row">
+                <span style="font-size:0.82rem;font-weight:700;color:var(--text-sub);">対象列：</span>
+                <select id="front-rows-select" class="select-input" style="max-width:130px;" aria-label="前方固定の範囲">
+                  <option value="1">前の1列のみ</option>
+                  <option value="2">前の2列まで</option>
+                </select>
+              </div>
+              <div class="form-row">
+                <select id="front-student-select" class="select-input" aria-label="前方固定する生徒"></select>
+                <button type="button" id="add-front-btn" class="sm-btn is-primary">追加</button>
+              </div>
+              <div id="front-list" class="item-list"></div>
+            </div>
+
+            <div class="panel-box">
+              <div class="panel-title">
+                <span>隣接NGペア（上下左右）</span>
+              </div>
+              <p class="panel-help">上下左右の隣同士にしたくない2人を登録します。</p>
+              <div class="form-row">
+                <select id="ng-a-select" class="select-input" aria-label="NGペア1人目"></select>
+                <span style="font-weight:800;color:var(--text-sub);">×</span>
+                <select id="ng-b-select" class="select-input" aria-label="NGペア2人目"></select>
+              </div>
+              <div class="row-btns">
+                <button type="button" id="add-ng-btn" class="sm-btn is-primary">NGペアを追加</button>
+              </div>
+              <div id="ng-list" class="item-list"></div>
+            </div>
+          </div>
+
+          <!-- タブ3: 履歴・出力 -->
+          <div class="tab-pane" data-pane="history">
+            <div class="panel-box">
+              <div class="panel-title">出力・印刷</div>
+              <div class="row-btns">
+                <button type="button" id="csv-export-btn" class="sm-btn is-primary">CSV出力（座席表）</button>
+                <button type="button" id="drawer-print-btn" class="sm-btn">A4印刷プレビュー</button>
+              </div>
+              <p class="panel-help">CSVはExcelで文字化けしないUTF-8（BOM付き）形式でダウンロードされます。</p>
+            </div>
+
+            <div class="panel-box">
+              <div class="panel-title">
+                <span>履歴を保存</span>
+              </div>
+              <div class="form-row">
+                <input type="text" id="history-memo-input" class="text-input" placeholder="メモ（例：2学期 中間）" maxlength="40">
+                <button type="button" id="save-history-btn" class="sm-btn is-primary">保存</button>
+              </div>
+              <p class="panel-help">席替え確定時にも自動で履歴に追加されます。</p>
+            </div>
+
+            <div class="panel-box">
+              <div class="panel-title">
+                <span>席替え履歴</span>
+                <span id="history-count" style="font-size:0.8rem;color:var(--primary);">0件</span>
+              </div>
+              <div id="history-list" class="item-list" style="max-height:280px;"></div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = "sekigae_app_v1";
+      const SHUFFLE_PHASE_MS = 2000;
+      const MAX_HISTORY = 25;
+
+      // 要素取得
+      const colsInput = document.getElementById("cols-input");
+      const rowsInput = document.getElementById("rows-input");
+      const methodRandomBtn = document.getElementById("method-random-btn");
+      const methodAmidaBtn = document.getElementById("method-amida-btn");
+      const flipViewBtn = document.getElementById("flip-view-btn");
+      const flipViewLabel = document.getElementById("flip-view-label");
+      const hallwayLeftBtn = document.getElementById("hallway-left-btn");
+      const hallwayRightBtn = document.getElementById("hallway-right-btn");
+      const hideMarksBtn = document.getElementById("hide-marks-btn");
+      const hideMarksLabel = document.getElementById("hide-marks-label");
+      const soundBtn = document.getElementById("sound-btn");
+      const soundLabel = document.getElementById("sound-label");
+      const fullscreenBtn = document.getElementById("fullscreen-btn");
+      const fullscreenLabel = document.getElementById("fullscreen-label");
+      const toggleDrawerBtn = document.getElementById("toggle-drawer-btn");
+      const toggleDrawerLabel = document.getElementById("toggle-drawer-label");
+      const drawer = document.getElementById("drawer");
+      const drawerTabs = document.querySelectorAll(".drawer-tab");
+      const tabPanes = document.querySelectorAll(".tab-pane");
+
+      const errorBanner = document.getElementById("error-banner");
+      const infoBanner = document.getElementById("info-banner");
+      const statusPill = document.getElementById("status-pill");
+      const summaryBadge = document.getElementById("summary-badge");
+      const ngBadge = document.getElementById("ng-badge");
+      const lockBadge = document.getElementById("lock-badge");
+
+      const blackboardTop = document.getElementById("blackboard-top");
+      const blackboardBottom = document.getElementById("blackboard-bottom");
+      const stagePanel = document.querySelector(".stage-panel");
+      const classroomWrap = document.querySelector(".classroom-wrap");
+      const sideLeft = document.getElementById("side-left");
+      const sideRight = document.getElementById("side-right");
+      const seatGrid = document.getElementById("seat-grid");
+      const rollProgress = document.getElementById("roll-progress");
+      const rollProgressBar = document.getElementById("roll-progress-bar");
+
+      const stageActions = document.getElementById("stage-actions");
+      const shuffleBtn = document.getElementById("shuffle-btn");
+      const skipAnimBtn = document.getElementById("skip-anim-btn");
+      const swapModeBtn = document.getElementById("swap-mode-btn");
+      const emptyModeBtn = document.getElementById("empty-mode-btn");
+      const undoBtn = document.getElementById("undo-btn");
+      const lockBtn = document.getElementById("lock-btn");
+      const printBtn = document.getElementById("print-btn");
+
+      const amidaStep1Actions = document.getElementById("amida-step1-actions");
+      const amidaToPickBtn = document.getElementById("amida-to-pick-btn");
+      const amidaCancelStep1Btn = document.getElementById("amida-cancel-step1-btn");
+      const amidaOverlay = document.getElementById("amida-overlay");
+      const amidaStatusPill = document.getElementById("amida-status-pill");
+      const amidaUndoPickBtn = document.getElementById("amida-undo-pick-btn");
+      const amidaAutoPickBtn = document.getElementById("amida-auto-pick-btn");
+      const amidaSkipTraceBtn = document.getElementById("amida-skip-trace-btn");
+      const amidaBackStep1Btn = document.getElementById("amida-back-step1-btn");
+      const amidaCancelBtn = document.getElementById("amida-cancel-btn");
+      const amidaBoardScroll = document.getElementById("amida-board-scroll");
+      const amidaBoard = document.getElementById("amida-board");
+      const amidaTopRow = document.getElementById("amida-top-row");
+      const amidaLadderStage = document.getElementById("amida-ladder-stage");
+      const amidaSvg = document.getElementById("amida-svg");
+      const amidaRunnersLayer = document.getElementById("amida-runners-layer");
+      const amidaBottomRow = document.getElementById("amida-bottom-row");
+      const amidaSidebar = document.getElementById("amida-sidebar");
+      const amidaProgressText = document.getElementById("amida-progress-text");
+      const amidaCurrentCard = document.getElementById("amida-current-card");
+      const amidaCurrentLabel = document.getElementById("amida-current-label");
+      const amidaCurrentName = document.getElementById("amida-current-name");
+      const amidaCurrentHint = document.getElementById("amida-current-hint");
+      const amidaStudentQueue = document.getElementById("amida-student-queue");
+
+      const rosterCount = document.getElementById("roster-count");
+      const femaleCount = document.getElementById("female-count");
+      const genderList = document.getElementById("gender-list");
+      const rosterTextarea = document.getElementById("roster-textarea");
+      const applyRosterBtn = document.getElementById("apply-roster-btn");
+      const loadSampleBtn = document.getElementById("load-sample-btn");
+      const clearRosterBtn = document.getElementById("clear-roster-btn");
+      const csvFileInput = document.getElementById("csv-file-input");
+      const csvImportBtn = document.getElementById("csv-import-btn");
+      const csvOverwriteBtn = document.getElementById("csv-overwrite-btn");
+      const csvSaveAsBtn = document.getElementById("csv-save-as-btn");
+      const saveCsvInlineBtn = document.getElementById("save-csv-inline-btn");
+      const saveDirtyBadge = document.getElementById("save-dirty-badge");
+      const csvStatus = document.getElementById("csv-status");
+
+      const swapSidesBtn = document.getElementById("swap-sides-btn");
+      const fixStudentSelect = document.getElementById("fix-student-select");
+      const fixModeBtn = document.getElementById("fix-mode-btn");
+      const clearFixedBtn = document.getElementById("clear-fixed-btn");
+      const fixedList = document.getElementById("fixed-list");
+
+      const frontRowsSelect = document.getElementById("front-rows-select");
+      const frontStudentSelect = document.getElementById("front-student-select");
+      const addFrontBtn = document.getElementById("add-front-btn");
+      const frontList = document.getElementById("front-list");
+
+      const ngASelect = document.getElementById("ng-a-select");
+      const ngBSelect = document.getElementById("ng-b-select");
+      const addNgBtn = document.getElementById("add-ng-btn");
+      const ngList = document.getElementById("ng-list");
+
+      const csvExportBtn = document.getElementById("csv-export-btn");
+      const drawerPrintBtn = document.getElementById("drawer-print-btn");
+      const historyMemoInput = document.getElementById("history-memo-input");
+      const saveHistoryBtn = document.getElementById("save-history-btn");
+      const historyCount = document.getElementById("history-count");
+      const historyList = document.getElementById("history-list");
+
+      const printTitle = document.getElementById("print-title");
+      const printMeta = document.getElementById("print-meta");
+      const toast = document.getElementById("toast");
+      const confettiCanvas = document.getElementById("confetti-canvas");
+      const confettiCtx = confettiCanvas.getContext("2d");
+
+      function createDefaultStudents() {
+        const list = [];
+        for (let i = 1; i <= 35; i++) {
+          list.push({ id: `s_${i}`, num: i, name: `生徒 ${i}`, meta: "" });
+        }
+        return list;
+      }
+
+      const state = {
+        rows: 6,
+        cols: 6,
+        seatingMethod: "random", // "random" | "amida"
+        blackboardBottom: false,
+        windowOnLeft: true, // 黒板が上のときの左右（黒板が下なら反転表示）
+        hideMarks: false,
+        soundEnabled: false,
+        locked: false,
+        frontRows: 1,
+        students: createDefaultStudents(),
+        disabledSeats: [], // ["r,c"]
+        fixedMap: {}, // { "r,c": studentId }
+        frontStudentIds: [], // [studentId]
+        ngPairs: [], // [[idA, idB]]
+        assignments: {}, // { "r,c": studentId }
+        history: [], // [{ id, date, memo, rows, cols, disabledSeats, assignments }]
+        undoStack: [], // 配列の末尾が直前の assignments
+        nextIdSeq: 100
+      };
+
+      // 一時的な操作状態
+      let mode = "swap"; // "swap" | "empty" | "fix"
+      let selectedSeatKey = null;
+      let dragSourceKey = null;
+      let isAnimating = false;
+      let animTimers = [];
+      let animRafId = null;
+      let pendingFinalAssignments = null;
+      let audioCtx = null;
+      let toastTimer = null;
+      let confettiParticles = [];
+      let confettiRafId = null;
+      let csvFileHandle = null;
+      let csvMeta = {
+        fileName: "名簿.csv",
+        headerRow: null,
+        hasLinkedFile: false,
+        hasChanges: false
+      };
+
+      function seatKey(r, c) {
+        return `${r},${c}`;
+      }
+
+      function parseSeatKey(key) {
+        const [r, c] = key.split(",").map(Number);
+        return { r, c };
+      }
+
+      function getStudentById(id) {
+        return state.students.find((s) => s.id === id) || null;
+      }
+
+      function formatStudentShort(s) {
+        if (!s) return "";
+        return s.name ? `${s.num} ${s.name}` : `${s.num}番`;
+      }
+
+      function normalizeGender(raw) {
+        const v = String(raw ?? "")
+          .trim()
+          .replace(/^[(\（\[【\s　]+|[)\）\]】\s　]+$/g, "")
+          .toLowerCase();
+        if (/^(女|女子|f|female|girl|ガール)$/.test(v)) return "female";
+        if (/^(男|男子|m|male|boy|ボーイ)$/.test(v)) return "male";
+        return "";
+      }
+
+      function detectGenderInText(str) {
+        const s = String(str ?? "").trim();
+        if (!s) return "";
+        if (normalizeGender(s)) return normalizeGender(s);
+        // 括弧付き表記（例：山田花子（女） / 山田花子(女子)）
+        const parenMatch = s.match(/[(\（\[【]\s*(女|女子|男|男子|f|m|female|male|girl|boy)\s*[)\）\]】]/i);
+        if (parenMatch) return normalizeGender(parenMatch[1]);
+        // 空白・タブ・記号区切りのトークン検査
+        const tokens = s.split(/[\s\t,、・\/]+/).filter(Boolean);
+        for (let i = tokens.length - 1; i >= 0; i--) {
+          const g = normalizeGender(tokens[i]);
+          if (g) return g;
+        }
+        return "";
+      }
+
+      function stripTrailingOrParenGender(str) {
+        let s = String(str ?? "").trim();
+        let gender = "";
+        // 括弧付きの性別を取り除く
+        const parenRe = /[(\（\[【]\s*(女|女子|男|男子|f|m|female|male|girl|boy|ガール|ボーイ)\s*[)\）\]】]/i;
+        const pm = s.match(parenRe);
+        if (pm) {
+          gender = normalizeGender(pm[1]);
+          s = s.replace(parenRe, "").trim();
+        }
+        // 末尾の区切り＋性別を取り除く
+        const tailMatch = s.match(/^(.+?)[\s\t,、・\/\-:：]+(女|女子|男|男子|f|m|female|male|girl|boy|ガール|ボーイ)$/i);
+        if (tailMatch) {
+          if (!gender) gender = normalizeGender(tailMatch[2]);
+          s = tailMatch[1].trim();
+        }
+        // 先頭の性別＋区切りを取り除く（例：女 山田花子）
+        const headMatch = s.match(/^(女|女子|男|男子|f|m|female|male|girl|boy|ガール|ボーイ)[\s\t,、・\/\-:：]+(.+)$/i);
+        if (headMatch) {
+          if (!gender) gender = normalizeGender(headMatch[1]);
+          s = headMatch[2].trim();
+        }
+        return { text: s, gender };
+      }
+
+      function isFemaleStudent(s) {
+        if (!s) return false;
+        if (s.gender === "female") return true;
+        if (s.gender === "male") return false;
+        if (detectGenderInText(s.meta) === "female") return true;
+        if (detectGenderInText(s.name) === "female") return true;
+        return false;
+      }
+
+      function isMaleStudent(s) {
+        if (!s) return false;
+        if (s.gender === "male") return true;
+        if (s.gender === "female") return false;
+        if (detectGenderInText(s.meta) === "male") return true;
+        if (detectGenderInText(s.name) === "male") return true;
+        return false;
+      }
+
+      function formatStudentLine(s) {
+        const base = s.name ? `${s.num} ${s.name}` : String(s.num);
+        if (isFemaleStudent(s)) return `${base} 女`;
+        if (s.gender === "male" || detectGenderInText(s.meta) === "male") return `${base} 男`;
+        return base;
+      }
+
+      function normalizePhotoData(raw) {
+        if (typeof raw !== "string") return "";
+        const s = raw.trim();
+        if (!s) return "";
+
+        // data:image/...;base64,... 形式
+        const dataUrlMatch = s.match(/^data:(image\/(?:png|jpe?g|gif|webp|bmp|svg\+xml));base64,([\s\S]+)$/i);
+        if (dataUrlMatch) {
+          const mime = dataUrlMatch[1].toLowerCase().replace("image/jpg", "image/jpeg");
+          const payload = dataUrlMatch[2].replace(/\s+/g, "");
+          // プレースホルダー（"..." や説明文付きなど）や極端に短い値は無効扱い
+          if (!payload || payload.includes("...") || !/^[A-Za-z0-9+/=]+$/.test(payload) || payload.length < 32) {
+            return "";
+          }
+          return `data:${mime};base64,${payload}`;
+        }
+
+        // data:image/ で始まるが base64 以外のデータURL（例：SVGテキスト等）は簡易検証
+        if (/^data:image\//i.test(s)) {
+          if (s.includes("...")) return "";
+          return s;
+        }
+
+        // プレフィックス無しの生Base64文字列を判定・補完
+        const compact = s.replace(/\s+/g, "");
+        if (compact.length >= 64 && /^[A-Za-z0-9+/=]+$/.test(compact)) {
+          let mime = "";
+          if (compact.startsWith("iVBORw0KGgo")) mime = "image/png";
+          else if (compact.startsWith("/9j/")) mime = "image/jpeg";
+          else if (compact.startsWith("R0lGOD")) mime = "image/gif";
+          else if (compact.startsWith("UklGR")) mime = "image/webp";
+          else if (compact.startsWith("Qk")) mime = "image/bmp";
+          else if (compact.startsWith("PHN2Z") || compact.startsWith("PD94bW")) mime = "image/svg+xml";
+          if (mime) return `data:${mime};base64,${compact}`;
+        }
+        return "";
+      }
+
+      function isPhotoColumnValue(raw) {
+        if (typeof raw !== "string") return false;
+        const s = raw.trim();
+        if (!s) return false;
+        if (/^data:image\//i.test(s)) return true;
+        return Boolean(normalizePhotoData(s));
+      }
+
+      function getStudentPhoto(s) {
+        if (!s) return "";
+        if (s.photo) {
+          const normalized = normalizePhotoData(s.photo);
+          if (normalized) return normalized;
+        }
+        if (Array.isArray(s.rawRow)) {
+          const idx = Number.isInteger(s.photoColIndex) && s.photoColIndex >= 0 ? s.photoColIndex : 3;
+          if (s.rawRow.length > idx) {
+            return normalizePhotoData(s.rawRow[idx]);
+          }
+        }
+        return "";
+      }
+
+      function saveState() {
+        const buildPayload = (stripPhotos) => {
+          const studentsData = stripPhotos
+            ? state.students.map((s) => {
+                const copy = { ...s, photo: "" };
+                if (Array.isArray(s.rawRow)) {
+                  copy.rawRow = s.rawRow.map((val, idx) =>
+                    idx === s.photoColIndex || isPhotoColumnValue(val) ? "" : val
+                  );
+                }
+                return copy;
+              })
+            : state.students;
+
+          return JSON.stringify({
+            rows: state.rows,
+            cols: state.cols,
+            seatingMethod: state.seatingMethod,
+            blackboardBottom: state.blackboardBottom,
+            windowOnLeft: state.windowOnLeft,
+            hideMarks: state.hideMarks,
+            soundEnabled: state.soundEnabled,
+            locked: state.locked,
+            frontRows: state.frontRows,
+            students: studentsData,
+            disabledSeats: state.disabledSeats,
+            fixedMap: state.fixedMap,
+            frontStudentIds: state.frontStudentIds,
+            ngPairs: state.ngPairs,
+            assignments: state.assignments,
+            history: state.history,
+            nextIdSeq: state.nextIdSeq
+          });
+        };
+
+        try {
+          localStorage.setItem(STORAGE_KEY, buildPayload(false));
+        } catch {
+          // Base64画像で localStorage の容量上限を超えた場合は画像以外を確実に保存
+          try {
+            localStorage.setItem(STORAGE_KEY, buildPayload(true));
+          } catch {
+            // 無視
+          }
+        }
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const saved = JSON.parse(raw);
+          if (Number.isInteger(saved.rows) && saved.rows >= 2 && saved.rows <= 10) state.rows = saved.rows;
+          if (Number.isInteger(saved.cols) && saved.cols >= 2 && saved.cols <= 10) state.cols = saved.cols;
+          if (saved.seatingMethod === "random" || saved.seatingMethod === "amida") state.seatingMethod = saved.seatingMethod;
+          if (typeof saved.blackboardBottom === "boolean") state.blackboardBottom = saved.blackboardBottom;
+          if (typeof saved.windowOnLeft === "boolean") state.windowOnLeft = saved.windowOnLeft;
+          if (typeof saved.hideMarks === "boolean") state.hideMarks = saved.hideMarks;
+          if (typeof saved.soundEnabled === "boolean") state.soundEnabled = saved.soundEnabled;
+          if (typeof saved.locked === "boolean") state.locked = saved.locked;
+          if (saved.frontRows === 1 || saved.frontRows === 2) state.frontRows = saved.frontRows;
+          if (Array.isArray(saved.students)) {
+            state.students = saved.students.map((s) => {
+              if (!s || typeof s !== "object") return s;
+              const photo = getStudentPhoto(s);
+              return photo && !s.photo ? { ...s, photo } : s;
+            });
+          }
+          if (Array.isArray(saved.disabledSeats)) state.disabledSeats = saved.disabledSeats;
+          if (saved.fixedMap && typeof saved.fixedMap === "object") state.fixedMap = saved.fixedMap;
+          if (Array.isArray(saved.frontStudentIds)) state.frontStudentIds = saved.frontStudentIds;
+          if (Array.isArray(saved.ngPairs)) state.ngPairs = saved.ngPairs;
+          if (saved.assignments && typeof saved.assignments === "object") state.assignments = saved.assignments;
+          if (Array.isArray(saved.history)) state.history = saved.history;
+          if (Number.isInteger(saved.nextIdSeq)) state.nextIdSeq = saved.nextIdSeq;
+        } catch {
+          // 無視
+        }
+      }
+
+      function showToast(message) {
+        toast.textContent = message;
+        toast.classList.add("visible");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.remove("visible");
+        }, 3200);
+      }
+
+      function setBanner(el, message) {
+        if (!message) {
+          el.textContent = "";
+          el.classList.remove("visible");
+        } else {
+          el.textContent = message;
+          el.classList.add("visible");
+        }
+      }
+
+      function pruneOutOfBoundsAndMissing() {
+        const validIds = new Set(state.students.map((s) => s.id));
+        const inBounds = (key) => {
+          const { r, c } = parseSeatKey(key);
+          return r >= 0 && r < state.rows && c >= 0 && c < state.cols;
+        };
+
+        state.disabledSeats = [...new Set(state.disabledSeats.filter(inBounds))];
+        const disabledSet = new Set(state.disabledSeats);
+
+        const nextFixed = {};
+        const usedFixedIds = new Set();
+        for (const [k, sid] of Object.entries(state.fixedMap)) {
+          if (inBounds(k) && !disabledSet.has(k) && validIds.has(sid) && !usedFixedIds.has(sid)) {
+            nextFixed[k] = sid;
+            usedFixedIds.add(sid);
+          }
+        }
+        state.fixedMap = nextFixed;
+
+        state.frontStudentIds = [...new Set(state.frontStudentIds.filter((id) => validIds.has(id)))];
+        state.ngPairs = state.ngPairs.filter(([a, b]) => validIds.has(a) && validIds.has(b) && a !== b);
+
+        const nextAssign = {};
+        const seenIds = new Set();
+        for (const [k, sid] of Object.entries(state.assignments)) {
+          if (inBounds(k) && !disabledSet.has(k) && validIds.has(sid) && !seenIds.has(sid)) {
+            nextAssign[k] = sid;
+            seenIds.add(sid);
+          }
+        }
+        for (const [k, sid] of Object.entries(state.fixedMap)) {
+          // 固定席に別人がいたら外して固定席を優先
+          for (const [ok, osid] of Object.entries(nextAssign)) {
+            if (osid === sid && ok !== k) delete nextAssign[ok];
+          }
+          nextAssign[k] = sid;
+        }
+        state.assignments = nextAssign;
+      }
+
+      // ------------------------------------------------------------
+      // 効果音（Web Audio API）
+      // ------------------------------------------------------------
+      function ensureAudio() {
+        if (!state.soundEnabled) return null;
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return null;
+          audioCtx = new Ctx();
+        }
+        if (audioCtx.state === "suspended") audioCtx.resume().catch(() => { });
+        return audioCtx;
+      }
+
+      function playTone(freq, duration, type = "triangle", volume = 0.05) {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(volume, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.01);
+      }
+
+      function playFanfare() {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          const t = now + i * 0.065;
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.09, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.34);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.36);
+        });
+      }
+
+      // ------------------------------------------------------------
+      // 紙吹雪（確定演出）
+      // ------------------------------------------------------------
+      function resizeConfetti() {
+        const dpr = window.devicePixelRatio || 1;
+        confettiCanvas.width = window.innerWidth * dpr;
+        confettiCanvas.height = window.innerHeight * dpr;
+        confettiCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function launchConfetti() {
+        if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        resizeConfetti();
+        const colors = ["#1d63dc", "#38bdf8", "#60a5fa", "#0ea5e9", "#facc15", "#ffffff"];
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        confettiParticles = [];
+        for (let i = 0; i < 48; i++) {
+          const fromLeft = i % 2 === 0;
+          confettiParticles.push({
+            x: fromLeft ? w * 0.25 : w * 0.75,
+            y: h * 0.48,
+            vx: (fromLeft ? 1 : -1) * (3 + Math.random() * 8) + (Math.random() - 0.5) * 4,
+            vy: -7 - Math.random() * 9,
+            size: 7 + Math.random() * 7,
+            color: colors[i % colors.length],
+            rot: Math.random() * Math.PI * 2,
+            vRot: (Math.random() - 0.5) * 0.2,
+            life: 1
+          });
+        }
+        if (confettiRafId) cancelAnimationFrame(confettiRafId);
+        const step = () => {
+          confettiCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+          let alive = false;
+          for (const p of confettiParticles) {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.3;
+            p.vx *= 0.99;
+            p.rot += p.vRot;
+            p.life -= 0.016;
+            if (p.life > 0) {
+              alive = true;
+              confettiCtx.save();
+              confettiCtx.globalAlpha = Math.max(0, p.life);
+              confettiCtx.translate(p.x, p.y);
+              confettiCtx.rotate(p.rot);
+              confettiCtx.fillStyle = p.color;
+              confettiCtx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65);
+              confettiCtx.restore();
+            }
+          }
+          if (alive) {
+            confettiRafId = requestAnimationFrame(step);
+          } else {
+            confettiCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+            confettiRafId = null;
+          }
+        };
+        confettiRafId = requestAnimationFrame(step);
+      }
+
+      // ------------------------------------------------------------
+      // 制約付き席替えソルバー（固定席・前方固定・上下左右NG）
+      // ------------------------------------------------------------
+      function buildNgMap() {
+        const map = new Map();
+        for (const s of state.students) map.set(s.id, new Set());
+        for (const [a, b] of state.ngPairs) {
+          if (map.has(a) && map.has(b)) {
+            map.get(a).add(b);
+            map.get(b).add(a);
+          }
+        }
+        return map;
+      }
+
+      function getNgViolations(assign) {
+        const violations = new Set();
+        let pairCount = 0;
+        const ngMap = buildNgMap();
+        for (let r = 0; r < state.rows; r++) {
+          for (let c = 0; c < state.cols; c++) {
+            const k1 = seatKey(r, c);
+            const id1 = assign[k1];
+            if (!id1) continue;
+            const forbidden = ngMap.get(id1);
+            if (!forbidden || forbidden.size === 0) continue;
+            const neighbors = [
+              [r, c + 1],
+              [r + 1, c]
+            ];
+            for (const [nr, nc] of neighbors) {
+              if (nr < state.rows && nc < state.cols) {
+                const k2 = seatKey(nr, nc);
+                const id2 = assign[k2];
+                if (id2 && forbidden.has(id2)) {
+                  violations.add(k1);
+                  violations.add(k2);
+                  pairCount++;
+                }
+              }
+            }
+          }
+        }
+        return { seatKeys: violations, pairCount };
+      }
+
+      function shuffleArray(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+      }
+
+      function solveSeating() {
+        const disabledSet = new Set(state.disabledSeats);
+        const allValidSeats = [];
+        for (let r = 0; r < state.rows; r++) {
+          for (let c = 0; c < state.cols; c++) {
+            const k = seatKey(r, c);
+            if (!disabledSet.has(k)) allValidSeats.push({ r, c, key: k });
+          }
+        }
+
+        if (state.students.length === 0) {
+          return { ok: false, error: "名簿が空です。「設定・名簿」から名簿を登録してください。" };
+        }
+        if (allValidSeats.length < state.students.length) {
+          return {
+            ok: false,
+            error: `有効な席数（${allValidSeats.length}席）が人数（${state.students.length}人）より足りません。空き席を減らすか、列・行を増やしてください。`
+          };
+        }
+
+        const ngMap = buildNgMap();
+        const fixedBySeat = { ...state.fixedMap };
+        const fixedStudentIds = new Set(Object.values(fixedBySeat));
+
+        // 固定席同士が隣接NGになっていないか事前チェック
+        const fixedViol = getNgViolations(fixedBySeat);
+        if (fixedViol.pairCount > 0) {
+          return {
+            ok: false,
+            error: "固定席に設定されている生徒同士が隣接NGペアで隣り合っています。固定席またはNGペアを見直してください。"
+          };
+        }
+
+        const frontSet = new Set(state.frontStudentIds);
+        // 固定席のうち前方指定に反しているものは警告せず固定を優先（固定が最強制約）
+        const unfixedStudents = state.students.filter((s) => !fixedStudentIds.has(s.id));
+        const unfixedFront = unfixedStudents.filter((s) => frontSet.has(s.id));
+        const freeSeats = allValidSeats.filter((s) => !(s.key in fixedBySeat));
+        const freeFrontSeats = freeSeats.filter((s) => s.r < state.frontRows);
+
+        if (unfixedFront.length > freeFrontSeats.length) {
+          return {
+            ok: false,
+            error: `前方固定の対象（未固定 ${unfixedFront.length}人）が、前方${state.frontRows}列の空き席数（${freeFrontSeats.length}席）を超えています。対象列を「前の2列まで」にするか条件を調整してください。`
+          };
+        }
+
+        const studentList = unfixedStudents.map((s) => s.id);
+        const frontIdSet = new Set(unfixedFront.map((s) => s.id));
+        const seatIndexByKey = new Map();
+        allValidSeats.forEach((s, idx) => seatIndexByKey.set(s.key, idx));
+
+        const adjBySeatKey = new Map();
+        for (const s of allValidSeats) {
+          const adj = [];
+          for (const [dr, dc] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
+            const nk = seatKey(s.r + dr, s.c + dc);
+            if (seatIndexByKey.has(nk)) adj.push(nk);
+          }
+          adjBySeatKey.set(s.key, adj);
+        }
+
+        // NG制約・前方制約なしなら単純な一様シャッフルで高速決定
+        const hasNg = state.ngPairs.length > 0;
+        if (!hasNg && unfixedFront.length === 0) {
+          const seatsCopy = shuffleArray([...freeSeats]);
+          const idsCopy = shuffleArray([...studentList]);
+          const result = { ...fixedBySeat };
+          for (let i = 0; i < idsCopy.length; i++) {
+            result[seatsCopy[i].key] = idsCopy[i];
+          }
+          return { ok: true, assignment: result };
+        }
+
+        // 制約が厳しい順に並べてバックトラッキング＋ランダムリスタート
+        const maxAttempts = 60;
+        for (let attempt = 0; attempt < maxAttempts; attempt++) {
+          const board = { ...fixedBySeat };
+          const usedSeat = new Set(Object.keys(fixedBySeat));
+
+          // 毎回ランダムにシャッフルしてから制約の強い順（前方 > NG次数高）に配置
+          const frontGroup = shuffleArray(studentList.filter((id) => frontIdSet.has(id)));
+          const normalGroup = shuffleArray(studentList.filter((id) => !frontIdSet.has(id)));
+          frontGroup.sort((a, b) => (ngMap.get(b)?.size || 0) - (ngMap.get(a)?.size || 0));
+          normalGroup.sort((a, b) => (ngMap.get(b)?.size || 0) - (ngMap.get(a)?.size || 0));
+          const ordered = [...frontGroup, ...normalGroup];
+
+          // 席の候補もランダム化（ただし余り席が発生する場合でも公平に散らす）
+          const allFreeShuffled = shuffleArray([...freeSeats]);
+          const frontFreeShuffled = allFreeShuffled.filter((s) => s.r < state.frontRows);
+
+          let nodes = 0;
+          const maxNodes = 6500;
+
+          const canPlace = (sid, key) => {
+            const forbidden = ngMap.get(sid);
+            if (!forbidden || forbidden.size === 0) return true;
+            for (const nk of adjBySeatKey.get(key)) {
+              const neighborId = board[nk];
+              if (neighborId && forbidden.has(neighborId)) return false;
+            }
+            return true;
+          };
+
+          const dfs = (idx) => {
+            if (idx === ordered.length) return true;
+            if (++nodes > maxNodes) return false;
+            const sid = ordered[idx];
+            const pool = frontIdSet.has(sid) ? frontFreeShuffled : allFreeShuffled;
+
+            for (let i = 0; i < pool.length; i++) {
+              const seat = pool[i];
+              if (usedSeat.has(seat.key)) continue;
+              if (!canPlace(sid, seat.key)) continue;
+              board[seat.key] = sid;
+              usedSeat.add(seat.key);
+              if (dfs(idx + 1)) return true;
+              delete board[seat.key];
+              usedSeat.delete(seat.key);
+            }
+            return false;
+          };
+
+          if (dfs(0)) {
+            return { ok: true, assignment: board };
+          }
+        }
+
+        return {
+          ok: false,
+          error: "現在の条件（固定席・前方固定・隣接NG）をすべて満たす配置が見つかりませんでした。NGペアや前方固定の条件を少し緩めてお試しください。"
+        };
+      }
+
+      // ------------------------------------------------------------
+      // 描画
+      // ------------------------------------------------------------
+      function updateHeaderUI() {
+        colsInput.value = String(state.cols);
+        rowsInput.value = String(state.rows);
+        const isAmidaMethod = state.seatingMethod === "amida";
+        methodRandomBtn.classList.toggle("is-active", !isAmidaMethod);
+        methodRandomBtn.setAttribute("aria-pressed", String(!isAmidaMethod));
+        methodAmidaBtn.classList.toggle("is-active", isAmidaMethod);
+        methodAmidaBtn.setAttribute("aria-pressed", String(isAmidaMethod));
+        shuffleBtn.textContent = isAmidaMethod ? "あみだくじ開始！" : "席替えする！";
+
+        flipViewLabel.textContent = state.blackboardBottom ? "視点：黒板が下" : "視点：黒板が上";
+        blackboardTop.hidden = state.blackboardBottom;
+        blackboardBottom.hidden = !state.blackboardBottom;
+
+        const showWindowLeft = state.blackboardBottom ? !state.windowOnLeft : state.windowOnLeft;
+        sideLeft.textContent = showWindowLeft ? "窓側" : "廊下側";
+        sideRight.textContent = showWindowLeft ? "廊下側" : "窓側";
+        const hallwayIsLeft = !showWindowLeft;
+        hallwayLeftBtn.classList.toggle("is-active", hallwayIsLeft);
+        hallwayLeftBtn.setAttribute("aria-pressed", String(hallwayIsLeft));
+        hallwayRightBtn.classList.toggle("is-active", !hallwayIsLeft);
+        hallwayRightBtn.setAttribute("aria-pressed", String(!hallwayIsLeft));
+
+        document.body.classList.toggle("hide-marks", state.hideMarks);
+        hideMarksBtn.setAttribute("aria-pressed", String(state.hideMarks));
+        hideMarksLabel.textContent = state.hideMarks ? "配慮マーク非表示" : "配慮マーク表示";
+
+        soundBtn.setAttribute("aria-pressed", String(state.soundEnabled));
+        soundLabel.textContent = state.soundEnabled ? "音 ON" : "音 OFF";
+
+        const isFs = Boolean(document.fullscreenElement);
+        fullscreenLabel.textContent = isFs ? "元に戻す" : "全画面";
+
+        lockBtn.setAttribute("aria-pressed", String(state.locked));
+        lockBtn.classList.toggle("is-active", state.locked);
+        lockBtn.textContent = state.locked ? "ロック解除" : "ロック";
+        lockBadge.hidden = !state.locked;
+
+        swapModeBtn.classList.toggle("is-active", mode === "swap");
+        emptyModeBtn.classList.toggle("is-active", mode === "empty");
+        fixModeBtn.textContent = mode === "fix" ? "固定モード終了" : "席を選んで固定";
+        fixModeBtn.classList.toggle("is-danger", mode === "fix");
+        fixModeBtn.classList.toggle("is-primary", mode !== "fix");
+
+        const amidaBusy = amida.phase !== "idle";
+        methodRandomBtn.disabled = isAnimating || amidaBusy;
+        methodAmidaBtn.disabled = isAnimating || amidaBusy;
+        undoBtn.disabled = isAnimating || amidaBusy || state.locked || state.undoStack.length === 0;
+        shuffleBtn.disabled = isAnimating || amidaBusy || state.locked;
+        swapModeBtn.disabled = isAnimating || amidaBusy || state.locked;
+        emptyModeBtn.disabled = isAnimating || amidaBusy || state.locked;
+        colsInput.disabled = isAnimating || amidaBusy || state.locked;
+        rowsInput.disabled = isAnimating || amidaBusy || state.locked;
+        skipAnimBtn.hidden = !isAnimating;
+      }
+
+      function renderGrid(displayAssignments = state.assignments, rollingKeys = null, revealKey = null) {
+        if (amida.phase === "seatNumbers") {
+          renderSeatNumbersGrid();
+          return;
+        }
+        const disabledSet = new Set(state.disabledSeats);
+        const frontIdSet = new Set(state.frontStudentIds);
+        const viol = getNgViolations(displayAssignments);
+        const totalSeats = state.rows * state.cols;
+        const validCount = totalSeats - disabledSet.size;
+
+        summaryBadge.textContent = `名簿 ${state.students.length}人 ／ 有効 ${validCount}席`;
+        if (viol.pairCount > 0 && !rollingKeys) {
+          ngBadge.hidden = false;
+          ngBadge.textContent = `隣接NG ${viol.pairCount}件`;
+        } else {
+          ngBadge.hidden = true;
+        }
+
+        seatGrid.style.gridTemplateColumns = `repeat(${state.cols}, minmax(0, 1fr))`;
+        seatGrid.style.gridTemplateRows = `repeat(${state.rows}, minmax(0, 1fr))`;
+        seatGrid.innerHTML = "";
+
+        const rowIndices = [];
+        for (let r = 0; r < state.rows; r++) rowIndices.push(r);
+        if (state.blackboardBottom) rowIndices.reverse();
+
+        const colIndices = [];
+        for (let c = 0; c < state.cols; c++) colIndices.push(c);
+        if (state.blackboardBottom) colIndices.reverse();
+
+        const frag = document.createDocumentFragment();
+        for (const r of rowIndices) {
+          for (const c of colIndices) {
+            const key = seatKey(r, c);
+            const isDisabled = disabledSet.has(key);
+            const fixedId = state.fixedMap[key];
+            const sid = displayAssignments[key];
+            const student = sid ? getStudentById(sid) : null;
+
+            const cell = document.createElement("div");
+            cell.className = "seat";
+            cell.dataset.key = key;
+            cell.tabIndex = 0;
+
+            if (isDisabled) {
+              cell.classList.add("is-disabled");
+              cell.innerHTML = `<span class="seat-empty-label">空き</span>`;
+            } else if (!student) {
+              cell.classList.add("is-unassigned");
+              cell.innerHTML = `<span class="seat-empty-label">—</span>`;
+            } else {
+              if (fixedId) cell.classList.add("is-fixed");
+              if (isFemaleStudent(student)) cell.classList.add("is-female");
+              else if (isMaleStudent(student)) cell.classList.add("is-male");
+              if (viol.seatKeys.has(key) && !rollingKeys) cell.classList.add("is-ng-violation");
+              const photoSrc = getStudentPhoto(student);
+              if (student.name) {
+                const numEl = document.createElement("div");
+                numEl.className = "seat-num";
+                numEl.textContent = String(student.num);
+                const nameEl = document.createElement("div");
+                nameEl.className = "seat-name";
+                if (student.name.length >= 7) nameEl.classList.add("is-long");
+                nameEl.textContent = student.name;
+                cell.appendChild(numEl);
+                if (photoSrc) {
+                  const nameRow = document.createElement("div");
+                  nameRow.className = "seat-name-row";
+                  const img = document.createElement("img");
+                  img.className = "seat-photo";
+                  img.src = photoSrc;
+                  img.alt = `${student.name}の画像`;
+                  img.loading = "lazy";
+                  img.draggable = false;
+                  img.addEventListener("error", () => {
+                    img.remove();
+                  });
+                  nameRow.appendChild(nameEl);
+                  nameRow.appendChild(img);
+                  cell.appendChild(nameRow);
+                } else {
+                  cell.appendChild(nameEl);
+                }
+              } else {
+                const numOnly = document.createElement("div");
+                numOnly.className = "seat-name is-num-only";
+                numOnly.textContent = String(student.num);
+                if (photoSrc) {
+                  const nameRow = document.createElement("div");
+                  nameRow.className = "seat-name-row";
+                  const img = document.createElement("img");
+                  img.className = "seat-photo";
+                  img.src = photoSrc;
+                  img.alt = `${student.num}番の画像`;
+                  img.loading = "lazy";
+                  img.draggable = false;
+                  img.addEventListener("error", () => {
+                    img.remove();
+                  });
+                  nameRow.appendChild(numOnly);
+                  nameRow.appendChild(img);
+                  cell.appendChild(nameRow);
+                } else {
+                  cell.appendChild(numOnly);
+                }
+              }
+
+              // 配慮マーク
+              const badges = document.createElement("div");
+              badges.className = "seat-badges";
+              if (fixedId) {
+                const b = document.createElement("span");
+                b.className = "seat-badge is-fixed";
+                b.textContent = "固定";
+                badges.appendChild(b);
+              } else if (frontIdSet.has(student.id)) {
+                const b = document.createElement("span");
+                b.className = "seat-badge is-front";
+                b.textContent = "前";
+                badges.appendChild(b);
+              }
+              if (viol.seatKeys.has(key) && !rollingKeys) {
+                const b = document.createElement("span");
+                b.className = "seat-badge is-ng";
+                b.textContent = "NG";
+                badges.appendChild(b);
+              }
+              if (badges.childElementCount > 0) cell.appendChild(badges);
+            }
+
+            if (key === selectedSeatKey) cell.classList.add("is-selected");
+            if (rollingKeys && rollingKeys.has(key)) cell.classList.add("is-rolling");
+            if (revealKey === key) cell.classList.add("is-reveal");
+            if (state.locked) cell.classList.add("is-locked");
+            if (mode === "fix" && !isDisabled && r < state.frontRows && frontIdSet.has(fixStudentSelect.value)) {
+              cell.classList.add("is-front-highlight");
+            }
+
+            const canDrag = !isAnimating && !state.locked && mode === "swap" && !isDisabled;
+            cell.draggable = canDrag;
+            frag.appendChild(cell);
+          }
+        }
+        seatGrid.appendChild(frag);
+      }
+
+      function populateStudentSelect(selectEl, preserveValue = true) {
+        const prev = preserveValue ? selectEl.value : "";
+        selectEl.innerHTML = "";
+        const sorted = [...state.students].sort((a, b) => a.num - b.num);
+        for (const s of sorted) {
+          const opt = document.createElement("option");
+          opt.value = s.id;
+          opt.textContent = formatStudentShort(s);
+          selectEl.appendChild(opt);
+        }
+        if (prev && sorted.some((s) => s.id === prev)) {
+          selectEl.value = prev;
+        }
+      }
+
+      function updateCsvStatusUI() {
+        const label = csvMeta.hasLinkedFile
+          ? (csvFileHandle ? `連携CSV：${csvMeta.fileName}（直接上書き可）` : `連携CSV：${csvMeta.fileName}（保存先選択／ダウンロード）`)
+          : "連携CSV：未選択（保存時にファイル名を指定）";
+        csvStatus.textContent = label;
+        saveDirtyBadge.hidden = !csvMeta.hasChanges;
+        saveCsvInlineBtn.classList.toggle("is-save-ready", csvMeta.hasChanges);
+        saveCsvInlineBtn.classList.toggle("is-primary", !csvMeta.hasChanges);
+        csvOverwriteBtn.classList.toggle("is-save-ready", csvMeta.hasChanges);
+      }
+
+      function markRosterChanged() {
+        csvMeta.hasChanges = true;
+        updateCsvStatusUI();
+      }
+
+      function renderDrawer() {
+        rosterCount.textContent = `${state.students.length}名`;
+        if (document.activeElement !== rosterTextarea) {
+          rosterTextarea.value = state.students.map(formatStudentLine).join("\n");
+        }
+        updateCsvStatusUI();
+
+        const fCount = state.students.filter(isFemaleStudent).length;
+        femaleCount.textContent = `女子 ${fCount}名`;
+        genderList.innerHTML = "";
+        if (state.students.length === 0) {
+          genderList.innerHTML = `<div class="item-empty">名簿がありません</div>`;
+        } else {
+          const sortedForGender = [...state.students].sort((a, b) => a.num - b.num);
+          for (const s of sortedForGender) {
+            const female = isFemaleStudent(s);
+            const male = isMaleStudent(s);
+            const row = document.createElement("div");
+            row.className = `item-row${female ? " is-female" : male ? " is-male" : ""}`;
+
+            const numSpan = document.createElement("span");
+            numSpan.className = "edit-num";
+            numSpan.textContent = String(s.num);
+
+            const nameInput = document.createElement("input");
+            nameInput.type = "text";
+            nameInput.className = "name-edit-input";
+            nameInput.value = s.name || "";
+            nameInput.placeholder = `${s.num}番の名前`;
+            nameInput.setAttribute("aria-label", `${s.num}番の名前`);
+            nameInput.addEventListener("input", () => {
+              s.name = nameInput.value;
+              markRosterChanged();
+              saveState();
+              renderGrid();
+            });
+            nameInput.addEventListener("change", () => {
+              s.name = nameInput.value.trim();
+              markRosterChanged();
+              saveState();
+              renderAll();
+            });
+            nameInput.addEventListener("keydown", (e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                nameInput.blur();
+              }
+            });
+
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = `gender-toggle-btn${female ? " is-female" : ""}`;
+            btn.setAttribute("aria-pressed", String(female));
+            btn.textContent = female ? "女子" : "男子/他";
+            btn.addEventListener("click", () => {
+              s.gender = female ? "male" : "female";
+              s.meta = female ? "男" : "女";
+              markRosterChanged();
+              saveState();
+              renderAll();
+            });
+
+            row.appendChild(numSpan);
+            row.appendChild(nameInput);
+            const thumbSrc = getStudentPhoto(s);
+            if (thumbSrc) {
+              const thumb = document.createElement("img");
+              thumb.className = "roster-thumb";
+              thumb.src = thumbSrc;
+              thumb.alt = `${s.name || s.num}の画像`;
+              thumb.loading = "lazy";
+              thumb.addEventListener("error", () => {
+                thumb.remove();
+              });
+              row.appendChild(thumb);
+            }
+            row.appendChild(btn);
+            genderList.appendChild(row);
+          }
+        }
+
+        populateStudentSelect(fixStudentSelect);
+        populateStudentSelect(frontStudentSelect);
+        populateStudentSelect(ngASelect);
+        populateStudentSelect(ngBSelect);
+        if (ngASelect.value && ngBSelect.value === ngASelect.value && ngBSelect.options.length > 1) {
+          ngBSelect.selectedIndex = (ngASelect.selectedIndex + 1) % ngBSelect.options.length;
+        }
+
+        frontRowsSelect.value = String(state.frontRows);
+
+        // 固定席リスト
+        fixedList.innerHTML = "";
+        const fixedEntries = Object.entries(state.fixedMap);
+        if (fixedEntries.length === 0) {
+          fixedList.innerHTML = `<div class="item-empty">固定席はまだありません</div>`;
+        } else {
+          for (const [k, sid] of fixedEntries) {
+            const { r, c } = parseSeatKey(k);
+            const s = getStudentById(sid);
+            const row = document.createElement("div");
+            row.className = "item-row";
+            row.innerHTML = `<span>${escapeHtml(formatStudentShort(s))} → 前から${r + 1}列・左から${c + 1}番</span>`;
+            const del = document.createElement("button");
+            del.type = "button";
+            del.className = "sm-btn is-danger";
+            del.style.padding = "2px 8px";
+            del.textContent = "解除";
+            del.addEventListener("click", () => {
+              delete state.fixedMap[k];
+              saveState();
+              renderAll();
+            });
+            row.appendChild(del);
+            fixedList.appendChild(row);
+          }
+        }
+
+        // 前方固定リスト
+        frontList.innerHTML = "";
+        if (state.frontStudentIds.length === 0) {
+          frontList.innerHTML = `<div class="item-empty">前方固定の対象はまだありません</div>`;
+        } else {
+          for (const sid of state.frontStudentIds) {
+            const s = getStudentById(sid);
+            if (!s) continue;
+            const row = document.createElement("div");
+            row.className = "item-row";
+            row.innerHTML = `<span>${escapeHtml(formatStudentShort(s))}</span>`;
+            const del = document.createElement("button");
+            del.type = "button";
+            del.className = "sm-btn is-danger";
+            del.style.padding = "2px 8px";
+            del.textContent = "削除";
+            del.addEventListener("click", () => {
+              state.frontStudentIds = state.frontStudentIds.filter((id) => id !== sid);
+              saveState();
+              renderAll();
+            });
+            row.appendChild(del);
+            frontList.appendChild(row);
+          }
+        }
+
+        // NGペアリスト
+        ngList.innerHTML = "";
+        if (state.ngPairs.length === 0) {
+          ngList.innerHTML = `<div class="item-empty">隣接NGペアはまだありません</div>`;
+        } else {
+          state.ngPairs.forEach(([a, b], idx) => {
+            const sa = getStudentById(a);
+            const sb = getStudentById(b);
+            if (!sa || !sb) return;
+            const row = document.createElement("div");
+            row.className = "item-row";
+            row.innerHTML = `<span>${escapeHtml(formatStudentShort(sa))} × ${escapeHtml(formatStudentShort(sb))}</span>`;
+            const del = document.createElement("button");
+            del.type = "button";
+            del.className = "sm-btn is-danger";
+            del.style.padding = "2px 8px";
+            del.textContent = "削除";
+            del.addEventListener("click", () => {
+              state.ngPairs.splice(idx, 1);
+              saveState();
+              renderAll();
+            });
+            row.appendChild(del);
+            ngList.appendChild(row);
+          });
+        }
+
+        // 履歴リスト
+        historyCount.textContent = `${state.history.length}件`;
+        historyList.innerHTML = "";
+        if (state.history.length === 0) {
+          historyList.innerHTML = `<div class="item-empty">まだ保存された履歴はありません</div>`;
+        } else {
+          for (const h of state.history) {
+            const card = document.createElement("div");
+            card.className = "history-card";
+            card.innerHTML = `
+              <div class="history-card-head">
+                <span>${escapeHtml(h.date)}</span>
+                <span>${h.cols}列×${h.rows}行</span>
+              </div>
+              <div class="history-memo">${escapeHtml(h.memo || "（メモなし）")}</div>
+            `;
+            const btns = document.createElement("div");
+            btns.className = "row-btns";
+            const restoreBtn = document.createElement("button");
+            restoreBtn.type = "button";
+            restoreBtn.className = "sm-btn is-primary";
+            restoreBtn.textContent = "復元";
+            restoreBtn.disabled = isAnimating || state.locked;
+            restoreBtn.addEventListener("click", () => restoreHistoryItem(h));
+
+            const delBtn = document.createElement("button");
+            delBtn.type = "button";
+            delBtn.className = "sm-btn is-danger";
+            delBtn.textContent = "削除";
+            delBtn.addEventListener("click", () => {
+              state.history = state.history.filter((x) => x.id !== h.id);
+              saveState();
+              renderDrawer();
+            });
+
+            btns.appendChild(restoreBtn);
+            btns.appendChild(delBtn);
+            card.appendChild(btns);
+            historyList.appendChild(card);
+          }
+        }
+      }
+
+      function renderAll() {
+        updateHeaderUI();
+        renderGrid();
+        renderDrawer();
+        updatePrintMeta();
+      }
+
+      function updatePrintMeta() {
+        const now = new Date();
+        const dateStr = `${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日`;
+        printTitle.textContent = `座席表（${state.cols}列 × ${state.rows}行）`;
+        printMeta.textContent = `${dateStr} ／ ${state.blackboardBottom ? "教師視点（黒板が下）" : "児童・生徒視点（黒板が上）"} ／ 人数 ${state.students.length}人`;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      // ------------------------------------------------------------
+      // 席替え実行とアニメーション（2秒間一斉 → 前席左から順次確定）
+      // ------------------------------------------------------------
+      function clearAnimTimers() {
+        for (const id of animTimers) clearTimeout(id);
+        animTimers = [];
+        if (animRafId) {
+          cancelAnimationFrame(animRafId);
+          animRafId = null;
+        }
+      }
+
+      function startShuffle() {
+        if (isAnimating || state.locked) return;
+        setBanner(errorBanner, "");
+        setBanner(infoBanner, "");
+        selectedSeatKey = null;
+
+        const solved = solveSeating();
+        if (!solved.ok) {
+          setBanner(errorBanner, solved.error);
+          statusPill.textContent = "条件を見直してください";
+          statusPill.className = "status-pill is-warn";
+          return;
+        }
+
+        ensureAudio();
+        const finalAssignment = solved.assignment;
+        pendingFinalAssignments = finalAssignment;
+
+        // Undo 用に現在の配置を退避
+        if (Object.keys(state.assignments).length > 0) {
+          state.undoStack.push({ ...state.assignments });
+          if (state.undoStack.length > 20) state.undoStack.shift();
+        }
+
+        const disabledSet = new Set(state.disabledSeats);
+        const revealOrder = [];
+        for (let r = 0; r < state.rows; r++) {
+          for (let c = 0; c < state.cols; c++) {
+            const k = seatKey(r, c);
+            if (!disabledSet.has(k) && !(k in state.fixedMap)) {
+              revealOrder.push(k);
+            }
+          }
+        }
+
+        const rollingSet = new Set(revealOrder);
+        const unfixedStudentIds = state.students
+          .filter((s) => !Object.values(state.fixedMap).includes(s.id))
+          .map((s) => s.id);
+
+        isAnimating = true;
+        updateHeaderUI();
+        statusPill.textContent = "一斉シャッフル中…";
+        statusPill.className = "status-pill is-rolling";
+        rollProgress.classList.add("is-visible");
+        rollProgressBar.style.width = "0%";
+
+        const startTime = performance.now();
+        const revealStepMs = Math.max(55, Math.min(115, Math.round(3200 / Math.max(1, revealOrder.length))));
+
+        const updateBar = (now) => {
+          if (!isAnimating) return;
+          const elapsed = now - startTime;
+          const totalDuration = SHUFFLE_PHASE_MS + revealOrder.length * revealStepMs;
+          const pct = Math.min(100, (elapsed / totalDuration) * 100);
+          rollProgressBar.style.width = `${pct}%`;
+          if (pct < 100) animRafId = requestAnimationFrame(updateBar);
+        };
+        animRafId = requestAnimationFrame(updateBar);
+
+        const buildRandomPreview = (lockedKeys) => {
+          const preview = { ...state.fixedMap };
+          for (const k of lockedKeys) {
+            if (finalAssignment[k]) preview[k] = finalAssignment[k];
+          }
+          const pool = shuffleArray([...unfixedStudentIds]);
+          let idx = 0;
+          for (const k of revealOrder) {
+            if (!lockedKeys.has(k) && idx < pool.length) {
+              preview[k] = pool[idx++];
+            }
+          }
+          return preview;
+        };
+
+        const runShufflePhase = () => {
+          const elapsed = performance.now() - startTime;
+          if (elapsed >= SHUFFLE_PHASE_MS) {
+            statusPill.textContent = "前席の左から順番に決定中…";
+            runRevealPhase(0, new Set());
+            return;
+          }
+          const preview = buildRandomPreview(new Set());
+          renderGrid(preview, rollingSet, null);
+          playTone(540 + Math.random() * 140, 0.04, "triangle", 0.035);
+          const delay = 65 + Math.round((elapsed / SHUFFLE_PHASE_MS) * 40);
+          animTimers.push(setTimeout(runShufflePhase, delay));
+        };
+
+        const runRevealPhase = (index, revealedKeys) => {
+          if (index >= revealOrder.length) {
+            finishShuffle(finalAssignment, true);
+            return;
+          }
+          const key = revealOrder[index];
+          revealedKeys.add(key);
+          rollingSet.delete(key);
+
+          const preview = buildRandomPreview(revealedKeys);
+          renderGrid(preview, rollingSet, key);
+          playTone(460 + (index / Math.max(1, revealOrder.length)) * 380, 0.055, "sine", 0.05);
+
+          animTimers.push(setTimeout(() => runRevealPhase(index + 1, revealedKeys), revealStepMs));
+        };
+
+        runShufflePhase();
+      }
+
+      function finishShuffle(finalAssignment, autoRecord) {
+        clearAnimTimers();
+        isAnimating = false;
+        pendingFinalAssignments = null;
+        state.assignments = finalAssignment;
+        rollProgress.classList.remove("is-visible");
+        rollProgressBar.style.width = "0%";
+
+        if (autoRecord) {
+          addHistoryEntry("席替え結果", true);
+        }
+
+        saveState();
+        renderAll();
+
+        statusPill.textContent = "新しい座席が決まりました！";
+        statusPill.className = "status-pill is-done";
+        playFanfare();
+        launchConfetti();
+      }
+
+      // ------------------------------------------------------------
+      // あみだくじ方式 エンジン
+      // 1) 座席の左前から横に連番表示
+      // 2) 座席数の縦線＋上段に生徒人数分の数字枠＋右側のランダム生徒から選択
+      // 3) 全員決定後に各行(各列間)4〜6本の横線＆下段にランダム座席番号表示
+      // 4) 生徒名の枠があみだくじをたどるアニメーションで決定
+      // 5) 2秒かけて座席に名前が表示された画面を下から引っ張り上げ
+      // ------------------------------------------------------------
+      const amida = {
+        phase: "idle", // "idle" | "seatNumbers" | "pick" | "draw" | "trace" | "pullup"
+        seatOrder: [], // [{ seatNum, key, r, c }]
+        numLines: 0,
+        numStudents: 0,
+        randomQueue: [], // [student]
+        activeStudentId: null,
+        topSlots: [], // length = numLines; value = studentId | null
+        pickHistory: [], // [{ slotIdx, studentId }]
+        rungs: [], // [{ gap, yNorm }] sorted by yNorm asc
+        bottomSeatNums: [], // length = numLines; value = seatNum (1..numLines)
+        finalAssignment: null,
+        timers: [],
+        rafId: null
+      };
+
+      const AMIDA_TRAIL_COLORS = [
+        "#2563eb", "#0ea5e9", "#ec4899", "#8b5cf6", "#10b981",
+        "#f59e0b", "#ef4444", "#06b6d4", "#6366f1", "#14b8a6"
+      ];
+
+      function clearAmidaTimers() {
+        for (const id of amida.timers) clearTimeout(id);
+        amida.timers = [];
+        if (amida.rafId) {
+          cancelAnimationFrame(amida.rafId);
+          amida.rafId = null;
+        }
+      }
+
+      function resetAmidaToIdle(restoreGrid = true) {
+        clearAmidaTimers();
+        amida.phase = "idle";
+        amida.seatOrder = [];
+        amida.randomQueue = [];
+        amida.activeStudentId = null;
+        amida.topSlots = [];
+        amida.pickHistory = [];
+        amida.rungs = [];
+        amida.bottomSeatNums = [];
+        amida.finalAssignment = null;
+
+        amidaOverlay.hidden = true;
+        amidaSidebar.hidden = false;
+        amidaStep1Actions.hidden = true;
+        stageActions.hidden = false;
+        amidaRunnersLayer.innerHTML = "";
+        classroomWrap.classList.remove("is-pullup-prep", "is-pullup-run");
+        classroomWrap.style.top = "";
+        classroomWrap.style.left = "";
+        classroomWrap.style.width = "";
+        classroomWrap.style.height = "";
+
+        if (restoreGrid) {
+          renderAll();
+        } else {
+          updateHeaderUI();
+        }
+      }
+
+      function renderSeatNumbersGrid() {
+        const disabledSet = new Set(state.disabledSeats);
+        const seatNumByKey = new Map();
+        for (const item of amida.seatOrder) seatNumByKey.set(item.key, item.seatNum);
+
+        const totalSeats = state.rows * state.cols;
+        const validCount = totalSeats - disabledSet.size;
+        summaryBadge.textContent = `名簿 ${state.students.length}人 ／ 有効 ${validCount}席`;
+        ngBadge.hidden = true;
+
+        seatGrid.style.gridTemplateColumns = `repeat(${state.cols}, minmax(0, 1fr))`;
+        seatGrid.style.gridTemplateRows = `repeat(${state.rows}, minmax(0, 1fr))`;
+        seatGrid.innerHTML = "";
+
+        const rowIndices = [];
+        for (let r = 0; r < state.rows; r++) rowIndices.push(r);
+        if (state.blackboardBottom) rowIndices.reverse();
+        const colIndices = [];
+        for (let c = 0; c < state.cols; c++) colIndices.push(c);
+        if (state.blackboardBottom) colIndices.reverse();
+
+        const frag = document.createDocumentFragment();
+        for (const r of rowIndices) {
+          for (const c of colIndices) {
+            const key = seatKey(r, c);
+            const cell = document.createElement("div");
+            cell.className = "seat";
+            cell.dataset.key = key;
+            if (disabledSet.has(key)) {
+              cell.classList.add("is-disabled");
+              cell.innerHTML = `<span class="seat-empty-label">空き</span>`;
+            } else {
+              cell.classList.add("is-amida-num");
+              const num = seatNumByKey.get(key) ?? "";
+              cell.innerHTML = `<div class="seat-amida-num">${num}</div><div class="seat-amida-sub">番席</div>`;
+            }
+            frag.appendChild(cell);
+          }
+        }
+        seatGrid.appendChild(frag);
+      }
+
+      function startAmidaStep1() {
+        if (isAnimating || state.locked || amida.phase !== "idle") return;
+        setBanner(errorBanner, "");
+        setBanner(infoBanner, "");
+        selectedSeatKey = null;
+
+        if (state.students.length === 0) {
+          setBanner(errorBanner, "名簿が空です。「設定・名簿」から名簿を登録してください。");
+          return;
+        }
+
+        const disabledSet = new Set(state.disabledSeats);
+        const order = [];
+        let num = 1;
+        for (let r = 0; r < state.rows; r++) {
+          for (let c = 0; c < state.cols; c++) {
+            const k = seatKey(r, c);
+            if (!disabledSet.has(k)) {
+              order.push({ seatNum: num++, key: k, r, c });
+            }
+          }
+        }
+
+        if (order.length < state.students.length) {
+          setBanner(
+            errorBanner,
+            `有効な席数（${order.length}席）が人数（${state.students.length}人）より足りません。空き席を減らすか、列・行を増やしてください。`
+          );
+          return;
+        }
+
+        if (
+          Object.keys(state.fixedMap).length > 0 ||
+          state.frontStudentIds.length > 0 ||
+          state.ngPairs.length > 0
+        ) {
+          setBanner(infoBanner, "あみだくじ方式では、全員の席があみだくじの結果で決まります（固定・前方・NG条件は適用されません）。");
+        }
+
+        amida.phase = "seatNumbers";
+        amida.seatOrder = order;
+        amida.numLines = order.length;
+        amida.numStudents = state.students.length;
+        amida.randomQueue = shuffleArray([...state.students]);
+        amida.activeStudentId = amida.randomQueue[0]?.id || null;
+        amida.topSlots = new Array(amida.numLines).fill(null);
+        amida.pickHistory = [];
+        amida.rungs = [];
+        amida.bottomSeatNums = [];
+        amida.finalAssignment = null;
+
+        stageActions.hidden = true;
+        amidaStep1Actions.hidden = false;
+        amidaOverlay.hidden = true;
+
+        updateHeaderUI();
+        renderSeatNumbersGrid();
+        statusPill.textContent = `ステップ1：座席番号（左前から横に 1〜${amida.numLines} 番）を確認して「あみだくじへ進む」を押してください`;
+        statusPill.className = "status-pill is-rolling";
+        playTone(587.33, 0.08, "triangle", 0.05);
+      }
+
+      function getNextUnpickedStudentId() {
+        const pickedSet = new Set(amida.topSlots.filter(Boolean));
+        const next = amida.randomQueue.find((s) => !pickedSet.has(s.id));
+        return next ? next.id : null;
+      }
+
+      function applyAmidaResponsiveLayout() {
+        if (amida.numLines <= 0) return;
+        const hideSidebar = amida.phase === "draw" || amida.phase === "trace" || amida.phase === "pullup";
+        amidaSidebar.hidden = hideSidebar;
+
+        const scrollW = amidaBoardScroll.clientWidth ? amidaBoardScroll.clientWidth - 20 : 800;
+        const scrollH = amidaBoardScroll.clientHeight ? amidaBoardScroll.clientHeight - 16 : 420;
+        const rawColW = scrollW / amida.numLines;
+        const colW = Math.max(18, rawColW);
+
+        if (rawColW < 18) {
+          amidaBoard.style.width = `${Math.ceil(amida.numLines * 18)}px`;
+          amidaBoard.style.minWidth = `${Math.ceil(amida.numLines * 18)}px`;
+          amidaBoardScroll.style.overflowX = "auto";
+        } else {
+          amidaBoard.style.width = "100%";
+          amidaBoard.style.minWidth = "0";
+          amidaBoardScroll.style.overflowX = "hidden";
+        }
+
+        const gapPx = colW < 24 ? 1 : colW < 34 ? 2 : 3;
+        const topH = Math.round(Math.max(58, Math.min(102, scrollH * 0.22)));
+        const botH = Math.round(Math.max(30, Math.min(46, scrollH * 0.10)));
+        const numFontPx = Math.max(10, Math.min(16, Math.floor(colW * 0.44)));
+        const nameFontPx = Math.max(9.5, Math.min(14, Math.floor(Math.min(colW * 0.44, topH / 5.4))));
+        const botFontPx = Math.max(10, Math.min(16, Math.floor(colW * 0.44)));
+
+        amidaTopRow.style.gap = `${gapPx}px`;
+        amidaBottomRow.style.gap = `${gapPx}px`;
+        amidaTopRow.style.height = `${topH}px`;
+        amidaBottomRow.style.height = `${botH}px`;
+        amidaBoard.style.setProperty("--amida-num-font", `${numFontPx}px`);
+        amidaBoard.style.setProperty("--amida-name-font", `${nameFontPx}px`);
+        amidaBoard.style.setProperty("--amida-bot-font", `${botFontPx}px`);
+        amidaTopRow.style.gridTemplateColumns = `repeat(${amida.numLines}, minmax(0, 1fr))`;
+        amidaBottomRow.style.gridTemplateColumns = `repeat(${amida.numLines}, minmax(0, 1fr))`;
+      }
+
+      function assignRandomNonAdjacentGroups(count) {
+        // 0, 1, 2 の3グループに、隣接する列どうしが同じグループにならないようランダムかつ均等に分割
+        const groups = new Array(count);
+        const counts = [0, 0, 0];
+        for (let i = 0; i < count; i++) {
+          const prev = i > 0 ? groups[i - 1] : -1;
+          const candidates = [0, 1, 2].filter((g) => g !== prev);
+          const minCnt = Math.min(...candidates.map((g) => counts[g]));
+          const balanced = candidates.filter((g) => counts[g] <= minCnt + 1);
+          const chosen = balanced[Math.floor(Math.random() * balanced.length)];
+          groups[i] = chosen;
+          counts[chosen]++;
+        }
+        const perm = shuffleArray([0, 1, 2]);
+        return groups.map((g) => perm[g]);
+      }
+
+      function enterAmidaPickScreen() {
+        if (amida.phase !== "seatNumbers") return;
+        amida.phase = "pick";
+        amidaOverlay.hidden = false;
+        amidaSkipTraceBtn.hidden = true;
+        amidaAutoPickBtn.hidden = false;
+        amidaBackStep1Btn.hidden = false;
+        amidaUndoPickBtn.hidden = false;
+
+        applyAmidaResponsiveLayout();
+        renderAmidaPickUI();
+        requestAnimationFrame(() => {
+          applyAmidaResponsiveLayout();
+          renderAmidaSvg(0);
+        });
+      }
+
+      function renderAmidaPickUI() {
+        const pickedCount = amida.pickHistory.length;
+        const pickedSet = new Set(amida.topSlots.filter(Boolean));
+        if (!amida.activeStudentId || pickedSet.has(amida.activeStudentId)) {
+          amida.activeStudentId = getNextUnpickedStudentId();
+        }
+        const activeStudent = amida.activeStudentId ? getStudentById(amida.activeStudentId) : null;
+
+        amidaProgressText.textContent = `${pickedCount} / ${amida.numStudents}人`;
+        amidaUndoPickBtn.disabled = amida.phase !== "pick" || pickedCount === 0;
+        amidaAutoPickBtn.disabled = amida.phase !== "pick" || pickedCount >= amida.numStudents;
+
+        if (amida.phase === "pick") {
+          amidaStatusPill.textContent = `ステップ2：右の生徒から上の番号（1〜${amida.numStudents}）を選んでください（${pickedCount}/${amida.numStudents}人）`;
+          amidaStatusPill.className = "status-pill is-rolling";
+        }
+
+        // 右パネル：現在選択中の生徒カード
+        amidaCurrentCard.classList.remove("is-female", "is-done");
+        if (activeStudent) {
+          if (isFemaleStudent(activeStudent)) amidaCurrentCard.classList.add("is-female");
+          amidaCurrentLabel.textContent = "次に選ぶ生徒（ランダム順）";
+          amidaCurrentName.textContent = activeStudent.name
+            ? `${activeStudent.num}番　${activeStudent.name}`
+            : `${activeStudent.num}番`;
+          amidaCurrentHint.textContent = `左の上段にある 1〜${amida.numStudents} の枠をクリック！`;
+        } else {
+          amidaCurrentCard.classList.add("is-done");
+          amidaCurrentLabel.textContent = "全員の選択が完了！";
+          amidaCurrentName.textContent = "あみだくじ抽選中…";
+          amidaCurrentHint.textContent = "横線と座席番号が表示されます";
+        }
+
+        // 上段：生徒人数分の数字枠（残りの席分は未使用キャップ）
+        amidaTopRow.innerHTML = "";
+        const topFrag = document.createDocumentFragment();
+        for (let i = 0; i < amida.numLines; i++) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "amida-top-slot";
+          btn.dataset.slotIdx = String(i);
+
+          if (i >= amida.numStudents) {
+            btn.classList.add("is-unused");
+            btn.disabled = true;
+            btn.textContent = "—";
+          } else {
+            const sid = amida.topSlots[i];
+            if (sid) {
+              const st = getStudentById(sid);
+              btn.classList.add("is-picked");
+              if (isFemaleStudent(st)) btn.classList.add("is-female");
+              else if (isMaleStudent(st)) btn.classList.add("is-male");
+              if (amida.phase === "pullup") {
+                btn.classList.add("is-ghost");
+              }
+              btn.textContent = st ? (st.name || `${st.num}番`) : "";
+              btn.title = st ? `${i + 1}番：${formatStudentShort(st)}` : "";
+              btn.disabled = true;
+            } else {
+              btn.textContent = String(i + 1);
+              btn.disabled = amida.phase !== "pick" || !activeStudent;
+              btn.addEventListener("click", () => handleAmidaSlotPick(i));
+            }
+          }
+          topFrag.appendChild(btn);
+        }
+        amidaTopRow.appendChild(topFrag);
+
+        // 下段：座席番号（選択中は「？」、全員決定後にランダム座席番号を表示）
+        amidaBottomRow.innerHTML = "";
+        const botFrag = document.createDocumentFragment();
+        for (let i = 0; i < amida.numLines; i++) {
+          const box = document.createElement("div");
+          box.className = "amida-bottom-slot";
+          box.dataset.colIdx = String(i);
+          if (amida.bottomSeatNums.length === amida.numLines) {
+            box.classList.add("is-revealed");
+            box.textContent = String(amida.bottomSeatNums[i]);
+          } else {
+            box.textContent = "？";
+          }
+          botFrag.appendChild(box);
+        }
+        amidaBottomRow.appendChild(botFrag);
+
+        // 右パネル：ランダム順の生徒リスト（未選択が上、選択済みが下）
+        const slotByStudent = new Map();
+        amida.topSlots.forEach((sid, idx) => {
+          if (sid) slotByStudent.set(sid, idx + 1);
+        });
+
+        amidaStudentQueue.innerHTML = "";
+        const qFrag = document.createDocumentFragment();
+        const unpicked = amida.randomQueue.filter((s) => !slotByStudent.has(s.id));
+        const picked = amida.randomQueue.filter((s) => slotByStudent.has(s.id));
+
+        for (const s of [...unpicked, ...picked]) {
+          const chosenNum = slotByStudent.get(s.id);
+          const item = document.createElement("button");
+          item.type = "button";
+          item.className = "amida-queue-item";
+          if (chosenNum) {
+            item.classList.add("is-done");
+            item.disabled = true;
+          } else {
+            if (isFemaleStudent(s)) item.classList.add("is-female");
+            else if (isMaleStudent(s)) item.classList.add("is-male");
+            if (s.id === amida.activeStudentId) item.classList.add("is-active");
+            item.disabled = amida.phase !== "pick";
+            item.addEventListener("click", () => {
+              if (amida.phase !== "pick") return;
+              amida.activeStudentId = s.id;
+              renderAmidaPickUI();
+            });
+          }
+          const nameSpan = document.createElement("span");
+          nameSpan.textContent = formatStudentShort(s);
+          const badge = document.createElement("span");
+          badge.className = "amida-queue-badge";
+          badge.textContent = chosenNum ? `決定 #${chosenNum}` : (s.id === amida.activeStudentId ? "選択中" : "待機");
+          item.appendChild(nameSpan);
+          item.appendChild(badge);
+          qFrag.appendChild(item);
+        }
+        amidaStudentQueue.appendChild(qFrag);
+      }
+
+      function handleAmidaSlotPick(slotIdx) {
+        if (amida.phase !== "pick") return;
+        if (slotIdx < 0 || slotIdx >= amida.numStudents) return;
+        if (amida.topSlots[slotIdx]) return;
+        const sid = amida.activeStudentId || getNextUnpickedStudentId();
+        if (!sid) return;
+
+        ensureAudio();
+        amida.topSlots[slotIdx] = sid;
+        amida.pickHistory.push({ slotIdx, studentId: sid });
+        amida.activeStudentId = getNextUnpickedStudentId();
+        playTone(520 + (amida.pickHistory.length / Math.max(1, amida.numStudents)) * 280, 0.06, "sine", 0.05);
+
+        renderAmidaPickUI();
+
+        if (amida.pickHistory.length >= amida.numStudents) {
+          startAmidaDrawPhase();
+        }
+      }
+
+      function generateAmidaRungs(numLines) {
+        if (numLines <= 1) return [];
+        const LEVELS = 28;
+        const rungs = [];
+        let prevLevels = new Set();
+
+        // 各列間（各行）にランダムで 4〜6 本の横線を生成（隣り合う列間で同じ高さに重ならないよう保証）
+        for (let g = 0; g < numLines - 1; g++) {
+          const count = 4 + Math.floor(Math.random() * 3); // 4, 5, or 6
+          const candidates = [];
+          for (let lv = 0; lv < LEVELS; lv++) {
+            if (!prevLevels.has(lv)) candidates.push(lv);
+          }
+          shuffleArray(candidates);
+          const chosen = candidates.slice(0, Math.min(count, candidates.length));
+          prevLevels = new Set(chosen);
+          for (const lv of chosen) {
+            // 上端6%〜下端94%の範囲に均一配置
+            const yNorm = 0.06 + ((lv + 0.5) / LEVELS) * 0.88;
+            rungs.push({ gap: g, yNorm });
+          }
+        }
+        rungs.sort((a, b) => a.yNorm - b.yNorm || a.gap - b.gap);
+        return rungs;
+      }
+
+      function getAmidaGeometry() {
+        const w = amidaLadderStage.clientWidth || 600;
+        const h = amidaLadderStage.clientHeight || 260;
+        const colX = (col) => ((col + 0.5) / amida.numLines) * w;
+        return { w, h, colX };
+      }
+
+      function renderAmidaSvg(visibleRungCount = amida.rungs.length, trailPolylines = []) {
+        const { w, h, colX } = getAmidaGeometry();
+        const colW = w / Math.max(1, amida.numLines);
+        const lineStroke = colW < 22 ? 1.8 : colW < 32 ? 2.4 : 3;
+        const unusedStroke = colW < 22 ? 1.3 : 2;
+        const rungStroke = colW < 22 ? 1.8 : colW < 32 ? 2.4 : 3;
+        const trailStroke = colW < 22 ? 2.6 : colW < 32 ? 3.4 : 4.2;
+
+        amidaSvg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+
+        const parts = [];
+        // 縦線（座席数分・画面サイズに合わせて自動最適化）
+        for (let i = 0; i < amida.numLines; i++) {
+          const x = colX(i);
+          const isUnused = i >= amida.numStudents;
+          parts.push(
+            `<line x1="${x.toFixed(1)}" y1="0" x2="${x.toFixed(1)}" y2="${h.toFixed(1)}" stroke="${isUnused ? "#cbd5e1" : "#334155"}" stroke-width="${isUnused ? unusedStroke : lineStroke}" stroke-linecap="round" />`
+          );
+        }
+
+        // 横線（ランダム4〜6本ずつ）
+        const limit = Math.min(visibleRungCount, amida.rungs.length);
+        for (let i = 0; i < limit; i++) {
+          const rg = amida.rungs[i];
+          const x1 = colX(rg.gap);
+          const x2 = colX(rg.gap + 1);
+          const y = rg.yNorm * h;
+          parts.push(
+            `<line x1="${x1.toFixed(1)}" y1="${y.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#1d63dc" stroke-width="${rungStroke}" stroke-linecap="round" />`
+          );
+        }
+
+        // トレース軌跡
+        for (const tr of trailPolylines) {
+          if (!tr.points) continue;
+          parts.push(
+            `<polyline points="${tr.points}" fill="none" stroke="${tr.color}" stroke-width="${trailStroke}" stroke-linecap="round" stroke-linejoin="round" opacity="0.58" />`
+          );
+        }
+
+        amidaSvg.innerHTML = parts.join("");
+      }
+
+      function computeAmidaPaths() {
+        const { h, colX } = getAmidaGeometry();
+        const paths = [];
+        const finalAssign = {};
+
+        for (let startCol = 0; startCol < amida.numStudents; startCol++) {
+          const sid = amida.topSlots[startCol];
+          if (!sid) continue;
+
+          let col = startCol;
+          const pts = [{ x: colX(col), y: 0 }];
+
+          for (const rg of amida.rungs) {
+            const ry = rg.yNorm * h;
+            if (rg.gap === col) {
+              pts.push({ x: colX(col), y: ry });
+              col = col + 1;
+              pts.push({ x: colX(col), y: ry });
+            } else if (rg.gap === col - 1) {
+              pts.push({ x: colX(col), y: ry });
+              col = col - 1;
+              pts.push({ x: colX(col), y: ry });
+            }
+          }
+
+          pts.push({ x: colX(col), y: h });
+
+          // 累積距離を計算
+          const cumDist = [0];
+          let totalLen = 0;
+          for (let i = 1; i < pts.length; i++) {
+            const dx = pts[i].x - pts[i - 1].x;
+            const dy = pts[i].y - pts[i - 1].y;
+            totalLen += Math.hypot(dx, dy);
+            cumDist.push(totalLen);
+          }
+
+          const destSeatNum = amida.bottomSeatNums[col];
+          const seatInfo = amida.seatOrder[destSeatNum - 1];
+          if (seatInfo) {
+            finalAssign[seatInfo.key] = sid;
+          }
+
+          paths.push({
+            startCol,
+            endCol: col,
+            destSeatNum,
+            studentId: sid,
+            student: getStudentById(sid),
+            pts,
+            cumDist,
+            totalLen,
+            color: AMIDA_TRAIL_COLORS[startCol % AMIDA_TRAIL_COLORS.length]
+          });
+        }
+
+        return { paths, finalAssign };
+      }
+
+      function samplePathAtDistance(pathObj, dist) {
+        const { pts, cumDist, totalLen } = pathObj;
+        const d = Math.max(0, Math.min(dist, totalLen));
+        const partial = [pts[0]];
+        for (let i = 1; i < pts.length; i++) {
+          if (d >= cumDist[i]) {
+            partial.push(pts[i]);
+          } else {
+            const segLen = cumDist[i] - cumDist[i - 1];
+            const ratio = segLen > 0 ? (d - cumDist[i - 1]) / segLen : 0;
+            const curPt = {
+              x: pts[i - 1].x + (pts[i].x - pts[i - 1].x) * ratio,
+              y: pts[i - 1].y + (pts[i].y - pts[i - 1].y) * ratio
+            };
+            partial.push(curPt);
+            return { x: curPt.x, y: curPt.y, partial };
+          }
+        }
+        const last = pts[pts.length - 1];
+        return { x: last.x, y: last.y, partial };
+      }
+
+      function startAmidaDrawPhase() {
+        amida.phase = "draw";
+        amidaUndoPickBtn.hidden = true;
+        amidaAutoPickBtn.hidden = true;
+        amidaBackStep1Btn.hidden = true;
+        amidaSkipTraceBtn.hidden = false;
+
+        amida.rungs = generateAmidaRungs(amida.numLines);
+        const seatNums = [];
+        for (let i = 1; i <= amida.numLines; i++) seatNums.push(i);
+        amida.bottomSeatNums = shuffleArray(seatNums);
+
+        amidaStatusPill.textContent = "ステップ3：横線と座席番号をランダム配置中…";
+        amidaStatusPill.className = "status-pill is-rolling";
+
+        // 選択完了後は右パネルを隠してあみだくじ盤面を画面幅いっぱいに最適化
+        applyAmidaResponsiveLayout();
+        // 下段の座席番号をランダム表示
+        renderAmidaPickUI();
+        playTone(659.25, 0.08, "triangle", 0.06);
+
+        // 横線を上から順に描画するアニメーション（約700ms）
+        const totalRungs = amida.rungs.length;
+        const drawStart = performance.now();
+        const DRAW_DURATION_MS = 700;
+        let lastSoundStep = -1;
+
+        const stepDraw = (now) => {
+          if (amida.phase !== "draw") return;
+          const t = Math.min(1, (now - drawStart) / DRAW_DURATION_MS);
+          const count = Math.round(t * totalRungs);
+          renderAmidaSvg(count);
+
+          const soundStep = Math.floor(t * 7);
+          if (soundStep > lastSoundStep) {
+            lastSoundStep = soundStep;
+            playTone(440 + soundStep * 55, 0.04, "triangle", 0.035);
+          }
+
+          if (t < 1) {
+            amida.rafId = requestAnimationFrame(stepDraw);
+          } else {
+            amida.rafId = null;
+            renderAmidaSvg(totalRungs);
+            amida.timers.push(setTimeout(() => startAmidaTracePhase(), 650));
+          }
+        };
+
+        amida.rafId = requestAnimationFrame(stepDraw);
+      }
+
+      function startAmidaTracePhase() {
+        if (amida.phase !== "draw") return;
+        amida.phase = "trace";
+        amidaStatusPill.textContent = "ステップ4：3グループに分かれて0.5秒差であみだくじを下降中！";
+        amidaStatusPill.className = "status-pill is-rolling";
+
+        applyAmidaResponsiveLayout();
+        renderAmidaPickUI();
+
+        const { paths, finalAssign } = computeAmidaPaths();
+        amida.finalAssignment = finalAssign;
+
+        // 隣り合わないようにランダムに3グループ（0, 1, 2）へ振り分け、各グループ0.5秒差で発進
+        const groupByCol = assignRandomNonAdjacentGroups(amida.numStudents);
+        const GROUP_STAGGER_MS = 500;
+        const TRACE_DURATION_MS = 3600;
+        const TOTAL_MS = GROUP_STAGGER_MS * 2 + TRACE_DURATION_MS;
+
+        const { w } = getAmidaGeometry();
+        const colW = w / Math.max(1, amida.numLines);
+        const runnerW = Math.max(18, Math.min(36, Math.floor(colW - 2)));
+
+        const topSlotsEls = amidaTopRow.querySelectorAll(".amida-top-slot");
+        const botBoxes = amidaBottomRow.querySelectorAll(".amida-bottom-slot");
+
+        amidaRunnersLayer.innerHTML = "";
+        const runnerEls = [];
+        for (const p of paths) {
+          const grp = groupByCol[p.startCol] ?? 0;
+          const el = document.createElement("div");
+          el.className = "amida-runner";
+          if (isFemaleStudent(p.student)) el.classList.add("is-female");
+          else if (isMaleStudent(p.student)) el.classList.add("is-male");
+          el.style.width = `${runnerW}px`;
+          el.textContent = p.student ? (p.student.name || `${p.student.num}番`) : "";
+          amidaRunnersLayer.appendChild(el);
+          runnerEls.push({
+            el,
+            path: p,
+            group: grp,
+            delayMs: grp * GROUP_STAGGER_MS,
+            started: false,
+            arrived: false
+          });
+        }
+
+        const launchedGroups = new Set();
+        const traceStart = performance.now();
+        let lastTick = -1;
+
+        const stepTrace = (now) => {
+          if (amida.phase !== "trace") return;
+          const elapsed = now - traceStart;
+          const trails = [];
+          let allArrived = true;
+
+          for (const item of runnerEls) {
+            if (elapsed < item.delayMs) {
+              allArrived = false;
+              continue;
+            }
+            if (!item.started) {
+              item.started = true;
+              item.el.classList.add("is-active");
+              if (topSlotsEls[item.path.startCol]) {
+                topSlotsEls[item.path.startCol].classList.add("is-ghost");
+              }
+              if (!launchedGroups.has(item.group)) {
+                launchedGroups.add(item.group);
+                playTone(523.25 + item.group * 110, 0.08, "triangle", 0.055);
+              }
+            }
+
+            const localProgress = Math.min(1, (elapsed - item.delayMs) / TRACE_DURATION_MS);
+            if (localProgress < 1) allArrived = false;
+
+            const sample = samplePathAtDistance(item.path, localProgress * item.path.totalLen);
+            const halfW = runnerW / 2;
+            const halfH = item.el.offsetHeight / 2 || 28;
+            item.el.style.transform = `translate3d(${(sample.x - halfW).toFixed(1)}px, ${(sample.y - halfH).toFixed(1)}px, 0)`;
+            trails.push({
+              color: item.path.color,
+              points: sample.partial.map((pt) => `${pt.x.toFixed(1)},${pt.y.toFixed(1)}`).join(" ")
+            });
+
+            if (localProgress >= 1 && !item.arrived) {
+              item.arrived = true;
+              if (botBoxes[item.path.endCol]) {
+                botBoxes[item.path.endCol].classList.add("is-arrived");
+              }
+            }
+          }
+
+          renderAmidaSvg(amida.rungs.length, trails);
+
+          const tick = Math.floor((elapsed / TOTAL_MS) * 16);
+          if (tick > lastTick) {
+            lastTick = tick;
+            playTone(420 + tick * 28, 0.038, "sine", 0.032);
+          }
+
+          if (!allArrived) {
+            amida.rafId = requestAnimationFrame(stepTrace);
+          } else {
+            amida.rafId = null;
+            amidaStatusPill.textContent = "全員の座席が決定！座席表を表示します…";
+            amidaStatusPill.className = "status-pill is-done";
+            playFanfare();
+            amida.timers.push(setTimeout(() => startAmidaPullUpReveal(finalAssign), 750));
+          }
+        };
+
+        amida.rafId = requestAnimationFrame(stepTrace);
+      }
+
+      function startAmidaPullUpReveal(finalAssign) {
+        if (!finalAssign) return;
+        clearAmidaTimers();
+        amida.phase = "pullup";
+        amidaSkipTraceBtn.hidden = true;
+
+        // Undo退避と座席確定
+        if (Object.keys(state.assignments).length > 0) {
+          state.undoStack.push({ ...state.assignments });
+          if (state.undoStack.length > 20) state.undoStack.shift();
+        }
+        state.assignments = finalAssign;
+        addHistoryEntry("あみだくじ席替え", true);
+        saveState();
+
+        // 下の座席表に確定した名前を描画し、元の表示位置へ正確に2秒かけて下から引っ張り上げる
+        amidaStep1Actions.hidden = true;
+        stageActions.hidden = false;
+        renderGrid(state.assignments);
+        const panelRect = stagePanel.getBoundingClientRect();
+        const wrapRect = classroomWrap.getBoundingClientRect();
+        classroomWrap.style.top = `${wrapRect.top - panelRect.top}px`;
+        classroomWrap.style.left = `${wrapRect.left - panelRect.left}px`;
+        classroomWrap.style.width = `${wrapRect.width}px`;
+        classroomWrap.style.height = `${wrapRect.height}px`;
+        classroomWrap.classList.remove("is-pullup-run");
+        classroomWrap.classList.add("is-pullup-prep");
+        void classroomWrap.offsetHeight;
+
+        playTone(523.25, 0.14, "sine", 0.05);
+        requestAnimationFrame(() => {
+          classroomWrap.classList.add("is-pullup-run");
+        });
+
+        amida.timers.push(
+          setTimeout(() => {
+            resetAmidaToIdle(false);
+            renderAll();
+            statusPill.textContent = "あみだくじで新しい座席が決まりました！";
+            statusPill.className = "status-pill is-done";
+            playFanfare();
+            launchConfetti();
+          }, 2050)
+        );
+      }
+
+      // ------------------------------------------------------------
+      // 座席操作（入れ替え・ドラッグ＆ドロップ・空き席・固定席）
+      // ------------------------------------------------------------
+      function swapSeats(k1, k2) {
+        if (k1 === k2 || state.locked || isAnimating) return;
+        const disabledSet = new Set(state.disabledSeats);
+        if (disabledSet.has(k1) || disabledSet.has(k2)) return;
+
+        state.undoStack.push({ ...state.assignments });
+        if (state.undoStack.length > 20) state.undoStack.shift();
+
+        const tmp = state.assignments[k1];
+        if (state.assignments[k2]) {
+          state.assignments[k1] = state.assignments[k2];
+        } else {
+          delete state.assignments[k1];
+        }
+        if (tmp) {
+          state.assignments[k2] = tmp;
+        } else {
+          delete state.assignments[k2];
+        }
+
+        // 固定席設定も入替に追従させる（どちらかが固定席だった場合）
+        const fix1 = state.fixedMap[k1];
+        const fix2 = state.fixedMap[k2];
+        if (fix1 || fix2) {
+          if (fix2) state.fixedMap[k1] = fix2;
+          else delete state.fixedMap[k1];
+          if (fix1) state.fixedMap[k2] = fix1;
+          else delete state.fixedMap[k2];
+        }
+
+        saveState();
+        renderAll();
+
+        const viol = getNgViolations(state.assignments);
+        if (viol.pairCount > 0) {
+          statusPill.textContent = `席を入れ替えました（隣接NGが ${viol.pairCount}件 あります）`;
+          statusPill.className = "status-pill is-warn";
+        } else {
+          statusPill.textContent = "席を入れ替えました";
+          statusPill.className = "status-pill is-done";
+        }
+      }
+
+      function handleSeatClick(key) {
+        if (isAnimating || state.locked || amida.phase !== "idle") return;
+
+        if (mode === "empty") {
+          const idx = state.disabledSeats.indexOf(key);
+          if (idx >= 0) {
+            state.disabledSeats.splice(idx, 1);
+          } else {
+            state.disabledSeats.push(key);
+            delete state.fixedMap[key];
+            delete state.assignments[key];
+          }
+          saveState();
+          renderAll();
+          return;
+        }
+
+        if (mode === "fix") {
+          if (state.disabledSeats.includes(key)) return;
+          const sid = fixStudentSelect.value;
+          if (!sid) {
+            showToast("先に固定する生徒を選択してください");
+            return;
+          }
+          if (state.fixedMap[key] === sid) {
+            delete state.fixedMap[key];
+            showToast("固定を解除しました");
+          } else {
+            // 既存の同生徒固定を削除
+            for (const [ok, osid] of Object.entries(state.fixedMap)) {
+              if (osid === sid) delete state.fixedMap[ok];
+            }
+            state.fixedMap[key] = sid;
+            // 現在表示上の配置も更新
+            for (const [ok, osid] of Object.entries(state.assignments)) {
+              if (osid === sid && ok !== key) {
+                const prevOccupant = state.assignments[key];
+                if (prevOccupant) state.assignments[ok] = prevOccupant;
+                else delete state.assignments[ok];
+                break;
+              }
+            }
+            state.assignments[key] = sid;
+            showToast(`${formatStudentShort(getStudentById(sid))} を固定しました`);
+          }
+          saveState();
+          renderAll();
+          return;
+        }
+
+        // 通常：クリックで2席入れ替え
+        if (state.disabledSeats.includes(key)) return;
+        if (!selectedSeatKey) {
+          selectedSeatKey = key;
+          renderGrid();
+          statusPill.textContent = "入れ替えたいもう1つの席を押してください";
+          statusPill.className = "status-pill is-rolling";
+        } else if (selectedSeatKey === key) {
+          selectedSeatKey = null;
+          renderGrid();
+          statusPill.textContent = "選択を解除しました";
+          statusPill.className = "status-pill";
+        } else {
+          const from = selectedSeatKey;
+          selectedSeatKey = null;
+          swapSeats(from, key);
+        }
+      }
+
+      // ------------------------------------------------------------
+      // 名簿パース・CSV読み込み・CSV出力
+      // ------------------------------------------------------------
+      function parseCsvLine(line, sep) {
+        if (sep !== ",") {
+          return line.split(sep).map((p) => p.trim().replace(/^"|"$/g, ""));
+        }
+        const out = [];
+        let cur = "";
+        let inQuotes = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (ch === '"') {
+            if (inQuotes && line[i + 1] === '"') {
+              cur += '"';
+              i++;
+            } else {
+              inQuotes = !inQuotes;
+            }
+          } else if (ch === "," && !inQuotes) {
+            out.push(cur.trim());
+            cur = "";
+          } else {
+            cur += ch;
+          }
+        }
+        out.push(cur.trim());
+        return out;
+      }
+
+      function parseRosterText(text) {
+        const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+        const students = [];
+        let autoNum = 1;
+        const usedIds = new Set();
+        let headerRow = null;
+        let detectedPhotoHeaderIdx = -1;
+
+        for (const line of lines) {
+          // カンマまたはタブ区切りの場合は列単位で分割
+          const sep = line.includes(",") ? "," : (line.includes("\t") ? "\t" : null);
+          const parts = sep ? parseCsvLine(line, sep) : [];
+          if (parts.length >= 2 && /^(番号|出席番号|no\.?|id)$/i.test(parts[0])) {
+            headerRow = [...parts];
+            detectedPhotoHeaderIdx = parts.findIndex((h) => /写真|画像|イラスト|photo|image|img|base64/i.test(h));
+            continue; // ヘッダー行を保持してスキップ
+          }
+
+          let num = null;
+          let name = "";
+          let meta = "";
+          let gender = "";
+          let photo = "";
+          let rawRow = null;
+          let nameColIndices = [];
+          let genderColIndex = -1;
+          let photoColIndex = -1;
+
+          if (parts.length >= 2 && /^\d+$/.test(parts[0])) {
+            num = parseInt(parts[0], 10);
+            rawRow = [...parts];
+            const nonGenderParts = [];
+            const metaParts = [];
+            for (let colIdx = 1; colIdx < parts.length; colIdx++) {
+              const p = parts[colIdx];
+              if (p === "") continue;
+              // 画像列（ヘッダーが画像列、D列=index 3、または値がBase64画像）を抽出
+              const isPhotoCol =
+                colIdx === detectedPhotoHeaderIdx ||
+                isPhotoColumnValue(p) ||
+                (colIdx === 3 && (genderColIndex >= 0 || /^data:/i.test(p)));
+              if (isPhotoCol && photoColIndex < 0) {
+                photoColIndex = colIdx;
+                photo = normalizePhotoData(p);
+                continue;
+              }
+              const g = normalizeGender(p);
+              if (g && !gender) {
+                gender = g;
+                genderColIndex = colIdx;
+                metaParts.push(p);
+              } else if (!g && metaParts.length === 0) {
+                nameColIndices.push(colIdx);
+                nonGenderParts.push(p);
+              }
+            }
+            // 性別列が氏名より前にあった場合のフォールバック
+            if (nonGenderParts.length === 0) {
+              for (let colIdx = 1; colIdx < parts.length; colIdx++) {
+                if (colIdx !== genderColIndex && colIdx !== photoColIndex && parts[colIdx] !== "") {
+                  nameColIndices.push(colIdx);
+                  nonGenderParts.push(parts[colIdx]);
+                }
+              }
+            }
+            const joinedName = nonGenderParts.join(" ").trim();
+            const cleaned = stripTrailingOrParenGender(joinedName);
+            name = cleaned.text;
+            if (!gender && cleaned.gender) gender = cleaned.gender;
+            if (!gender && metaParts.length > 0) gender = detectGenderInText(metaParts.join(" "));
+            meta = metaParts.join(" ") || (gender === "female" ? "女" : gender === "male" ? "男" : "");
+          } else {
+            const match = line.match(/^(\d+)[\s\t、．.\-:：]+(.+)$/);
+            if (match) {
+              num = parseInt(match[1], 10);
+              const cleaned = stripTrailingOrParenGender(match[2]);
+              name = cleaned.text;
+              gender = cleaned.gender;
+              meta = gender === "female" ? "女" : gender === "male" ? "男" : "";
+            } else if (/^\d+$/.test(line)) {
+              num = parseInt(line, 10);
+              name = "";
+            } else {
+              const cleaned = stripTrailingOrParenGender(line);
+              num = autoNum;
+              name = cleaned.text;
+              gender = cleaned.gender;
+              meta = gender === "female" ? "女" : gender === "male" ? "男" : "";
+            }
+          }
+
+          autoNum = Math.max(autoNum + 1, num + 1);
+          let id = `s_${num}`;
+          while (usedIds.has(id)) {
+            id = `s_${state.nextIdSeq++}`;
+          }
+          usedIds.add(id);
+          students.push({
+            id,
+            num,
+            name,
+            meta,
+            gender,
+            photo,
+            rawRow,
+            nameColIndices,
+            genderColIndex,
+            photoColIndex
+          });
+        }
+        return { students, headerRow };
+      }
+
+      function computeOptimalGrid(count) {
+        if (count <= 0) return { cols: 6, rows: 6 };
+        if (count <= 4) return { cols: 2, rows: 2 };
+        if (count >= 100) return { cols: 10, rows: 10 };
+
+        let best = { cols: 6, rows: 6 };
+        let bestScore = Infinity;
+
+        for (let cols = 2; cols <= 10; cols++) {
+          for (let rows = 2; rows <= 10; rows++) {
+            const cap = cols * rows;
+            if (cap < count) continue;
+            const empty = cap - count;
+            const diff = Math.abs(cols - rows);
+            const portraitPenalty = cols < rows ? 4 : 0;
+            const score = empty * 2.5 + portraitPenalty + Math.pow(diff, 1.4);
+            if (score < bestScore) {
+              bestScore = score;
+              best = { cols, rows };
+            }
+          }
+        }
+        return best;
+      }
+
+      function fillAssignmentsSequentially() {
+        const disabledSet = new Set(state.disabledSeats);
+        const sorted = [...state.students].sort((a, b) => a.num - b.num);
+        const fixedIds = new Set(Object.values(state.fixedMap));
+        state.assignments = { ...state.fixedMap };
+        let idx = 0;
+        for (let r = 0; r < state.rows; r++) {
+          for (let c = 0; c < state.cols; c++) {
+            const k = seatKey(r, c);
+            if (disabledSet.has(k) || k in state.assignments) continue;
+            while (idx < sorted.length && fixedIds.has(sorted[idx].id)) idx++;
+            if (idx < sorted.length) state.assignments[k] = sorted[idx++].id;
+          }
+        }
+      }
+
+      function applyRosterFromText(text, options = {}) {
+        const { autoGrid = false, isCsvImport = false, fileName = null } = options;
+        const { students: parsed, headerRow } = parseRosterText(text);
+        if (parsed.length === 0) {
+          setBanner(errorBanner, "名簿が見つかりません。1行に1人ずつ入力してください。");
+          return;
+        }
+        setBanner(errorBanner, "");
+        // テキストエリアからの一括反映時、既存生徒の画像データを出席番号で引き継ぐ
+        if (!isCsvImport) {
+          const prevByNum = new Map();
+          for (const prev of state.students) {
+            const prevPhoto = getStudentPhoto(prev);
+            if (prevPhoto && !prevByNum.has(prev.num)) {
+              prevByNum.set(prev.num, prev);
+            }
+          }
+          for (const s of parsed) {
+            if (!s.photo && prevByNum.has(s.num)) {
+              const prev = prevByNum.get(s.num);
+              s.photo = getStudentPhoto(prev);
+              if (!s.rawRow && Array.isArray(prev.rawRow)) {
+                s.rawRow = [...prev.rawRow];
+                s.photoColIndex = prev.photoColIndex;
+                s.nameColIndices = prev.nameColIndices;
+                s.genderColIndex = prev.genderColIndex;
+              }
+            }
+          }
+        }
+        state.students = parsed;
+
+        if (isCsvImport) {
+          csvMeta.headerRow = headerRow;
+          csvMeta.fileName = fileName || csvMeta.fileName || "名簿.csv";
+          csvMeta.hasLinkedFile = true;
+          csvMeta.hasChanges = false;
+        } else {
+          csvMeta.hasChanges = true;
+        }
+
+        const photoCount = parsed.filter((s) => Boolean(getStudentPhoto(s))).length;
+        const placeholderPhotoCount = parsed.filter(
+          (s) => s.photoColIndex >= 0 && Array.isArray(s.rawRow) && s.rawRow[s.photoColIndex] && !getStudentPhoto(s)
+        ).length;
+        const photoNote =
+          photoCount > 0
+            ? `・画像 ${photoCount}名を表示`
+            : placeholderPhotoCount > 0
+              ? `（D列に有効なBase64画像データがありません）`
+              : "";
+
+        if (autoGrid) {
+          const best = computeOptimalGrid(parsed.length);
+          state.cols = best.cols;
+          state.rows = best.rows;
+          state.disabledSeats = [];
+          pruneOutOfBoundsAndMissing();
+          fillAssignmentsSequentially();
+          state.undoStack = [];
+          saveState();
+          renderAll();
+          showToast(`${parsed.length}名に合わせて ${best.cols}列 × ${best.rows}行に設定しました${photoNote}`);
+          return;
+        }
+
+        pruneOutOfBoundsAndMissing();
+        saveState();
+        renderAll();
+        showToast(`${parsed.length}名の名簿を反映しました${photoNote}`);
+      }
+
+      function readCsvFile(file, fileHandle = null) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const buffer = reader.result;
+          let text = "";
+          try {
+            text = new TextDecoder("utf-8", { fatal: true }).decode(buffer);
+          } catch {
+            try {
+              text = new TextDecoder("shift_jis").decode(buffer);
+            } catch {
+              text = new TextDecoder("utf-8").decode(buffer);
+            }
+          }
+          text = text.replace(/^\uFEFF/, "");
+          csvFileHandle = fileHandle;
+          // Base64画像が長大で重くなるため、テキストエリアには番号・氏名・性別のみ反映する
+          if (document.activeElement === rosterTextarea) rosterTextarea.blur();
+          applyRosterFromText(text, { autoGrid: true, isCsvImport: true, fileName: file.name });
+        };
+        reader.readAsArrayBuffer(file);
+      }
+
+      function buildRosterCsvContent() {
+        const hasRawSchema = state.students.some((s) => Array.isArray(s.rawRow) && s.rawRow.length >= 2);
+        const anyMissingGenderCol = state.students.some(
+          (s) => Array.isArray(s.rawRow) && (s.genderColIndex === undefined || s.genderColIndex < 0)
+        );
+        const anyHasGender = state.students.some((s) => isFemaleStudent(s) || isMaleStudent(s));
+        const shouldAppendGenderCol = hasRawSchema && anyMissingGenderCol && anyHasGender;
+
+        const lines = [];
+        if (hasRawSchema && Array.isArray(csvMeta.headerRow) && csvMeta.headerRow.length > 0) {
+          const hdr = [...csvMeta.headerRow];
+          if (shouldAppendGenderCol && !hdr.some((h) => /性別|gender/i.test(h))) {
+            hdr.push("性別");
+          }
+          lines.push(hdr.map(csvCell).join(","));
+        } else {
+          lines.push(["出席番号", "氏名", "性別"].map(csvCell).join(","));
+        }
+
+        for (const s of state.students) {
+          const gText = isFemaleStudent(s) ? "女" : isMaleStudent(s) ? "男" : "";
+          if (hasRawSchema && Array.isArray(s.rawRow) && s.rawRow.length >= 2) {
+            const row = [...s.rawRow];
+            row[0] = String(s.num);
+            if (Array.isArray(s.nameColIndices) && s.nameColIndices.length > 0) {
+              if (s.nameColIndices.length >= 2) {
+                const splitName = String(s.name ?? "").trim().split(/[\s　]+/);
+                if (splitName.length >= 2) {
+                  row[s.nameColIndices[0]] = splitName[0];
+                  row[s.nameColIndices[1]] = splitName.slice(1).join(" ");
+                  for (let i = 2; i < s.nameColIndices.length; i++) row[s.nameColIndices[i]] = "";
+                } else {
+                  row[s.nameColIndices[0]] = String(s.name ?? "");
+                  for (let i = 1; i < s.nameColIndices.length; i++) row[s.nameColIndices[i]] = "";
+                }
+              } else {
+                row[s.nameColIndices[0]] = String(s.name ?? "");
+              }
+            } else {
+              row[1] = String(s.name ?? "");
+            }
+
+            if (Number.isInteger(s.genderColIndex) && s.genderColIndex >= 0) {
+              row[s.genderColIndex] = gText;
+            } else if (shouldAppendGenderCol) {
+              row.push(gText);
+            }
+            lines.push(row.map(csvCell).join(","));
+          } else {
+            lines.push([s.num, s.name ?? "", gText].map(csvCell).join(","));
+          }
+        }
+
+        return "\uFEFF" + lines.join("\r\n");
+      }
+
+      async function saveRosterCsv({ saveAs = false } = {}) {
+        if (state.students.length === 0) {
+          showToast("保存する名簿がありません");
+          return;
+        }
+        const content = buildRosterCsvContent();
+        const fileName = csvMeta.fileName || "名簿.csv";
+
+        // 1) 元のファイルハンドルがあり、上書き保存の場合は直接書き込む
+        if (!saveAs && csvFileHandle && typeof csvFileHandle.createWritable === "function") {
+          try {
+            if (typeof csvFileHandle.queryPermission === "function") {
+              let perm = await csvFileHandle.queryPermission({ mode: "readwrite" });
+              if (perm !== "granted" && typeof csvFileHandle.requestPermission === "function") {
+                perm = await csvFileHandle.requestPermission({ mode: "readwrite" });
+              }
+              if (perm !== "granted") {
+                throw new Error("Permission denied");
+              }
+            }
+            const writable = await csvFileHandle.createWritable();
+            await writable.write(content);
+            await writable.close();
+            csvMeta.hasChanges = false;
+            updateCsvStatusUI();
+            showToast(`${fileName} に上書き保存しました`);
+            return;
+          } catch (err) {
+            if (err && err.name === "AbortError") return;
+            // フォールバックして保存ダイアログまたはダウンロードへ
+          }
+        }
+
+        // 2) File System Access API の保存ダイアログが使える場合
+        if (typeof window.showSaveFilePicker === "function") {
+          try {
+            const handle = await window.showSaveFilePicker({
+              suggestedName: fileName,
+              types: [{ description: "CSVファイル", accept: { "text/csv": [".csv"] } }]
+            });
+            const writable = await handle.createWritable();
+            await writable.write(content);
+            await writable.close();
+            csvFileHandle = handle;
+            csvMeta.fileName = handle.name || fileName;
+            csvMeta.hasLinkedFile = true;
+            csvMeta.hasChanges = false;
+            updateCsvStatusUI();
+            showToast(`${csvMeta.fileName} に保存しました（次回から直接上書き可）`);
+            return;
+          } catch (err) {
+            if (err && err.name === "AbortError") return;
+            // 非対応／制限環境ならダウンロードへフォールバック
+          }
+        }
+
+        // 3) 通常のダウンロード保存（フォールバック）
+        const blob = new Blob([content], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        csvMeta.hasChanges = false;
+        updateCsvStatusUI();
+        showToast(`${fileName} をダウンロードしました（元ファイルへ置き換えてください）`);
+      }
+
+      function csvCell(val) {
+        const s = String(val ?? "");
+        if (/[",\r\n]/.test(s)) return `"${s.replace(/"/g, '""')}"`;
+        return s;
+      }
+
+      function exportCsv() {
+        const disabledSet = new Set(state.disabledSeats);
+        const lines = [];
+        const sideL = state.blackboardBottom ? (state.windowOnLeft ? "廊下側" : "窓側") : (state.windowOnLeft ? "窓側" : "廊下側");
+        const sideR = sideL === "窓側" ? "廊下側" : "窓側";
+        const rowLabel = state.blackboardBottom ? "教師視点（黒板が下）" : "児童・生徒視点（黒板が上）";
+
+        lines.push([`座席表 (${state.cols}列x${state.rows}行)`, rowLabel, `左=${sideL} / 右=${sideR}`].map(csvCell).join(","));
+        const header = ["行"];
+        for (let c = 0; c < state.cols; c++) {
+          const colNum = state.blackboardBottom ? state.cols - c : c + 1;
+          header.push(`${colNum}列目`);
+        }
+        lines.push(header.map(csvCell).join(","));
+
+        const rowOrder = [];
+        for (let r = 0; r < state.rows; r++) rowOrder.push(r);
+        if (state.blackboardBottom) rowOrder.reverse();
+        const colOrder = [];
+        for (let c = 0; c < state.cols; c++) colOrder.push(c);
+        if (state.blackboardBottom) colOrder.reverse();
+
+        for (const r of rowOrder) {
+          const cells = [`前から${r + 1}列目`];
+          for (const c of colOrder) {
+            const k = seatKey(r, c);
+            if (disabledSet.has(k)) {
+              cells.push("（空き席）");
+            } else {
+              const s = getStudentById(state.assignments[k]);
+              cells.push(s ? formatStudentShort(s) : "");
+            }
+          }
+          lines.push(cells.map(csvCell).join(","));
+        }
+
+        const bom = "\uFEFF";
+        const blob = new Blob([bom + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        const now = new Date();
+        const stamp = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, "0")}${String(now.getDate()).padStart(2, "0")}`;
+        a.href = url;
+        a.download = `座席表_${stamp}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast("座席表CSVを保存しました");
+      }
+
+      // ------------------------------------------------------------
+      // 履歴
+      // ------------------------------------------------------------
+      function addHistoryEntry(memo, silent = false) {
+        const now = new Date();
+        const dateStr = `${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, "0")}/${String(now.getDate()).padStart(2, "0")} ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+        state.history.unshift({
+          id: `h_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
+          date: dateStr,
+          memo: memo || "席替え結果",
+          rows: state.rows,
+          cols: state.cols,
+          disabledSeats: [...state.disabledSeats],
+          assignments: { ...state.assignments }
+        });
+        if (state.history.length > MAX_HISTORY) {
+          state.history.length = MAX_HISTORY;
+        }
+        saveState();
+        renderDrawer();
+        if (!silent) showToast("履歴に保存しました");
+      }
+
+      function restoreHistoryItem(entry) {
+        if (isAnimating || state.locked) return;
+        state.undoStack.push({ ...state.assignments });
+        if (state.undoStack.length > 20) state.undoStack.shift();
+        state.rows = entry.rows;
+        state.cols = entry.cols;
+        state.disabledSeats = [...(entry.disabledSeats || [])];
+        state.assignments = { ...(entry.assignments || {}) };
+        pruneOutOfBoundsAndMissing();
+        saveState();
+        renderAll();
+        showToast(`「${entry.memo}」の座席を復元しました`);
+      }
+
+      // ------------------------------------------------------------
+      // イベント登録
+      // ------------------------------------------------------------
+      colsInput.addEventListener("change", () => {
+        const v = parseInt(colsInput.value, 10);
+        if (Number.isInteger(v) && v >= 2 && v <= 10) {
+          state.cols = v;
+          pruneOutOfBoundsAndMissing();
+          saveState();
+          renderAll();
+        } else {
+          colsInput.value = String(state.cols);
+        }
+      });
+
+      rowsInput.addEventListener("change", () => {
+        const v = parseInt(rowsInput.value, 10);
+        if (Number.isInteger(v) && v >= 2 && v <= 10) {
+          state.rows = v;
+          pruneOutOfBoundsAndMissing();
+          saveState();
+          renderAll();
+        } else {
+          rowsInput.value = String(state.rows);
+        }
+      });
+
+      flipViewBtn.addEventListener("click", () => {
+        state.blackboardBottom = !state.blackboardBottom;
+        saveState();
+        renderAll();
+      });
+
+      const setHallwaySide = (placeLeft) => {
+        // 表示上の廊下位置を指定した側にする（黒板が下の場合は内部の向きを反転して保持）
+        state.windowOnLeft = state.blackboardBottom ? placeLeft : !placeLeft;
+        saveState();
+        renderAll();
+      };
+      hallwayLeftBtn.addEventListener("click", () => setHallwaySide(true));
+      hallwayRightBtn.addEventListener("click", () => setHallwaySide(false));
+
+      hideMarksBtn.addEventListener("click", () => {
+        state.hideMarks = !state.hideMarks;
+        saveState();
+        updateHeaderUI();
+      });
+
+      soundBtn.addEventListener("click", () => {
+        state.soundEnabled = !state.soundEnabled;
+        saveState();
+        updateHeaderUI();
+        if (state.soundEnabled) playTone(660, 0.06, "triangle", 0.05);
+      });
+
+      fullscreenBtn.addEventListener("click", async () => {
+        try {
+          if (!document.fullscreenElement) await document.documentElement.requestFullscreen();
+          else await document.exitFullscreen();
+        } catch {
+          // 無視
+        }
+      });
+      document.addEventListener("fullscreenchange", updateHeaderUI);
+
+      toggleDrawerBtn.addEventListener("click", () => {
+        const collapsed = drawer.classList.toggle("is-collapsed");
+        toggleDrawerBtn.setAttribute("aria-expanded", String(!collapsed));
+        toggleDrawerLabel.textContent = collapsed ? "設定・名簿" : "パネルを閉じる";
+      });
+
+      drawerTabs.forEach((tab) => {
+        tab.addEventListener("click", () => {
+          const target = tab.dataset.tab;
+          drawerTabs.forEach((t) => {
+            const active = t === tab;
+            t.classList.toggle("is-active", active);
+            t.setAttribute("aria-selected", String(active));
+          });
+          tabPanes.forEach((p) => p.classList.toggle("is-active", p.dataset.pane === target));
+        });
+      });
+
+      const setSeatingMethod = (method) => {
+        if (isAnimating || amida.phase !== "idle") return;
+        state.seatingMethod = method === "amida" ? "amida" : "random";
+        saveState();
+        updateHeaderUI();
+        statusPill.textContent = state.seatingMethod === "amida"
+          ? "「あみだくじ開始！」を押してください"
+          : "「席替えする！」を押してください";
+        statusPill.className = "status-pill";
+      };
+      methodRandomBtn.addEventListener("click", () => setSeatingMethod("random"));
+      methodAmidaBtn.addEventListener("click", () => setSeatingMethod("amida"));
+
+      shuffleBtn.addEventListener("click", () => {
+        if (state.seatingMethod === "amida") startAmidaStep1();
+        else startShuffle();
+      });
+
+      amidaToPickBtn.addEventListener("click", enterAmidaPickScreen);
+      amidaCancelStep1Btn.addEventListener("click", () => resetAmidaToIdle(true));
+      amidaCancelBtn.addEventListener("click", () => resetAmidaToIdle(true));
+      amidaBackStep1Btn.addEventListener("click", () => {
+        if (amida.phase !== "pick") return;
+        amida.phase = "seatNumbers";
+        amidaOverlay.hidden = true;
+        renderSeatNumbersGrid();
+      });
+      amidaUndoPickBtn.addEventListener("click", () => {
+        if (amida.phase !== "pick" || amida.pickHistory.length === 0) return;
+        const last = amida.pickHistory.pop();
+        amida.topSlots[last.slotIdx] = null;
+        amida.activeStudentId = last.studentId;
+        renderAmidaPickUI();
+      });
+      amidaAutoPickBtn.addEventListener("click", () => {
+        if (amida.phase !== "pick") return;
+        ensureAudio();
+        const emptySlots = [];
+        for (let i = 0; i < amida.numStudents; i++) {
+          if (!amida.topSlots[i]) emptySlots.push(i);
+        }
+        shuffleArray(emptySlots);
+        let idx = 0;
+        while (idx < emptySlots.length) {
+          const sid = getNextUnpickedStudentId();
+          if (!sid) break;
+          const slotIdx = emptySlots[idx++];
+          amida.topSlots[slotIdx] = sid;
+          amida.pickHistory.push({ slotIdx, studentId: sid });
+        }
+        amida.activeStudentId = null;
+        renderAmidaPickUI();
+        if (amida.pickHistory.length >= amida.numStudents) {
+          startAmidaDrawPhase();
+        }
+      });
+      amidaSkipTraceBtn.addEventListener("click", () => {
+        if (amida.phase !== "draw" && amida.phase !== "trace") return;
+        clearAmidaTimers();
+        renderAmidaSvg(amida.rungs.length);
+        const assign = amida.finalAssignment || computeAmidaPaths().finalAssign;
+        startAmidaPullUpReveal(assign);
+      });
+      skipAnimBtn.addEventListener("click", () => {
+        if (isAnimating && pendingFinalAssignments) {
+          finishShuffle(pendingFinalAssignments, true);
+        }
+      });
+
+      swapModeBtn.addEventListener("click", () => {
+        mode = "swap";
+        selectedSeatKey = null;
+        setBanner(infoBanner, "");
+        renderAll();
+      });
+
+      emptyModeBtn.addEventListener("click", () => {
+        mode = mode === "empty" ? "swap" : "empty";
+        selectedSeatKey = null;
+        setBanner(infoBanner, mode === "empty" ? "空き席設定モード：座席をクリックして「使用する／空き席」を切り替えます。" : "");
+        renderAll();
+      });
+
+      fixModeBtn.addEventListener("click", () => {
+        if (state.locked) {
+          showToast("ロックを解除してから操作してください");
+          return;
+        }
+        mode = mode === "fix" ? "swap" : "fix";
+        selectedSeatKey = null;
+        setBanner(infoBanner, mode === "fix" ? "固定席設定モード：選んだ生徒を固定したい座席をクリックしてください。" : "");
+        renderAll();
+      });
+
+      fixStudentSelect.addEventListener("change", () => {
+        if (mode === "fix") renderGrid();
+      });
+
+      undoBtn.addEventListener("click", () => {
+        if (isAnimating || state.locked || state.undoStack.length === 0) return;
+        state.assignments = state.undoStack.pop();
+        selectedSeatKey = null;
+        saveState();
+        renderAll();
+        showToast("1つ前の配置に戻しました");
+      });
+
+      lockBtn.addEventListener("click", () => {
+        state.locked = !state.locked;
+        if (state.locked) {
+          selectedSeatKey = null;
+          mode = "swap";
+          setBanner(infoBanner, "");
+        }
+        saveState();
+        renderAll();
+      });
+
+      const doPrint = () => {
+        updatePrintMeta();
+        window.print();
+      };
+      printBtn.addEventListener("click", doPrint);
+      drawerPrintBtn.addEventListener("click", doPrint);
+
+      // 座席のクリック・ドラッグ＆ドロップ
+      seatGrid.addEventListener("click", (e) => {
+        const cell = e.target.closest(".seat");
+        if (!cell) return;
+        handleSeatClick(cell.dataset.key);
+      });
+
+      seatGrid.addEventListener("dragstart", (e) => {
+        const cell = e.target.closest(".seat");
+        if (!cell || !cell.draggable) {
+          e.preventDefault();
+          return;
+        }
+        dragSourceKey = cell.dataset.key;
+        e.dataTransfer.effectAllowed = "move";
+        e.dataTransfer.setData("text/plain", dragSourceKey);
+      });
+
+      seatGrid.addEventListener("dragover", (e) => {
+        const cell = e.target.closest(".seat");
+        if (!cell || !dragSourceKey || cell.dataset.key === dragSourceKey || cell.classList.contains("is-disabled")) return;
+        e.preventDefault();
+        cell.classList.add("is-drag-over");
+      });
+
+      seatGrid.addEventListener("dragleave", (e) => {
+        const cell = e.target.closest(".seat");
+        if (cell) cell.classList.remove("is-drag-over");
+      });
+
+      seatGrid.addEventListener("drop", (e) => {
+        const cell = e.target.closest(".seat");
+        if (!cell) return;
+        e.preventDefault();
+        cell.classList.remove("is-drag-over");
+        const from = dragSourceKey || e.dataTransfer.getData("text/plain");
+        dragSourceKey = null;
+        if (from && from !== cell.dataset.key) {
+          selectedSeatKey = null;
+          swapSeats(from, cell.dataset.key);
+        }
+      });
+
+      seatGrid.addEventListener("dragend", () => {
+        dragSourceKey = null;
+        seatGrid.querySelectorAll(".is-drag-over").forEach((el) => el.classList.remove("is-drag-over"));
+      });
+
+      // 名簿
+      applyRosterBtn.addEventListener("click", () => applyRosterFromText(rosterTextarea.value));
+      loadSampleBtn.addEventListener("click", () => {
+        state.students = createDefaultStudents();
+        rosterTextarea.value = state.students.map((s) => `${s.num} ${s.name}`).join("\n");
+        pruneOutOfBoundsAndMissing();
+        saveState();
+        renderAll();
+        showToast("初期名簿（1〜35）を読み込みました");
+      });
+      clearRosterBtn.addEventListener("click", () => {
+        if (!confirm("名簿をすべて消去しますか？（固定席・NG条件もリセットされます）")) return;
+        state.students = [];
+        pruneOutOfBoundsAndMissing();
+        saveState();
+        renderAll();
+      });
+
+      csvImportBtn.addEventListener("click", async () => {
+        if (typeof window.showOpenFilePicker === "function") {
+          try {
+            const [handle] = await window.showOpenFilePicker({
+              types: [{ description: "CSVファイル", accept: { "text/csv": [".csv"] } }],
+              multiple: false
+            });
+            if (!handle) return;
+            const file = await handle.getFile();
+            readCsvFile(file, handle);
+            return;
+          } catch (err) {
+            if (err && err.name === "AbortError") return;
+            // file:// 制限などで picker が使えない環境は通常 input へフォールバック
+          }
+        }
+        csvFileInput.click();
+      });
+      csvFileInput.addEventListener("change", (e) => {
+        const file = e.target.files?.[0];
+        if (file) readCsvFile(file, null);
+        csvFileInput.value = "";
+      });
+      csvOverwriteBtn.addEventListener("click", () => saveRosterCsv({ saveAs: false }));
+      saveCsvInlineBtn.addEventListener("click", () => saveRosterCsv({ saveAs: false }));
+      csvSaveAsBtn.addEventListener("click", () => saveRosterCsv({ saveAs: true }));
+
+      // 固定・条件
+      swapSidesBtn.addEventListener("click", () => {
+        state.windowOnLeft = !state.windowOnLeft;
+        saveState();
+        renderAll();
+      });
+
+      clearFixedBtn.addEventListener("click", () => {
+        state.fixedMap = {};
+        saveState();
+        renderAll();
+        showToast("固定席をすべて解除しました");
+      });
+
+      frontRowsSelect.addEventListener("change", () => {
+        state.frontRows = Number(frontRowsSelect.value) === 2 ? 2 : 1;
+        saveState();
+        renderAll();
+      });
+
+      addFrontBtn.addEventListener("click", () => {
+        const sid = frontStudentSelect.value;
+        if (!sid) return;
+        if (!state.frontStudentIds.includes(sid)) {
+          state.frontStudentIds.push(sid);
+          saveState();
+          renderAll();
+        }
+      });
+
+      addNgBtn.addEventListener("click", () => {
+        const a = ngASelect.value;
+        const b = ngBSelect.value;
+        if (!a || !b || a === b) {
+          showToast("異なる2人の生徒を選んでください");
+          return;
+        }
+        const exists = state.ngPairs.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
+        if (exists) {
+          showToast("すでに登録済みのペアです");
+          return;
+        }
+        state.ngPairs.push([a, b]);
+        saveState();
+        renderAll();
+      });
+
+      // 出力・履歴
+      csvExportBtn.addEventListener("click", exportCsv);
+      saveHistoryBtn.addEventListener("click", () => {
+        const memo = historyMemoInput.value.trim();
+        addHistoryEntry(memo || "手動保存", false);
+        historyMemoInput.value = "";
+      });
+
+      const handleAmidaResize = () => {
+        if (amida.phase === "pick" || amida.phase === "draw") {
+          applyAmidaResponsiveLayout();
+          renderAmidaSvg(amida.phase === "pick" ? 0 : amida.rungs.length);
+        }
+      };
+
+      window.addEventListener("resize", () => {
+        if (confettiRafId) resizeConfetti();
+        handleAmidaResize();
+      });
+
+      if (typeof ResizeObserver === "function") {
+        const amidaRo = new ResizeObserver(() => {
+          handleAmidaResize();
+        });
+        amidaRo.observe(amidaBoardScroll);
+      }
+
+      // 初期化
+      loadState();
+      pruneOutOfBoundsAndMissing();
+      if (Object.keys(state.assignments).length === 0 && state.students.length > 0) {
+        // 初回表示は出席番号順で並べておく（すぐ雰囲気を確認できる）
+        const disabledSet = new Set(state.disabledSeats);
+        const sorted = [...state.students].sort((a, b) => a.num - b.num);
+        const fixedIds = new Set(Object.values(state.fixedMap));
+        state.assignments = { ...state.fixedMap };
+        let idx = 0;
+        for (let r = 0; r < state.rows; r++) {
+          for (let c = 0; c < state.cols; c++) {
+            const k = seatKey(r, c);
+            if (disabledSet.has(k) || k in state.assignments) continue;
+            while (idx < sorted.length && fixedIds.has(sorted[idx].id)) idx++;
+            if (idx < sorted.length) state.assignments[k] = sorted[idx++].id;
+          }
+        }
+      }
+      renderAll();
+    })();
+  </script>
+</body>
+
+</html>

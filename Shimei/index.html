@@ -1,0 +1,2217 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ランダム指名アプリ</title>
+  <link rel="icon" type="image/png" href="../favicon.png">
+  <link rel="apple-touch-icon" href="../favicon.png">
+  <style>
+    :root {
+      --bg-top: #edf6ff;
+      --bg-bottom: #d8ecff;
+      --surface: #ffffff;
+      --surface-soft: #f3f9ff;
+      --border: #bddaff;
+      --border-strong: #6aa9ff;
+      --primary: #1d63dc;
+      --primary-hover: #1551bc;
+      --primary-active: #104099;
+      --primary-dark: #0e3278;
+      --accent: #0ea5e9;
+      --accent-light: #e0f2fe;
+      --text-main: #0f2957;
+      --text-sub: #47628f;
+      --number-color: #0b3388;
+      --number-rolling: #2b75e6;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+      --success: #0284c7;
+      --shadow-sm: 0 2px 8px rgba(15, 55, 130, 0.08);
+      --shadow-md: 0 10px 30px rgba(21, 79, 178, 0.12);
+      --shadow-lg: 0 16px 40px rgba(21, 79, 178, 0.18);
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+    }
+
+    body {
+      font-family: "BIZ UDPGothic", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", "Meiryo", system-ui, -apple-system, sans-serif;
+      color: var(--text-main);
+      background: linear-gradient(160deg, var(--bg-top) 0%, #e4f2ff 50%, var(--bg-bottom) 100%);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 背景の装飾（控えめで明るい光の円） */
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    body::before {
+      width: 48vw;
+      height: 48vw;
+      max-width: 640px;
+      max-height: 640px;
+      top: -18vw;
+      right: -12vw;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.22) 0%, rgba(56, 189, 248, 0) 70%);
+    }
+
+    body::after {
+      width: 44vw;
+      height: 44vw;
+      max-width: 560px;
+      max-height: 560px;
+      bottom: -16vw;
+      left: -10vw;
+      background: radial-gradient(circle, rgba(37, 99, 235, 0.16) 0%, rgba(37, 99, 235, 0) 70%);
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      min-height: 600px;
+      max-width: 1600px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 16px 24px 18px;
+      gap: 14px;
+    }
+
+    /* 上部コントロールバー */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px 20px;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .portal-back-link {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--primary-dark);
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background-color 0.14s, border-color 0.14s;
+    }
+
+    .portal-back-link:hover {
+      background: var(--accent-light);
+      border-color: var(--border-strong);
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #2563eb, #0ea5e9);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1.15rem;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+    }
+
+    .brand-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: var(--primary-dark);
+      white-space: nowrap;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px 18px;
+    }
+
+    .range-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 6px 12px;
+    }
+
+    .range-label {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-sub);
+      white-space: nowrap;
+    }
+
+    .range-input {
+      width: 78px;
+      height: 38px;
+      border: 2px solid #93c5fd;
+      border-radius: 8px;
+      background: #fff;
+      color: var(--primary-dark);
+      font-size: 1.18rem;
+      font-weight: 800;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .range-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.22);
+    }
+
+    .range-sep {
+      font-weight: 800;
+      color: var(--primary);
+      font-size: 1.05rem;
+    }
+
+    .count-input {
+      width: 62px;
+    }
+
+    .count-step-btn {
+      appearance: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1.5px solid #93c5fd;
+      background: #ffffff;
+      color: var(--primary-dark);
+      font-family: inherit;
+      font-size: 1.15rem;
+      font-weight: 900;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.14s, border-color 0.14s, transform 0.1s;
+    }
+
+    .count-step-btn:hover:not(:disabled) {
+      background: #dbeafe;
+      border-color: var(--primary);
+    }
+
+    .count-step-btn:active:not(:disabled) {
+      transform: scale(0.94);
+    }
+
+    .count-step-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* トグルスイッチ（除外設定） */
+    .toggle-wrap {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      cursor: pointer;
+      user-select: none;
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 14px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-main);
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .toggle-wrap:hover {
+      background: #e8f3ff;
+      border-color: var(--border-strong);
+    }
+
+    .toggle-input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .toggle-track {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      border-radius: 999px;
+      background: #cbd5e1;
+      transition: background 0.2s;
+      flex-shrink: 0;
+    }
+
+    .toggle-thumb {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .toggle-input:checked + .toggle-track {
+      background: var(--primary);
+    }
+
+    .toggle-input:checked + .toggle-track .toggle-thumb {
+      transform: translateX(20px);
+    }
+
+    .toggle-input:focus-visible + .toggle-track {
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.3);
+    }
+
+    .utility-buttons {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 40px;
+      padding: 0 12px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: #fff;
+      color: var(--text-main);
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+
+    .icon-btn:hover {
+      background: var(--surface-soft);
+      border-color: var(--border-strong);
+      color: var(--primary);
+    }
+
+    .icon-btn[aria-pressed="true"] {
+      background: var(--accent-light);
+      border-color: var(--accent);
+      color: var(--primary-dark);
+    }
+
+    .icon-btn svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    .btn-reset {
+      height: 40px;
+      padding: 0 16px;
+      border: 1.5px solid #93c5fd;
+      border-radius: var(--radius-sm);
+      background: #fff;
+      color: var(--primary-dark);
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn-reset:hover:not(:disabled) {
+      background: #eff6ff;
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .btn-reset:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-reset.highlight {
+      background: #dbeafe;
+      border-color: var(--primary);
+      color: var(--primary-dark);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+      animation: pulse-ring 1.6s infinite;
+    }
+
+    /* エラーメッセージ */
+    .error-banner {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 16px;
+      background: var(--danger-bg);
+      border: 1.5px solid var(--danger-border);
+      color: var(--danger);
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      font-size: 0.98rem;
+    }
+
+    .error-banner.visible {
+      display: flex;
+    }
+
+    /* メイン領域（左：抽選ステージ、右：欠席者除外パネル） */
+    .main-layout {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) clamp(268px, 24vw, 356px);
+      gap: 14px;
+    }
+
+    /* メインステージ（中央の大きな番号表示） */
+    .stage {
+      min-width: 0;
+      min-height: 300px;
+      background: var(--surface);
+      border: 3px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: clamp(18px, 3vh, 32px) clamp(20px, 4vw, 48px);
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.25s, box-shadow 0.25s;
+    }
+
+    /* 右側：欠席者（除外番号）パネル */
+    .absent-panel {
+      min-width: 0;
+      min-height: 0;
+      background: rgba(255, 255, 255, 0.94);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 14px 14px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow: hidden;
+    }
+
+    .absent-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .absent-title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .absent-title {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      white-space: nowrap;
+    }
+
+    .absent-count {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #b91c1c;
+      background: #fee2e2;
+      border: 1.5px solid #fca5a5;
+      border-radius: 999px;
+      padding: 2px 9px;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .absent-count.is-zero {
+      color: var(--text-sub);
+      background: var(--surface-soft);
+      border-color: var(--border);
+    }
+
+    .btn-clear-absent {
+      height: 30px;
+      padding: 0 10px;
+      border: 1.5px solid #fca5a5;
+      border-radius: 8px;
+      background: #fff;
+      color: #b91c1c;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .btn-clear-absent:hover:not(:disabled) {
+      background: #fef2f2;
+      border-color: #ef4444;
+    }
+
+    .btn-clear-absent:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      border-color: #cbd5e1;
+      color: #64748b;
+    }
+
+    .absent-desc {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 4px 10px;
+      font-size: 0.8rem;
+      color: var(--text-sub);
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .absent-legend {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      border: 1.5px solid;
+      display: inline-block;
+    }
+
+    .legend-dot.is-target {
+      background: #eff6ff;
+      border-color: #60a5fa;
+    }
+
+    .legend-dot.is-absent {
+      background: #fee2e2;
+      border-color: #ef4444;
+    }
+
+    .legend-dot.is-used {
+      background: #b8c5d6;
+      border-color: #64748b;
+    }
+
+    .absent-grid-wrap {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 2px;
+    }
+
+    .absent-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 7px;
+    }
+
+    .absent-grid.is-wide {
+      grid-template-columns: repeat(auto-fill, minmax(62px, 1fr));
+    }
+
+    .absent-btn {
+      appearance: none;
+      height: 44px;
+      border-radius: 10px;
+      border: 2px solid #93c5fd;
+      background: #f5faff;
+      color: var(--primary-dark);
+      font-family: inherit;
+      font-size: 1.15rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.08s, background 0.14s, border-color 0.14s, color 0.14s;
+    }
+
+    .absent-btn:hover:not(:disabled) {
+      background: #e0f0ff;
+      border-color: var(--primary);
+      transform: translateY(-1px);
+    }
+
+    .absent-btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .absent-btn:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.3);
+    }
+
+    .absent-btn.is-used {
+      background: #b8c5d6;
+      border-color: #64748b;
+      color: #1e293b;
+    }
+
+    .absent-btn.is-used:hover:not(:disabled) {
+      background: #a3b3c6;
+      border-color: #475569;
+    }
+
+    .absent-btn.is-absent {
+      background: #fee2e2;
+      border-color: #ef4444;
+      color: #b91c1c;
+      text-decoration: line-through;
+      text-decoration-thickness: 2.5px;
+    }
+
+    .absent-btn.is-absent:hover:not(:disabled) {
+      background: #fecaca;
+      border-color: #dc2626;
+    }
+
+    .absent-btn:disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+
+    .absent-notice {
+      font-size: 0.88rem;
+      line-height: 1.6;
+      color: var(--text-sub);
+      background: var(--surface-soft);
+      border: 1.5px dashed var(--border-strong);
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    .stage::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 44%, rgba(224, 242, 254, 0.6) 0%, rgba(255, 255, 255, 0) 64%);
+      pointer-events: none;
+    }
+
+    .stage.is-rolling {
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 6px rgba(56, 189, 248, 0.18), var(--shadow-md);
+    }
+
+    .stage.is-selected {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 8px rgba(37, 99, 235, 0.14), var(--shadow-lg);
+    }
+
+    .stage-top {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px 14px;
+      flex-wrap: wrap;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 22px;
+      border-radius: 999px;
+      font-size: clamp(0.98rem, 1.6vw, 1.35rem);
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      background: var(--surface-soft);
+      color: var(--text-sub);
+      border: 2px solid var(--border);
+      transition: all 0.2s;
+      text-align: center;
+    }
+
+    .stage.is-rolling .status-pill {
+      background: #e0f2fe;
+      color: #0369a1;
+      border-color: #7dd3fc;
+    }
+
+    .stage.is-selected .status-pill {
+      background: #dbeafe;
+      color: var(--primary-dark);
+      border-color: #60a5fa;
+    }
+
+    .stage.is-complete .status-pill {
+      background: #e0f2fe;
+      color: #075985;
+      border-color: #38bdf8;
+    }
+
+    .remaining-badge {
+      padding: 7px 16px;
+      border-radius: 999px;
+      background: #f0f9ff;
+      border: 1.5px solid #bae6fd;
+      color: #0369a1;
+      font-size: clamp(0.88rem, 1.2vw, 1.08rem);
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .number-area {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 0;
+      padding: 4px 0;
+    }
+
+    .number-display {
+      font-size: clamp(9rem, 28.8vh, 25.2rem);
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      color: var(--number-color);
+      font-variant-numeric: tabular-nums;
+      user-select: none;
+      text-align: center;
+      text-shadow: 0 8px 24px rgba(15, 55, 130, 0.12);
+      transition: color 0.18s ease, transform 0.18s ease;
+    }
+
+    /* 桁数が多い場合も画面に収まるように調整 */
+    .number-display.digits-3 {
+      font-size: clamp(7.2rem, 26.4vh, 21rem);
+    }
+
+    .number-display.digits-4 {
+      font-size: clamp(5.76rem, 21.6vh, 16.8rem);
+    }
+
+    .number-display.is-idle {
+      color: #93b8ee;
+      font-size: clamp(7.2rem, 22.8vh, 19.2rem);
+    }
+
+    .number-display.is-rolling {
+      color: var(--number-rolling);
+      animation: roll-jitter 0.12s infinite alternate ease-in-out;
+    }
+
+    .number-display.is-pop {
+      animation: pop-in 0.45s cubic-bezier(0.2, 1.35, 0.35, 1);
+    }
+
+    /* 複数人同時指名用のカード表示（横幅90％・3人まで横1行・4〜8人は2段表示） */
+    .multi-number-display {
+      display: grid;
+      align-items: stretch;
+      justify-items: stretch;
+      gap: clamp(10px, 1.6vw, 20px);
+      width: 90%;
+      height: 100%;
+      max-height: 100%;
+      margin: 0 auto;
+      padding: 6px 0;
+    }
+
+    .multi-number-display[hidden] {
+      display: none;
+    }
+
+    .multi-card {
+      min-width: 0;
+      min-height: 0;
+      padding: clamp(8px, 1.6vh, 20px) clamp(8px, 1.4vw, 20px);
+      border-radius: 20px;
+      border: 3px solid #93c5fd;
+      background: linear-gradient(180deg, #ffffff 0%, #eff6ff 100%);
+      box-shadow: 0 8px 22px rgba(21, 79, 178, 0.14);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      user-select: none;
+      overflow: hidden;
+    }
+
+    .multi-card-order {
+      font-size: clamp(0.78rem, 1.15vw, 1rem);
+      font-weight: 800;
+      color: var(--text-sub);
+      line-height: 1.1;
+    }
+
+    .multi-card-num {
+      font-size: clamp(3.6rem, 16vh, 11.5rem);
+      font-weight: 900;
+      line-height: 1;
+      color: var(--number-color);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    .multi-number-display.layout-1x3 .multi-card-num {
+      font-size: clamp(3.2rem, 13.5vh, 9.6rem);
+    }
+
+    .multi-number-display.layout-2x2 .multi-card {
+      border-radius: 18px;
+    }
+
+    .multi-number-display.layout-2x2 .multi-card-num {
+      font-size: clamp(2.8rem, 10.5vh, 7.6rem);
+    }
+
+    .multi-number-display.layout-2x3 .multi-card {
+      border-radius: 16px;
+    }
+
+    .multi-number-display.layout-2x3 .multi-card-num {
+      font-size: clamp(2.4rem, 9.5vh, 6.4rem);
+    }
+
+    .multi-number-display.layout-2x4 .multi-card {
+      border-radius: 15px;
+      border-width: 2.5px;
+    }
+
+    .multi-number-display.layout-2x4 .multi-card-num {
+      font-size: clamp(2rem, 8.2vh, 5.4rem);
+    }
+
+    .multi-card-num.digits-3 {
+      transform: scale(0.8);
+    }
+
+    .multi-card-num.digits-4 {
+      transform: scale(0.64);
+    }
+
+    .multi-card.is-idle .multi-card-num {
+      color: #93b8ee;
+    }
+
+    .multi-card.is-rolling {
+      border-color: #38bdf8;
+      background: linear-gradient(180deg, #f0f9ff 0%, #e0f2fe 100%);
+    }
+
+    .multi-card.is-rolling .multi-card-num {
+      color: var(--number-rolling);
+      animation: roll-jitter 0.12s infinite alternate ease-in-out;
+    }
+
+    .multi-card.is-pop {
+      border-color: var(--primary);
+      animation: pop-in 0.45s cubic-bezier(0.2, 1.35, 0.35, 1);
+    }
+
+    /* 下部プログレスバー（1秒間のカウント演出） */
+    .roll-progress {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 8px;
+      background: #e0f2fe;
+      opacity: 0;
+      transition: opacity 0.15s;
+    }
+
+    .stage.is-rolling .roll-progress {
+      opacity: 1;
+    }
+
+    .roll-progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8, #1d63dc);
+      border-radius: 0 999px 999px 0;
+    }
+
+    /* アクションエリア */
+    .stage-actions {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .btn-pick {
+      appearance: none;
+      border: none;
+      cursor: pointer;
+      min-width: min(380px, 85%);
+      padding: clamp(14px, 2.2vh, 22px) clamp(36px, 6vw, 72px);
+      border-radius: 999px;
+      background: linear-gradient(180deg, #2b79f5 0%, #1d63dc 100%);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: clamp(1.35rem, 2.6vw, 2rem);
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      box-shadow: 0 8px 0 #1244a0, 0 14px 28px rgba(29, 99, 220, 0.34);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+    }
+
+    .btn-pick:hover:not(:disabled) {
+      filter: brightness(1.06);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 0 #1244a0, 0 18px 32px rgba(29, 99, 220, 0.38);
+    }
+
+    .btn-pick:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow: 0 4px 0 #1244a0, 0 8px 16px rgba(29, 99, 220, 0.3);
+    }
+
+    .btn-pick:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 5px rgba(56, 189, 248, 0.55), 0 8px 0 #1244a0;
+    }
+
+    .btn-pick:disabled {
+      cursor: not-allowed;
+      background: linear-gradient(180deg, #93b8ee 0%, #7aa5e3 100%);
+      box-shadow: 0 6px 0 #5f86c4;
+      transform: translateY(2px);
+    }
+
+    .hint-text {
+      font-size: 0.88rem;
+      color: var(--text-sub);
+      font-weight: 600;
+    }
+
+    /* 履歴エリア */
+    .history-panel {
+      background: rgba(255, 255, 255, 0.94);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 18px 14px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 22vh;
+      min-height: 98px;
+    }
+
+    .history-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .history-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .history-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .history-count {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--primary);
+      background: #e8f2ff;
+      border: 1.5px solid #bfd9ff;
+      border-radius: 999px;
+      padding: 2px 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .history-note {
+      font-size: 0.85rem;
+      color: var(--text-sub);
+      font-weight: 600;
+    }
+
+    .history-list {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      overflow-y: auto;
+      padding: 2px 2px 4px;
+    }
+
+    .history-empty {
+      color: #6f8ab5;
+      font-size: 0.96rem;
+      font-weight: 600;
+      padding: 4px 2px;
+    }
+
+    .history-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 52px;
+      height: 42px;
+      padding: 0 12px;
+      border-radius: 12px;
+      background: #edf5ff;
+      border: 2px solid #b8d6ff;
+      color: var(--primary-dark);
+      font-size: 1.35rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      animation: chip-in 0.25s ease-out;
+    }
+
+    .history-chip.is-latest {
+      background: var(--primary);
+      border-color: var(--primary-dark);
+      color: #ffffff;
+      box-shadow: 0 4px 10px rgba(29, 99, 220, 0.28);
+      transform: scale(1.04);
+    }
+
+    .history-chip.is-out-of-range {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+      color: #64748b;
+    }
+
+    /* リセット取り消しトースト */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f2957;
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 14px;
+      box-shadow: 0 12px 28px rgba(15, 41, 87, 0.28);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s, transform 0.22s;
+      z-index: 100;
+    }
+
+    .toast.visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast-undo {
+      appearance: none;
+      border: 1.5px solid #7dd3fc;
+      background: rgba(56, 189, 248, 0.18);
+      color: #e0f2fe;
+      border-radius: 8px;
+      padding: 5px 12px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .toast-undo:hover {
+      background: rgba(56, 189, 248, 0.34);
+    }
+
+    @keyframes roll-jitter {
+      0% { transform: scale(0.98) translateY(2px); }
+      100% { transform: scale(1.02) translateY(-2px); }
+    }
+
+    @keyframes pop-in {
+      0% { transform: scale(0.76); opacity: 0.65; }
+      55% { transform: scale(1.1); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes chip-in {
+      0% { transform: scale(0.7); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes pulse-ring {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(29, 99, 220, 0.35); }
+      50% { box-shadow: 0 0 0 6px rgba(29, 99, 220, 0); }
+    }
+
+    @media (max-width: 980px) {
+      .app {
+        height: auto;
+        min-height: 100vh;
+        padding: 12px 14px 18px;
+      }
+
+      .main-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .remaining-badge {
+        position: static;
+        transform: none;
+      }
+
+      .stage {
+        min-height: 360px;
+      }
+
+      .absent-panel {
+        max-height: 320px;
+      }
+
+      .history-panel {
+        max-height: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .number-display.is-rolling,
+      .number-display.is-pop,
+      .btn-reset.highlight,
+      .history-chip {
+        animation: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <a href="../index.html" class="portal-back-link">← ポータル</a>
+        <div class="brand-icon" aria-hidden="true">#</div>
+        <h1 class="brand-title">ランダム指名</h1>
+      </div>
+
+      <div class="controls">
+        <div class="range-group" aria-label="番号の範囲設定">
+          <span class="range-label">範囲</span>
+          <input
+            type="number"
+            id="start-num"
+            class="range-input"
+            min="0"
+            max="9999"
+            step="1"
+            value="1"
+            aria-label="開始番号"
+          >
+          <span class="range-sep">〜</span>
+          <input
+            type="number"
+            id="end-num"
+            class="range-input"
+            min="0"
+            max="9999"
+            step="1"
+            value="35"
+            aria-label="終了番号"
+          >
+        </div>
+
+        <div class="range-group" aria-label="選ぶ人数の設定">
+          <span class="range-label">人数</span>
+          <button type="button" id="pick-count-dec" class="count-step-btn" aria-label="人数を1減らす">−</button>
+          <input
+            type="number"
+            id="pick-count-num"
+            class="range-input count-input"
+            min="1"
+            max="8"
+            step="1"
+            value="1"
+            aria-label="選ぶ人数（最大8人）"
+          >
+          <button type="button" id="pick-count-inc" class="count-step-btn" aria-label="人数を1増やす">＋</button>
+          <span class="range-label">人</span>
+        </div>
+
+        <label class="toggle-wrap" for="exclude-used">
+          <input type="checkbox" id="exclude-used" class="toggle-input" checked>
+          <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
+          <span>一度出た番号を除外</span>
+        </label>
+
+        <div class="utility-buttons">
+          <button type="button" id="sound-btn" class="icon-btn" aria-pressed="false" title="効果音のオン／オフ">
+            <svg id="sound-icon-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+              <line x1="23" y1="9" x2="17" y2="15"></line>
+              <line x1="17" y1="9" x2="23" y2="15"></line>
+            </svg>
+            <svg id="sound-icon-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" hidden aria-hidden="true">
+              <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+            <span id="sound-label">音 OFF</span>
+          </button>
+
+          <button type="button" id="fullscreen-btn" class="icon-btn" title="全画面表示の切り替え">
+            <svg id="fs-icon-enter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M8 3H5a2 2 0 0 0-2 2v3"></path>
+              <path d="M21 8V5a2 2 0 0 0-2-2h-3"></path>
+              <path d="M3 16v3a2 2 0 0 0 2 2h3"></path>
+              <path d="M16 21h3a2 2 0 0 0 2-2v-3"></path>
+            </svg>
+            <svg id="fs-icon-exit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" hidden aria-hidden="true">
+              <path d="M8 3v3a2 2 0 0 1-2 2H3"></path>
+              <path d="M21 8h-3a2 2 0 0 1-2-2V3"></path>
+              <path d="M3 16h3a2 2 0 0 1 2 2v3"></path>
+              <path d="M16 21v-3a2 2 0 0 1 2-2h3"></path>
+            </svg>
+            <span id="fs-label">全画面</span>
+          </button>
+
+          <button type="button" id="reset-btn" class="btn-reset" disabled>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+              <path d="M3 3v5h5"></path>
+            </svg>
+            <span>リセット</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div id="error-banner" class="error-banner" role="alert"></div>
+
+    <div class="main-layout">
+      <main id="stage" class="stage">
+        <div class="stage-top">
+          <div id="status-pill" class="status-pill" aria-live="polite">ボタンを押して抽選スタート</div>
+          <div id="remaining-badge" class="remaining-badge">残り 35 人</div>
+        </div>
+
+        <div class="number-area">
+          <div id="number-display" class="number-display is-idle" aria-live="assertive">?</div>
+          <div id="multi-number-display" class="multi-number-display" aria-live="assertive" hidden></div>
+        </div>
+
+        <div class="stage-actions">
+          <button type="button" id="pick-btn" class="btn-pick">指名する！</button>
+          <div class="hint-text">スペースキー／Enterキーでも抽選できます</div>
+        </div>
+
+        <div class="roll-progress" aria-hidden="true">
+          <div id="roll-progress-bar" class="roll-progress-bar"></div>
+        </div>
+      </main>
+
+      <aside class="absent-panel" aria-label="欠席者の除外設定">
+        <div class="absent-header">
+          <div class="absent-title-group">
+            <h2 class="absent-title">欠席者の除外</h2>
+            <span id="absent-count" class="absent-count is-zero">欠席 0</span>
+          </div>
+          <button type="button" id="clear-absent-btn" class="btn-clear-absent" disabled>全解除</button>
+        </div>
+        <div class="absent-desc">
+          <span>押した番号を抽選から除外</span>
+          <div class="absent-legend" aria-hidden="true">
+            <span class="legend-item"><span class="legend-dot is-target"></span>対象</span>
+            <span class="legend-item"><span class="legend-dot is-absent"></span>欠席</span>
+            <span class="legend-item"><span class="legend-dot is-used"></span>済</span>
+          </div>
+        </div>
+        <div id="absent-grid-wrap" class="absent-grid-wrap">
+          <div id="absent-grid" class="absent-grid"></div>
+        </div>
+      </aside>
+    </div>
+
+    <section class="history-panel" aria-label="これまでに選ばれた番号の履歴">
+      <div class="history-header">
+        <div class="history-title-group">
+          <h2 class="history-title">選ばれた番号の履歴</h2>
+          <span id="history-count" class="history-count">0 回</span>
+        </div>
+        <span class="history-note">左から選ばれた順番に表示（濃い青が直前）</span>
+      </div>
+      <div id="history-list" class="history-list">
+        <span class="history-empty">まだ選ばれた番号はありません</span>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite">
+    <span>履歴をリセットしました</span>
+    <button type="button" id="undo-btn" class="toast-undo">元に戻す</button>
+  </div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = "random_picker_classroom_v1";
+      const ROLL_DURATION_MS = 1000;
+      const MAX_ABSENT_BUTTONS = 300;
+      const MAX_PICK_COUNT = 8;
+
+      const startInput = document.getElementById("start-num");
+      const endInput = document.getElementById("end-num");
+      const pickCountInput = document.getElementById("pick-count-num");
+      const pickCountDecBtn = document.getElementById("pick-count-dec");
+      const pickCountIncBtn = document.getElementById("pick-count-inc");
+      const excludeCheckbox = document.getElementById("exclude-used");
+      const soundBtn = document.getElementById("sound-btn");
+      const soundIconOff = document.getElementById("sound-icon-off");
+      const soundIconOn = document.getElementById("sound-icon-on");
+      const soundLabel = document.getElementById("sound-label");
+      const fullscreenBtn = document.getElementById("fullscreen-btn");
+      const fsIconEnter = document.getElementById("fs-icon-enter");
+      const fsIconExit = document.getElementById("fs-icon-exit");
+      const fsLabel = document.getElementById("fs-label");
+      const resetBtn = document.getElementById("reset-btn");
+      const pickBtn = document.getElementById("pick-btn");
+      const errorBanner = document.getElementById("error-banner");
+      const stage = document.getElementById("stage");
+      const statusPill = document.getElementById("status-pill");
+      const remainingBadge = document.getElementById("remaining-badge");
+      const numberDisplay = document.getElementById("number-display");
+      const multiNumberDisplay = document.getElementById("multi-number-display");
+      const rollProgressBar = document.getElementById("roll-progress-bar");
+      const historyCount = document.getElementById("history-count");
+      const historyList = document.getElementById("history-list");
+      const absentCount = document.getElementById("absent-count");
+      const clearAbsentBtn = document.getElementById("clear-absent-btn");
+      const absentGrid = document.getElementById("absent-grid");
+      const absentGridWrap = document.getElementById("absent-grid-wrap");
+      const toast = document.getElementById("toast");
+      const undoBtn = document.getElementById("undo-btn");
+      const confettiCanvas = document.getElementById("confetti-canvas");
+      const confettiCtx = confettiCanvas.getContext("2d");
+
+      const state = {
+        start: 1,
+        end: 35,
+        pickCount: 1,
+        excludeUsed: true,
+        soundEnabled: false,
+        excluded: [],
+        history: [],
+        lastResult: null,
+        lastResults: [],
+        isRolling: false,
+        rollTimerId: null,
+        rollRafId: null,
+        previousHistoryBackup: null,
+        toastTimerId: null
+      };
+
+      let audioCtx = null;
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const saved = JSON.parse(raw);
+          if (Number.isInteger(saved.start) && saved.start >= 0 && saved.start <= 9999) {
+            state.start = saved.start;
+          }
+          if (Number.isInteger(saved.end) && saved.end >= 0 && saved.end <= 9999) {
+            state.end = saved.end;
+          }
+          if (Number.isInteger(saved.pickCount) && saved.pickCount >= 1 && saved.pickCount <= MAX_PICK_COUNT) {
+            state.pickCount = saved.pickCount;
+          }
+          if (typeof saved.excludeUsed === "boolean") {
+            state.excludeUsed = saved.excludeUsed;
+          }
+          if (typeof saved.soundEnabled === "boolean") {
+            state.soundEnabled = saved.soundEnabled;
+          }
+          if (Array.isArray(saved.excluded)) {
+            state.excluded = [...new Set(saved.excluded.filter((n) => Number.isInteger(n)))];
+          }
+          if (Array.isArray(saved.history)) {
+            state.history = saved.history.filter((n) => Number.isInteger(n));
+          }
+          if (Array.isArray(saved.lastResults) && saved.lastResults.length > 0) {
+            state.lastResults = saved.lastResults.filter((n) => Number.isInteger(n));
+            state.lastResult = state.lastResults[state.lastResults.length - 1] ?? null;
+          } else if (Number.isInteger(saved.lastResult)) {
+            state.lastResult = saved.lastResult;
+            state.lastResults = [saved.lastResult];
+          }
+        } catch {
+          // localStorage が利用できない環境でもそのまま動作させる
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify({
+              start: state.start,
+              end: state.end,
+              pickCount: state.pickCount,
+              excludeUsed: state.excludeUsed,
+              soundEnabled: state.soundEnabled,
+              excluded: state.excluded,
+              history: state.history,
+              lastResult: state.lastResult,
+              lastResults: state.lastResults
+            })
+          );
+        } catch {
+          // 無視
+        }
+      }
+
+      function getRangeError() {
+        const sRaw = startInput.value.trim();
+        const eRaw = endInput.value.trim();
+        if (sRaw === "" || eRaw === "") {
+          return "開始番号と終了番号を入力してください。";
+        }
+        const s = Number(sRaw);
+        const e = Number(eRaw);
+        if (!Number.isInteger(s) || !Number.isInteger(e)) {
+          return "開始番号と終了番号には整数を入力してください。";
+        }
+        if (s < 0 || e < 0 || s > 9999 || e > 9999) {
+          return "番号は 0〜9999 の範囲で設定してください。";
+        }
+        if (s > e) {
+          return "開始番号は終了番号以下にしてください。";
+        }
+        const cRaw = pickCountInput.value.trim();
+        if (cRaw === "") {
+          return "選ぶ人数を入力してください。";
+        }
+        const c = Number(cRaw);
+        if (!Number.isInteger(c) || c < 1 || c > MAX_PICK_COUNT) {
+          return `選ぶ人数は 1〜${MAX_PICK_COUNT} の整数で設定してください。`;
+        }
+        return null;
+      }
+
+      function getPresentNumbers() {
+        const excludedSet = new Set(state.excluded);
+        const list = [];
+        for (let n = state.start; n <= state.end; n++) {
+          if (!excludedSet.has(n)) {
+            list.push(n);
+          }
+        }
+        return list;
+      }
+
+      function getAbsentCountInRange() {
+        let count = 0;
+        for (const n of state.excluded) {
+          if (n >= state.start && n <= state.end) {
+            count++;
+          }
+        }
+        return count;
+      }
+
+      function getAvailableNumbers() {
+        const excludedSet = new Set(state.excluded);
+        const used = new Set(state.history);
+        const list = [];
+        for (let n = state.start; n <= state.end; n++) {
+          if (excludedSet.has(n)) continue;
+          if (!state.excludeUsed || !used.has(n)) {
+            list.push(n);
+          }
+        }
+        return list;
+      }
+
+      function toggleAbsent(num) {
+        if (state.isRolling) return;
+        const idx = state.excluded.indexOf(num);
+        if (idx >= 0) {
+          state.excluded.splice(idx, 1);
+        } else {
+          state.excluded.push(num);
+        }
+        saveState();
+        renderUI();
+      }
+
+      function clearAbsentInRange() {
+        if (state.isRolling) return;
+        const next = state.excluded.filter((n) => n < state.start || n > state.end);
+        if (next.length === state.excluded.length) return;
+        state.excluded = next;
+        saveState();
+        renderUI();
+      }
+
+      function renderAbsentButtons() {
+        const error = getRangeError();
+        if (error) {
+          absentGridWrap.innerHTML = "";
+          const notice = document.createElement("div");
+          notice.className = "absent-notice";
+          notice.textContent = "有効な範囲を設定すると、ここに番号ボタンが表示されます。";
+          absentGridWrap.appendChild(notice);
+          absentCount.textContent = "欠席 —";
+          absentCount.classList.add("is-zero");
+          clearAbsentBtn.disabled = true;
+          return;
+        }
+
+        const absentInRange = getAbsentCountInRange();
+        absentCount.textContent = `欠席 ${absentInRange}`;
+        absentCount.classList.toggle("is-zero", absentInRange === 0);
+        clearAbsentBtn.disabled = state.isRolling || absentInRange === 0;
+
+        const total = state.end - state.start + 1;
+        if (total > MAX_ABSENT_BUTTONS) {
+          absentGridWrap.innerHTML = "";
+          const notice = document.createElement("div");
+          notice.className = "absent-notice";
+          notice.textContent = `範囲が広すぎるため（${total} 件）、一覧表示は ${MAX_ABSENT_BUTTONS} 件までとなります。`;
+          absentGridWrap.appendChild(notice);
+          return;
+        }
+
+        if (!absentGridWrap.contains(absentGrid)) {
+          absentGridWrap.innerHTML = "";
+          absentGridWrap.appendChild(absentGrid);
+        }
+
+        const excludedSet = new Set(state.excluded);
+        const usedSet = new Set(state.history);
+        absentGrid.classList.toggle("is-wide", state.end >= 100);
+        absentGrid.innerHTML = "";
+
+        const fragment = document.createDocumentFragment();
+        for (let n = state.start; n <= state.end; n++) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "absent-btn";
+          const isAbsent = excludedSet.has(n);
+          const isUsed = state.excludeUsed && usedSet.has(n);
+          if (isAbsent) {
+            btn.classList.add("is-absent");
+            btn.title = `${n}番（欠席・除外中）クリックで戻す`;
+          } else if (isUsed) {
+            btn.classList.add("is-used");
+            btn.title = `${n}番（抽選済み）クリックで欠席にする`;
+          } else {
+            btn.title = `${n}番 クリックで欠席（除外）にする`;
+          }
+          btn.setAttribute("aria-pressed", String(isAbsent));
+          btn.setAttribute("aria-label", `${n}番 ${isAbsent ? "欠席中・押して対象に戻す" : "対象・押して欠席にする"}`);
+          btn.dataset.num = String(n);
+          btn.disabled = state.isRolling;
+          btn.textContent = String(n);
+          fragment.appendChild(btn);
+        }
+        absentGrid.appendChild(fragment);
+      }
+
+      function applyNumberDigitsClass(text) {
+        numberDisplay.classList.remove("digits-3", "digits-4");
+        const len = String(text).length;
+        if (len === 3) {
+          numberDisplay.classList.add("digits-3");
+        } else if (len >= 4) {
+          numberDisplay.classList.add("digits-4");
+        }
+      }
+
+      function updateSoundUI() {
+        soundBtn.setAttribute("aria-pressed", String(state.soundEnabled));
+        soundIconOff.hidden = state.soundEnabled;
+        soundIconOn.hidden = !state.soundEnabled;
+        soundLabel.textContent = state.soundEnabled ? "音 ON" : "音 OFF";
+      }
+
+      function updateFullscreenUI() {
+        const isFs = Boolean(document.fullscreenElement);
+        fsIconEnter.hidden = isFs;
+        fsIconExit.hidden = !isFs;
+        fsLabel.textContent = isFs ? "元に戻す" : "全画面";
+      }
+
+      function renderHistory() {
+        historyCount.textContent = `${state.history.length} 回`;
+        historyList.innerHTML = "";
+
+        if (state.history.length === 0) {
+          const empty = document.createElement("span");
+          empty.className = "history-empty";
+          empty.textContent = "まだ選ばれた番号はありません";
+          historyList.appendChild(empty);
+          return;
+        }
+
+        const fragment = document.createDocumentFragment();
+        const latestCount = Math.max(1, state.lastResults.length);
+        const latestStartIdx = state.history.length - latestCount;
+        state.history.forEach((num, idx) => {
+          const chip = document.createElement("span");
+          chip.className = "history-chip";
+          if (state.lastResults.length > 0 && idx >= latestStartIdx) {
+            chip.classList.add("is-latest");
+          }
+          if (num < state.start || num > state.end) {
+            chip.classList.add("is-out-of-range");
+            chip.title = "現在の範囲外の番号";
+          }
+          chip.textContent = String(num);
+          fragment.appendChild(chip);
+        });
+        historyList.appendChild(fragment);
+        historyList.scrollTop = historyList.scrollHeight;
+      }
+
+      function renderMultiCards(values, modeClass) {
+        const count = Math.min(values.length, MAX_PICK_COUNT);
+        const rows = count <= 3 ? 1 : 2;
+        const cols = Math.ceil(count / rows);
+        multiNumberDisplay.classList.remove("layout-1x2", "layout-1x3", "layout-2x2", "layout-2x3", "layout-2x4");
+        multiNumberDisplay.classList.add(`layout-${rows}x${cols}`);
+        multiNumberDisplay.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
+        multiNumberDisplay.style.gridTemplateRows = `repeat(${rows}, minmax(0, 1fr))`;
+        multiNumberDisplay.innerHTML = "";
+        const frag = document.createDocumentFragment();
+        values.slice(0, count).forEach((val, idx) => {
+          const card = document.createElement("div");
+          card.className = `multi-card ${modeClass}`;
+          const orderEl = document.createElement("div");
+          orderEl.className = "multi-card-order";
+          orderEl.textContent = `${idx + 1}人目`;
+          const numEl = document.createElement("div");
+          numEl.className = "multi-card-num";
+          const txt = String(val);
+          if (txt.length === 3) numEl.classList.add("digits-3");
+          else if (txt.length >= 4) numEl.classList.add("digits-4");
+          numEl.textContent = txt;
+          card.appendChild(orderEl);
+          card.appendChild(numEl);
+          frag.appendChild(card);
+        });
+        multiNumberDisplay.appendChild(frag);
+      }
+
+      function renderUI() {
+        const error = getRangeError();
+        if (error) {
+          errorBanner.textContent = error;
+          errorBanner.classList.add("visible");
+          pickBtn.disabled = true;
+          pickBtn.textContent = "範囲を確認してください";
+          remainingBadge.textContent = "—";
+          resetBtn.disabled = state.isRolling || state.history.length === 0;
+          resetBtn.classList.remove("highlight");
+          renderAbsentButtons();
+          return;
+        }
+
+        errorBanner.classList.remove("visible");
+        errorBanner.textContent = "";
+
+        const absentInRange = getAbsentCountInRange();
+        const presentTotal = state.end - state.start + 1 - absentInRange;
+        const available = getAvailableNumbers();
+        const isAllAbsent = presentTotal === 0;
+        const isComplete = !isAllAbsent && state.excludeUsed && available.length === 0;
+        const absentSuffix = absentInRange > 0 ? `（欠席 ${absentInRange}）` : "";
+
+        if (state.excludeUsed) {
+          remainingBadge.textContent = `残り ${available.length} / ${presentTotal} 人${absentSuffix}`;
+        } else {
+          remainingBadge.textContent = `対象 ${presentTotal} 人${absentSuffix}`;
+        }
+
+        resetBtn.disabled = state.isRolling || state.history.length === 0;
+        resetBtn.classList.toggle("highlight", isComplete && !state.isRolling);
+        startInput.disabled = state.isRolling;
+        endInput.disabled = state.isRolling;
+        pickCountInput.disabled = state.isRolling;
+        pickCountDecBtn.disabled = state.isRolling || state.pickCount <= 1;
+        pickCountIncBtn.disabled = state.isRolling || state.pickCount >= MAX_PICK_COUNT;
+        excludeCheckbox.disabled = state.isRolling;
+
+        if (state.isRolling) {
+          pickBtn.disabled = true;
+          pickBtn.textContent = "抽選中…";
+          stage.classList.add("is-rolling");
+          stage.classList.remove("is-selected", "is-complete");
+          statusPill.textContent = state.pickCount > 1 ? `${Math.min(state.pickCount, available.length)} 人を抽選中…` : "抽選中…";
+          renderAbsentButtons();
+          return;
+        }
+
+        stage.classList.remove("is-rolling");
+        const nextPickCount = Math.min(state.pickCount, available.length);
+
+        if (isAllAbsent) {
+          pickBtn.disabled = true;
+          pickBtn.textContent = "対象がいません";
+          stage.classList.remove("is-selected");
+          stage.classList.add("is-complete");
+          statusPill.textContent = "全員が欠席になっています。右側で解除してください";
+        } else if (isComplete) {
+          pickBtn.disabled = true;
+          pickBtn.textContent = "全員選ばれました";
+          stage.classList.add("is-complete");
+          statusPill.textContent = "すべての番号が選ばれました！リセットでやり直せます";
+        } else {
+          pickBtn.disabled = false;
+          if (state.pickCount > 1) {
+            pickBtn.textContent = nextPickCount < state.pickCount
+              ? `残り ${nextPickCount} 人を指名！`
+              : `${nextPickCount} 人を指名！`;
+          } else {
+            pickBtn.textContent = state.history.length > 0 ? "次の人を指名！" : "指名する！";
+          }
+          stage.classList.remove("is-complete");
+          if (state.lastResults.length > 0) {
+            stage.classList.add("is-selected");
+            statusPill.textContent = state.lastResults.length > 1
+              ? `この ${state.lastResults.length} 人が選ばれました！`
+              : "この番号に決まりました！";
+          } else {
+            stage.classList.remove("is-selected");
+            statusPill.textContent = state.pickCount > 1
+              ? `ボタンを押して ${nextPickCount} 人を抽選スタート`
+              : "ボタンを押して抽選スタート";
+          }
+        }
+
+        if (state.lastResults.length > 1) {
+          numberDisplay.hidden = true;
+          multiNumberDisplay.hidden = false;
+          renderMultiCards(state.lastResults, "");
+        } else if (state.lastResults.length === 1) {
+          multiNumberDisplay.hidden = true;
+          numberDisplay.hidden = false;
+          numberDisplay.textContent = String(state.lastResults[0]);
+          numberDisplay.classList.remove("is-idle", "is-rolling");
+          applyNumberDigitsClass(state.lastResults[0]);
+        } else if (state.pickCount > 1) {
+          numberDisplay.hidden = true;
+          multiNumberDisplay.hidden = false;
+          const previewCount = Math.max(1, Math.min(state.pickCount, Math.max(1, available.length || presentTotal)));
+          renderMultiCards(new Array(previewCount).fill("?"), "is-idle");
+        } else {
+          multiNumberDisplay.hidden = true;
+          numberDisplay.hidden = false;
+          numberDisplay.textContent = "?";
+          numberDisplay.classList.add("is-idle");
+          numberDisplay.classList.remove("is-rolling", "digits-3", "digits-4");
+        }
+
+        renderAbsentButtons();
+        renderHistory();
+      }
+
+      /* Web Audio API による優しい効果音（外部ファイル不要） */
+      function ensureAudioContext() {
+        if (!state.soundEnabled) return null;
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return null;
+          audioCtx = new AudioContextClass();
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playTickSound() {
+        const ctx = ensureAudioContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(660, now);
+        gain.gain.setValueAtTime(0.06, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.05);
+      }
+
+      function playDecisionSound() {
+        const ctx = ensureAudioContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          const t = now + i * 0.06;
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.11, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.32);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.34);
+        });
+      }
+
+      /* 決定時の控えめで爽やかな紙吹雪 */
+      let confettiParticles = [];
+      let confettiRafId = null;
+
+      function resizeConfetti() {
+        const dpr = window.devicePixelRatio || 1;
+        confettiCanvas.width = window.innerWidth * dpr;
+        confettiCanvas.height = window.innerHeight * dpr;
+        confettiCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function launchConfetti() {
+        if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          return;
+        }
+        resizeConfetti();
+        const colors = ["#1d63dc", "#38bdf8", "#60a5fa", "#0ea5e9", "#facc15", "#ffffff"];
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        confettiParticles = [];
+
+        for (let i = 0; i < 42; i++) {
+          const angle = Math.PI + (Math.random() - 0.5) * 1.4;
+          const speed = 6 + Math.random() * 9;
+          const fromLeft = i % 2 === 0;
+          confettiParticles.push({
+            x: fromLeft ? w * 0.28 : w * 0.72,
+            y: h * 0.45,
+            vx: Math.cos(angle) * speed * (fromLeft ? -0.55 : 0.55) + (fromLeft ? 3.5 : -3.5),
+            vy: -Math.abs(Math.sin(angle) * speed) - 3 - Math.random() * 5,
+            size: 7 + Math.random() * 7,
+            color: colors[i % colors.length],
+            rotation: Math.random() * Math.PI * 2,
+            vRot: (Math.random() - 0.5) * 0.22,
+            life: 1
+          });
+        }
+
+        if (confettiRafId) {
+          cancelAnimationFrame(confettiRafId);
+        }
+
+        const step = () => {
+          confettiCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+          let alive = false;
+          confettiParticles.forEach((p) => {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.3;
+            p.vx *= 0.99;
+            p.rotation += p.vRot;
+            p.life -= 0.017;
+            if (p.life > 0) {
+              alive = true;
+              confettiCtx.save();
+              confettiCtx.globalAlpha = Math.max(0, p.life);
+              confettiCtx.translate(p.x, p.y);
+              confettiCtx.rotate(p.rotation);
+              confettiCtx.fillStyle = p.color;
+              confettiCtx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65);
+              confettiCtx.restore();
+            }
+          });
+
+          if (alive) {
+            confettiRafId = requestAnimationFrame(step);
+          } else {
+            confettiCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+            confettiRafId = null;
+          }
+        };
+        confettiRafId = requestAnimationFrame(step);
+      }
+
+      function randomItemExcept(list, prev) {
+        if (list.length === 0) return null;
+        if (list.length === 1) return list[0];
+        let candidate;
+        do {
+          candidate = list[Math.floor(Math.random() * list.length)];
+        } while (candidate === prev);
+        return candidate;
+      }
+
+      function stopRollingTimers() {
+        if (state.rollTimerId !== null) {
+          clearTimeout(state.rollTimerId);
+          state.rollTimerId = null;
+        }
+        if (state.rollRafId !== null) {
+          cancelAnimationFrame(state.rollRafId);
+          state.rollRafId = null;
+        }
+      }
+
+      function sampleUniqueNumbers(pool, count) {
+        const copy = [...pool];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy.slice(0, Math.min(count, copy.length));
+      }
+
+      function startPick() {
+        if (state.isRolling) return;
+        const error = getRangeError();
+        if (error) {
+          renderUI();
+          return;
+        }
+
+        const available = getAvailableNumbers();
+        if (available.length === 0) {
+          renderUI();
+          return;
+        }
+
+        hideToast();
+        ensureAudioContext();
+
+        const pickCount = Math.min(state.pickCount, available.length);
+        // 最終的に選ばれる番号を重複なしで公平に決定
+        const finalNumbers = sampleUniqueNumbers(available, pickCount);
+
+        // ルーレット演出中に表示する候補（欠席者は含めず、残り人数が少なくても動きが見えるよう出席者全体を使用）
+        const presentPool = getPresentNumbers();
+        const displayPool = available.length >= Math.max(2, pickCount) ? available : presentPool;
+
+        state.isRolling = true;
+        renderUI();
+
+        const isMulti = pickCount > 1;
+        if (isMulti) {
+          numberDisplay.hidden = true;
+          multiNumberDisplay.hidden = false;
+        } else {
+          multiNumberDisplay.hidden = true;
+          numberDisplay.hidden = false;
+          numberDisplay.classList.remove("is-idle", "is-pop");
+          numberDisplay.classList.add("is-rolling");
+        }
+        rollProgressBar.style.width = "0%";
+
+        const startTime = performance.now();
+        let lastDisplayed = null;
+
+        const updateProgress = (now) => {
+          const elapsed = now - startTime;
+          const ratio = Math.min(1, elapsed / ROLL_DURATION_MS);
+          rollProgressBar.style.width = `${ratio * 100}%`;
+          if (ratio < 1 && state.isRolling) {
+            state.rollRafId = requestAnimationFrame(updateProgress);
+          }
+        };
+        state.rollRafId = requestAnimationFrame(updateProgress);
+
+        const tick = () => {
+          const elapsed = performance.now() - startTime;
+          if (elapsed >= ROLL_DURATION_MS) {
+            finishPick(finalNumbers);
+            return;
+          }
+
+          if (isMulti) {
+            const rollingVals = sampleUniqueNumbers(displayPool, pickCount);
+            renderMultiCards(rollingVals, "is-rolling");
+          } else {
+            const shown = randomItemExcept(displayPool, lastDisplayed);
+            lastDisplayed = shown;
+            numberDisplay.textContent = String(shown);
+            applyNumberDigitsClass(shown);
+          }
+          playTickSound();
+
+          // 後半にかけて少しだけ減速させて期待感を演出
+          const progress = elapsed / ROLL_DURATION_MS;
+          const nextDelay = Math.round(45 + progress * progress * 65);
+          const remaining = ROLL_DURATION_MS - elapsed;
+          state.rollTimerId = setTimeout(tick, Math.min(nextDelay, Math.max(20, remaining)));
+        };
+
+        tick();
+      }
+
+      function finishPick(finalNumbers) {
+        stopRollingTimers();
+        state.isRolling = false;
+        state.lastResults = [...finalNumbers];
+        state.lastResult = finalNumbers[finalNumbers.length - 1] ?? null;
+        state.history.push(...finalNumbers);
+        rollProgressBar.style.width = "100%";
+
+        saveState();
+        renderUI();
+
+        // ポップアニメーションを確実に再生
+        if (finalNumbers.length > 1) {
+          renderMultiCards(finalNumbers, "is-pop");
+        } else {
+          numberDisplay.classList.remove("is-pop");
+          void numberDisplay.offsetWidth;
+          numberDisplay.classList.add("is-pop");
+        }
+
+        playDecisionSound();
+        launchConfetti();
+      }
+
+      function showToast() {
+        toast.classList.add("visible");
+        if (state.toastTimerId) clearTimeout(state.toastTimerId);
+        state.toastTimerId = setTimeout(() => {
+          hideToast();
+        }, 6000);
+      }
+
+      function hideToast() {
+        toast.classList.remove("visible");
+        if (state.toastTimerId) {
+          clearTimeout(state.toastTimerId);
+          state.toastTimerId = null;
+        }
+      }
+
+      function resetAll() {
+        if (state.isRolling || state.history.length === 0) return;
+
+        state.previousHistoryBackup = {
+          history: [...state.history],
+          lastResult: state.lastResult,
+          lastResults: [...state.lastResults]
+        };
+
+        state.history = [];
+        state.lastResult = null;
+        state.lastResults = [];
+        numberDisplay.classList.remove("is-pop");
+        saveState();
+        renderUI();
+        showToast();
+      }
+
+      function undoReset() {
+        if (!state.previousHistoryBackup) return;
+        state.history = state.previousHistoryBackup.history;
+        state.lastResult = state.previousHistoryBackup.lastResult;
+        state.lastResults = state.previousHistoryBackup.lastResults || [];
+        state.previousHistoryBackup = null;
+        hideToast();
+        saveState();
+        renderUI();
+      }
+
+      function handleRangeChange() {
+        const error = getRangeError();
+        if (!error) {
+          state.start = Number(startInput.value.trim());
+          state.end = Number(endInput.value.trim());
+          state.pickCount = Number(pickCountInput.value.trim());
+          saveState();
+        }
+        renderUI();
+      }
+
+      function stepPickCount(delta) {
+        if (state.isRolling) return;
+        const cur = Number(pickCountInput.value.trim());
+        const base = Number.isInteger(cur) ? cur : state.pickCount;
+        const next = Math.max(1, Math.min(MAX_PICK_COUNT, base + delta));
+        pickCountInput.value = String(next);
+        state.pickCount = next;
+        saveState();
+        renderUI();
+      }
+
+      // イベント登録
+      startInput.addEventListener("input", handleRangeChange);
+      endInput.addEventListener("input", handleRangeChange);
+      pickCountInput.addEventListener("input", handleRangeChange);
+      pickCountDecBtn.addEventListener("click", () => stepPickCount(-1));
+      pickCountIncBtn.addEventListener("click", () => stepPickCount(1));
+
+      excludeCheckbox.addEventListener("change", () => {
+        state.excludeUsed = excludeCheckbox.checked;
+        saveState();
+        renderUI();
+      });
+
+      soundBtn.addEventListener("click", () => {
+        state.soundEnabled = !state.soundEnabled;
+        updateSoundUI();
+        saveState();
+        if (state.soundEnabled) {
+          playTickSound();
+        }
+      });
+
+      fullscreenBtn.addEventListener("click", async () => {
+        try {
+          if (!document.fullscreenElement) {
+            await document.documentElement.requestFullscreen();
+          } else {
+            await document.exitFullscreen();
+          }
+        } catch {
+          // フルスクリーンが許可されない環境では無視
+        }
+      });
+
+      document.addEventListener("fullscreenchange", updateFullscreenUI);
+
+      pickBtn.addEventListener("click", startPick);
+      resetBtn.addEventListener("click", resetAll);
+      undoBtn.addEventListener("click", undoReset);
+      clearAbsentBtn.addEventListener("click", clearAbsentInRange);
+      absentGrid.addEventListener("click", (event) => {
+        const btn = event.target.closest(".absent-btn");
+        if (!btn || btn.disabled) return;
+        const num = Number(btn.dataset.num);
+        if (Number.isInteger(num)) {
+          toggleAbsent(num);
+        }
+      });
+
+      window.addEventListener("resize", () => {
+        if (confettiRafId) resizeConfetti();
+      });
+
+      // スペースキー／Enterキーで簡単に指名できる（教壇での操作向け）
+      document.addEventListener("keydown", (event) => {
+        if (event.repeat) return;
+        const tag = event.target.tagName;
+        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "BUTTON" || tag === "SELECT") {
+          return;
+        }
+        if (event.code === "Space" || event.code === "Enter") {
+          event.preventDefault();
+          startPick();
+        }
+      });
+
+      // 初期化
+      loadState();
+      startInput.value = String(state.start);
+      endInput.value = String(state.end);
+      pickCountInput.value = String(state.pickCount);
+      excludeCheckbox.checked = state.excludeUsed;
+      updateSoundUI();
+      updateFullscreenUI();
+      renderUI();
+    })();
+  </script>
+</body>
+</html>
