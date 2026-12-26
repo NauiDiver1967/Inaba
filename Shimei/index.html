@@ -1043,6 +1043,8 @@
     }
 
     .history-chip {
+      appearance: none;
+      font-family: inherit;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -1056,7 +1058,25 @@
       font-size: 1.35rem;
       font-weight: 800;
       font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.14s ease, border-color 0.14s ease;
       animation: chip-in 0.25s ease-out;
+    }
+
+    .history-chip:hover:not(:disabled) {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+      background: #dbeafe;
+    }
+
+    .history-chip.is-latest:hover:not(:disabled) {
+      background: var(--primary-hover);
+      border-color: var(--primary-dark);
+    }
+
+    .history-chip:disabled {
+      cursor: not-allowed;
+      opacity: 0.65;
     }
 
     .history-chip.is-latest {
@@ -1313,7 +1333,7 @@
           <button type="button" id="clear-absent-btn" class="btn-clear-absent" disabled>全解除</button>
         </div>
         <div class="absent-desc">
-          <span>押した番号を抽選から除外</span>
+          <span>押して欠席除外／「済」を押すと再候補に</span>
           <div class="absent-legend" aria-hidden="true">
             <span class="legend-item"><span class="legend-dot is-target"></span>対象</span>
             <span class="legend-item"><span class="legend-dot is-absent"></span>欠席</span>
@@ -1332,7 +1352,7 @@
           <h2 class="history-title">選ばれた番号の履歴</h2>
           <span id="history-count" class="history-count">0 回</span>
         </div>
-        <span class="history-note">左から選ばれた順番に表示（濃い青が直前）</span>
+        <span class="history-note">左から順番に表示（クリックで再度候補に戻せます）</span>
       </div>
       <div id="history-list" class="history-list">
         <span class="history-empty">まだ選ばれた番号はありません</span>
@@ -1341,7 +1361,7 @@
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite">
-    <span>履歴をリセットしました</span>
+    <span id="toast-message">履歴をリセットしました</span>
     <button type="button" id="undo-btn" class="toast-undo">元に戻す</button>
   </div>
 
@@ -1382,6 +1402,7 @@
       const absentGrid = document.getElementById("absent-grid");
       const absentGridWrap = document.getElementById("absent-grid-wrap");
       const toast = document.getElementById("toast");
+      const toastMessage = document.getElementById("toast-message");
       const undoBtn = document.getElementById("undo-btn");
       const confettiCanvas = document.getElementById("confetti-canvas");
       const confettiCtx = confettiCanvas.getContext("2d");
@@ -1538,6 +1559,19 @@
         renderUI();
       }
 
+      function restoreCandidate(num) {
+        if (state.isRolling) return;
+        if (!state.history.includes(num)) return;
+        state.history = state.history.filter((n) => n !== num);
+        state.lastResults = state.lastResults.filter((n) => n !== num);
+        state.lastResult = state.lastResults.length > 0
+          ? state.lastResults[state.lastResults.length - 1]
+          : (state.history.length > 0 ? state.history[state.history.length - 1] : null);
+        saveState();
+        renderUI();
+        showToast(`${num}番を再度候補に戻しました`, false);
+      }
+
       function clearAbsentInRange() {
         if (state.isRolling) return;
         const next = state.excluded.filter((n) => n < state.start || n > state.end);
@@ -1598,12 +1632,15 @@
             btn.title = `${n}番（欠席・除外中）クリックで戻す`;
           } else if (isUsed) {
             btn.classList.add("is-used");
-            btn.title = `${n}番（抽選済み）クリックで欠席にする`;
+            btn.title = `${n}番（指名済）クリックで再度候補に戻す`;
           } else {
             btn.title = `${n}番 クリックで欠席（除外）にする`;
           }
           btn.setAttribute("aria-pressed", String(isAbsent));
-          btn.setAttribute("aria-label", `${n}番 ${isAbsent ? "欠席中・押して対象に戻す" : "対象・押して欠席にする"}`);
+          btn.setAttribute(
+            "aria-label",
+            `${n}番 ${isAbsent ? "欠席中・押して対象に戻す" : isUsed ? "指名済・押して再度候補に戻す" : "対象・押して欠席にする"}`
+          );
           btn.dataset.num = String(n);
           btn.disabled = state.isRolling;
           btn.textContent = String(n);
@@ -1652,15 +1689,21 @@
         const latestCount = Math.max(1, state.lastResults.length);
         const latestStartIdx = state.history.length - latestCount;
         state.history.forEach((num, idx) => {
-          const chip = document.createElement("span");
+          const chip = document.createElement("button");
+          chip.type = "button";
           chip.className = "history-chip";
           if (state.lastResults.length > 0 && idx >= latestStartIdx) {
             chip.classList.add("is-latest");
           }
           if (num < state.start || num > state.end) {
             chip.classList.add("is-out-of-range");
-            chip.title = "現在の範囲外の番号";
+            chip.title = `${num}番（範囲外）クリックで履歴から戻す`;
+          } else {
+            chip.title = `${num}番 クリックで再度候補に戻す`;
           }
+          chip.dataset.num = String(num);
+          chip.disabled = state.isRolling;
+          chip.setAttribute("aria-label", `${num}番を指名済から外して再度候補に戻す`);
           chip.textContent = String(num);
           fragment.appendChild(chip);
         });
@@ -2069,12 +2112,14 @@
         launchConfetti();
       }
 
-      function showToast() {
+      function showToast(message = "履歴をリセットしました", allowUndo = true) {
+        if (toastMessage) toastMessage.textContent = message;
+        if (undoBtn) undoBtn.hidden = !allowUndo;
         toast.classList.add("visible");
         if (state.toastTimerId) clearTimeout(state.toastTimerId);
         state.toastTimerId = setTimeout(() => {
           hideToast();
-        }, 6000);
+        }, allowUndo ? 6000 : 2800);
       }
 
       function hideToast() {
@@ -2181,7 +2226,20 @@
         if (!btn || btn.disabled) return;
         const num = Number(btn.dataset.num);
         if (Number.isInteger(num)) {
-          toggleAbsent(num);
+          if (state.excludeUsed && state.history.includes(num) && !state.excluded.includes(num)) {
+            restoreCandidate(num);
+          } else {
+            toggleAbsent(num);
+          }
+        }
+      });
+
+      historyList.addEventListener("click", (event) => {
+        const chip = event.target.closest(".history-chip");
+        if (!chip || chip.disabled) return;
+        const num = Number(chip.dataset.num);
+        if (Number.isInteger(num)) {
+          restoreCandidate(num);
         }
       });
 

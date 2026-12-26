@@ -521,16 +521,162 @@
       user-select: none;
     }
 
+    .seat-grid-wrap {
+      position: relative;
+      min-height: 0;
+      min-width: 0;
+      display: flex;
+    }
+
     .seat-grid {
+      flex: 1;
       display: grid;
-      gap: clamp(6px, 0.9vw, 12px);
+      gap: clamp(8px, 1.1vw, 14px);
+      align-items: center;
+      justify-items: center;
       min-height: 0;
       min-width: 0;
     }
 
-    /* 座席カード */
+    .group-overlay-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 8;
+      overflow: visible;
+    }
+
+    .group-labels-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9;
+      overflow: visible;
+    }
+
+    .group-center-badge {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      padding: 4px 14px;
+      border-radius: 999px;
+      border: 4px solid #1d63dc;
+      background: rgba(255, 255, 255, 0.94);
+      color: #1d63dc;
+      font-size: clamp(0.88rem, 1.4vw, 1.2rem);
+      font-weight: 900;
+      line-height: 1.2;
+      white-space: nowrap;
+      box-shadow: 0 3px 12px rgba(15, 41, 87, 0.24);
+      letter-spacing: 0.04em;
+    }
+
+    .group-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 310px;
+      overflow-y: auto;
+    }
+
+    .group-card-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 9px;
+      border: 2px solid var(--border);
+      background: #ffffff;
+      cursor: pointer;
+      transition: border-color 0.14s, background-color 0.14s, box-shadow 0.14s;
+    }
+
+    .group-card-row:hover {
+      background: #f8fbff;
+    }
+
+    .group-card-row.is-active {
+      background: #eff6ff;
+      box-shadow: 0 0 0 2px rgba(29, 99, 220, 0.18);
+    }
+
+    .group-color-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 2px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 0 0 1.5px rgba(15, 41, 87, 0.2);
+    }
+
+    .group-name-input {
+      flex: 1;
+      min-width: 70px;
+      height: 29px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 7px;
+      padding: 0 7px;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--text-main);
+      background: #ffffff;
+    }
+
+    .group-name-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(29, 99, 220, 0.2);
+    }
+
+    .group-count-pill {
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #475569;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .group-stepper {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .group-step-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      border: 1.5px solid #93c5fd;
+      background: #ffffff;
+      color: var(--primary-dark);
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .group-step-btn:hover {
+      background: #dbeafe;
+      border-color: var(--primary);
+    }
+
+    .seat.is-group-editing {
+      cursor: crosshair;
+    }
+
+    /* 座席カード（各セルの縦横90％にして席同士の間隔を確保） */
     .seat {
       position: relative;
+      width: 90%;
+      height: 90%;
       background: #ffffff;
       border: 2.5px solid #6aa9ff;
       border-radius: 14px;
@@ -1824,23 +1970,7 @@
       }
 
       .print-header {
-        display: flex !important;
-        align-items: baseline;
-        justify-content: space-between;
-        border-bottom: 2px solid #0f2957;
-        padding-bottom: 6px;
-        margin-bottom: 10px;
-      }
-
-      .print-header h1 {
-        font-size: 18pt;
-        color: #0f2957;
-      }
-
-      .print-header span {
-        font-size: 10pt;
-        color: #334155;
-        font-weight: 700;
+        display: none !important;
       }
 
       .workspace,
@@ -1854,11 +1984,11 @@
       }
 
       .classroom-wrap {
-        height: 162mm;
+        height: 184mm;
       }
 
       .grid-with-sides {
-        height: calc(162mm - 102px);
+        height: calc(184mm - 102px);
       }
 
       .seat {
@@ -1917,6 +2047,12 @@
         background: #e2e8f0 !important;
         border-color: #64748b !important;
         color: #334155 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .group-overlay-svg,
+      .group-center-badge {
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
       }
@@ -2019,7 +2155,11 @@
 
           <div class="grid-with-sides">
             <div id="side-left" class="side-marker">窓側</div>
-            <div id="seat-grid" class="seat-grid" aria-label="座席表"></div>
+            <div class="seat-grid-wrap" id="seat-grid-wrap">
+              <div id="seat-grid" class="seat-grid" aria-label="座席表"></div>
+              <svg id="group-overlay-svg" class="group-overlay-svg" aria-hidden="true"></svg>
+              <div id="group-labels-layer" class="group-labels-layer" aria-hidden="true"></div>
+            </div>
             <div id="side-right" class="side-marker">廊下側</div>
           </div>
 
@@ -2043,6 +2183,8 @@
             title="2席をクリックまたはドラッグして入れ替えます">入れ替え</button>
           <button type="button" id="empty-mode-btn" class="action-btn is-warn"
             title="クリックした席を使用しない（空き席）にします">空き席設定</button>
+          <button type="button" id="group-mode-btn" class="action-btn"
+            title="グループを選んで座席をタップ・クリックでグループ分けします">グループ</button>
           <button type="button" id="undo-btn" class="action-btn" disabled>元に戻す</button>
           <button type="button" id="lock-btn" class="action-btn" aria-pressed="false">ロック</button>
           <button type="button" id="print-btn" class="action-btn">印刷</button>
@@ -2099,6 +2241,7 @@
           <button type="button" class="drawer-tab is-active" data-tab="roster" role="tab"
             aria-selected="true">名簿</button>
           <button type="button" class="drawer-tab" data-tab="rules" role="tab" aria-selected="false">固定・条件</button>
+          <button type="button" class="drawer-tab" data-tab="groups" role="tab" aria-selected="false">グループ</button>
           <button type="button" class="drawer-tab" data-tab="history" role="tab" aria-selected="false">履歴・出力</button>
         </div>
 
@@ -2277,7 +2420,43 @@
             </div>
           </div>
 
-          <!-- タブ3: 履歴・出力 -->
+          <!-- タブ3: グループ -->
+          <div class="tab-pane" data-pane="groups">
+            <div class="panel-box">
+              <div class="panel-title">
+                <span>グループ設定</span>
+                <label style="display:inline-flex;align-items:center;gap:5px;font-size:0.78rem;font-weight:700;color:var(--text-sub);cursor:pointer;">
+                  <input type="checkbox" id="show-groups-checkbox" checked>
+                  枠を表示
+                </label>
+              </div>
+              <p class="panel-help">
+                ①グループ数を決め、②下のリストからグループを選び、③座席をタップ／クリックしてメンバーを決めます。グループ名・番号も自由に変更できます。
+              </p>
+              <div class="form-row" style="justify-content:space-between;">
+                <span style="font-size:0.84rem;font-weight:800;color:var(--primary-dark);">グループ数（1〜12）</span>
+                <div class="group-stepper">
+                  <button type="button" id="group-count-dec" class="group-step-btn" aria-label="グループ数を1減らす">−</button>
+                  <input type="number" id="group-count-input" class="dim-input" min="1" max="12" value="6" aria-label="グループ数">
+                  <button type="button" id="group-count-inc" class="group-step-btn" aria-label="グループ数を1増やす">＋</button>
+                </div>
+              </div>
+              <div class="row-btns">
+                <button type="button" id="drawer-group-mode-btn" class="sm-btn is-primary">席をタップして選ぶ</button>
+                <button type="button" id="clear-all-groups-btn" class="sm-btn is-danger">全グループ解除</button>
+              </div>
+            </div>
+
+            <div class="panel-box">
+              <div class="panel-title">
+                <span>各グループ（選択・名前編集）</span>
+                <span id="group-assigned-summary" style="font-size:0.78rem;color:var(--primary);">0席設定済</span>
+              </div>
+              <div id="group-list" class="group-list"></div>
+            </div>
+          </div>
+
+          <!-- タブ4: 履歴・出力 -->
           <div class="tab-pane" data-pane="history">
             <div class="panel-box">
               <div class="panel-title">出力・印刷</div>
@@ -2354,7 +2533,10 @@
       const classroomWrap = document.querySelector(".classroom-wrap");
       const sideLeft = document.getElementById("side-left");
       const sideRight = document.getElementById("side-right");
+      const seatGridWrap = document.getElementById("seat-grid-wrap");
       const seatGrid = document.getElementById("seat-grid");
+      const groupOverlaySvg = document.getElementById("group-overlay-svg");
+      const groupLabelsLayer = document.getElementById("group-labels-layer");
       const rollProgress = document.getElementById("roll-progress");
       const rollProgressBar = document.getElementById("roll-progress-bar");
 
@@ -2363,9 +2545,19 @@
       const skipAnimBtn = document.getElementById("skip-anim-btn");
       const swapModeBtn = document.getElementById("swap-mode-btn");
       const emptyModeBtn = document.getElementById("empty-mode-btn");
+      const groupModeBtn = document.getElementById("group-mode-btn");
       const undoBtn = document.getElementById("undo-btn");
       const lockBtn = document.getElementById("lock-btn");
       const printBtn = document.getElementById("print-btn");
+
+      const showGroupsCheckbox = document.getElementById("show-groups-checkbox");
+      const groupCountDecBtn = document.getElementById("group-count-dec");
+      const groupCountInput = document.getElementById("group-count-input");
+      const groupCountIncBtn = document.getElementById("group-count-inc");
+      const drawerGroupModeBtn = document.getElementById("drawer-group-mode-btn");
+      const clearAllGroupsBtn = document.getElementById("clear-all-groups-btn");
+      const groupAssignedSummary = document.getElementById("group-assigned-summary");
+      const groupListEl = document.getElementById("group-list");
 
       const amidaStep1Actions = document.getElementById("amida-step1-actions");
       const amidaToPickBtn = document.getElementById("amida-to-pick-btn");
@@ -2444,6 +2636,15 @@
         return list;
       }
 
+      const GROUP_COLORS = [
+        "#dc2626", "#2563eb", "#16a34a", "#d97706", "#9333ea", "#0891b2",
+        "#db2777", "#4f46e5", "#65a30d", "#ea580c", "#0d9488", "#7c3aed"
+      ];
+
+      function createDefaultGroupNames(count = 12) {
+        return Array.from({ length: count }, (_, i) => `${i + 1}班`);
+      }
+
       const state = {
         rows: 6,
         cols: 6,
@@ -2452,6 +2653,10 @@
         classGroup: "1",
         classMonth: String(new Date().getMonth() + 1),
         teacherName: "",
+        groupCount: 6,
+        groupNames: createDefaultGroupNames(12),
+        seatGroupMap: {}, // { "r,c": groupIdx }
+        showGroups: true,
         blackboardBottom: false,
         windowOnLeft: true, // 黒板が上のときの左右（黒板が下なら反転表示）
         hideMarks: false,
@@ -2470,7 +2675,8 @@
       };
 
       // 一時的な操作状態
-      let mode = "swap"; // "swap" | "empty" | "fix"
+      let mode = "swap"; // "swap" | "empty" | "fix" | "group"
+      let activeGroupIdx = 0;
       let selectedSeatKey = null;
       let dragSourceKey = null;
       let isAnimating = false;
@@ -2666,6 +2872,10 @@
             classGroup: state.classGroup,
             classMonth: state.classMonth,
             teacherName: state.teacherName,
+            groupCount: state.groupCount,
+            groupNames: state.groupNames,
+            seatGroupMap: state.seatGroupMap,
+            showGroups: state.showGroups,
             blackboardBottom: state.blackboardBottom,
             windowOnLeft: state.windowOnLeft,
             hideMarks: state.hideMarks,
@@ -2707,6 +2917,17 @@
           if (typeof saved.classGroup === "string") state.classGroup = saved.classGroup;
           if (typeof saved.classMonth === "string") state.classMonth = saved.classMonth;
           if (typeof saved.teacherName === "string") state.teacherName = saved.teacherName;
+          if (Number.isInteger(saved.groupCount) && saved.groupCount >= 1 && saved.groupCount <= 12) {
+            state.groupCount = saved.groupCount;
+          }
+          if (Array.isArray(saved.groupNames)) {
+            const def = createDefaultGroupNames(12);
+            state.groupNames = def.map((d, i) => (typeof saved.groupNames[i] === "string" ? saved.groupNames[i] : d));
+          }
+          if (saved.seatGroupMap && typeof saved.seatGroupMap === "object") {
+            state.seatGroupMap = saved.seatGroupMap;
+          }
+          if (typeof saved.showGroups === "boolean") state.showGroups = saved.showGroups;
           if (typeof saved.blackboardBottom === "boolean") state.blackboardBottom = saved.blackboardBottom;
           if (typeof saved.windowOnLeft === "boolean") state.windowOnLeft = saved.windowOnLeft;
           if (typeof saved.hideMarks === "boolean") state.hideMarks = saved.hideMarks;
@@ -2790,6 +3011,23 @@
           nextAssign[k] = sid;
         }
         state.assignments = nextAssign;
+
+        const nextGroupMap = {};
+        for (const [k, gIdx] of Object.entries(state.seatGroupMap || {})) {
+          if (
+            inBounds(k) &&
+            !disabledSet.has(k) &&
+            Number.isInteger(gIdx) &&
+            gIdx >= 0 &&
+            gIdx < state.groupCount
+          ) {
+            nextGroupMap[k] = gIdx;
+          }
+        }
+        state.seatGroupMap = nextGroupMap;
+        if (activeGroupIdx >= state.groupCount) {
+          activeGroupIdx = Math.max(0, state.groupCount - 1);
+        }
       }
 
       // ------------------------------------------------------------
@@ -3135,9 +3373,13 @@
 
         swapModeBtn.classList.toggle("is-active", mode === "swap");
         emptyModeBtn.classList.toggle("is-active", mode === "empty");
+        groupModeBtn.classList.toggle("is-active", mode === "group");
         fixModeBtn.textContent = mode === "fix" ? "固定モード終了" : "席を選んで固定";
         fixModeBtn.classList.toggle("is-danger", mode === "fix");
         fixModeBtn.classList.toggle("is-primary", mode !== "fix");
+        drawerGroupModeBtn.textContent = mode === "group" ? "グループ選択を終了" : "席をタップして選ぶ";
+        drawerGroupModeBtn.classList.toggle("is-danger", mode === "group");
+        drawerGroupModeBtn.classList.toggle("is-primary", mode !== "group");
 
         const amidaBusy = amida.phase !== "idle";
         methodRandomBtn.disabled = isAnimating || amidaBusy;
@@ -3146,6 +3388,7 @@
         shuffleBtn.disabled = isAnimating || amidaBusy || state.locked;
         swapModeBtn.disabled = isAnimating || amidaBusy || state.locked;
         emptyModeBtn.disabled = isAnimating || amidaBusy || state.locked;
+        groupModeBtn.disabled = isAnimating || amidaBusy;
         colsInput.disabled = isAnimating || amidaBusy || state.locked;
         rowsInput.disabled = isAnimating || amidaBusy || state.locked;
         skipAnimBtn.hidden = !isAnimating;
@@ -3289,6 +3532,9 @@
             if (mode === "fix" && !isDisabled && r < state.frontRows && frontIdSet.has(fixStudentSelect.value)) {
               cell.classList.add("is-front-highlight");
             }
+            if (mode === "group" && !isDisabled) {
+              cell.classList.add("is-group-editing");
+            }
 
             const canDrag = !isAnimating && !state.locked && mode === "swap" && !isDisabled;
             cell.draggable = canDrag;
@@ -3296,6 +3542,270 @@
           }
         }
         seatGrid.appendChild(frag);
+        requestAnimationFrame(renderGroupOverlay);
+      }
+
+      // ------------------------------------------------------------
+      // グループ太枠＆中央グループ名オーバーレイ描画
+      // ------------------------------------------------------------
+      function getGroupColor(gIdx) {
+        return GROUP_COLORS[gIdx % GROUP_COLORS.length];
+      }
+
+      function getGroupDisplayName(gIdx) {
+        const raw = state.groupNames[gIdx];
+        return raw && raw.trim() ? raw.trim() : `${gIdx + 1}班`;
+      }
+
+      function traceOrthogonalLoops(compSet, X, Y, insetX = 6, insetY = 6) {
+        // 各占有マスの外周有向辺（時計回り：右側が常にグループ内側）を収集
+        const outMap = new Map();
+        const addEdge = (c1, r1, c2, r2, dir) => {
+          const k = `${c1},${r1}`;
+          if (!outMap.has(k)) outMap.set(k, []);
+          outMap.get(k).push({ c1, r1, c2, r2, dir, used: false });
+        };
+
+        for (const key of compSet) {
+          const [r, c] = key.split(",").map(Number);
+          if (!compSet.has(`${r - 1},${c}`)) addEdge(c, r, c + 1, r, 0);     // E (+x, 内側:+y)
+          if (!compSet.has(`${r},${c + 1}`)) addEdge(c + 1, r, c + 1, r + 1, 1); // S (+y, 内側:-x)
+          if (!compSet.has(`${r + 1},${c}`)) addEdge(c + 1, r + 1, c, r + 1, 2); // W (-x, 内側:-y)
+          if (!compSet.has(`${r},${c - 1}`)) addEdge(c, r + 1, c, r, 3);     // N (-y, 内側:+x)
+        }
+
+        const dirNormals = [
+          { x: 0, y: 1 },  // E → 内側は下
+          { x: -1, y: 0 }, // S → 内側は左
+          { x: 0, y: -1 }, // W → 内側は上
+          { x: 1, y: 0 }   // N → 内側は右
+        ];
+
+        const loops = [];
+        for (const edges of outMap.values()) {
+          for (const startEdge of edges) {
+            if (startEdge.used) continue;
+            const rawVerts = [];
+            let cur = startEdge;
+            let guard = 0;
+            while (cur && !cur.used && guard++ < 500) {
+              cur.used = true;
+              rawVerts.push({ c: cur.c1, r: cur.r1, outDir: cur.dir });
+              const nextKey = `${cur.c2},${cur.r2}`;
+              const cands = (outMap.get(nextKey) || []).filter((e) => !e.used);
+              if (cands.length === 0) break;
+              if (cands.length === 1) {
+                cur = cands[0];
+              } else {
+                // 対角接触点では右折（内側優先）を選ぶ
+                const rightDir = (cur.dir + 1) % 4;
+                cur = cands.find((e) => e.dir === rightDir) || cands[0];
+              }
+            }
+
+            if (rawVerts.length < 4) continue;
+            // 同一直線上の途中頂点を間引き、角頂点のみ残す
+            const corners = [];
+            const n = rawVerts.length;
+            for (let i = 0; i < n; i++) {
+              const prev = rawVerts[(i - 1 + n) % n];
+              const v = rawVerts[i];
+              if (prev.outDir !== v.outDir) {
+                corners.push({ c: v.c, r: v.r, inDir: prev.outDir, outDir: v.outDir });
+              }
+            }
+            if (corners.length < 4) continue;
+
+            // 隣接グループ同士の線の間にしっかり隙間ができるよう、座席外縁に沿って内側へインセット
+            const pts = corners.map((v) => {
+              const nIn = dirNormals[v.inDir];
+              const nOut = dirNormals[v.outDir];
+              const px = X[v.c] + (nIn.x + nOut.x) * insetX;
+              const py = Y[v.r] + (nIn.y + nOut.y) * insetY;
+              return `${px.toFixed(1)},${py.toFixed(1)}`;
+            });
+            loops.push(pts.join(" "));
+          }
+        }
+        return loops;
+      }
+
+      function renderGroupOverlay() {
+        if (!groupOverlaySvg || !groupLabelsLayer) return;
+        groupOverlaySvg.innerHTML = "";
+        groupLabelsLayer.innerHTML = "";
+
+        if (!state.showGroups || amida.phase === "seatNumbers") return;
+        const entries = Object.entries(state.seatGroupMap || {});
+        if (entries.length === 0) return;
+
+        const wrapRect = seatGridWrap.getBoundingClientRect();
+        if (wrapRect.width <= 0 || wrapRect.height <= 0) return;
+
+        const seatEls = seatGrid.querySelectorAll(".seat");
+        if (seatEls.length !== state.rows * state.cols) return;
+
+        // 表示順（黒板上下反転も自動反映）の座標表を構築
+        const colLeft = new Array(state.cols).fill(Infinity);
+        const colRight = new Array(state.cols).fill(-Infinity);
+        const rowTop = new Array(state.rows).fill(Infinity);
+        const rowBottom = new Array(state.rows).fill(-Infinity);
+        const visRectByKey = new Map();
+        const keyToVis = new Map();
+
+        seatEls.forEach((cell, idx) => {
+          const visR = Math.floor(idx / state.cols);
+          const visC = idx % state.cols;
+          const r = cell.getBoundingClientRect();
+          const rel = {
+            left: r.left - wrapRect.left,
+            right: r.right - wrapRect.left,
+            top: r.top - wrapRect.top,
+            bottom: r.bottom - wrapRect.top,
+            visR,
+            visC
+          };
+          if (rel.left < colLeft[visC]) colLeft[visC] = rel.left;
+          if (rel.right > colRight[visC]) colRight[visC] = rel.right;
+          if (rel.top < rowTop[visR]) rowTop[visR] = rel.top;
+          if (rel.bottom > rowBottom[visR]) rowBottom[visR] = rel.bottom;
+          const k = cell.dataset.key;
+          visRectByKey.set(k, rel);
+          keyToVis.set(k, { visR, visC });
+        });
+
+        const halfGapX = state.cols > 1 ? Math.max(4, (colLeft[1] - colRight[0]) / 2) : 10;
+        const halfGapY = state.rows > 1 ? Math.max(4, (rowTop[1] - rowBottom[0]) / 2) : 10;
+        const seatMargin = 5.5;
+        const insetX = Math.max(6.5, Math.min(halfGapX - seatMargin, 18));
+        const insetY = Math.max(6, Math.min(halfGapY - seatMargin, 16));
+        const outerX = insetX + seatMargin;
+        const outerY = insetY + seatMargin;
+
+        const X = new Array(state.cols + 1);
+        X[0] = colLeft[0] - outerX;
+        for (let c = 1; c < state.cols; c++) X[c] = (colRight[c - 1] + colLeft[c]) / 2;
+        X[state.cols] = colRight[state.cols - 1] + outerX;
+
+        const Y = new Array(state.rows + 1);
+        Y[0] = rowTop[0] - outerY;
+        for (let r = 1; r < state.rows; r++) Y[r] = (rowBottom[r - 1] + rowTop[r]) / 2;
+        Y[state.rows] = rowBottom[state.rows - 1] + outerY;
+
+        const disabledSet = new Set(state.disabledSeats);
+        const byGroup = new Map();
+        for (const [k, gIdx] of entries) {
+          if (disabledSet.has(k) || !keyToVis.has(k)) continue;
+          if (gIdx < 0 || gIdx >= state.groupCount) continue;
+          if (!byGroup.has(gIdx)) byGroup.set(gIdx, []);
+          byGroup.get(gIdx).push(keyToVis.get(k));
+        }
+
+        groupOverlaySvg.setAttribute("viewBox", `0 0 ${wrapRect.width} ${wrapRect.height}`);
+        const svgParts = [];
+        const labelFrag = document.createDocumentFragment();
+
+        for (const [gIdx, visCells] of byGroup.entries()) {
+          const color = getGroupColor(gIdx);
+          const allSet = new Set(visCells.map((v) => `${v.visR},${v.visC}`));
+
+          // 連結成分に分解してそれぞれ閉ループ太枠を描画
+          const visited = new Set();
+          const components = [];
+          for (const cell of visCells) {
+            const ck = `${cell.visR},${cell.visC}`;
+            if (visited.has(ck)) continue;
+            const comp = [];
+            const queue = [cell];
+            visited.add(ck);
+            while (queue.length > 0) {
+              const cur = queue.shift();
+              comp.push(cur);
+              for (const [dr, dc] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
+                const nk = `${cur.visR + dr},${cur.visC + dc}`;
+                if (allSet.has(nk) && !visited.has(nk)) {
+                  visited.add(nk);
+                  queue.push({ visR: cur.visR + dr, visC: cur.visC + dc });
+                }
+              }
+            }
+            components.push(comp);
+          }
+
+          for (const comp of components) {
+            const compSet = new Set(comp.map((v) => `${v.visR},${v.visC}`));
+            const loops = traceOrthogonalLoops(compSet, X, Y, insetX, insetY);
+            for (const ptsStr of loops) {
+              svgParts.push(
+                `<polygon points="${ptsStr}" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="11" stroke-linejoin="round" />`
+              );
+              svgParts.push(
+                `<polygon points="${ptsStr}" fill="none" stroke="${color}" stroke-width="9" stroke-linejoin="round" />`
+              );
+            }
+          }
+
+          // 最大連結成分の真ん中あたりにグループ名・番号バッジを配置
+          components.sort((a, b) => b.length - a.length);
+          const mainComp = components[0];
+          const mainSet = new Set(mainComp.map((v) => `${v.visR},${v.visC}`));
+          let sumX = 0;
+          let sumY = 0;
+          for (const v of mainComp) {
+            sumX += (X[v.visC] + X[v.visC + 1]) / 2;
+            sumY += (Y[v.visR] + Y[v.visR + 1]) / 2;
+          }
+          let cx = sumX / mainComp.length;
+          let cy = sumY / mainComp.length;
+
+          // L字・コの字などで重心が領域外に出た場合は、最も重心に近い自グループ座席へ寄せる
+          const isInsideMain = (px, py) => {
+            for (const v of mainComp) {
+              if (px >= X[v.visC] - 2 && px <= X[v.visC + 1] + 2 && py >= Y[v.visR] - 2 && py <= Y[v.visR + 1] + 2) {
+                return true;
+              }
+            }
+            return false;
+          };
+          if (!isInsideMain(cx, cy)) {
+            let bestDist = Infinity;
+            let bestPt = { x: cx, y: cy };
+            for (const v of mainComp) {
+              const mx = (X[v.visC] + X[v.visC + 1]) / 2;
+              const my = (Y[v.visR] + Y[v.visR + 1]) / 2;
+              const d = Math.hypot(mx - cx, my - cy);
+              if (d < bestDist) {
+                bestDist = d;
+                bestPt = { x: mx, y: my };
+              }
+            }
+            cx = bestPt.x;
+            cy = bestPt.y;
+          }
+
+          // 1席のみ、または横1列奇数席など座席ど真ん中に重なる場合は少し上寄りに配置して氏名を見やすく保つ
+          const minR = Math.min(...mainComp.map((v) => v.visR));
+          const maxR = Math.max(...mainComp.map((v) => v.visR));
+          const minC = Math.min(...mainComp.map((v) => v.visC));
+          const maxC = Math.max(...mainComp.map((v) => v.visC));
+          const rowSpan = maxR - minR + 1;
+          const colSpan = maxC - minC + 1;
+          if (rowSpan === 1 && colSpan % 2 === 1 && mainSet.has(`${minR},${Math.floor((minC + maxC) / 2)}`)) {
+            cy = Y[minR] + 15;
+          }
+
+          const badge = document.createElement("div");
+          badge.className = "group-center-badge";
+          badge.style.left = `${cx.toFixed(1)}px`;
+          badge.style.top = `${cy.toFixed(1)}px`;
+          badge.style.borderColor = color;
+          badge.style.color = color;
+          badge.textContent = getGroupDisplayName(gIdx);
+          labelFrag.appendChild(badge);
+        }
+
+        groupOverlaySvg.innerHTML = svgParts.join("");
+        groupLabelsLayer.appendChild(labelFrag);
       }
 
       function populateStudentSelect(selectEl, preserveValue = true) {
@@ -3497,6 +4007,93 @@
             row.appendChild(del);
             ngList.appendChild(row);
           });
+        }
+
+        // グループ一覧描画
+        if (showGroupsCheckbox) showGroupsCheckbox.checked = state.showGroups;
+        if (groupCountInput) groupCountInput.value = String(state.groupCount);
+        const totalGroupedSeats = Object.keys(state.seatGroupMap || {}).length;
+        if (groupAssignedSummary) groupAssignedSummary.textContent = `${totalGroupedSeats}席設定済`;
+        if (groupListEl) {
+          groupListEl.innerHTML = "";
+          const counts = new Array(state.groupCount).fill(0);
+          for (const gIdx of Object.values(state.seatGroupMap || {})) {
+            if (gIdx >= 0 && gIdx < state.groupCount) counts[gIdx]++;
+          }
+          for (let g = 0; g < state.groupCount; g++) {
+            const color = getGroupColor(g);
+            const isActive = g === activeGroupIdx;
+            const row = document.createElement("div");
+            row.className = `group-card-row${isActive ? " is-active" : ""}`;
+            if (isActive) row.style.borderColor = color;
+
+            const dot = document.createElement("span");
+            dot.className = "group-color-dot";
+            dot.style.background = color;
+
+            const nameInput = document.createElement("input");
+            nameInput.type = "text";
+            nameInput.className = "group-name-input";
+            nameInput.maxLength = 14;
+            nameInput.value = state.groupNames[g] ?? `${g + 1}班`;
+            nameInput.placeholder = `${g + 1}班`;
+            nameInput.setAttribute("aria-label", `グループ${g + 1}の名前`);
+            nameInput.addEventListener("focus", () => {
+              if (activeGroupIdx !== g) {
+                activeGroupIdx = g;
+                renderDrawer();
+                if (mode === "group") {
+                  setBanner(infoBanner, `グループ設定モード：「${getGroupDisplayName(activeGroupIdx)}」に入れる座席をタップ／クリックしてください。`);
+                }
+              }
+            });
+            nameInput.addEventListener("input", () => {
+              state.groupNames[g] = nameInput.value;
+              saveState();
+              renderGroupOverlay();
+              if (mode === "group" && activeGroupIdx === g) {
+                setBanner(infoBanner, `グループ設定モード：「${getGroupDisplayName(activeGroupIdx)}」に入れる座席をタップ／クリックしてください。`);
+              }
+            });
+            nameInput.addEventListener("click", (e) => e.stopPropagation());
+
+            const pill = document.createElement("span");
+            pill.className = "group-count-pill";
+            pill.textContent = `${counts[g]}席`;
+
+            const clearBtn = document.createElement("button");
+            clearBtn.type = "button";
+            clearBtn.className = "sm-btn is-danger";
+            clearBtn.style.padding = "2px 7px";
+            clearBtn.textContent = "解除";
+            clearBtn.disabled = counts[g] === 0;
+            clearBtn.addEventListener("click", (e) => {
+              e.stopPropagation();
+              for (const [k, idx] of Object.entries(state.seatGroupMap)) {
+                if (idx === g) delete state.seatGroupMap[k];
+              }
+              saveState();
+              renderAll();
+            });
+
+            row.addEventListener("click", () => {
+              activeGroupIdx = g;
+              if (mode !== "group") {
+                mode = "group";
+                selectedSeatKey = null;
+              }
+              state.showGroups = true;
+              saveState();
+              setBanner(infoBanner, `グループ設定モード：「${getGroupDisplayName(activeGroupIdx)}」に入れる座席をタップ／クリックしてください（もう一度押すと外せます）。`);
+              renderAll();
+            });
+
+            row.appendChild(dot);
+            row.appendChild(nameInput);
+            row.appendChild(pill);
+            row.appendChild(clearBtn);
+            groupListEl.appendChild(row);
+          }
         }
 
         // 履歴リスト
@@ -3910,6 +4507,7 @@
           }
         }
         seatGrid.appendChild(frag);
+        renderGroupOverlay();
       }
 
       function startAmidaStep1() {
@@ -4616,7 +5214,24 @@
       }
 
       function handleSeatClick(key) {
-        if (isAnimating || state.locked || amida.phase !== "idle") return;
+        if (isAnimating || amida.phase !== "idle") return;
+
+        if (mode === "group") {
+          if (state.disabledSeats.includes(key)) return;
+          state.showGroups = true;
+          if (state.seatGroupMap[key] === activeGroupIdx) {
+            delete state.seatGroupMap[key];
+          } else {
+            state.seatGroupMap[key] = activeGroupIdx;
+          }
+          playTone(580 + activeGroupIdx * 40, 0.045, "sine", 0.04);
+          saveState();
+          renderDrawer();
+          renderGroupOverlay();
+          return;
+        }
+
+        if (state.locked) return;
 
         if (mode === "empty") {
           const idx = state.disabledSeats.indexOf(key);
@@ -4626,6 +5241,7 @@
             state.disabledSeats.push(key);
             delete state.fixedMap[key];
             delete state.assignments[key];
+            delete state.seatGroupMap[key];
           }
           saveState();
           renderAll();
@@ -5350,6 +5966,68 @@
         renderAll();
       });
 
+      const toggleGroupMode = (openDrawerTab = false) => {
+        if (isAnimating || amida.phase !== "idle") return;
+        if (mode === "group") {
+          mode = "swap";
+          setBanner(infoBanner, "");
+          renderAll();
+          return;
+        }
+        mode = "group";
+        selectedSeatKey = null;
+        state.showGroups = true;
+        if (openDrawerTab) {
+          if (drawer.classList.contains("is-collapsed")) {
+            drawer.classList.remove("is-collapsed");
+            toggleDrawerBtn.setAttribute("aria-expanded", "true");
+            toggleDrawerLabel.textContent = "パネルを閉じる";
+          }
+          drawerTabs.forEach((t) => {
+            const active = t.dataset.tab === "groups";
+            t.classList.toggle("is-active", active);
+            t.setAttribute("aria-selected", String(active));
+          });
+          tabPanes.forEach((p) => p.classList.toggle("is-active", p.dataset.pane === "groups"));
+        }
+        setBanner(infoBanner, `グループ設定モード：「${getGroupDisplayName(activeGroupIdx)}」に入れる座席をタップ／クリックしてください（もう一度押すと外せます）。`);
+        saveState();
+        renderAll();
+      };
+
+      groupModeBtn.addEventListener("click", () => toggleGroupMode(true));
+      drawerGroupModeBtn.addEventListener("click", () => toggleGroupMode(false));
+
+      const setGroupCount = (nextCount) => {
+        const clamped = Math.max(1, Math.min(12, nextCount));
+        state.groupCount = clamped;
+        pruneOutOfBoundsAndMissing();
+        saveState();
+        renderAll();
+      };
+
+      groupCountInput.addEventListener("change", () => {
+        const v = parseInt(groupCountInput.value, 10);
+        if (Number.isInteger(v)) setGroupCount(v);
+        else groupCountInput.value = String(state.groupCount);
+      });
+      groupCountDecBtn.addEventListener("click", () => setGroupCount(state.groupCount - 1));
+      groupCountIncBtn.addEventListener("click", () => setGroupCount(state.groupCount + 1));
+
+      showGroupsCheckbox.addEventListener("change", () => {
+        state.showGroups = showGroupsCheckbox.checked;
+        saveState();
+        renderGroupOverlay();
+      });
+
+      clearAllGroupsBtn.addEventListener("click", () => {
+        if (Object.keys(state.seatGroupMap || {}).length === 0) return;
+        state.seatGroupMap = {};
+        saveState();
+        renderAll();
+        showToast("すべてのグループ設定を解除しました");
+      });
+
       fixModeBtn.addEventListener("click", () => {
         if (state.locked) {
           showToast("ロックを解除してから操作してください");
@@ -5550,6 +6228,11 @@
       window.addEventListener("resize", () => {
         if (confettiRafId) resizeConfetti();
         handleAmidaResize();
+        renderGroupOverlay();
+      });
+
+      window.addEventListener("beforeprint", () => {
+        renderGroupOverlay();
       });
 
       if (typeof ResizeObserver === "function") {
@@ -5557,6 +6240,11 @@
           handleAmidaResize();
         });
         amidaRo.observe(amidaBoardScroll);
+
+        const groupRo = new ResizeObserver(() => {
+          renderGroupOverlay();
+        });
+        groupRo.observe(seatGridWrap);
       }
 
       // 初期化
