@@ -16,7 +16,11 @@
   const SENSITIVE_KEYS = new Set([
     "english_edu_shared_api_key_v1",
     "inaba_shared_gemini_api_key_v1",
-    "inaba_ai_model_v1"
+    "inaba_ai_model_v1",
+    // 名簿・座席など個人情報を含むデータは端末内ローカル専用とし、進捗バックアップに含めない
+    "inaba_shared_roster_v1",
+    "random_picker_classroom_v1",
+    "sekigae_app_v1"
   ]);
 
   const EMBEDDED_API_KEY_SETTINGS = new Set([
@@ -27,7 +31,7 @@
   function isSensitiveKey(key) {
     if (!key) return true;
     if (SENSITIVE_KEYS.has(key)) return true;
-    return /api.?key|gemini.?key/i.test(key);
+    return /api.?key|gemini.?key|roster/i.test(key);
   }
 
   function readMeta() {
