@@ -46,6 +46,10 @@
       height: 100%;
     }
 
+    [hidden] {
+      display: none !important;
+    }
+
     body {
       font-family: "BIZ UDPGothic", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", "Meiryo", system-ui, -apple-system, sans-serif;
       color: var(--text-main);
@@ -258,6 +262,142 @@
     .count-step-btn:disabled {
       opacity: 0.45;
       cursor: not-allowed;
+    }
+
+    /* 名簿CSV・年組選択バー */
+    .roster-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 14px;
+      background: rgba(255, 255, 255, 0.96);
+      border: 2px solid #93c5fd;
+      border-radius: var(--radius-md);
+      padding: 8px 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .roster-bar[hidden] {
+      display: none;
+    }
+
+    .roster-bar-left,
+    .roster-bar-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 12px;
+    }
+
+    .mode-seg {
+      display: inline-flex;
+      background: #e8f2ff;
+      border: 1.5px solid #93c5fd;
+      border-radius: 999px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .mode-seg-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-sub);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+
+    .mode-seg-btn.is-active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(29, 99, 220, 0.25);
+    }
+
+    .roster-select-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 4px 10px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .roster-select-group[hidden] {
+      display: none;
+    }
+
+    .roster-select {
+      height: 32px;
+      border: 1.5px solid #93c5fd;
+      border-radius: 7px;
+      background: #ffffff;
+      color: var(--primary-dark);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 800;
+      padding: 0 8px;
+      cursor: pointer;
+    }
+
+    .roster-select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(29, 99, 220, 0.2);
+    }
+
+    .roster-info-pill {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #0369a1;
+      background: #e0f2fe;
+      border: 1px solid #bae6fd;
+      border-radius: 999px;
+      padding: 4px 12px;
+      white-space: nowrap;
+    }
+
+    .btn-roster-clear {
+      appearance: none;
+      border: 1.5px solid var(--danger-border);
+      background: var(--danger-bg);
+      color: var(--danger);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.14s;
+    }
+
+    .btn-roster-clear:hover:not(:disabled) {
+      background: #fee2e2;
+    }
+
+    .btn-roster-clear:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .icon-btn.is-csv {
+      background: #eff6ff;
+      border-color: #60a5fa;
+      color: var(--primary-dark);
+    }
+
+    .icon-btn.is-csv:hover:not(:disabled) {
+      background: #dbeafe;
+      border-color: var(--primary);
     }
 
     /* トグルスイッチ（除外設定） */
@@ -592,6 +732,24 @@
       grid-template-columns: repeat(auto-fill, minmax(62px, 1fr));
     }
 
+    .absent-grid.is-roster-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .absent-grid.is-roster-list .absent-btn {
+      font-size: 0.84rem;
+      font-weight: 800;
+      padding: 6px 7px;
+      height: auto;
+      min-height: 36px;
+      justify-content: flex-start;
+      text-align: left;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
     .absent-btn {
       appearance: none;
       height: 44px;
@@ -747,10 +905,12 @@
       flex: 1;
       width: 100%;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
       min-height: 0;
       padding: 4px 0;
+      gap: 8px;
     }
 
     .number-display {
@@ -764,6 +924,39 @@
       text-align: center;
       text-shadow: 0 8px 24px rgba(15, 55, 130, 0.12);
       transition: color 0.18s ease, transform 0.18s ease;
+    }
+
+    .number-display.is-name-mode {
+      font-size: clamp(3.8rem, 14vh, 10.5rem);
+      line-height: 1.15;
+      letter-spacing: 0.04em;
+      padding: 0 18px;
+      max-width: 100%;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+
+    .number-display.is-name-mode.name-mid {
+      font-size: clamp(2.9rem, 11vh, 8.2rem);
+    }
+
+    .number-display.is-name-mode.name-long {
+      font-size: clamp(2.1rem, 8vh, 5.8rem);
+    }
+
+    .selected-sub-label {
+      font-size: clamp(0.95rem, 1.6vw, 1.3rem);
+      font-weight: 800;
+      color: #0369a1;
+      background: #e0f2fe;
+      border: 1.5px solid #7dd3fc;
+      border-radius: 999px;
+      padding: 4px 18px;
+      letter-spacing: 0.04em;
+    }
+
+    .selected-sub-label[hidden] {
+      display: none;
     }
 
     /* 桁数が多い場合も画面に収まるように調整 */
@@ -874,6 +1067,52 @@
 
     .multi-card-num.digits-4 {
       transform: scale(0.64);
+    }
+
+    .multi-card-num.is-name {
+      font-size: clamp(1.9rem, 6.2vh, 4.4rem);
+      line-height: 1.18;
+      letter-spacing: 0.02em;
+      text-align: center;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+
+    .multi-number-display.layout-1x3 .multi-card-num.is-name {
+      font-size: clamp(1.6rem, 5.2vh, 3.6rem);
+    }
+
+    .multi-number-display.layout-2x2 .multi-card-num.is-name {
+      font-size: clamp(1.7rem, 5.2vh, 3.6rem);
+    }
+
+    .multi-number-display.layout-2x3 .multi-card-num.is-name {
+      font-size: clamp(1.4rem, 4.4vh, 2.9rem);
+    }
+
+    .multi-number-display.layout-2x4 .multi-card-num.is-name {
+      font-size: clamp(1.15rem, 3.6vh, 2.3rem);
+    }
+
+    .multi-card-num.is-name.name-long {
+      font-size: clamp(1rem, 3vh, 1.9rem);
+    }
+
+    .multi-card-sub {
+      font-size: clamp(0.72rem, 1vw, 0.88rem);
+      font-weight: 800;
+      color: #0369a1;
+      background: #e0f2fe;
+      border-radius: 999px;
+      padding: 1px 10px;
+      margin-top: 2px;
+    }
+
+    .history-chip.is-name-chip {
+      font-size: 1rem;
+      padding: 0 12px;
+      height: 38px;
+      min-width: auto;
     }
 
     .multi-card.is-idle .multi-card-num {
@@ -1210,7 +1449,7 @@
       </div>
 
       <div class="controls">
-        <div class="range-group" aria-label="番号の範囲設定">
+        <div class="range-group" id="range-group" aria-label="番号の範囲設定">
           <span class="range-label">範囲</span>
           <input
             type="number"
@@ -1255,10 +1494,17 @@
         <label class="toggle-wrap" for="exclude-used">
           <input type="checkbox" id="exclude-used" class="toggle-input" checked>
           <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
-          <span>一度出た番号を除外</span>
+          <span id="exclude-used-label">一度出た番号を除外</span>
         </label>
 
         <div class="utility-buttons">
+          <input type="file" id="roster-csv-input" accept=".csv,.tsv,.txt" hidden>
+          <button type="button" id="roster-csv-btn" class="icon-btn is-csv" title="担当生徒の名簿CSVを読み込み（席替えアプリとも自動共有されます）">
+            <span>📂 名簿CSV</span>
+          </button>
+          <button type="button" id="roster-sync-zaseki-btn" class="icon-btn is-csv" hidden title="席替えアプリで登録している名簿を指名に取り込む">
+            <span>🪑 座席名簿を取込</span>
+          </button>
           <button type="button" id="sound-btn" class="icon-btn" aria-pressed="false" title="効果音のオン／オフ">
             <svg id="sound-icon-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
@@ -1300,6 +1546,28 @@
       </div>
     </header>
 
+    <!-- 名簿CSV読込時に表示される 年・組クラス選択バー -->
+    <div id="roster-bar" class="roster-bar" hidden>
+      <div class="roster-bar-left">
+        <div class="mode-seg" role="group" aria-label="指名モード切替">
+          <button type="button" id="mode-roster-btn" class="mode-seg-btn is-active" aria-pressed="true">名簿（生徒名）</button>
+          <button type="button" id="mode-number-btn" class="mode-seg-btn" aria-pressed="false">番号のみ</button>
+        </div>
+
+        <div id="roster-class-selectors" class="roster-select-group" aria-label="授業クラス選択">
+          <label for="roster-grade-select">年</label>
+          <select id="roster-grade-select" class="roster-select" aria-label="学年"></select>
+          <label for="roster-class-select">組</label>
+          <select id="roster-class-select" class="roster-select" aria-label="組"></select>
+        </div>
+      </div>
+
+      <div class="roster-bar-right">
+        <span id="roster-info-pill" class="roster-info-pill">名簿 0名</span>
+        <button type="button" id="roster-clear-btn" class="btn-roster-clear">名簿を削除</button>
+      </div>
+    </div>
+
     <div id="error-banner" class="error-banner" role="alert"></div>
 
     <div class="main-layout">
@@ -1311,6 +1579,7 @@
 
         <div class="number-area">
           <div id="number-display" class="number-display is-idle" aria-live="assertive">?</div>
+          <div id="selected-sub-label" class="selected-sub-label" hidden></div>
           <div id="multi-number-display" class="multi-number-display" aria-live="assertive" hidden></div>
         </div>
 
@@ -1346,10 +1615,10 @@
       </aside>
     </div>
 
-    <section class="history-panel" aria-label="これまでに選ばれた番号の履歴">
+    <section class="history-panel" aria-label="これまでに選ばれた履歴">
       <div class="history-header">
         <div class="history-title-group">
-          <h2 class="history-title">選ばれた番号の履歴</h2>
+          <h2 id="history-title" class="history-title">選ばれた番号の履歴</h2>
           <span id="history-count" class="history-count">0 回</span>
         </div>
         <span class="history-note">左から順番に表示（クリックで再度候補に戻せます）</span>
@@ -1368,16 +1637,31 @@
   <script>
     (() => {
       const STORAGE_KEY = "random_picker_classroom_v1";
+      const SHARED_ROSTER_KEY = "inaba_shared_roster_v1";
+      const ZASEKI_STORAGE_KEY = "sekigae_app_v1";
       const ROLL_DURATION_MS = 1000;
       const MAX_ABSENT_BUTTONS = 300;
       const MAX_PICK_COUNT = 8;
 
+      const rangeGroup = document.getElementById("range-group");
       const startInput = document.getElementById("start-num");
       const endInput = document.getElementById("end-num");
       const pickCountInput = document.getElementById("pick-count-num");
       const pickCountDecBtn = document.getElementById("pick-count-dec");
       const pickCountIncBtn = document.getElementById("pick-count-inc");
       const excludeCheckbox = document.getElementById("exclude-used");
+      const excludeUsedLabel = document.getElementById("exclude-used-label");
+      const rosterCsvInput = document.getElementById("roster-csv-input");
+      const rosterCsvBtn = document.getElementById("roster-csv-btn");
+      const rosterSyncZasekiBtn = document.getElementById("roster-sync-zaseki-btn");
+      const rosterBar = document.getElementById("roster-bar");
+      const modeRosterBtn = document.getElementById("mode-roster-btn");
+      const modeNumberBtn = document.getElementById("mode-number-btn");
+      const rosterClassSelectors = document.getElementById("roster-class-selectors");
+      const rosterGradeSelect = document.getElementById("roster-grade-select");
+      const rosterClassSelect = document.getElementById("roster-class-select");
+      const rosterInfoPill = document.getElementById("roster-info-pill");
+      const rosterClearBtn = document.getElementById("roster-clear-btn");
       const soundBtn = document.getElementById("sound-btn");
       const soundIconOff = document.getElementById("sound-icon-off");
       const soundIconOn = document.getElementById("sound-icon-on");
@@ -1393,8 +1677,10 @@
       const statusPill = document.getElementById("status-pill");
       const remainingBadge = document.getElementById("remaining-badge");
       const numberDisplay = document.getElementById("number-display");
+      const selectedSubLabel = document.getElementById("selected-sub-label");
       const multiNumberDisplay = document.getElementById("multi-number-display");
       const rollProgressBar = document.getElementById("roll-progress-bar");
+      const historyTitle = document.getElementById("history-title");
       const historyCount = document.getElementById("history-count");
       const historyList = document.getElementById("history-list");
       const absentCount = document.getElementById("absent-count");
@@ -1417,6 +1703,16 @@
         history: [],
         lastResult: null,
         lastResults: [],
+        // 名簿（複数クラスCSV対応・席替えアプリと共有）
+        roster: [], // [{ id, grade, classGroup, num, name, gender, photo }]
+        rosterFileName: "",
+        rosterUpdatedAt: 0,
+        useRoster: false,
+        selectedGrade: "",
+        selectedClass: "",
+        rosterExcludedIds: [],
+        rosterHistoryIds: [],
+        rosterLastResultIds: [],
         isRolling: false,
         rollTimerId: null,
         rollRafId: null,
@@ -1459,33 +1755,827 @@
             state.lastResult = saved.lastResult;
             state.lastResults = [saved.lastResult];
           }
+          if (Array.isArray(saved.roster)) {
+            state.roster = saved.roster.filter((s) => s && typeof s.id === "string" && typeof s.name === "string" && s.name.trim() !== "");
+          }
+          if (typeof saved.rosterFileName === "string") {
+            state.rosterFileName = saved.rosterFileName;
+          }
+          if (typeof saved.rosterUpdatedAt === "number" && Number.isFinite(saved.rosterUpdatedAt)) {
+            state.rosterUpdatedAt = saved.rosterUpdatedAt;
+          }
+          if (typeof saved.useRoster === "boolean") {
+            state.useRoster = saved.useRoster && state.roster.length > 0;
+          }
+          if (typeof saved.selectedGrade === "string") {
+            state.selectedGrade = saved.selectedGrade;
+          }
+          if (typeof saved.selectedClass === "string") {
+            state.selectedClass = saved.selectedClass;
+          }
+          if (Array.isArray(saved.rosterExcludedIds)) {
+            state.rosterExcludedIds = [...new Set(saved.rosterExcludedIds.filter((x) => typeof x === "string"))];
+          }
+          if (Array.isArray(saved.rosterHistoryIds)) {
+            state.rosterHistoryIds = saved.rosterHistoryIds.filter((x) => typeof x === "string");
+          }
+          if (Array.isArray(saved.rosterLastResultIds)) {
+            state.rosterLastResultIds = saved.rosterLastResultIds.filter((x) => typeof x === "string");
+          }
         } catch {
           // localStorage が利用できない環境でもそのまま動作させる
         }
       }
 
       function saveState() {
+        const buildPayload = (stripPhotos) => JSON.stringify({
+          start: state.start,
+          end: state.end,
+          pickCount: state.pickCount,
+          excludeUsed: state.excludeUsed,
+          soundEnabled: state.soundEnabled,
+          excluded: state.excluded,
+          history: state.history,
+          lastResult: state.lastResult,
+          lastResults: state.lastResults,
+          roster: stripPhotos ? state.roster.map((s) => ({ ...s, photo: "" })) : state.roster,
+          rosterFileName: state.rosterFileName,
+          rosterUpdatedAt: state.rosterUpdatedAt,
+          useRoster: state.useRoster,
+          selectedGrade: state.selectedGrade,
+          selectedClass: state.selectedClass,
+          rosterExcludedIds: state.rosterExcludedIds,
+          rosterHistoryIds: state.rosterHistoryIds,
+          rosterLastResultIds: state.rosterLastResultIds
+        });
         try {
-          localStorage.setItem(
-            STORAGE_KEY,
-            JSON.stringify({
-              start: state.start,
-              end: state.end,
-              pickCount: state.pickCount,
-              excludeUsed: state.excludeUsed,
-              soundEnabled: state.soundEnabled,
-              excluded: state.excluded,
-              history: state.history,
-              lastResult: state.lastResult,
-              lastResults: state.lastResults
-            })
-          );
+          localStorage.setItem(STORAGE_KEY, buildPayload(false));
         } catch {
-          // 無視
+          try {
+            localStorage.setItem(STORAGE_KEY, buildPayload(true));
+          } catch {
+            // 無視
+          }
         }
       }
 
+      // ------------------------------------------------------------
+      // 名簿CSV読み込み・年／組フィルタリング
+      // ------------------------------------------------------------
+      function isRosterMode() {
+        return state.useRoster && state.roster.length > 0;
+      }
+
+      function toHalfWidth(str) {
+        return String(str ?? "").replace(/[０-９Ａ-Ｚａ-ｚ]/g, (ch) =>
+          String.fromCharCode(ch.charCodeAt(0) - 0xfee0)
+        );
+      }
+
+      function normalizeGradeVal(raw) {
+        let s = toHalfWidth(String(raw ?? "").trim());
+        s = s.replace(/学年$|年$/, "").trim();
+        return s;
+      }
+
+      function normalizeClassVal(raw) {
+        let s = toHalfWidth(String(raw ?? "").trim());
+        s = s.replace(/組$|クラス$|学級$/, "").trim();
+        return s;
+      }
+
+      function splitCombinedClassVal(raw) {
+        const s = toHalfWidth(String(raw ?? "").trim());
+        if (!s) return null;
+        let m = s.match(/^([0-9]+)\s*年\s*([^\s組]+)\s*組?$/);
+        if (m) return { grade: m[1], classGroup: m[2] };
+        m = s.match(/^([0-9]+)\s*[-_ーのノ／\/]\s*([0-9A-Za-zぁ-んァ-ヶ一-龯]+)$/);
+        if (m) return { grade: m[1], classGroup: m[2] };
+        m = s.match(/^([0-9]+)\s*([A-Za-z])$/);
+        if (m) return { grade: m[1], classGroup: m[2].toUpperCase() };
+        return null;
+      }
+
+      function normalizeGenderToken(raw) {
+        const s = toHalfWidth(String(raw ?? "").trim()).toLowerCase();
+        if (/^(女|女子|f|female|girl)$/.test(s)) return "female";
+        if (/^(男|男子|m|male|boy)$/.test(s)) return "male";
+        return "";
+      }
+
+      function isGenderToken(raw) {
+        return normalizeGenderToken(raw) !== "";
+      }
+
+      function extractGenderFromName(raw) {
+        const s = String(raw ?? "").trim();
+        let m = s.match(/[(\（\[【]\s*(男|男子|女|女子|m|f|male|female)\s*[)\）\]】]/i);
+        if (m) return normalizeGenderToken(m[1]);
+        m = s.match(/[\s　]+(男|男子|女|女子)$/i);
+        if (m) return normalizeGenderToken(m[1]);
+        return "";
+      }
+
+      function isPhotoDataValue(raw) {
+        const s = String(raw ?? "").trim();
+        if (/^data:image\//i.test(s)) return true;
+        return s.length >= 64 && /^(iVBORw0KGgo|\/9j\/|R0lGOD|UklGR|Qk0)/.test(s);
+      }
+
+      function cleanStudentName(raw) {
+        let s = String(raw ?? "").trim();
+        s = s.replace(/[(\（\[【]\s*(男|男子|女|女子|m|f|male|female)\s*[)\）\]】]/gi, "").trim();
+        s = s.replace(/[\s　]+(男|男子|女|女子)$/i, "").trim();
+        return s;
+      }
+
+      function assignDeterministicIds(list) {
+        const sorted = [...list].sort((a, b) => {
+          const gCmp = naturalSortStrings(a.grade || "", b.grade || "");
+          if (gCmp !== 0) return gCmp;
+          const cCmp = naturalSortStrings(a.classGroup || "", b.classGroup || "");
+          if (cCmp !== 0) return cCmp;
+          return (a.num || 0) - (b.num || 0);
+        });
+        const seen = new Map();
+        return sorted.map((item) => {
+          const g = String(item.grade ?? "");
+          const c = String(item.classGroup ?? "");
+          const n = Number.isInteger(item.num) ? item.num : 1;
+          const base = `r_${g}_${c}_${n}`;
+          const dup = seen.get(base) || 0;
+          seen.set(base, dup + 1);
+          const id = dup === 0 ? base : `${base}_${dup + 1}`;
+          return {
+            id,
+            grade: g,
+            classGroup: c,
+            num: n,
+            name: String(item.name ?? "").trim(),
+            gender: item.gender === "female" || item.gender === "male" ? item.gender : "",
+            photo: typeof item.photo === "string" ? item.photo : ""
+          };
+        });
+      }
+
+      function parseCsvLine(line, sep) {
+        if (sep !== ",") {
+          return line.split(sep).map((p) => p.trim().replace(/^"|"$/g, ""));
+        }
+        const out = [];
+        let cur = "";
+        let inQuotes = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (ch === '"') {
+            if (inQuotes && line[i + 1] === '"') {
+              cur += '"';
+              i++;
+            } else {
+              inQuotes = !inQuotes;
+            }
+          } else if (ch === "," && !inQuotes) {
+            out.push(cur.trim());
+            cur = "";
+          } else {
+            cur += ch;
+          }
+        }
+        out.push(cur.trim());
+        return out;
+      }
+
+      function naturalSortStrings(a, b) {
+        return String(a).localeCompare(String(b), "ja", { numeric: true });
+      }
+
+      function parseRosterCsv(text) {
+        const lines = String(text ?? "")
+          .replace(/^\uFEFF/, "")
+          .split(/\r?\n/)
+          .map((l) => l.trim())
+          .filter(Boolean);
+        if (lines.length === 0) return [];
+
+        const firstSep = lines[0].includes(",") ? "," : (lines[0].includes("\t") ? "\t" : null);
+        const firstParts = firstSep ? parseCsvLine(lines[0], firstSep) : [lines[0]];
+
+        let hasHeader = false;
+        let gradeCol = -1;
+        let classCol = -1;
+        let combinedCol = -1;
+        let numCol = -1;
+        let nameCol = -1;
+        let lastNameCol = -1;
+        let firstNameCol = -1;
+        let genderCol = -1;
+        let photoCol = -1;
+
+        if (firstParts.length >= 2) {
+          firstParts.forEach((cell, idx) => {
+            const h = toHalfWidth(cell).trim().toLowerCase();
+            if (/^(年|学年|grade|year)$/.test(h)) gradeCol = idx;
+            else if (/^(組|学級|hr|ホームルーム|class)$/.test(h)) classCol = idx;
+            else if (/^(年組|学年組|年・組|クラス)$/.test(h)) combinedCol = idx;
+            else if (/^(番号|出席番号|番|no\.?|number|id)$/.test(h)) numCol = idx;
+            else if (/^(氏名|名前|生徒名|name|フルネーム)$/.test(h)) nameCol = idx;
+            else if (/^(姓|氏|苗字)$/.test(h)) lastNameCol = idx;
+            else if (/^(名)$/.test(h)) firstNameCol = idx;
+            else if (/^(性別|男女|gender|sex)$/.test(h)) genderCol = idx;
+            else if (/写真|画像|イラスト|photo|image|img|base64/.test(h)) photoCol = idx;
+          });
+          if (
+            gradeCol >= 0 ||
+            classCol >= 0 ||
+            combinedCol >= 0 ||
+            numCol >= 0 ||
+            nameCol >= 0 ||
+            genderCol >= 0 ||
+            photoCol >= 0 ||
+            (lastNameCol >= 0 && firstNameCol >= 0)
+          ) {
+            hasHeader = true;
+          }
+        }
+
+        const students = [];
+        const autoNumByClass = new Map();
+        const startIdx = hasHeader ? 1 : 0;
+
+        for (let i = startIdx; i < lines.length; i++) {
+          const line = lines[i];
+          const sep = line.includes(",") ? "," : (line.includes("\t") ? "\t" : null);
+          const parts = sep ? parseCsvLine(line, sep) : [line];
+          if (parts.every((p) => p === "")) continue;
+
+          let grade = "";
+          let classGroup = "";
+          let num = null;
+          let name = "";
+          let gender = "";
+          let photo = "";
+
+          if (hasHeader) {
+            if (combinedCol >= 0 && parts[combinedCol]) {
+              const sp = splitCombinedClassVal(parts[combinedCol]);
+              if (sp) {
+                grade = sp.grade;
+                classGroup = sp.classGroup;
+              } else {
+                classGroup = normalizeClassVal(parts[combinedCol]);
+              }
+            }
+            if (gradeCol >= 0 && parts[gradeCol]) {
+              grade = normalizeGradeVal(parts[gradeCol]);
+            }
+            if (classCol >= 0 && parts[classCol]) {
+              const rawC = parts[classCol];
+              if (!grade) {
+                const sp = splitCombinedClassVal(rawC);
+                if (sp) {
+                  grade = sp.grade;
+                  classGroup = sp.classGroup;
+                } else {
+                  classGroup = normalizeClassVal(rawC);
+                }
+              } else {
+                classGroup = normalizeClassVal(rawC);
+              }
+            }
+            if (numCol >= 0 && parts[numCol]) {
+              const nVal = parseInt(toHalfWidth(parts[numCol]), 10);
+              if (Number.isInteger(nVal)) num = nVal;
+            }
+            if (genderCol >= 0 && parts[genderCol]) {
+              gender = normalizeGenderToken(parts[genderCol]);
+            }
+            if (photoCol >= 0 && parts[photoCol] && isPhotoDataValue(parts[photoCol])) {
+              photo = parts[photoCol].trim();
+            }
+            if (nameCol >= 0) {
+              const rawN = parts[nameCol] || "";
+              if (!gender) gender = extractGenderFromName(rawN);
+              name = cleanStudentName(rawN);
+            } else if (lastNameCol >= 0 || firstNameCol >= 0) {
+              const rawN = `${parts[lastNameCol] || ""} ${parts[firstNameCol] || ""}`;
+              if (!gender) gender = extractGenderFromName(rawN);
+              name = cleanStudentName(rawN);
+            } else {
+              for (let c = 0; c < parts.length; c++) {
+                if (c === gradeCol || c === classCol || c === combinedCol || c === numCol || c === genderCol || c === photoCol) continue;
+                if (!parts[c]) continue;
+                if (isPhotoDataValue(parts[c])) {
+                  if (!photo) photo = parts[c].trim();
+                  continue;
+                }
+                if (isGenderToken(parts[c])) {
+                  if (!gender) gender = normalizeGenderToken(parts[c]);
+                  continue;
+                }
+                if (!gender) gender = extractGenderFromName(parts[c]);
+                name = cleanStudentName(parts[c]);
+                break;
+              }
+            }
+            // 未指定の列に性別・画像が含まれていれば補完
+            for (let c = 0; c < parts.length; c++) {
+              if (!parts[c]) continue;
+              if (!gender && isGenderToken(parts[c])) gender = normalizeGenderToken(parts[c]);
+              if (!photo && isPhotoDataValue(parts[c])) photo = parts[c].trim();
+            }
+          } else {
+            // 末尾側の性別・画像列を先に補完抽出
+            for (let c = 0; c < parts.length; c++) {
+              if (!photo && isPhotoDataValue(parts[c])) photo = parts[c].trim();
+            }
+            if (parts.length >= 4) {
+              const p0Num = /^\d+$/.test(toHalfWidth(parts[0]));
+              if (p0Num && (isGenderToken(parts[2]) || isPhotoDataValue(parts[3] || ""))) {
+                num = parseInt(toHalfWidth(parts[0]), 10);
+                gender = normalizeGenderToken(parts[2]) || extractGenderFromName(parts[1]);
+                name = cleanStudentName(parts[1]);
+              } else {
+                grade = normalizeGradeVal(parts[0]);
+                classGroup = normalizeClassVal(parts[1]);
+                const p2Num = parseInt(toHalfWidth(parts[2]), 10);
+                if (Number.isInteger(p2Num)) {
+                  num = p2Num;
+                  gender = extractGenderFromName(parts[3]);
+                  name = cleanStudentName(parts[3]);
+                  if (!gender && parts[4]) gender = normalizeGenderToken(parts[4]);
+                } else {
+                  const rawN = `${parts[2]} ${parts[3]}`;
+                  gender = extractGenderFromName(rawN);
+                  name = cleanStudentName(rawN);
+                  if (!gender && parts[4]) gender = normalizeGenderToken(parts[4]);
+                }
+              }
+            } else if (parts.length === 3) {
+              const sp0 = splitCombinedClassVal(parts[0]);
+              if (sp0 && /^\d+$/.test(toHalfWidth(parts[1]))) {
+                grade = sp0.grade;
+                classGroup = sp0.classGroup;
+                num = parseInt(toHalfWidth(parts[1]), 10);
+                gender = extractGenderFromName(parts[2]);
+                name = cleanStudentName(parts[2]);
+              } else if (/^\d+$/.test(toHalfWidth(parts[0])) && isGenderToken(parts[2])) {
+                num = parseInt(toHalfWidth(parts[0]), 10);
+                gender = normalizeGenderToken(parts[2]);
+                name = cleanStudentName(parts[1]);
+              } else {
+                grade = normalizeGradeVal(parts[0]);
+                classGroup = normalizeClassVal(parts[1]);
+                gender = extractGenderFromName(parts[2]);
+                name = cleanStudentName(parts[2]);
+              }
+            } else if (parts.length === 2) {
+              const sp0 = splitCombinedClassVal(parts[0]);
+              if (sp0) {
+                grade = sp0.grade;
+                classGroup = sp0.classGroup;
+                gender = extractGenderFromName(parts[1]);
+                name = cleanStudentName(parts[1]);
+              } else if (/^\d+$/.test(toHalfWidth(parts[0]))) {
+                num = parseInt(toHalfWidth(parts[0]), 10);
+                gender = extractGenderFromName(parts[1]);
+                name = cleanStudentName(parts[1]);
+              } else {
+                classGroup = normalizeClassVal(parts[0]);
+                gender = extractGenderFromName(parts[1]);
+                name = cleanStudentName(parts[1]);
+              }
+            } else {
+              const m = parts[0].match(/^(\d+)[\s　、．.\-:：]+(.+)$/);
+              if (m) {
+                num = parseInt(m[1], 10);
+                gender = extractGenderFromName(m[2]);
+                name = cleanStudentName(m[2]);
+              } else {
+                gender = extractGenderFromName(parts[0]);
+                name = cleanStudentName(parts[0]);
+              }
+            }
+          }
+
+          if (!name) continue;
+          const clsKey = `${grade}__${classGroup}`;
+          const nextAuto = (autoNumByClass.get(clsKey) || 0) + 1;
+          if (!Number.isInteger(num)) num = nextAuto;
+          autoNumByClass.set(clsKey, Math.max(nextAuto, num));
+
+          students.push({
+            grade,
+            classGroup,
+            num,
+            name,
+            gender,
+            photo
+          });
+        }
+
+        return assignDeterministicIds(students);
+      }
+
+      // ------------------------------------------------------------
+      // 席替えアプリとの名簿共有（双方向同期）
+      // ------------------------------------------------------------
+      function isSampleZasekiList(list) {
+        if (!Array.isArray(list) || list.length === 0) return true;
+        return list.every((s) => !s || !s.name || /^生徒\s*\d+$/.test(String(s.name).trim()));
+      }
+
+      function publishSharedRosterFromShimei({ bumpTime = true } = {}) {
+        if (state.roster.length === 0) return;
+        const now = bumpTime ? Date.now() : (state.rosterUpdatedAt || Date.now());
+        if (bumpTime) state.rosterUpdatedAt = now;
+        const buildPayload = (stripPhotos) => JSON.stringify({
+          version: 1,
+          updatedAt: now,
+          source: "shimei",
+          fileName: state.rosterFileName || "名簿.csv",
+          selectedGrade: state.selectedGrade,
+          selectedClass: state.selectedClass,
+          students: state.roster.map((s) => ({
+            grade: s.grade || "",
+            classGroup: s.classGroup || "",
+            num: s.num,
+            name: s.name,
+            gender: s.gender || "",
+            photo: stripPhotos ? "" : (s.photo || "")
+          }))
+        });
+        try {
+          localStorage.setItem(SHARED_ROSTER_KEY, buildPayload(false));
+        } catch {
+          try {
+            localStorage.setItem(SHARED_ROSTER_KEY, buildPayload(true));
+          } catch {
+            // 無視
+          }
+        }
+      }
+
+      function readZasekiDirectRoster() {
+        try {
+          const raw = localStorage.getItem(ZASEKI_STORAGE_KEY);
+          if (!raw) return null;
+          const saved = JSON.parse(raw);
+          if (!saved || !Array.isArray(saved.students) || saved.students.length === 0) return null;
+          if (isSampleZasekiList(saved.students)) return null;
+          const g = normalizeGradeVal(saved.classGrade || "");
+          const c = normalizeClassVal(saved.classGroup || "");
+          const list = saved.students
+            .filter((s) => s && String(s.name ?? "").trim() !== "")
+            .map((s, idx) => ({
+              grade: g,
+              classGroup: c,
+              num: Number.isInteger(s.num) ? s.num : idx + 1,
+              name: cleanStudentName(s.name),
+              gender: s.gender === "female" || s.gender === "male"
+                ? s.gender
+                : normalizeGenderToken(s.meta || "") || extractGenderFromName(s.name),
+              photo: typeof s.photo === "string" ? s.photo : ""
+            }));
+          if (list.length === 0) return null;
+          return {
+            version: 1,
+            updatedAt: 1,
+            source: "zaseki",
+            fileName: "席替え名簿",
+            selectedGrade: g,
+            selectedClass: c,
+            students: list
+          };
+        } catch {
+          return null;
+        }
+      }
+
+      function readSharedRosterForShimei() {
+        try {
+          const raw = localStorage.getItem(SHARED_ROSTER_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.students) && parsed.students.length > 0) {
+              return parsed;
+            }
+          }
+        } catch {
+          // 無視
+        }
+        return readZasekiDirectRoster();
+      }
+
+      function applySharedRosterToShimei(shared, { forceUse = false, resetHistory = false } = {}) {
+        if (!shared || !Array.isArray(shared.students) || shared.students.length === 0) return false;
+        const normalized = assignDeterministicIds(
+          shared.students.filter((s) => s && String(s.name ?? "").trim() !== "")
+        );
+        if (normalized.length === 0) return false;
+
+        const hadRoster = state.roster.length > 0;
+        const validIds = new Set(normalized.map((s) => s.id));
+        state.roster = normalized;
+        state.rosterFileName = shared.fileName || (shared.source === "zaseki" ? "席替え名簿" : "共有名簿");
+        state.rosterUpdatedAt = Number(shared.updatedAt) || Date.now();
+
+        if (resetHistory) {
+          state.rosterExcludedIds = [];
+          state.rosterHistoryIds = [];
+          state.rosterLastResultIds = [];
+        } else {
+          state.rosterExcludedIds = state.rosterExcludedIds.filter((id) => validIds.has(id));
+          state.rosterHistoryIds = state.rosterHistoryIds.filter((id) => validIds.has(id));
+          state.rosterLastResultIds = state.rosterLastResultIds.filter((id) => validIds.has(id));
+        }
+
+        const grades = getRosterGrades();
+        if (!state.selectedGrade || !grades.includes(state.selectedGrade)) {
+          if (shared.selectedGrade && grades.includes(shared.selectedGrade)) {
+            state.selectedGrade = shared.selectedGrade;
+          } else {
+            state.selectedGrade = grades[0] || "";
+          }
+        }
+        const classes = getRosterClassesForGrade(state.selectedGrade);
+        if (!state.selectedClass || !classes.includes(state.selectedClass)) {
+          if (shared.selectedClass && classes.includes(shared.selectedClass)) {
+            state.selectedClass = shared.selectedClass;
+          } else {
+            state.selectedClass = classes[0] || "";
+          }
+        }
+
+        if (forceUse || !hadRoster) {
+          state.useRoster = true;
+        }
+        saveState();
+        return true;
+      }
+
+      function syncSharedRosterOnLoad() {
+        const shared = readSharedRosterForShimei();
+        if (shared && Array.isArray(shared.students) && shared.students.length > 0) {
+          const sharedTime = Number(shared.updatedAt) || 0;
+          const shouldImport =
+            (state.roster.length === 0 && state.rosterUpdatedAt === 0) ||
+            (sharedTime > state.rosterUpdatedAt);
+          if (shouldImport) {
+            applySharedRosterToShimei(shared, { forceUse: state.roster.length === 0 });
+            return true;
+          }
+        } else if (state.roster.length > 0) {
+          // 既に指名側で名簿を読み込んでいた場合、席替え側からも見えるよう共有ストレージへ反映
+          publishSharedRosterFromShimei({ bumpTime: false });
+        }
+        return false;
+      }
+
+      function importFromZasekiDirectly() {
+        if (state.isRolling) return;
+        const zRoster = readZasekiDirectRoster();
+        if (!zRoster) {
+          showToast("席替えアプリに保存された名簿が見つかりませんでした", false);
+          return;
+        }
+        const targetG = zRoster.selectedGrade || "";
+        const targetC = zRoster.selectedClass || "";
+        const existingOther = state.roster.filter(
+          (s) => (s.grade || "") !== targetG || (s.classGroup || "") !== targetC
+        );
+        const merged = assignDeterministicIds([...existingOther, ...zRoster.students]);
+        const validIds = new Set(merged.map((s) => s.id));
+        state.roster = merged;
+        if (!state.rosterFileName) state.rosterFileName = "席替え名簿";
+        state.useRoster = true;
+        state.selectedGrade = targetG;
+        state.selectedClass = targetC;
+        state.rosterExcludedIds = state.rosterExcludedIds.filter((id) => validIds.has(id));
+        state.rosterHistoryIds = state.rosterHistoryIds.filter((id) => validIds.has(id));
+        state.rosterLastResultIds = state.rosterLastResultIds.filter((id) => validIds.has(id));
+        publishSharedRosterFromShimei({ bumpTime: true });
+        saveState();
+        renderUI();
+        const clsText = targetG || targetC ? `${targetG ? targetG + "年" : ""}${targetC ? targetC + "組" : ""} ` : "";
+        showToast(`席替えアプリの名簿（${clsText}${zRoster.students.length}名）を取り込みました`, false);
+      }
+
+      function getRosterGrades() {
+        return [...new Set(state.roster.map((s) => s.grade).filter(Boolean))].sort(naturalSortStrings);
+      }
+
+      function getRosterClassesForGrade(grade) {
+        const filtered = grade ? state.roster.filter((s) => s.grade === grade) : state.roster;
+        return [...new Set(filtered.map((s) => s.classGroup).filter(Boolean))].sort(naturalSortStrings);
+      }
+
+      function getStudentById(id) {
+        return state.roster.find((s) => s.id === id) || null;
+      }
+
+      function getCurrentClassStudents() {
+        return state.roster.filter((s) => {
+          if (state.selectedGrade && s.grade !== state.selectedGrade) return false;
+          if (state.selectedClass && s.classGroup !== state.selectedClass) return false;
+          return true;
+        });
+      }
+
+      function formatClassBadgeText() {
+        const g = state.selectedGrade ? `${state.selectedGrade}年` : "";
+        const c = state.selectedClass ? `${state.selectedClass}組` : "";
+        if (g || c) return `${g}${c}`;
+        const hasClassStructure = getRosterGrades().length > 0 || getRosterClassesForGrade("").length > 0;
+        return hasClassStructure ? "全クラス" : "名簿";
+      }
+
+      function formatStudentSubLabel(s) {
+        if (!s) return "";
+        const cls = `${s.grade ? s.grade + "年" : ""}${s.classGroup ? s.classGroup + "組" : ""}`;
+        return cls ? `${cls} ${s.num}番` : `${s.num}番`;
+      }
+
+      function syncRosterSelectors() {
+        const hasRoster = state.roster.length > 0;
+        rosterBar.hidden = !hasRoster;
+        rangeGroup.hidden = isRosterMode();
+        const hasZasekiRoster = Boolean(readZasekiDirectRoster());
+        rosterSyncZasekiBtn.hidden = !hasZasekiRoster;
+        rosterSyncZasekiBtn.disabled = state.isRolling;
+
+        if (!hasRoster) return;
+
+        modeRosterBtn.classList.toggle("is-active", state.useRoster);
+        modeRosterBtn.setAttribute("aria-pressed", String(state.useRoster));
+        modeNumberBtn.classList.toggle("is-active", !state.useRoster);
+        modeNumberBtn.setAttribute("aria-pressed", String(!state.useRoster));
+        modeRosterBtn.disabled = state.isRolling;
+        modeNumberBtn.disabled = state.isRolling;
+        rosterClearBtn.disabled = state.isRolling;
+
+        const grades = getRosterGrades();
+        const allClasses = getRosterClassesForGrade("");
+        const hasClassStructure = grades.length > 0 || allClasses.length > 0;
+        rosterClassSelectors.hidden = !state.useRoster || !hasClassStructure;
+
+        if (hasClassStructure) {
+          if (state.selectedGrade && !grades.includes(state.selectedGrade)) {
+            state.selectedGrade = grades[0] || "";
+          }
+          rosterGradeSelect.innerHTML = "";
+          const optAllG = document.createElement("option");
+          optAllG.value = "";
+          optAllG.textContent = "すべて";
+          rosterGradeSelect.appendChild(optAllG);
+          for (const g of grades) {
+            const opt = document.createElement("option");
+            opt.value = g;
+            opt.textContent = `${g}年`;
+            rosterGradeSelect.appendChild(opt);
+          }
+          rosterGradeSelect.value = state.selectedGrade;
+          rosterGradeSelect.disabled = state.isRolling || grades.length === 0;
+
+          const classes = getRosterClassesForGrade(state.selectedGrade);
+          if (state.selectedClass && !classes.includes(state.selectedClass)) {
+            state.selectedClass = classes[0] || "";
+          }
+          rosterClassSelect.innerHTML = "";
+          const optAllC = document.createElement("option");
+          optAllC.value = "";
+          optAllC.textContent = "すべて";
+          rosterClassSelect.appendChild(optAllC);
+          for (const c of classes) {
+            const opt = document.createElement("option");
+            opt.value = c;
+            opt.textContent = `${c}組`;
+            rosterClassSelect.appendChild(opt);
+          }
+          rosterClassSelect.value = state.selectedClass;
+          rosterClassSelect.disabled = state.isRolling || classes.length === 0;
+        }
+
+        const curCount = getCurrentClassStudents().length;
+        const fileLabel = state.rosterFileName ? `${state.rosterFileName}：` : "名簿：";
+        rosterInfoPill.textContent = state.useRoster
+          ? `${fileLabel}${formatClassBadgeText()} ${curCount}名（全${state.roster.length}名）`
+          : `${fileLabel}全${state.roster.length}名（番号モード中）`;
+      }
+
+      function getPresentRosterStudents() {
+        const excludedSet = new Set(state.rosterExcludedIds);
+        return getCurrentClassStudents().filter((s) => !excludedSet.has(s.id));
+      }
+
+      function getAvailableRosterStudents() {
+        const excludedSet = new Set(state.rosterExcludedIds);
+        const usedSet = new Set(state.rosterHistoryIds);
+        return getCurrentClassStudents().filter((s) => {
+          if (excludedSet.has(s.id)) return false;
+          if (state.excludeUsed && usedSet.has(s.id)) return false;
+          return true;
+        });
+      }
+
+      function getCurrentClassHistoryIds() {
+        const curIdSet = new Set(getCurrentClassStudents().map((s) => s.id));
+        return state.rosterHistoryIds.filter((id) => curIdSet.has(id));
+      }
+
+      function getCurrentClassLastResultIds() {
+        const curIdSet = new Set(getCurrentClassStudents().map((s) => s.id));
+        return state.rosterLastResultIds.filter((id) => curIdSet.has(id));
+      }
+
+      function getCurrentClassAbsentCount() {
+        const excludedSet = new Set(state.rosterExcludedIds);
+        return getCurrentClassStudents().filter((s) => excludedSet.has(s.id)).length;
+      }
+
+      function toggleRosterAbsent(id) {
+        if (state.isRolling) return;
+        const idx = state.rosterExcludedIds.indexOf(id);
+        if (idx >= 0) {
+          state.rosterExcludedIds.splice(idx, 1);
+        } else {
+          state.rosterExcludedIds.push(id);
+        }
+        saveState();
+        renderUI();
+      }
+
+      function restoreRosterCandidate(id) {
+        if (state.isRolling) return;
+        if (!state.rosterHistoryIds.includes(id)) return;
+        const st = getStudentById(id);
+        state.rosterHistoryIds = state.rosterHistoryIds.filter((x) => x !== id);
+        state.rosterLastResultIds = state.rosterLastResultIds.filter((x) => x !== id);
+        saveState();
+        renderUI();
+        showToast(`${st ? st.name : "生徒"}を再度候補に戻しました`, false);
+      }
+
+      function clearRosterAbsentInClass() {
+        if (state.isRolling) return;
+        const curIdSet = new Set(getCurrentClassStudents().map((s) => s.id));
+        const next = state.rosterExcludedIds.filter((id) => !curIdSet.has(id));
+        if (next.length === state.rosterExcludedIds.length) return;
+        state.rosterExcludedIds = next;
+        saveState();
+        renderUI();
+      }
+
+      function importRosterCsvFile(file) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const buffer = reader.result;
+          let text = "";
+          try {
+            text = new TextDecoder("utf-8", { fatal: true }).decode(buffer);
+          } catch {
+            try {
+              text = new TextDecoder("shift_jis").decode(buffer);
+            } catch {
+              text = new TextDecoder("utf-8").decode(buffer);
+            }
+          }
+          const parsed = parseRosterCsv(text);
+          if (parsed.length === 0) {
+            showToast("CSVから生徒名簿を読み込めませんでした（年,組,番号,氏名 の形式を確認してください）", false);
+            return;
+          }
+          state.roster = parsed;
+          state.rosterFileName = file.name || "名簿.csv";
+          state.useRoster = true;
+          state.rosterExcludedIds = [];
+          state.rosterHistoryIds = [];
+          state.rosterLastResultIds = [];
+
+          const grades = getRosterGrades();
+          state.selectedGrade = grades[0] || "";
+          const classes = getRosterClassesForGrade(state.selectedGrade);
+          state.selectedClass = classes[0] || "";
+
+          publishSharedRosterFromShimei({ bumpTime: true });
+          saveState();
+          renderUI();
+          showToast(`${state.rosterFileName}（全${parsed.length}名）を読み込みました（席替えアプリとも共有されます）`, false);
+        };
+        reader.readAsArrayBuffer(file);
+      }
+
       function getRangeError() {
+        const cRaw = pickCountInput.value.trim();
+        if (cRaw === "") {
+          return "選ぶ人数を入力してください。";
+        }
+        const c = Number(cRaw);
+        if (!Number.isInteger(c) || c < 1 || c > MAX_PICK_COUNT) {
+          return `選ぶ人数は 1〜${MAX_PICK_COUNT} の整数で設定してください。`;
+        }
+        if (isRosterMode()) {
+          return null;
+        }
         const sRaw = startInput.value.trim();
         const eRaw = endInput.value.trim();
         if (sRaw === "" || eRaw === "") {
@@ -1501,14 +2591,6 @@
         }
         if (s > e) {
           return "開始番号は終了番号以下にしてください。";
-        }
-        const cRaw = pickCountInput.value.trim();
-        if (cRaw === "") {
-          return "選ぶ人数を入力してください。";
-        }
-        const c = Number(cRaw);
-        if (!Number.isInteger(c) || c < 1 || c > MAX_PICK_COUNT) {
-          return `選ぶ人数は 1〜${MAX_PICK_COUNT} の整数で設定してください。`;
         }
         return null;
       }
@@ -1582,6 +2664,60 @@
       }
 
       function renderAbsentButtons() {
+        if (isRosterMode()) {
+          const students = getCurrentClassStudents();
+          const absentInClass = getCurrentClassAbsentCount();
+          absentCount.textContent = `欠席 ${absentInClass}`;
+          absentCount.classList.toggle("is-zero", absentInClass === 0);
+          clearAbsentBtn.disabled = state.isRolling || absentInClass === 0;
+
+          if (students.length === 0) {
+            absentGridWrap.innerHTML = "";
+            const notice = document.createElement("div");
+            notice.className = "absent-notice";
+            notice.textContent = "選択中のクラスに該当する生徒がいません。上の年・組を切り替えてください。";
+            absentGridWrap.appendChild(notice);
+            return;
+          }
+
+          if (!absentGridWrap.contains(absentGrid)) {
+            absentGridWrap.innerHTML = "";
+            absentGridWrap.appendChild(absentGrid);
+          }
+
+          const excludedSet = new Set(state.rosterExcludedIds);
+          const usedSet = new Set(state.rosterHistoryIds);
+          absentGrid.classList.remove("is-wide");
+          absentGrid.classList.add("is-roster-list");
+          absentGrid.innerHTML = "";
+
+          const fragment = document.createDocumentFragment();
+          for (const st of students) {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "absent-btn";
+            const isAbsent = excludedSet.has(st.id);
+            const isUsed = state.excludeUsed && usedSet.has(st.id);
+            if (isAbsent) {
+              btn.classList.add("is-absent");
+              btn.title = `${st.name}（欠席・除外中）クリックで戻す`;
+            } else if (isUsed) {
+              btn.classList.add("is-used");
+              btn.title = `${st.name}（指名済）クリックで再度候補に戻す`;
+            } else {
+              btn.title = `${st.name} クリックで欠席（除外）にする`;
+            }
+            btn.setAttribute("aria-pressed", String(isAbsent));
+            btn.dataset.studentId = st.id;
+            btn.disabled = state.isRolling;
+            btn.textContent = `${st.num} ${st.name}`;
+            fragment.appendChild(btn);
+          }
+          absentGrid.appendChild(fragment);
+          return;
+        }
+
+        absentGrid.classList.remove("is-roster-list");
         const error = getRangeError();
         if (error) {
           absentGridWrap.innerHTML = "";
@@ -1649,9 +2785,19 @@
         absentGrid.appendChild(fragment);
       }
 
-      function applyNumberDigitsClass(text) {
-        numberDisplay.classList.remove("digits-3", "digits-4");
-        const len = String(text).length;
+      function applyNumberDigitsClass(text, isName = false) {
+        numberDisplay.classList.remove("digits-3", "digits-4", "is-name-mode", "name-mid", "name-long");
+        const str = String(text ?? "");
+        if (isName) {
+          numberDisplay.classList.add("is-name-mode");
+          if (str.length >= 9) {
+            numberDisplay.classList.add("name-long");
+          } else if (str.length >= 6) {
+            numberDisplay.classList.add("name-mid");
+          }
+          return;
+        }
+        const len = str.length;
         if (len === 3) {
           numberDisplay.classList.add("digits-3");
         } else if (len >= 4) {
@@ -1674,6 +2820,45 @@
       }
 
       function renderHistory() {
+        if (isRosterMode()) {
+          const histIds = getCurrentClassHistoryIds();
+          const lastIds = getCurrentClassLastResultIds();
+          historyTitle.textContent = `選ばれた生徒の履歴（${formatClassBadgeText()}）`;
+          historyCount.textContent = `${histIds.length} 人`;
+          historyList.innerHTML = "";
+
+          if (histIds.length === 0) {
+            const empty = document.createElement("span");
+            empty.className = "history-empty";
+            empty.textContent = "まだ選ばれた生徒はいません";
+            historyList.appendChild(empty);
+            return;
+          }
+
+          const latestCount = Math.max(1, lastIds.length);
+          const latestStartIdx = histIds.length - latestCount;
+          const fragment = document.createDocumentFragment();
+          histIds.forEach((id, idx) => {
+            const st = getStudentById(id);
+            if (!st) return;
+            const chip = document.createElement("button");
+            chip.type = "button";
+            chip.className = "history-chip is-name-chip";
+            if (lastIds.length > 0 && idx >= latestStartIdx) {
+              chip.classList.add("is-latest");
+            }
+            chip.title = `${st.name}（${formatStudentSubLabel(st)}）クリックで再度候補に戻す`;
+            chip.dataset.studentId = id;
+            chip.disabled = state.isRolling;
+            chip.textContent = st.name;
+            fragment.appendChild(chip);
+          });
+          historyList.appendChild(fragment);
+          historyList.scrollTop = historyList.scrollHeight;
+          return;
+        }
+
+        historyTitle.textContent = "選ばれた番号の履歴";
         historyCount.textContent = `${state.history.length} 回`;
         historyList.innerHTML = "";
 
@@ -1711,8 +2896,8 @@
         historyList.scrollTop = historyList.scrollHeight;
       }
 
-      function renderMultiCards(values, modeClass) {
-        const count = Math.min(values.length, MAX_PICK_COUNT);
+      function renderMultiCards(items, modeClass, isName = false) {
+        const count = Math.min(items.length, MAX_PICK_COUNT);
         const rows = count <= 3 ? 1 : 2;
         const cols = Math.ceil(count / rows);
         multiNumberDisplay.classList.remove("layout-1x2", "layout-1x3", "layout-2x2", "layout-2x3", "layout-2x4");
@@ -1721,7 +2906,7 @@
         multiNumberDisplay.style.gridTemplateRows = `repeat(${rows}, minmax(0, 1fr))`;
         multiNumberDisplay.innerHTML = "";
         const frag = document.createDocumentFragment();
-        values.slice(0, count).forEach((val, idx) => {
+        items.slice(0, count).forEach((item, idx) => {
           const card = document.createElement("div");
           card.className = `multi-card ${modeClass}`;
           const orderEl = document.createElement("div");
@@ -1729,26 +2914,42 @@
           orderEl.textContent = `${idx + 1}人目`;
           const numEl = document.createElement("div");
           numEl.className = "multi-card-num";
-          const txt = String(val);
-          if (txt.length === 3) numEl.classList.add("digits-3");
-          else if (txt.length >= 4) numEl.classList.add("digits-4");
+          const txt = isName ? (typeof item === "string" ? item : item.name) : String(item);
+          if (isName) {
+            numEl.classList.add("is-name");
+            if (txt.length >= 7) numEl.classList.add("name-long");
+          } else {
+            if (txt.length === 3) numEl.classList.add("digits-3");
+            else if (txt.length >= 4) numEl.classList.add("digits-4");
+          }
           numEl.textContent = txt;
           card.appendChild(orderEl);
           card.appendChild(numEl);
+          if (isName && item && typeof item === "object" && modeClass !== "is-rolling" && modeClass !== "is-idle") {
+            const subEl = document.createElement("div");
+            subEl.className = "multi-card-sub";
+            subEl.textContent = `${item.num}番`;
+            card.appendChild(subEl);
+          }
           frag.appendChild(card);
         });
         multiNumberDisplay.appendChild(frag);
       }
 
       function renderUI() {
+        syncRosterSelectors();
+        const rosterMode = isRosterMode();
+        excludeUsedLabel.textContent = rosterMode ? "一度出た生徒を除外" : "一度出た番号を除外";
+        rosterCsvBtn.disabled = state.isRolling;
+
         const error = getRangeError();
         if (error) {
           errorBanner.textContent = error;
           errorBanner.classList.add("visible");
           pickBtn.disabled = true;
-          pickBtn.textContent = "範囲を確認してください";
+          pickBtn.textContent = "設定を確認してください";
           remainingBadge.textContent = "—";
-          resetBtn.disabled = state.isRolling || state.history.length === 0;
+          resetBtn.disabled = state.isRolling || (rosterMode ? getCurrentClassHistoryIds().length === 0 : state.history.length === 0);
           resetBtn.classList.remove("highlight");
           renderAbsentButtons();
           return;
@@ -1757,20 +2958,26 @@
         errorBanner.classList.remove("visible");
         errorBanner.textContent = "";
 
-        const absentInRange = getAbsentCountInRange();
-        const presentTotal = state.end - state.start + 1 - absentInRange;
-        const available = getAvailableNumbers();
+        const absentCountNow = rosterMode ? getCurrentClassAbsentCount() : getAbsentCountInRange();
+        const presentTotal = rosterMode
+          ? getPresentRosterStudents().length
+          : (state.end - state.start + 1 - absentCountNow);
+        const availableCount = rosterMode
+          ? getAvailableRosterStudents().length
+          : getAvailableNumbers().length;
+        const currentHistCount = rosterMode ? getCurrentClassHistoryIds().length : state.history.length;
         const isAllAbsent = presentTotal === 0;
-        const isComplete = !isAllAbsent && state.excludeUsed && available.length === 0;
-        const absentSuffix = absentInRange > 0 ? `（欠席 ${absentInRange}）` : "";
+        const isComplete = !isAllAbsent && state.excludeUsed && availableCount === 0;
+        const absentSuffix = absentCountNow > 0 ? `（欠席 ${absentCountNow}）` : "";
+        const classPrefix = rosterMode ? `${formatClassBadgeText()} ` : "";
 
         if (state.excludeUsed) {
-          remainingBadge.textContent = `残り ${available.length} / ${presentTotal} 人${absentSuffix}`;
+          remainingBadge.textContent = `${classPrefix}残り ${availableCount} / ${presentTotal} 人${absentSuffix}`;
         } else {
-          remainingBadge.textContent = `対象 ${presentTotal} 人${absentSuffix}`;
+          remainingBadge.textContent = `${classPrefix}対象 ${presentTotal} 人${absentSuffix}`;
         }
 
-        resetBtn.disabled = state.isRolling || state.history.length === 0;
+        resetBtn.disabled = state.isRolling || currentHistCount === 0;
         resetBtn.classList.toggle("highlight", isComplete && !state.isRolling);
         startInput.disabled = state.isRolling;
         endInput.disabled = state.isRolling;
@@ -1784,14 +2991,93 @@
           pickBtn.textContent = "抽選中…";
           stage.classList.add("is-rolling");
           stage.classList.remove("is-selected", "is-complete");
-          statusPill.textContent = state.pickCount > 1 ? `${Math.min(state.pickCount, available.length)} 人を抽選中…` : "抽選中…";
+          statusPill.textContent = state.pickCount > 1 ? `${Math.min(state.pickCount, availableCount)} 人を抽選中…` : "抽選中…";
+          selectedSubLabel.hidden = true;
           renderAbsentButtons();
           return;
         }
 
         stage.classList.remove("is-rolling");
-        const nextPickCount = Math.min(state.pickCount, available.length);
+        const nextPickCount = Math.min(state.pickCount, availableCount);
 
+        if (rosterMode) {
+          const lastStudents = getCurrentClassLastResultIds().map(getStudentById).filter(Boolean);
+          const totalInClass = getCurrentClassStudents().length;
+
+          if (totalInClass === 0) {
+            pickBtn.disabled = true;
+            pickBtn.textContent = "生徒がいません";
+            stage.classList.remove("is-selected");
+            stage.classList.add("is-complete");
+            statusPill.textContent = "選択中のクラスに生徒がいません";
+          } else if (isAllAbsent) {
+            pickBtn.disabled = true;
+            pickBtn.textContent = "対象がいません";
+            stage.classList.remove("is-selected");
+            stage.classList.add("is-complete");
+            statusPill.textContent = "全員が欠席になっています。右側で解除してください";
+          } else if (isComplete) {
+            pickBtn.disabled = true;
+            pickBtn.textContent = "全員選ばれました";
+            stage.classList.add("is-complete");
+            statusPill.textContent = "すべての生徒が選ばれました！リセットでやり直せます";
+          } else {
+            pickBtn.disabled = false;
+            if (state.pickCount > 1) {
+              pickBtn.textContent = nextPickCount < state.pickCount
+                ? `残り ${nextPickCount} 人を指名！`
+                : `${nextPickCount} 人を指名！`;
+            } else {
+              pickBtn.textContent = currentHistCount > 0 ? "次の人を指名！" : "指名する！";
+            }
+            stage.classList.remove("is-complete");
+            if (lastStudents.length > 0) {
+              stage.classList.add("is-selected");
+              statusPill.textContent = lastStudents.length > 1
+                ? `この ${lastStudents.length} 人が選ばれました！`
+                : "この生徒に決まりました！";
+            } else {
+              stage.classList.remove("is-selected");
+              statusPill.textContent = state.pickCount > 1
+                ? `ボタンを押して ${nextPickCount} 人を抽選スタート`
+                : "ボタンを押して抽選スタート";
+            }
+          }
+
+          if (lastStudents.length > 1) {
+            numberDisplay.hidden = true;
+            selectedSubLabel.hidden = true;
+            multiNumberDisplay.hidden = false;
+            renderMultiCards(lastStudents, "", true);
+          } else if (lastStudents.length === 1) {
+            multiNumberDisplay.hidden = true;
+            numberDisplay.hidden = false;
+            numberDisplay.textContent = lastStudents[0].name;
+            numberDisplay.classList.remove("is-idle", "is-rolling");
+            applyNumberDigitsClass(lastStudents[0].name, true);
+            selectedSubLabel.textContent = formatStudentSubLabel(lastStudents[0]);
+            selectedSubLabel.hidden = false;
+          } else if (state.pickCount > 1) {
+            numberDisplay.hidden = true;
+            selectedSubLabel.hidden = true;
+            multiNumberDisplay.hidden = false;
+            const previewCount = Math.max(1, Math.min(state.pickCount, Math.max(1, availableCount || presentTotal)));
+            renderMultiCards(new Array(previewCount).fill("?"), "is-idle", true);
+          } else {
+            multiNumberDisplay.hidden = true;
+            selectedSubLabel.hidden = true;
+            numberDisplay.hidden = false;
+            numberDisplay.textContent = "?";
+            numberDisplay.classList.add("is-idle");
+            numberDisplay.classList.remove("is-rolling", "digits-3", "digits-4", "is-name-mode", "name-mid", "name-long");
+          }
+
+          renderAbsentButtons();
+          renderHistory();
+          return;
+        }
+
+        selectedSubLabel.hidden = true;
         if (isAllAbsent) {
           pickBtn.disabled = true;
           pickBtn.textContent = "対象がいません";
@@ -1829,24 +3115,24 @@
         if (state.lastResults.length > 1) {
           numberDisplay.hidden = true;
           multiNumberDisplay.hidden = false;
-          renderMultiCards(state.lastResults, "");
+          renderMultiCards(state.lastResults, "", false);
         } else if (state.lastResults.length === 1) {
           multiNumberDisplay.hidden = true;
           numberDisplay.hidden = false;
           numberDisplay.textContent = String(state.lastResults[0]);
           numberDisplay.classList.remove("is-idle", "is-rolling");
-          applyNumberDigitsClass(state.lastResults[0]);
+          applyNumberDigitsClass(state.lastResults[0], false);
         } else if (state.pickCount > 1) {
           numberDisplay.hidden = true;
           multiNumberDisplay.hidden = false;
-          const previewCount = Math.max(1, Math.min(state.pickCount, Math.max(1, available.length || presentTotal)));
-          renderMultiCards(new Array(previewCount).fill("?"), "is-idle");
+          const previewCount = Math.max(1, Math.min(state.pickCount, Math.max(1, availableCount || presentTotal)));
+          renderMultiCards(new Array(previewCount).fill("?"), "is-idle", false);
         } else {
           multiNumberDisplay.hidden = true;
           numberDisplay.hidden = false;
           numberDisplay.textContent = "?";
           numberDisplay.classList.add("is-idle");
-          numberDisplay.classList.remove("is-rolling", "digits-3", "digits-4");
+          numberDisplay.classList.remove("is-rolling", "digits-3", "digits-4", "is-name-mode", "name-mid", "name-long");
         }
 
         renderAbsentButtons();
@@ -2015,7 +3301,8 @@
           return;
         }
 
-        const available = getAvailableNumbers();
+        const rosterMode = isRosterMode();
+        const available = rosterMode ? getAvailableRosterStudents() : getAvailableNumbers();
         if (available.length === 0) {
           renderUI();
           return;
@@ -2025,17 +3312,18 @@
         ensureAudioContext();
 
         const pickCount = Math.min(state.pickCount, available.length);
-        // 最終的に選ばれる番号を重複なしで公平に決定
-        const finalNumbers = sampleUniqueNumbers(available, pickCount);
+        // 最終的に選ばれる対象を重複なしで公平に決定
+        const finalPicked = sampleUniqueNumbers(available, pickCount);
 
         // ルーレット演出中に表示する候補（欠席者は含めず、残り人数が少なくても動きが見えるよう出席者全体を使用）
-        const presentPool = getPresentNumbers();
+        const presentPool = rosterMode ? getPresentRosterStudents() : getPresentNumbers();
         const displayPool = available.length >= Math.max(2, pickCount) ? available : presentPool;
 
         state.isRolling = true;
         renderUI();
 
         const isMulti = pickCount > 1;
+        selectedSubLabel.hidden = true;
         if (isMulti) {
           numberDisplay.hidden = true;
           multiNumberDisplay.hidden = false;
@@ -2063,18 +3351,24 @@
         const tick = () => {
           const elapsed = performance.now() - startTime;
           if (elapsed >= ROLL_DURATION_MS) {
-            finishPick(finalNumbers);
+            finishPick(finalPicked, rosterMode);
             return;
           }
 
           if (isMulti) {
             const rollingVals = sampleUniqueNumbers(displayPool, pickCount);
-            renderMultiCards(rollingVals, "is-rolling");
+            renderMultiCards(rollingVals, "is-rolling", rosterMode);
           } else {
             const shown = randomItemExcept(displayPool, lastDisplayed);
             lastDisplayed = shown;
-            numberDisplay.textContent = String(shown);
-            applyNumberDigitsClass(shown);
+            if (rosterMode) {
+              // 名簿モード時は番号ではなく生徒名でシャッフル表示
+              numberDisplay.textContent = shown.name;
+              applyNumberDigitsClass(shown.name, true);
+            } else {
+              numberDisplay.textContent = String(shown);
+              applyNumberDigitsClass(shown, false);
+            }
           }
           playTickSound();
 
@@ -2088,20 +3382,27 @@
         tick();
       }
 
-      function finishPick(finalNumbers) {
+      function finishPick(finalPicked, rosterMode = false) {
         stopRollingTimers();
         state.isRolling = false;
-        state.lastResults = [...finalNumbers];
-        state.lastResult = finalNumbers[finalNumbers.length - 1] ?? null;
-        state.history.push(...finalNumbers);
+        if (rosterMode) {
+          const ids = finalPicked.map((s) => s.id);
+          const curIdSet = new Set(getCurrentClassStudents().map((s) => s.id));
+          state.rosterLastResultIds = state.rosterLastResultIds.filter((id) => !curIdSet.has(id)).concat(ids);
+          state.rosterHistoryIds.push(...ids);
+        } else {
+          state.lastResults = [...finalPicked];
+          state.lastResult = finalPicked[finalPicked.length - 1] ?? null;
+          state.history.push(...finalPicked);
+        }
         rollProgressBar.style.width = "100%";
 
         saveState();
         renderUI();
 
         // ポップアニメーションを確実に再生
-        if (finalNumbers.length > 1) {
-          renderMultiCards(finalNumbers, "is-pop");
+        if (finalPicked.length > 1) {
+          renderMultiCards(finalPicked, "is-pop", rosterMode);
         } else {
           numberDisplay.classList.remove("is-pop");
           void numberDisplay.offsetWidth;
@@ -2131,9 +3432,29 @@
       }
 
       function resetAll() {
-        if (state.isRolling || state.history.length === 0) return;
+        if (state.isRolling) return;
+        if (isRosterMode()) {
+          const curHist = getCurrentClassHistoryIds();
+          if (curHist.length === 0) return;
+          state.previousHistoryBackup = {
+            rosterMode: true,
+            rosterHistoryIds: [...state.rosterHistoryIds],
+            rosterLastResultIds: [...state.rosterLastResultIds]
+          };
+          const curIdSet = new Set(getCurrentClassStudents().map((s) => s.id));
+          state.rosterHistoryIds = state.rosterHistoryIds.filter((id) => !curIdSet.has(id));
+          state.rosterLastResultIds = state.rosterLastResultIds.filter((id) => !curIdSet.has(id));
+          numberDisplay.classList.remove("is-pop");
+          saveState();
+          renderUI();
+          showToast(`${formatClassBadgeText()}の履歴をリセットしました`, true);
+          return;
+        }
+
+        if (state.history.length === 0) return;
 
         state.previousHistoryBackup = {
+          rosterMode: false,
           history: [...state.history],
           lastResult: state.lastResult,
           lastResults: [...state.lastResults]
@@ -2145,14 +3466,19 @@
         numberDisplay.classList.remove("is-pop");
         saveState();
         renderUI();
-        showToast();
+        showToast("履歴をリセットしました", true);
       }
 
       function undoReset() {
         if (!state.previousHistoryBackup) return;
-        state.history = state.previousHistoryBackup.history;
-        state.lastResult = state.previousHistoryBackup.lastResult;
-        state.lastResults = state.previousHistoryBackup.lastResults || [];
+        if (state.previousHistoryBackup.rosterMode) {
+          state.rosterHistoryIds = state.previousHistoryBackup.rosterHistoryIds || [];
+          state.rosterLastResultIds = state.previousHistoryBackup.rosterLastResultIds || [];
+        } else {
+          state.history = state.previousHistoryBackup.history;
+          state.lastResult = state.previousHistoryBackup.lastResult;
+          state.lastResults = state.previousHistoryBackup.lastResults || [];
+        }
         state.previousHistoryBackup = null;
         hideToast();
         saveState();
@@ -2217,13 +3543,91 @@
 
       document.addEventListener("fullscreenchange", updateFullscreenUI);
 
+      rosterCsvBtn.addEventListener("click", () => {
+        if (state.isRolling) return;
+        rosterCsvInput.value = "";
+        rosterCsvInput.click();
+      });
+
+      rosterCsvInput.addEventListener("change", (event) => {
+        const file = event.target.files?.[0];
+        if (file) importRosterCsvFile(file);
+        rosterCsvInput.value = "";
+      });
+
+      rosterSyncZasekiBtn.addEventListener("click", importFromZasekiDirectly);
+
+      modeRosterBtn.addEventListener("click", () => {
+        if (state.isRolling || state.roster.length === 0) return;
+        state.useRoster = true;
+        saveState();
+        renderUI();
+      });
+
+      modeNumberBtn.addEventListener("click", () => {
+        if (state.isRolling) return;
+        state.useRoster = false;
+        saveState();
+        renderUI();
+      });
+
+      rosterGradeSelect.addEventListener("change", () => {
+        if (state.isRolling) return;
+        state.selectedGrade = rosterGradeSelect.value;
+        const classes = getRosterClassesForGrade(state.selectedGrade);
+        if (state.selectedClass && !classes.includes(state.selectedClass)) {
+          state.selectedClass = classes[0] || "";
+        }
+        publishSharedRosterFromShimei({ bumpTime: false });
+        saveState();
+        renderUI();
+      });
+
+      rosterClassSelect.addEventListener("change", () => {
+        if (state.isRolling) return;
+        state.selectedClass = rosterClassSelect.value;
+        publishSharedRosterFromShimei({ bumpTime: false });
+        saveState();
+        renderUI();
+      });
+
+      rosterClearBtn.addEventListener("click", () => {
+        if (state.isRolling) return;
+        if (!confirm("読み込んだ生徒名簿を削除して番号モードに戻しますか？（席替えアプリの座席表は消えません）")) return;
+        state.roster = [];
+        state.rosterFileName = "";
+        state.rosterUpdatedAt = Date.now();
+        state.useRoster = false;
+        state.selectedGrade = "";
+        state.selectedClass = "";
+        state.rosterExcludedIds = [];
+        state.rosterHistoryIds = [];
+        state.rosterLastResultIds = [];
+        saveState();
+        renderUI();
+        showToast("指名アプリの名簿を削除しました", false);
+      });
+
       pickBtn.addEventListener("click", startPick);
       resetBtn.addEventListener("click", resetAll);
       undoBtn.addEventListener("click", undoReset);
-      clearAbsentBtn.addEventListener("click", clearAbsentInRange);
+      clearAbsentBtn.addEventListener("click", () => {
+        if (isRosterMode()) clearRosterAbsentInClass();
+        else clearAbsentInRange();
+      });
       absentGrid.addEventListener("click", (event) => {
         const btn = event.target.closest(".absent-btn");
         if (!btn || btn.disabled) return;
+        if (isRosterMode()) {
+          const sid = btn.dataset.studentId;
+          if (!sid) return;
+          if (state.excludeUsed && state.rosterHistoryIds.includes(sid) && !state.rosterExcludedIds.includes(sid)) {
+            restoreRosterCandidate(sid);
+          } else {
+            toggleRosterAbsent(sid);
+          }
+          return;
+        }
         const num = Number(btn.dataset.num);
         if (Number.isInteger(num)) {
           if (state.excludeUsed && state.history.includes(num) && !state.excluded.includes(num)) {
@@ -2237,6 +3641,11 @@
       historyList.addEventListener("click", (event) => {
         const chip = event.target.closest(".history-chip");
         if (!chip || chip.disabled) return;
+        if (isRosterMode()) {
+          const sid = chip.dataset.studentId;
+          if (sid) restoreRosterCandidate(sid);
+          return;
+        }
         const num = Number(chip.dataset.num);
         if (Number.isInteger(num)) {
           restoreCandidate(num);
@@ -2245,6 +3654,18 @@
 
       window.addEventListener("resize", () => {
         if (confettiRafId) resizeConfetti();
+      });
+
+      // 別タブの席替えアプリで名簿が更新された場合に自動反映
+      window.addEventListener("storage", (event) => {
+        if (state.isRolling) return;
+        if (event.key === SHARED_ROSTER_KEY || event.key === ZASEKI_STORAGE_KEY) {
+          const updated = syncSharedRosterOnLoad();
+          renderUI();
+          if (updated) {
+            showToast("席替えアプリの名簿変更を自動反映しました", false);
+          }
+        }
       });
 
       // スペースキー／Enterキーで簡単に指名できる（教壇での操作向け）
@@ -2262,6 +3683,7 @@
 
       // 初期化
       loadState();
+      const autoSynced = syncSharedRosterOnLoad();
       startInput.value = String(state.start);
       endInput.value = String(state.end);
       pickCountInput.value = String(state.pickCount);
@@ -2269,6 +3691,9 @@
       updateSoundUI();
       updateFullscreenUI();
       renderUI();
+      if (autoSynced && isRosterMode()) {
+        showToast(`共有名簿（${formatClassBadgeText()}・${getCurrentClassStudents().length}名）を反映しました`, false);
+      }
     })();
   </script>
 </body>

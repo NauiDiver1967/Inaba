@@ -1367,6 +1367,26 @@
       word-break: break-all;
     }
 
+    .shared-roster-box {
+      background: #eff6ff;
+      border-color: #93c5fd;
+    }
+
+    .shared-class-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .shared-class-field {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--text-sub);
+    }
+
     .sm-btn.is-save-ready {
       background: #d97706;
       border-color: #b45309;
@@ -2313,6 +2333,28 @@
               </label>
             </div>
 
+            <div class="panel-box shared-roster-box" id="shared-roster-panel">
+              <div class="panel-title">
+                <span>指名・座席 共有名簿</span>
+                <span id="shared-roster-badge" style="font-size:0.78rem;color:var(--primary);">未登録</span>
+              </div>
+              <div id="shared-roster-status" class="csv-status">共有名簿はまだありません（指名・座席どちらかでCSVや名簿を登録すると自動共有されます）</div>
+              <div id="shared-class-row" class="shared-class-row" hidden>
+                <label class="shared-class-field">
+                  <span>年</span>
+                  <select id="shared-grade-select" class="select-input"></select>
+                </label>
+                <label class="shared-class-field">
+                  <span>組</span>
+                  <select id="shared-class-select" class="select-input"></select>
+                </label>
+              </div>
+              <div class="row-btns">
+                <button type="button" id="apply-shared-roster-btn" class="sm-btn is-primary" disabled>共有名簿を座席に反映</button>
+                <button type="button" id="push-shared-roster-btn" class="sm-btn">現在の名簿を指名へ共有</button>
+              </div>
+            </div>
+
             <div class="panel-box">
               <div class="panel-title">
                 <span>名簿の一括登録</span>
@@ -2346,7 +2388,7 @@
             <div class="panel-box">
               <div class="panel-title">CSVファイル読込・上書き保存</div>
               <p class="panel-help">
-                出席番号, 氏名, 性別（任意）, Base64画像（D列・任意）のCSVを読み込めます。D列の画像データは座席表・名簿一覧の名前の右に表示されます。Chrome / Edge では元のCSVファイルへ直接上書き保存できます。
+                「出席番号, 氏名, 性別, Base64画像」のほか、指名アプリと共通の複数クラスCSV（年, 組, 番号, 氏名…）も読み込めます。読み込んだ名簿はランダム指名アプリと自動共有されます。Chrome / Edge では元のCSVファイルへ直接上書き保存できます。
               </p>
               <div id="csv-status" class="csv-status">連携CSV：未選択（保存時にファイル名を指定）</div>
               <input type="file" id="csv-file-input" accept=".csv,text/csv" style="display:none;">
@@ -2354,6 +2396,7 @@
                 <button type="button" id="csv-import-btn" class="sm-btn is-primary">CSVを選択して読込</button>
                 <button type="button" id="csv-overwrite-btn" class="sm-btn">CSVに上書き保存</button>
                 <button type="button" id="csv-save-as-btn" class="sm-btn">別名保存</button>
+                <button type="button" id="csv-download-btn" class="sm-btn">ダウンロード保存</button>
               </div>
             </div>
           </div>
@@ -2496,6 +2539,9 @@
   <script>
     (() => {
       const STORAGE_KEY = "sekigae_app_v1";
+      const SHARED_ROSTER_KEY = "inaba_shared_roster_v1";
+      const SHIMEI_STORAGE_KEY = "random_picker_classroom_v1";
+      const IS_FILE_PROTOCOL = window.location.protocol === "file:";
       const SHUFFLE_PHASE_MS = 2000;
       const MAX_HISTORY = 25;
 
@@ -2587,6 +2633,13 @@
       const rosterCount = document.getElementById("roster-count");
       const femaleCount = document.getElementById("female-count");
       const genderList = document.getElementById("gender-list");
+      const sharedRosterBadge = document.getElementById("shared-roster-badge");
+      const sharedRosterStatus = document.getElementById("shared-roster-status");
+      const sharedClassRow = document.getElementById("shared-class-row");
+      const sharedGradeSelect = document.getElementById("shared-grade-select");
+      const sharedClassSelect = document.getElementById("shared-class-select");
+      const applySharedRosterBtn = document.getElementById("apply-shared-roster-btn");
+      const pushSharedRosterBtn = document.getElementById("push-shared-roster-btn");
       const rosterTextarea = document.getElementById("roster-textarea");
       const applyRosterBtn = document.getElementById("apply-roster-btn");
       const loadSampleBtn = document.getElementById("load-sample-btn");
@@ -2595,6 +2648,7 @@
       const csvImportBtn = document.getElementById("csv-import-btn");
       const csvOverwriteBtn = document.getElementById("csv-overwrite-btn");
       const csvSaveAsBtn = document.getElementById("csv-save-as-btn");
+      const csvDownloadBtn = document.getElementById("csv-download-btn");
       const saveCsvInlineBtn = document.getElementById("save-csv-inline-btn");
       const saveDirtyBadge = document.getElementById("save-dirty-badge");
       const csvStatus = document.getElementById("csv-status");
@@ -2692,7 +2746,8 @@
         fileName: "名簿.csv",
         headerRow: null,
         hasLinkedFile: false,
-        hasChanges: false
+        hasChanges: false,
+        isMultiClassCsv: false
       };
 
       function seatKey(r, c) {
@@ -3824,9 +3879,17 @@
       }
 
       function updateCsvStatusUI() {
-        const label = csvMeta.hasLinkedFile
-          ? (csvFileHandle ? `連携CSV：${csvMeta.fileName}（直接上書き可）` : `連携CSV：${csvMeta.fileName}（保存先選択／ダウンロード）`)
-          : "連携CSV：未選択（保存時にファイル名を指定）";
+        const multiTag = csvMeta.isMultiClassCsv ? "・全クラス対象" : "";
+        let label = "連携CSV：未選択（保存時にファイル名を指定）";
+        if (IS_FILE_PROTOCOL) {
+          label = csvMeta.hasLinkedFile
+            ? `連携CSV：${csvMeta.fileName}（ローカル表示のためダウンロード保存${multiTag}）`
+            : "連携CSV：ローカル表示ではダウンロード保存になります";
+        } else if (csvMeta.hasLinkedFile) {
+          label = csvFileHandle
+            ? `連携CSV：${csvMeta.fileName}（直接上書き可${multiTag}）`
+            : `連携CSV：${csvMeta.fileName}（保存先選択／ダウンロード${multiTag}）`;
+        }
         csvStatus.textContent = label;
         saveDirtyBadge.hidden = !csvMeta.hasChanges;
         saveCsvInlineBtn.classList.toggle("is-save-ready", csvMeta.hasChanges);
@@ -3845,6 +3908,7 @@
           rosterTextarea.value = state.students.map(formatStudentLine).join("\n");
         }
         updateCsvStatusUI();
+        renderSharedRosterUI();
 
         const fCount = state.students.filter(isFemaleStudent).length;
         femaleCount.textContent = `女子 ${fCount}名`;
@@ -3878,6 +3942,7 @@
               s.name = nameInput.value.trim();
               markRosterChanged();
               saveState();
+              if (!isSampleStudents(state.students)) publishZasekiRosterToShared();
               renderAll();
             });
             nameInput.addEventListener("keydown", (e) => {
@@ -3897,6 +3962,7 @@
               s.meta = female ? "男" : "女";
               markRosterChanged();
               saveState();
+              if (!isSampleStudents(state.students)) publishZasekiRosterToShared();
               renderAll();
             });
 
@@ -5301,6 +5367,566 @@
       }
 
       // ------------------------------------------------------------
+      // 指名アプリとの名簿共有・複数クラスCSV対応
+      // ------------------------------------------------------------
+      let sharedSelectedGrade = "";
+      let sharedSelectedClass = "";
+
+      function toHalfWidthShared(str) {
+        return String(str ?? "").replace(/[０-９Ａ-Ｚａ-ｚ]/g, (ch) =>
+          String.fromCharCode(ch.charCodeAt(0) - 0xfee0)
+        );
+      }
+
+      function normalizeGradeShared(raw) {
+        return toHalfWidthShared(String(raw ?? "").trim()).replace(/学年$|年$/, "").trim();
+      }
+
+      function normalizeClassShared(raw) {
+        return toHalfWidthShared(String(raw ?? "").trim()).replace(/組$|クラス$|学級$/, "").trim();
+      }
+
+      function splitCombinedClassShared(raw) {
+        const s = toHalfWidthShared(String(raw ?? "").trim());
+        if (!s) return null;
+        let m = s.match(/^([0-9]+)\s*年\s*([^\s組]+)\s*組?$/);
+        if (m) return { grade: m[1], classGroup: m[2] };
+        m = s.match(/^([0-9]+)\s*[-_ーのノ／\/]\s*([0-9A-Za-zぁ-んァ-ヶ一-龯]+)$/);
+        if (m) return { grade: m[1], classGroup: m[2] };
+        m = s.match(/^([0-9]+)\s*([A-Za-z])$/);
+        if (m) return { grade: m[1], classGroup: m[2].toUpperCase() };
+        return null;
+      }
+
+      function naturalSortShared(a, b) {
+        return String(a).localeCompare(String(b), "ja", { numeric: true });
+      }
+
+      function isSampleStudents(list) {
+        if (!Array.isArray(list) || list.length === 0) return true;
+        return list.every((s) => !s || !s.name || /^生徒\s*\d+$/.test(String(s.name).trim()));
+      }
+
+      function readSharedRosterForZaseki() {
+        try {
+          const raw = localStorage.getItem(SHARED_ROSTER_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.students) && parsed.students.length > 0) {
+              return parsed;
+            }
+          }
+        } catch {
+          // 無視
+        }
+        try {
+          const sRaw = localStorage.getItem(SHIMEI_STORAGE_KEY);
+          if (sRaw) {
+            const saved = JSON.parse(sRaw);
+            if (saved && Array.isArray(saved.roster) && saved.roster.length > 0) {
+              return {
+                version: 1,
+                updatedAt: Number(saved.rosterUpdatedAt) || 1,
+                source: "shimei",
+                fileName: saved.rosterFileName || "指名名簿.csv",
+                selectedGrade: saved.selectedGrade || "",
+                selectedClass: saved.selectedClass || "",
+                students: saved.roster.map((s) => ({
+                  grade: s.grade || "",
+                  classGroup: s.classGroup || "",
+                  num: s.num,
+                  name: s.name,
+                  gender: s.gender || "",
+                  photo: s.photo || ""
+                }))
+              };
+            }
+          }
+        } catch {
+          // 無視
+        }
+        return null;
+      }
+
+      function writeSharedRosterPayload(payload) {
+        const build = (stripPhotos) => JSON.stringify({
+          ...payload,
+          students: payload.students.map((s) => ({
+            grade: s.grade || "",
+            classGroup: s.classGroup || "",
+            num: s.num,
+            name: s.name,
+            gender: s.gender || "",
+            photo: stripPhotos ? "" : (s.photo || "")
+          }))
+        });
+        try {
+          localStorage.setItem(SHARED_ROSTER_KEY, build(false));
+        } catch {
+          try {
+            localStorage.setItem(SHARED_ROSTER_KEY, build(true));
+          } catch {
+            // 無視
+          }
+        }
+      }
+
+      function publishZasekiRosterToShared({ fileName = null, allMultiStudents = null, selectedGrade = null, selectedClass = null } = {}) {
+        const now = Date.now();
+        if (Array.isArray(allMultiStudents) && allMultiStudents.length > 0) {
+          writeSharedRosterPayload({
+            version: 1,
+            updatedAt: now,
+            source: "zaseki",
+            fileName: fileName || csvMeta.fileName || "名簿.csv",
+            selectedGrade: selectedGrade ?? normalizeGradeShared(state.classGrade),
+            selectedClass: selectedClass ?? normalizeClassShared(state.classGroup),
+            students: allMultiStudents
+          });
+          return;
+        }
+        if (state.students.length === 0) return;
+        const g = normalizeGradeShared(state.classGrade);
+        const c = normalizeClassShared(state.classGroup);
+        const currentSlice = state.students
+          .filter((s) => s && (String(s.name ?? "").trim() !== "" || Number.isInteger(s.num)))
+          .map((s) => ({
+            grade: g,
+            classGroup: c,
+            num: s.num,
+            name: String(s.name ?? "").trim() || `${s.num}番`,
+            gender: isFemaleStudent(s) ? "female" : isMaleStudent(s) ? "male" : "",
+            photo: getStudentPhoto(s) || ""
+          }));
+        if (currentSlice.length === 0) return;
+
+        // 既存の共有名簿に別クラスがある場合は他クラスを残して該当クラスだけ更新・マージ
+        const existing = readSharedRosterForZaseki();
+        let merged = currentSlice;
+        let outFileName = fileName || (csvMeta.hasLinkedFile ? csvMeta.fileName : "") || (existing && existing.fileName) || "席替え名簿";
+        if (existing && Array.isArray(existing.students) && existing.students.length > 0) {
+          const existingHasClassStructure = existing.students.some((s) => (s.grade || "") !== "" || (s.classGroup || "") !== "");
+          if (existingHasClassStructure && (g !== "" || c !== "")) {
+            const others = existing.students.filter(
+              (s) => normalizeGradeShared(s.grade || "") !== g || normalizeClassShared(s.classGroup || "") !== c
+            );
+            merged = [...others, ...currentSlice];
+          }
+        }
+        merged.sort((a, b) => {
+          const gCmp = naturalSortShared(a.grade || "", b.grade || "");
+          if (gCmp !== 0) return gCmp;
+          const cCmp = naturalSortShared(a.classGroup || "", b.classGroup || "");
+          if (cCmp !== 0) return cCmp;
+          return (a.num || 0) - (b.num || 0);
+        });
+
+        writeSharedRosterPayload({
+          version: 1,
+          updatedAt: now,
+          source: "zaseki",
+          fileName: outFileName,
+          selectedGrade: g,
+          selectedClass: c,
+          students: merged
+        });
+      }
+
+      function parseMultiClassCsvForZaseki(text) {
+        const lines = String(text ?? "").replace(/^\uFEFF/, "").split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+        if (lines.length === 0) return { isMultiClassFormat: false, students: [] };
+        const firstSep = lines[0].includes(",") ? "," : (lines[0].includes("\t") ? "\t" : null);
+        if (!firstSep) return { isMultiClassFormat: false, students: [] };
+        const firstParts = parseCsvLine(lines[0], firstSep);
+
+        let hasHeader = false;
+        let gradeCol = -1;
+        let classCol = -1;
+        let combinedCol = -1;
+        let numCol = -1;
+        let nameCol = -1;
+        let lastNameCol = -1;
+        let firstNameCol = -1;
+        let genderCol = -1;
+        let photoCol = -1;
+
+        firstParts.forEach((cell, idx) => {
+          const h = toHalfWidthShared(cell).trim().toLowerCase();
+          if (/^(年|学年|grade|year)$/.test(h)) gradeCol = idx;
+          else if (/^(組|学級|hr|ホームルーム|class)$/.test(h)) classCol = idx;
+          else if (/^(年組|学年組|年・組|クラス)$/.test(h)) combinedCol = idx;
+          else if (/^(番号|出席番号|番|no\.?|number|id)$/.test(h)) numCol = idx;
+          else if (/^(氏名|名前|生徒名|name|フルネーム)$/.test(h)) nameCol = idx;
+          else if (/^(姓|氏|苗字)$/.test(h)) lastNameCol = idx;
+          else if (/^(名)$/.test(h)) firstNameCol = idx;
+          else if (/^(性別|男女|gender|sex)$/.test(h)) genderCol = idx;
+          else if (/写真|画像|イラスト|photo|image|img|base64/.test(h)) photoCol = idx;
+        });
+
+        const hasClassHeader = gradeCol >= 0 || classCol >= 0 || combinedCol >= 0;
+        if (hasClassHeader) {
+          hasHeader = true;
+        } else {
+          // ヘッダーなしの場合、年・組付き形式かどうかを先頭行で判定
+          const isTraditionalNumFirst =
+            firstParts.length >= 2 &&
+            /^(番号|出席番号|no\.?|id)$/i.test(firstParts[0]);
+          if (isTraditionalNumFirst) return { isMultiClassFormat: false, students: [] };
+
+          let looksMulti = false;
+          if (firstParts.length >= 4) {
+            const p0 = toHalfWidthShared(firstParts[0]);
+            const p1 = toHalfWidthShared(firstParts[1]);
+            const p2 = toHalfWidthShared(firstParts[2]);
+            // 例: 1,2,15,山田 太郎（先頭3列目が番号、または年・組表記）
+            if (/^\d+年?$/.test(p0) && !normalizeGender(p2) && !isPhotoColumnValue(firstParts[3] || "") && /^\d+$/.test(p2)) {
+              looksMulti = true;
+            }
+          } else if (firstParts.length === 3) {
+            const sp0 = splitCombinedClassShared(firstParts[0]);
+            if (sp0 && /^\d+$/.test(toHalfWidthShared(firstParts[1]))) {
+              looksMulti = true;
+            } else if (/^\d+年$/.test(toHalfWidthShared(firstParts[0])) || /組$/.test(toHalfWidthShared(firstParts[1]))) {
+              looksMulti = true;
+            }
+          }
+          if (!looksMulti) return { isMultiClassFormat: false, students: [] };
+        }
+
+        const students = [];
+        const autoNumByClass = new Map();
+        const startIdx = hasHeader ? 1 : 0;
+
+        for (let i = startIdx; i < lines.length; i++) {
+          const line = lines[i];
+          const sep = line.includes(",") ? "," : (line.includes("\t") ? "\t" : null);
+          const parts = sep ? parseCsvLine(line, sep) : [line];
+          if (parts.every((p) => p === "")) continue;
+
+          let grade = "";
+          let classGroup = "";
+          let num = null;
+          let name = "";
+          let gender = "";
+          let photo = "";
+
+          if (hasHeader) {
+            if (combinedCol >= 0 && parts[combinedCol]) {
+              const sp = splitCombinedClassShared(parts[combinedCol]);
+              if (sp) {
+                grade = sp.grade;
+                classGroup = sp.classGroup;
+              } else {
+                classGroup = normalizeClassShared(parts[combinedCol]);
+              }
+            }
+            if (gradeCol >= 0 && parts[gradeCol]) {
+              grade = normalizeGradeShared(parts[gradeCol]);
+            }
+            if (classCol >= 0 && parts[classCol]) {
+              const rawC = parts[classCol];
+              if (!grade) {
+                const sp = splitCombinedClassShared(rawC);
+                if (sp) {
+                  grade = sp.grade;
+                  classGroup = sp.classGroup;
+                } else {
+                  classGroup = normalizeClassShared(rawC);
+                }
+              } else {
+                classGroup = normalizeClassShared(rawC);
+              }
+            }
+            if (numCol >= 0 && parts[numCol]) {
+              const nVal = parseInt(toHalfWidthShared(parts[numCol]), 10);
+              if (Number.isInteger(nVal)) num = nVal;
+            }
+            if (genderCol >= 0 && parts[genderCol]) {
+              gender = normalizeGender(parts[genderCol]);
+            }
+            if (photoCol >= 0 && parts[photoCol]) {
+              photo = normalizePhotoData(parts[photoCol]);
+            }
+            if (nameCol >= 0) {
+              const cleaned = stripTrailingOrParenGender(parts[nameCol] || "");
+              name = cleaned.text;
+              if (!gender && cleaned.gender) gender = cleaned.gender;
+            } else if (lastNameCol >= 0 || firstNameCol >= 0) {
+              const cleaned = stripTrailingOrParenGender(`${parts[lastNameCol] || ""} ${parts[firstNameCol] || ""}`);
+              name = cleaned.text;
+              if (!gender && cleaned.gender) gender = cleaned.gender;
+            } else {
+              for (let c = 0; c < parts.length; c++) {
+                if (c === gradeCol || c === classCol || c === combinedCol || c === numCol || c === genderCol || c === photoCol) continue;
+                if (!parts[c] || normalizeGender(parts[c]) || isPhotoColumnValue(parts[c])) continue;
+                const cleaned = stripTrailingOrParenGender(parts[c]);
+                name = cleaned.text;
+                if (!gender && cleaned.gender) gender = cleaned.gender;
+                break;
+              }
+            }
+            for (let c = 0; c < parts.length; c++) {
+              if (!parts[c]) continue;
+              if (!gender && normalizeGender(parts[c])) gender = normalizeGender(parts[c]);
+              if (!photo && isPhotoColumnValue(parts[c])) photo = normalizePhotoData(parts[c]);
+            }
+          } else {
+            for (let c = 0; c < parts.length; c++) {
+              if (!photo && isPhotoColumnValue(parts[c])) photo = normalizePhotoData(parts[c]);
+            }
+            if (parts.length >= 4) {
+              grade = normalizeGradeShared(parts[0]);
+              classGroup = normalizeClassShared(parts[1]);
+              const p2Num = parseInt(toHalfWidthShared(parts[2]), 10);
+              if (Number.isInteger(p2Num)) {
+                num = p2Num;
+                const cleaned = stripTrailingOrParenGender(parts[3] || "");
+                name = cleaned.text;
+                gender = cleaned.gender || normalizeGender(parts[4] || "");
+              } else {
+                const cleaned = stripTrailingOrParenGender(`${parts[2]} ${parts[3]}`);
+                name = cleaned.text;
+                gender = cleaned.gender || normalizeGender(parts[4] || "");
+              }
+            } else if (parts.length === 3) {
+              const sp0 = splitCombinedClassShared(parts[0]);
+              if (sp0 && /^\d+$/.test(toHalfWidthShared(parts[1]))) {
+                grade = sp0.grade;
+                classGroup = sp0.classGroup;
+                num = parseInt(toHalfWidthShared(parts[1]), 10);
+                const cleaned = stripTrailingOrParenGender(parts[2] || "");
+                name = cleaned.text;
+                gender = cleaned.gender;
+              } else {
+                grade = normalizeGradeShared(parts[0]);
+                classGroup = normalizeClassShared(parts[1]);
+                const cleaned = stripTrailingOrParenGender(parts[2] || "");
+                name = cleaned.text;
+                gender = cleaned.gender;
+              }
+            }
+          }
+
+          if (!name) continue;
+          const clsKey = `${grade}__${classGroup}`;
+          const nextAuto = (autoNumByClass.get(clsKey) || 0) + 1;
+          if (!Number.isInteger(num)) num = nextAuto;
+          autoNumByClass.set(clsKey, Math.max(nextAuto, num));
+
+          students.push({
+            grade,
+            classGroup,
+            num,
+            name,
+            gender,
+            photo
+          });
+        }
+
+        if (students.length === 0) return { isMultiClassFormat: false, students: [] };
+        students.sort((a, b) => {
+          const gCmp = naturalSortShared(a.grade, b.grade);
+          if (gCmp !== 0) return gCmp;
+          const cCmp = naturalSortShared(a.classGroup, b.classGroup);
+          if (cCmp !== 0) return cCmp;
+          return a.num - b.num;
+        });
+        return { isMultiClassFormat: true, students };
+      }
+
+      function getSharedClassLists(shared) {
+        const list = shared && Array.isArray(shared.students) ? shared.students : [];
+        const grades = [...new Set(list.map((s) => normalizeGradeShared(s.grade || "")).filter(Boolean))].sort(naturalSortShared);
+        const allClasses = [...new Set(list.map((s) => normalizeClassShared(s.classGroup || "")).filter(Boolean))].sort(naturalSortShared);
+        return { grades, allClasses, hasStructure: grades.length > 0 || allClasses.length > 0 };
+      }
+
+      function getSharedClassesForGrade(shared, grade) {
+        const list = shared && Array.isArray(shared.students) ? shared.students : [];
+        const filtered = grade
+          ? list.filter((s) => normalizeGradeShared(s.grade || "") === grade)
+          : list;
+        return [...new Set(filtered.map((s) => normalizeClassShared(s.classGroup || "")).filter(Boolean))].sort(naturalSortShared);
+      }
+
+      function getSharedFilteredStudents(shared, grade, cls) {
+        const list = shared && Array.isArray(shared.students) ? shared.students : [];
+        return list.filter((s) => {
+          if (grade && normalizeGradeShared(s.grade || "") !== grade) return false;
+          if (cls && normalizeClassShared(s.classGroup || "") !== cls) return false;
+          return true;
+        });
+      }
+
+      function renderSharedRosterUI() {
+        const shared = readSharedRosterForZaseki();
+        if (!shared || !Array.isArray(shared.students) || shared.students.length === 0) {
+          sharedRosterBadge.textContent = "未登録";
+          sharedRosterStatus.textContent = "共有名簿はまだありません（指名・座席どちらかでCSVや名簿を登録すると自動共有されます）";
+          sharedClassRow.hidden = true;
+          applySharedRosterBtn.disabled = true;
+          applySharedRosterBtn.textContent = "共有名簿を座席に反映";
+          pushSharedRosterBtn.disabled = state.students.length === 0;
+          return;
+        }
+
+        const sourceLabel = shared.source === "shimei" ? "指名アプリから連携" : "座席アプリから保存";
+        const fileLabel = shared.fileName ? `${shared.fileName}・` : "";
+        sharedRosterBadge.textContent = `全${shared.students.length}名`;
+        sharedRosterStatus.textContent = `共有中：${fileLabel}${sourceLabel}`;
+
+        const { grades, hasStructure } = getSharedClassLists(shared);
+        sharedClassRow.hidden = !hasStructure;
+
+        if (hasStructure) {
+          const curG = normalizeGradeShared(state.classGrade);
+          const curC = normalizeClassShared(state.classGroup);
+          if (!sharedSelectedGrade || !grades.includes(sharedSelectedGrade)) {
+            if (shared.selectedGrade && grades.includes(normalizeGradeShared(shared.selectedGrade))) {
+              sharedSelectedGrade = normalizeGradeShared(shared.selectedGrade);
+            } else if (curG && grades.includes(curG)) {
+              sharedSelectedGrade = curG;
+            } else {
+              sharedSelectedGrade = grades[0] || "";
+            }
+          }
+          sharedGradeSelect.innerHTML = "";
+          if (grades.length === 0) {
+            const opt = document.createElement("option");
+            opt.value = "";
+            opt.textContent = "指定なし";
+            sharedGradeSelect.appendChild(opt);
+          } else {
+            for (const g of grades) {
+              const opt = document.createElement("option");
+              opt.value = g;
+              opt.textContent = `${g}年`;
+              sharedGradeSelect.appendChild(opt);
+            }
+          }
+          sharedGradeSelect.value = sharedSelectedGrade;
+
+          const classes = getSharedClassesForGrade(shared, sharedSelectedGrade);
+          if (!sharedSelectedClass || !classes.includes(sharedSelectedClass)) {
+            if (shared.selectedClass && classes.includes(normalizeClassShared(shared.selectedClass))) {
+              sharedSelectedClass = normalizeClassShared(shared.selectedClass);
+            } else if (curC && classes.includes(curC)) {
+              sharedSelectedClass = curC;
+            } else {
+              sharedSelectedClass = classes[0] || "";
+            }
+          }
+          sharedClassSelect.innerHTML = "";
+          if (classes.length === 0) {
+            const opt = document.createElement("option");
+            opt.value = "";
+            opt.textContent = "指定なし";
+            sharedClassSelect.appendChild(opt);
+          } else {
+            for (const c of classes) {
+              const opt = document.createElement("option");
+              opt.value = c;
+              opt.textContent = `${c}組`;
+              sharedClassSelect.appendChild(opt);
+            }
+          }
+          sharedClassSelect.value = sharedSelectedClass;
+
+          const filtered = getSharedFilteredStudents(shared, sharedSelectedGrade, sharedSelectedClass);
+          const clsLabel = `${sharedSelectedGrade ? sharedSelectedGrade + "年" : ""}${sharedSelectedClass ? sharedSelectedClass + "組" : ""}`;
+          applySharedRosterBtn.disabled = filtered.length === 0;
+          applySharedRosterBtn.textContent = clsLabel
+            ? `${clsLabel}（${filtered.length}名）を座席に反映`
+            : `共有名簿（${filtered.length}名）を座席に反映`;
+        } else {
+          sharedSelectedGrade = "";
+          sharedSelectedClass = "";
+          applySharedRosterBtn.disabled = false;
+          applySharedRosterBtn.textContent = `共有名簿（${shared.students.length}名）を座席に反映`;
+        }
+        pushSharedRosterBtn.disabled = state.students.length === 0;
+      }
+
+      function applySharedStudentsListToZaseki(filteredList, { grade = "", classGroup = "", fileName = "", silent = false } = {}) {
+        if (!Array.isArray(filteredList) || filteredList.length === 0) return false;
+        const usedIds = new Set();
+        const converted = filteredList.map((s, idx) => {
+          const num = Number.isInteger(s.num) ? s.num : idx + 1;
+          let id = `s_${num}`;
+          while (usedIds.has(id)) {
+            id = `s_${state.nextIdSeq++}`;
+          }
+          usedIds.add(id);
+          const gender = s.gender === "female" || s.gender === "male" ? s.gender : "";
+          const photo = s.photo ? normalizePhotoData(s.photo) : "";
+          return {
+            id,
+            num,
+            name: String(s.name ?? "").trim(),
+            meta: gender === "female" ? "女" : gender === "male" ? "男" : "",
+            gender,
+            photo,
+            rawRow: null,
+            nameColIndices: [],
+            genderColIndex: -1,
+            photoColIndex: -1
+          };
+        });
+
+        state.students = converted;
+        if (grade) state.classGrade = grade;
+        if (classGroup) state.classGroup = classGroup;
+        if (fileName) {
+          csvMeta.fileName = fileName;
+          csvMeta.hasLinkedFile = true;
+          csvMeta.hasChanges = false;
+        }
+        const sharedAfter = readSharedRosterForZaseki();
+        const sharedClassKeys = new Set(
+          (sharedAfter && Array.isArray(sharedAfter.students) ? sharedAfter.students : []).map(
+            (s) => `${normalizeGradeShared(s.grade || "")}__${normalizeClassShared(s.classGroup || "")}`
+          )
+        );
+        csvMeta.isMultiClassCsv = sharedClassKeys.size > 1 || Boolean(grade || classGroup);
+        const best = computeOptimalGrid(converted.length);
+        state.cols = best.cols;
+        state.rows = best.rows;
+        state.disabledSeats = [];
+        pruneOutOfBoundsAndMissing();
+        fillAssignmentsSequentially();
+        state.undoStack = [];
+        saveState();
+        renderAll();
+        if (!silent) {
+          const clsLabel = `${grade ? grade + "年" : ""}${classGroup ? classGroup + "組" : ""}`;
+          const prefix = clsLabel ? `${clsLabel} ` : "";
+          showToast(`共有名簿から${prefix}${converted.length}名を読み込み、${best.cols}列×${best.rows}行に設定しました`);
+        }
+        return true;
+      }
+
+      function applySelectedSharedRosterToZaseki({ silent = false } = {}) {
+        const shared = readSharedRosterForZaseki();
+        if (!shared || !Array.isArray(shared.students) || shared.students.length === 0) {
+          if (!silent) showToast("共有名簿がまだありません");
+          return false;
+        }
+        renderSharedRosterUI();
+        const { hasStructure } = getSharedClassLists(shared);
+        const targetG = hasStructure ? sharedSelectedGrade : "";
+        const targetC = hasStructure ? sharedSelectedClass : "";
+        const filtered = hasStructure
+          ? getSharedFilteredStudents(shared, targetG, targetC)
+          : shared.students;
+        return applySharedStudentsListToZaseki(filtered, {
+          grade: targetG,
+          classGroup: targetC,
+          fileName: shared.fileName || "",
+          silent
+        });
+      }
+
+      // ------------------------------------------------------------
       // 名簿パース・CSV読み込み・CSV出力
       // ------------------------------------------------------------
       function parseCsvLine(line, sep) {
@@ -5486,6 +6112,45 @@
 
       function applyRosterFromText(text, options = {}) {
         const { autoGrid = false, isCsvImport = false, fileName = null } = options;
+        if (isCsvImport) {
+          const multi = parseMultiClassCsvForZaseki(text);
+          if (multi.isMultiClassFormat && multi.students.length > 0) {
+            setBanner(errorBanner, "");
+            const curG = normalizeGradeShared(state.classGrade);
+            const curC = normalizeClassShared(state.classGroup);
+            const matchedCur = multi.students.filter(
+              (s) => (!curG || s.grade === curG) && (!curC || s.classGroup === curC)
+            );
+            const targetSample = matchedCur.length > 0 ? matchedCur[0] : multi.students[0];
+            const targetG = targetSample.grade || "";
+            const targetC = targetSample.classGroup || "";
+            const classStudents = multi.students.filter(
+              (s) => s.grade === targetG && s.classGroup === targetC
+            );
+            sharedSelectedGrade = targetG;
+            sharedSelectedClass = targetC;
+            publishZasekiRosterToShared({
+              fileName: fileName || "名簿.csv",
+              allMultiStudents: multi.students,
+              selectedGrade: targetG,
+              selectedClass: targetC
+            });
+            applySharedStudentsListToZaseki(classStudents, {
+              grade: targetG,
+              classGroup: targetC,
+              fileName: fileName || "名簿.csv",
+              silent: true
+            });
+            const clsLabel = `${targetG ? targetG + "年" : ""}${targetC ? targetC + "組" : ""}`;
+            const classCount = new Set(multi.students.map((s) => `${s.grade}__${s.classGroup}`)).size;
+            showToast(
+              classCount > 1
+                ? `全${multi.students.length}名（${classCount}クラス）を指名アプリと共有し、${clsLabel}（${classStudents.length}名）を反映しました`
+                : `${clsLabel}${classStudents.length}名を読み込みました（指名アプリとも共有されます）`
+            );
+            return;
+          }
+        }
         const { students: parsed, headerRow } = parseRosterText(text);
         if (parsed.length === 0) {
           setBanner(errorBanner, "名簿が見つかりません。1行に1人ずつ入力してください。");
@@ -5521,6 +6186,7 @@
           csvMeta.fileName = fileName || csvMeta.fileName || "名簿.csv";
           csvMeta.hasLinkedFile = true;
           csvMeta.hasChanges = false;
+          csvMeta.isMultiClassCsv = false;
         } else {
           csvMeta.hasChanges = true;
         }
@@ -5545,15 +6211,21 @@
           fillAssignmentsSequentially();
           state.undoStack = [];
           saveState();
+          if (!isSampleStudents(state.students)) {
+            publishZasekiRosterToShared({ fileName: isCsvImport ? csvMeta.fileName : null });
+          }
           renderAll();
-          showToast(`${parsed.length}名に合わせて ${best.cols}列 × ${best.rows}行に設定しました${photoNote}`);
+          showToast(`${parsed.length}名に合わせて ${best.cols}列 × ${best.rows}行に設定しました${photoNote}（指名アプリとも共有されます）`);
           return;
         }
 
         pruneOutOfBoundsAndMissing();
         saveState();
+        if (!isSampleStudents(state.students)) {
+          publishZasekiRosterToShared();
+        }
         renderAll();
-        showToast(`${parsed.length}名の名簿を反映しました${photoNote}`);
+        showToast(`${parsed.length}名の名簿を反映しました${photoNote}（指名アプリとも共有されます）`);
       }
 
       function readCsvFile(file, fileHandle = null) {
@@ -5581,11 +6253,31 @@
 
       function buildRosterCsvContent() {
         const hasRawSchema = state.students.some((s) => Array.isArray(s.rawRow) && s.rawRow.length >= 2);
+        if (!hasRawSchema && csvMeta.isMultiClassCsv) {
+          if (!isSampleStudents(state.students)) {
+            publishZasekiRosterToShared();
+          }
+          const shared = readSharedRosterForZaseki();
+          if (shared && Array.isArray(shared.students) && shared.students.length > 0) {
+            const anyPhoto = shared.students.some((s) => Boolean(s.photo));
+            const hdr = anyPhoto ? ["年", "組", "出席番号", "氏名", "性別", "画像"] : ["年", "組", "出席番号", "氏名", "性別"];
+            const lines = [hdr.map(csvCell).join(",")];
+            for (const s of shared.students) {
+              const gText = s.gender === "female" ? "女" : s.gender === "male" ? "男" : "";
+              const row = [s.grade || "", s.classGroup || "", s.num, s.name ?? "", gText];
+              if (anyPhoto) row.push(s.photo || "");
+              lines.push(row.map(csvCell).join(","));
+            }
+            return "\uFEFF" + lines.join("\r\n");
+          }
+        }
+
         const anyMissingGenderCol = state.students.some(
           (s) => Array.isArray(s.rawRow) && (s.genderColIndex === undefined || s.genderColIndex < 0)
         );
         const anyHasGender = state.students.some((s) => isFemaleStudent(s) || isMaleStudent(s));
         const shouldAppendGenderCol = hasRawSchema && anyMissingGenderCol && anyHasGender;
+        const anySimplePhoto = !hasRawSchema && state.students.some((s) => Boolean(getStudentPhoto(s)));
 
         const lines = [];
         if (hasRawSchema && Array.isArray(csvMeta.headerRow) && csvMeta.headerRow.length > 0) {
@@ -5595,7 +6287,8 @@
           }
           lines.push(hdr.map(csvCell).join(","));
         } else {
-          lines.push(["出席番号", "氏名", "性別"].map(csvCell).join(","));
+          const hdr = anySimplePhoto ? ["出席番号", "氏名", "性別", "画像"] : ["出席番号", "氏名", "性別"];
+          lines.push(hdr.map(csvCell).join(","));
         }
 
         for (const s of state.students) {
@@ -5628,20 +6321,47 @@
             }
             lines.push(row.map(csvCell).join(","));
           } else {
-            lines.push([s.num, s.name ?? "", gText].map(csvCell).join(","));
+            const row = [s.num, s.name ?? "", gText];
+            if (anySimplePhoto) row.push(getStudentPhoto(s) || "");
+            lines.push(row.map(csvCell).join(","));
           }
         }
 
         return "\uFEFF" + lines.join("\r\n");
       }
 
-      async function saveRosterCsv({ saveAs = false } = {}) {
+      function downloadRosterCsvFile(content, fileName, reasonNote = "") {
+        const blob = new Blob([content], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        csvMeta.hasChanges = false;
+        updateCsvStatusUI();
+        showToast(reasonNote ? `${fileName} をダウンロード保存しました（${reasonNote}）` : `${fileName} をダウンロード保存しました`);
+      }
+
+      async function saveRosterCsv({ saveAs = false, forceDownload = false } = {}) {
         if (state.students.length === 0) {
           showToast("保存する名簿がありません");
           return;
         }
         const content = buildRosterCsvContent();
         const fileName = csvMeta.fileName || "名簿.csv";
+
+        // ローカル file:// 環境では Chrome/Edge の File System Access API がフォルダ制限エラーを出すため、確実にダウンロード保存する
+        if (forceDownload || IS_FILE_PROTOCOL) {
+          downloadRosterCsvFile(
+            content,
+            fileName,
+            IS_FILE_PROTOCOL && !forceDownload ? "ローカル表示のブラウザ制限回避" : ""
+          );
+          return;
+        }
 
         // 1) 元のファイルハンドルがあり、上書き保存の場合は直接書き込む
         if (!saveAs && csvFileHandle && typeof csvFileHandle.createWritable === "function") {
@@ -5668,7 +6388,7 @@
           }
         }
 
-        // 2) File System Access API の保存ダイアログが使える場合
+        // 2) File System Access API の保存ダイアログが使える場合（https / localhost）
         if (typeof window.showSaveFilePicker === "function") {
           try {
             const handle = await window.showSaveFilePicker({
@@ -5687,23 +6407,12 @@
             return;
           } catch (err) {
             if (err && err.name === "AbortError") return;
-            // 非対応／制限環境ならダウンロードへフォールバック
+            // 保護フォルダ制限・SecurityError 等はそのままダウンロードへフォールバック
           }
         }
 
         // 3) 通常のダウンロード保存（フォールバック）
-        const blob = new Blob([content], { type: "text/csv;charset=utf-8;" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = fileName;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        URL.revokeObjectURL(url);
-        csvMeta.hasChanges = false;
-        updateCsvStatusUI();
-        showToast(`${fileName} をダウンロードしました（元ファイルへ置き換えてください）`);
+        downloadRosterCsvFile(content, fileName, "元ファイルへ置き換えてください");
       }
 
       function csvCell(val) {
@@ -6118,6 +6827,45 @@
         seatGrid.querySelectorAll(".is-drag-over").forEach((el) => el.classList.remove("is-drag-over"));
       });
 
+      // 共有名簿コントロール
+      sharedGradeSelect.addEventListener("change", () => {
+        sharedSelectedGrade = sharedGradeSelect.value;
+        const shared = readSharedRosterForZaseki();
+        const classes = getSharedClassesForGrade(shared, sharedSelectedGrade);
+        if (!classes.includes(sharedSelectedClass)) {
+          sharedSelectedClass = classes[0] || "";
+        }
+        renderSharedRosterUI();
+      });
+
+      sharedClassSelect.addEventListener("change", () => {
+        sharedSelectedClass = sharedClassSelect.value;
+        renderSharedRosterUI();
+      });
+
+      applySharedRosterBtn.addEventListener("click", () => {
+        applySelectedSharedRosterToZaseki({ silent: false });
+      });
+
+      pushSharedRosterBtn.addEventListener("click", () => {
+        if (state.students.length === 0) {
+          showToast("共有する名簿がありません");
+          return;
+        }
+        publishZasekiRosterToShared();
+        renderSharedRosterUI();
+        const g = normalizeGradeShared(state.classGrade);
+        const c = normalizeClassShared(state.classGroup);
+        const clsLabel = `${g ? g + "年" : ""}${c ? c + "組" : ""}`;
+        showToast(`${clsLabel ? clsLabel + "の" : ""}名簿（${state.students.length}名）を指名アプリと共有しました`);
+      });
+
+      window.addEventListener("storage", (e) => {
+        if (e.key === SHARED_ROSTER_KEY || e.key === SHIMEI_STORAGE_KEY) {
+          renderSharedRosterUI();
+        }
+      });
+
       // 名簿
       applyRosterBtn.addEventListener("click", () => applyRosterFromText(rosterTextarea.value));
       loadSampleBtn.addEventListener("click", () => {
@@ -6137,7 +6885,7 @@
       });
 
       csvImportBtn.addEventListener("click", async () => {
-        if (typeof window.showOpenFilePicker === "function") {
+        if (!IS_FILE_PROTOCOL && typeof window.showOpenFilePicker === "function") {
           try {
             const [handle] = await window.showOpenFilePicker({
               types: [{ description: "CSVファイル", accept: { "text/csv": [".csv"] } }],
@@ -6149,7 +6897,7 @@
             return;
           } catch (err) {
             if (err && err.name === "AbortError") return;
-            // file:// 制限などで picker が使えない環境は通常 input へフォールバック
+            // 制限環境は通常 input へフォールバック
           }
         }
         csvFileInput.click();
@@ -6162,6 +6910,7 @@
       csvOverwriteBtn.addEventListener("click", () => saveRosterCsv({ saveAs: false }));
       saveCsvInlineBtn.addEventListener("click", () => saveRosterCsv({ saveAs: false }));
       csvSaveAsBtn.addEventListener("click", () => saveRosterCsv({ saveAs: true }));
+      csvDownloadBtn.addEventListener("click", () => saveRosterCsv({ forceDownload: true }));
 
       // 固定・条件
       swapSidesBtn.addEventListener("click", () => {
@@ -6249,6 +6998,13 @@
 
       // 初期化
       loadState();
+      const initialShared = readSharedRosterForZaseki();
+      let autoLoadedShared = false;
+      if (isSampleStudents(state.students) && initialShared && initialShared.students.length > 0) {
+        autoLoadedShared = applySelectedSharedRosterToZaseki({ silent: true });
+      } else if (!isSampleStudents(state.students) && !localStorage.getItem(SHARED_ROSTER_KEY)) {
+        publishZasekiRosterToShared();
+      }
       pruneOutOfBoundsAndMissing();
       if (Object.keys(state.assignments).length === 0 && state.students.length > 0) {
         // 初回表示は出席番号順で並べておく（すぐ雰囲気を確認できる）
@@ -6267,6 +7023,10 @@
         }
       }
       renderAll();
+      if (autoLoadedShared) {
+        const clsLabel = `${state.classGrade ? state.classGrade + "年" : ""}${state.classGroup ? state.classGroup + "組" : ""}`;
+        showToast(`指名アプリの共有名簿（${clsLabel ? clsLabel + "・" : ""}${state.students.length}名）を自動読み込みしました`);
+      }
     })();
   </script>
 </body>

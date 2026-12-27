@@ -479,41 +479,77 @@
       subjectName: "理科",
       badge: "Science / 理科",
       title: "理科トレーニング",
-      subtitle: "物理・化学・生物・地学の単元とレベル、内蔵問題／AI新規出題＆保存を選んでスタートしましょう。",
+      subtitle: "物理・地学・化学・生物・化学式・免疫から、中学の超きほん〜高校の基礎科目（物理基礎・地学基礎・化学基礎・生物基礎）をやさしく学べます。",
       units: [
         {
           id: "physics",
-          name: "物理（中学基礎〜物理基礎）",
+          name: "物理（中学きほん〜物理基礎）",
           icon: "⚡",
           tag: "L1〜6 全180問＋AI",
           tagStyle: "",
-          desc: "力・圧力・オームの法則・音と光の中学基礎から、等加速度運動・仕事とエネルギー・波・電気まで。",
+          desc: "光・音・力・電気・運動の中学の超基本から、高校「物理基礎」の速度・力と運動・仕事・熱・波のやさしい基礎まで。",
           href: "./physics.html",
           levels: [
-            { value: "1", label: "Lv.1 光・音・力・圧力", desc: "中1物理基礎" },
-            { value: "2", label: "Lv.2 電気・磁界", desc: "オームの法則と電力" },
-            { value: "3", label: "Lv.3 運動・仕事と力エネ", desc: "中3物理" },
-            { value: "4", label: "Lv.4 速度と等加速度", desc: "物理基礎・力学①" },
-            { value: "5", label: "Lv.5 運動方程式とエネ", desc: "ma=F・保存則" },
-            { value: "6", label: "Lv.6 熱・波・交流入門", desc: "物理基礎・波動電磁気" }
+            { value: "1", label: "Lv.1 光・音・力（中1きほん）", desc: "中学の超基本から" },
+            { value: "2", label: "Lv.2 電気・磁界（中2きほん）", desc: "回路・オームの法則の基本" },
+            { value: "3", label: "Lv.3 運動・仕事・エネ（中3きほん）", desc: "速さ・慣性・エネルギーの基本" },
+            { value: "4", label: "Lv.4 速度・加速度・落体", desc: "物理基礎①（やさしい基本）" },
+            { value: "5", label: "Lv.5 力と運動の法則", desc: "物理基礎②（つりあい・ma=F）" },
+            { value: "6", label: "Lv.6 エネルギー・熱・波・電気", desc: "物理基礎③（基本公式と現象）" }
+          ],
+          counts: ["10", "15", "20", "all"]
+        },
+        {
+          id: "earthScience",
+          name: "地学（中学きほん〜地学基礎）",
+          icon: "🌋",
+          tag: "L1〜6 全180問＋AI",
+          tagStyle: "",
+          desc: "火山・地震・天気・太陽と月の中学の超基本から、高校「地学基礎」の地球内部・プレート・大気と海・宇宙の基礎まで。",
+          href: "./earth-science.html",
+          levels: [
+            { value: "1", label: "Lv.1 火山・地震・地層（中1きほん）", desc: "中学の超基本から" },
+            { value: "2", label: "Lv.2 天気と日本の四季（中2きほん）", desc: "高気圧・低気圧・雲・前線の基本" },
+            { value: "3", label: "Lv.3 太陽・月・惑星（中3きほん）", desc: "自転と公転・満ち欠けの基本" },
+            { value: "4", label: "Lv.4 地球のすがたとプレート", desc: "地学基礎①（内部構造・地震火山）" },
+            { value: "5", label: "Lv.5 地球の歴史・大気と海", desc: "地学基礎②（年代・風と海流・環境）" },
+            { value: "6", label: "Lv.6 太陽と宇宙のすがた", desc: "地学基礎③（太陽・恒星・銀河と宇宙）" }
           ],
           counts: ["10", "15", "20", "all"]
         },
         {
           id: "chemistry",
-          name: "化学（中学基礎〜化学基礎）",
+          name: "化学（中学きほん〜化学基礎）",
           icon: "🧪",
           tag: "L1〜6 全180問＋AI",
           tagStyle: "green",
-          desc: "気体・水溶液・化学変化とイオンから、電子配置・mol計算・酸塩基の中和滴定・酸化還元まで。",
+          desc: "物質・気体・原子と化学式・イオンの中学の超基本から、高校「化学基礎」の電子配置・mol・酸塩基・酸化還元のやさしい基礎まで。",
           href: "./chemistry.html",
           levels: [
-            { value: "1", label: "Lv.1 物質・気体・水溶液", desc: "密度・状態変化" },
-            { value: "2", label: "Lv.2 原子・分子と化学変化", desc: "質量保存と定比例" },
-            { value: "3", label: "Lv.3 イオンと中和・電池", desc: "中3化学" },
-            { value: "4", label: "Lv.4 原子構造・化学結合", desc: "化学基礎①" },
-            { value: "5", label: "Lv.5 物質量(mol)と反応式", desc: "6.0×10²³・モル計算" },
-            { value: "6", label: "Lv.6 酸塩基と酸化還元", desc: "pH・滴定・酸化数" }
+            { value: "1", label: "Lv.1 物質・気体・水溶液（中1きほん）", desc: "中学の超基本から" },
+            { value: "2", label: "Lv.2 原子・化学式・変化（中2きほん）", desc: "元素記号・酸化と還元・質量保存" },
+            { value: "3", label: "Lv.3 イオン・酸とアルカリ（中3きほん）", desc: "指示薬・中和・電池の基本" },
+            { value: "4", label: "Lv.4 物質の構成・原子・結合", desc: "化学基礎①（周期表・3つの結合）" },
+            { value: "5", label: "Lv.5 物質量(mol)と反応式", desc: "化学基礎②（やさしいモル計算）" },
+            { value: "6", label: "Lv.6 酸と塩基・酸化還元", desc: "化学基礎③（pH・中和・電池の基本）" }
+          ],
+          counts: ["10", "15", "20", "all"]
+        },
+        {
+          id: "biology",
+          name: "生物（中学きほん〜生物基礎）",
+          icon: "🧬",
+          tag: "L1〜6 全180問＋AI",
+          tagStyle: "green",
+          desc: "顕微鏡・植物・動物のからだ・遺伝の中学の超基本から、高校「生物基礎」の細胞とATP・DNA・体内環境・生態系のやさしい基礎まで。",
+          href: "./biology.html",
+          levels: [
+            { value: "1", label: "Lv.1 顕微鏡・植物・細胞（中1きほん）", desc: "中学の超基本から" },
+            { value: "2", label: "Lv.2 動物のからだ（中2きほん）", desc: "消化・呼吸・血液・動物の分類" },
+            { value: "3", label: "Lv.3 分裂・遺伝・生態系（中3きほん）", desc: "生殖・メンデル・食物連鎖の基本" },
+            { value: "4", label: "Lv.4 生物の特徴・細胞・ATP", desc: "生物基礎①（真核/原核・酵素）" },
+            { value: "5", label: "Lv.5 遺伝子とDNAのはたらき", desc: "生物基礎②（二重らせん・転写翻訳）" },
+            { value: "6", label: "Lv.6 体内環境・免疫・生態系", desc: "生物基礎③（ホルモン・植生・保全）" }
           ],
           counts: ["10", "15", "20", "all"]
         },
@@ -521,69 +557,34 @@
           id: "chemEquations",
           name: "化学反応式・熱化学方程式",
           icon: "⚗️",
-          tag: "3択・全60問＋AI",
+          tag: "3択・全80問＋AI",
           tagStyle: "",
-          desc: "中学の基本化学反応式から高校のイオン反応式・熱化学方程式（発熱/吸熱）の意味を3択で素早く判定。",
+          desc: "中学の基本反応式・高校「化学基礎」の電離や中和・酸化還元に加え、さらに学びたい人向けの専門化学反応式・熱化学方程式まで3択で習得。",
           href: "./chemistry-equations.html",
           levels: [
-            { value: "jhs", label: "中学基礎", desc: "燃焼・分解・還元" },
-            { value: "high_basic", label: "高校・化学基礎", desc: "中和・酸化還元・イオン式" },
-            { value: "thermo", label: "熱化学・化学", desc: "発熱・吸熱・平衡" }
-          ],
-          counts: ["10", "15", "20", "all"]
-        },
-        {
-          id: "biology",
-          name: "生物（中学基礎〜生物基礎）",
-          icon: "🧬",
-          tag: "L1〜6 全180問＋AI",
-          tagStyle: "green",
-          desc: "植物のつくり・消化と呼吸・遺伝と進化から、細胞とATP・DNA複製とタンパク質合成・免疫・生態系まで。",
-          href: "./biology.html",
-          levels: [
-            { value: "1", label: "Lv.1 植物と動物・顕微鏡", desc: "光合成・分類" },
-            { value: "2", label: "Lv.2 細胞・消化・血液循環", desc: "消化酵素と神経" },
-            { value: "3", label: "Lv.3 細胞分裂・遺伝・生態系", desc: "優性顕性・食物連鎖" },
-            { value: "4", label: "Lv.4 細胞小器官と代謝ATP", desc: "生物基礎①" },
-            { value: "5", label: "Lv.5 遺伝情報DNAと発現", desc: "転写・翻訳・細胞周期" },
-            { value: "6", label: "Lv.6 恒常性・免疫・バイオーム", desc: "ホルモン・植物群系" }
+            { value: "jhs", label: "中学きほん", desc: "分解・酸化・還元・中和の基本式（20問）" },
+            { value: "high_basic", label: "高校・化学基礎", desc: "電離式・中和・酸化還元・電池（20問）" },
+            { value: "high_std", label: "高校・化学（発展）", desc: "無機・有機・工業製法などの専門範囲（22問）" },
+            { value: "thermo", label: "高校・熱化学方程式", desc: "発熱・吸熱・燃焼熱・生成熱（18問）" }
           ],
           counts: ["10", "15", "20", "all"]
         },
         {
           id: "immuneLab",
-          name: "生物：免疫スペシャル（アニメ＆全80問）",
+          name: "免疫（生物基礎・アニメ＆全80問）",
           icon: "🛡️",
           tag: "アニメ解説＋全80問",
           tagStyle: "green",
-          desc: "自然免疫の食作用・体液性/細胞性免疫・一次二次応答グラフ・アレルギー＆HIVを5つのアニメーションと80問で徹底演習。",
+          desc: "高校「生物基礎」の免疫を5つのアニメーションと80問でやさしく学習。自然免疫・体液性/細胞性免疫・ワクチン・アレルギーまで。",
           href: "./immune-lab.html",
           levels: [
-            { value: "1", label: "Stage 1：自然免疫と食作用", desc: "皮膚/胃酸/リゾチーム/好中球" },
-            { value: "2", label: "Stage 2：体液性 vs 細胞性", desc: "抗原提示・T細胞・B細胞・抗体" },
-            { value: "3", label: "Stage 3：免疫記憶・医療", desc: "一次二次応答・ワクチン・血清療法" },
-            { value: "4", label: "Stage 4：免疫異常・総合考察", desc: "アレルギー/自己免疫/HIV/実験" },
+            { value: "1", label: "Stage 1：自然免疫と食作用", desc: "皮膚・涙・胃酸・食作用の基本" },
+            { value: "2", label: "Stage 2：体液性 vs 細胞性", desc: "抗原・T細胞・B細胞・抗体の基本" },
+            { value: "3", label: "Stage 3：免疫記憶・医療", desc: "二次応答・予防接種・血清療法" },
+            { value: "4", label: "Stage 4：免疫異常・まとめ", desc: "アレルギー・自己免疫・エイズ" },
             { value: "mix", label: "総合：全80問ミックス", desc: "全ステージ横断ランダム出題" }
           ],
           counts: ["5", "10", "15", "20", "all"]
-        },
-        {
-          id: "earthScience",
-          name: "地学（中学基礎〜地学基礎）",
-          icon: "🌋",
-          tag: "L1〜6 全180問＋AI",
-          tagStyle: "",
-          desc: "火山・地震・地層・天気・天体の日周運動から、プレートテクトニクス・大気海洋循環・宇宙の進化まで。",
-          href: "./earth-science.html",
-          levels: [
-            { value: "1", label: "Lv.1 火山・地震・地層", desc: "P波S波・示準化石" },
-            { value: "2", label: "Lv.2 気象・前線・日本の天気", desc: "飽和水蒸気量と気団" },
-            { value: "3", label: "Lv.3 天体・太陽系・星の動き", desc: "日周・年周・月の満ち欠け" },
-            { value: "4", label: "Lv.4 地球の内部とプレート", desc: "地学基礎①" },
-            { value: "5", label: "Lv.5 大気・海洋・地球環境", desc: "偏西風・エルニーニョ" },
-            { value: "6", label: "Lv.6 恒星・銀河と宇宙史", desc: "HR図・ビッグバン" }
-          ],
-          counts: ["10", "15", "20", "all"]
         }
       ]
     },
