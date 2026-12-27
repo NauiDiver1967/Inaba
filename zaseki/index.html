@@ -1635,6 +1635,87 @@
     .amida-bottom-row {
       height: 44px;
       align-items: stretch;
+      position: relative;
+      z-index: 12;
+      border-radius: 12px;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+        height 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+        padding 0.45s ease,
+        background-color 0.35s ease,
+        box-shadow 0.35s ease;
+      will-change: transform;
+    }
+
+    .amida-bottom-row.is-lifted {
+      transform: translateY(var(--amida-lift-y, 0px));
+      height: var(--amida-bot-lift-h, 68px) !important;
+      padding: 6px 4px;
+      background: rgba(255, 255, 255, 0.96);
+      box-shadow: 0 14px 36px rgba(29, 99, 220, 0.28), 0 0 0 3px #60a5fa;
+    }
+
+    .amida-bottom-row.is-flashing {
+      animation: amidaRowFlash 0.65s ease-out 2;
+    }
+
+    .amida-bottom-row.is-center-hold {
+      box-shadow: 0 18px 42px rgba(245, 158, 11, 0.38), 0 0 0 4px #f59e0b;
+    }
+
+    .amida-bottom-row.is-lifted .amida-bottom-slot {
+      font-size: var(--amida-bot-lift-font, 1.2rem);
+      border-width: 2.5px;
+    }
+
+    .amida-bottom-row.is-flashing .amida-bottom-slot {
+      animation: amidaSlotFlash 0.55s ease-out 2;
+    }
+
+    .amida-ladder-stage.is-dimmed {
+      opacity: 0.28;
+      transition: opacity 0.45s ease;
+    }
+
+    .amida-top-row.is-dimmed {
+      opacity: 0.45;
+      transition: opacity 0.45s ease;
+    }
+
+    @keyframes amidaRowFlash {
+      0% {
+        box-shadow: 0 14px 36px rgba(29, 99, 220, 0.28), 0 0 0 3px #60a5fa;
+        background: rgba(255, 255, 255, 0.96);
+      }
+      35% {
+        box-shadow: 0 0 0 12px rgba(250, 204, 21, 0.85), 0 0 44px rgba(250, 204, 21, 0.95);
+        background: #fef9c3;
+      }
+      100% {
+        box-shadow: 0 18px 42px rgba(245, 158, 11, 0.38), 0 0 0 4px #f59e0b;
+        background: rgba(255, 255, 255, 0.98);
+      }
+    }
+
+    @keyframes amidaSlotFlash {
+      0% {
+        background: #fefce8;
+        border-color: #f59e0b;
+        color: #92400e;
+        transform: scale(1);
+      }
+      40% {
+        background: #ffffff;
+        border-color: #facc15;
+        color: #1d4ed8;
+        box-shadow: 0 0 18px rgba(250, 204, 21, 0.95);
+        transform: scale(1.08);
+      }
+      100% {
+        background: linear-gradient(180deg, #fefce8 0%, #fef08a 100%);
+        border-color: #f59e0b;
+        color: #92400e;
+        transform: scale(1);
+      }
     }
 
     .amida-top-slot {
@@ -4513,6 +4594,7 @@
         amida.pickHistory = [];
         amida.rungs = [];
         amida.bottomSeatNums = [];
+        amida.numbersShown = false;
         amida.finalAssignment = null;
 
         amidaOverlay.hidden = true;
@@ -4520,6 +4602,10 @@
         amidaStep1Actions.hidden = true;
         stageActions.hidden = false;
         amidaRunnersLayer.innerHTML = "";
+        amidaBottomRow.classList.remove("is-lifted", "is-flashing", "is-center-hold");
+        amidaBottomRow.style.removeProperty("--amida-lift-y");
+        amidaLadderStage.classList.remove("is-dimmed");
+        amidaTopRow.classList.remove("is-dimmed");
         classroomWrap.classList.remove("is-pullup-prep", "is-pullup-run");
         classroomWrap.style.top = "";
         classroomWrap.style.left = "";
@@ -4625,6 +4711,7 @@
         amida.pickHistory = [];
         amida.rungs = [];
         amida.bottomSeatNums = [];
+        amida.numbersShown = false;
         amida.finalAssignment = null;
 
         stageActions.hidden = true;
@@ -4646,7 +4733,11 @@
 
       function applyAmidaResponsiveLayout() {
         if (amida.numLines <= 0) return;
-        const hideSidebar = amida.phase === "draw" || amida.phase === "trace" || amida.phase === "pullup";
+        const hideSidebar =
+          amida.phase === "revealNumbers" ||
+          amida.phase === "draw" ||
+          amida.phase === "trace" ||
+          amida.phase === "pullup";
         amidaSidebar.hidden = hideSidebar;
 
         const scrollW = amidaBoardScroll.clientWidth ? amidaBoardScroll.clientWidth - 20 : 800;
@@ -4678,8 +4769,15 @@
         amidaBoard.style.setProperty("--amida-num-font", `${numFontPx}px`);
         amidaBoard.style.setProperty("--amida-name-font", `${nameFontPx}px`);
         amidaBoard.style.setProperty("--amida-bot-font", `${botFontPx}px`);
+        amidaBoard.style.setProperty("--amida-bot-lift-h", `${Math.round(Math.max(54, Math.min(82, botH * 1.55)))}px`);
+        amidaBoard.style.setProperty("--amida-bot-lift-font", `${Math.max(12, Math.min(22, Math.floor(botFontPx * 1.28)))}px`);
         amidaTopRow.style.gridTemplateColumns = `repeat(${amida.numLines}, minmax(0, 1fr))`;
         amidaBottomRow.style.gridTemplateColumns = `repeat(${amida.numLines}, minmax(0, 1fr))`;
+
+        if (amidaBottomRow.classList.contains("is-lifted")) {
+          const liftY = -Math.round((amidaLadderStage.clientHeight || 260) * 0.52);
+          amidaBottomRow.style.setProperty("--amida-lift-y", `${liftY}px`);
+        }
       }
 
       function assignRandomNonAdjacentGroups(count) {
@@ -4785,14 +4883,17 @@
         }
         amidaTopRow.appendChild(topFrag);
 
-        // 下段：座席番号（選択中は「？」、全員決定後にランダム座席番号を表示）
+        // 下段：座席番号（選択中および押し上げ前は「？」、ランダム決定後に表示）
         amidaBottomRow.innerHTML = "";
         const botFrag = document.createDocumentFragment();
+        const showRevealedBottom =
+          amida.bottomSeatNums.length === amida.numLines &&
+          (amida.phase === "draw" || amida.phase === "trace" || amida.phase === "pullup" || amida.numbersShown);
         for (let i = 0; i < amida.numLines; i++) {
           const box = document.createElement("div");
           box.className = "amida-bottom-slot";
           box.dataset.colIdx = String(i);
-          if (amida.bottomSeatNums.length === amida.numLines) {
+          if (showRevealedBottom) {
             box.classList.add("is-revealed");
             box.textContent = String(amida.bottomSeatNums[i]);
           } else {
@@ -4860,7 +4961,7 @@
         renderAmidaPickUI();
 
         if (amida.pickHistory.length >= amida.numStudents) {
-          startAmidaDrawPhase();
+          startAmidaRevealNumbersPhase();
         }
       }
 
@@ -5021,24 +5122,110 @@
         return { x: last.x, y: last.y, partial };
       }
 
-      function startAmidaDrawPhase() {
-        amida.phase = "draw";
+      function startAmidaRevealNumbersPhase() {
+        amida.phase = "revealNumbers";
+        amida.numbersShown = false;
         amidaUndoPickBtn.hidden = true;
         amidaAutoPickBtn.hidden = true;
         amidaBackStep1Btn.hidden = true;
         amidaSkipTraceBtn.hidden = false;
 
+        // 横線とランダム座席番号をあらかじめ確定しておく（スキップにも対応）
         amida.rungs = generateAmidaRungs(amida.numLines);
         const seatNums = [];
         for (let i = 1; i <= amida.numLines; i++) seatNums.push(i);
         amida.bottomSeatNums = shuffleArray(seatNums);
 
-        amidaStatusPill.textContent = "ステップ3：横線と座席番号をランダム配置中…";
+        amidaStatusPill.textContent = "ステップ3：座席番号の枠を画面中央へ移動しています…";
+        amidaStatusPill.className = "status-pill is-rolling";
+
+        // 右パネルを隠して盤面を全幅化し、まだ横線は引かずに縦線だけ表示
+        applyAmidaResponsiveLayout();
+        renderAmidaPickUI();
+        renderAmidaSvg(0);
+
+        // 1) 画面中央まで押し上げる（650ms）
+        requestAnimationFrame(() => {
+          if (amida.phase !== "revealNumbers") return;
+          applyAmidaResponsiveLayout();
+          renderAmidaSvg(0);
+          const liftY = -Math.round((amidaLadderStage.clientHeight || 260) * 0.52);
+          amidaBottomRow.style.setProperty("--amida-lift-y", `${liftY}px`);
+          amidaLadderStage.classList.add("is-dimmed");
+          amidaTopRow.classList.add("is-dimmed");
+          amidaBottomRow.classList.add("is-lifted");
+          playTone(523.25, 0.1, "triangle", 0.06);
+        });
+
+        // 2) 中央に到達したらフラッシュで強調しつつランダムな数字を入れて5秒間静止
+        const LIFT_MS = 680;
+        const HOLD_MS = 5000;
+        const LOWER_MS = 680;
+
+        amida.timers.push(setTimeout(() => {
+          if (amida.phase !== "revealNumbers") return;
+          amida.numbersShown = true;
+          renderAmidaPickUI();
+
+          amidaBottomRow.classList.remove("is-flashing");
+          void amidaBottomRow.offsetWidth;
+          amidaBottomRow.classList.add("is-flashing", "is-center-hold");
+          playTone(783.99, 0.12, "sine", 0.08);
+          amida.timers.push(setTimeout(() => playTone(1046.5, 0.18, "sine", 0.08), 110));
+
+          const updateCountdown = (secLeft) => {
+            if (amida.phase !== "revealNumbers") return;
+            amidaStatusPill.textContent = `ステップ3：ランダムな座席番号が決定！（5秒間確認：あと ${secLeft} 秒）`;
+            amidaStatusPill.className = "status-pill is-done";
+          };
+          updateCountdown(5);
+          for (let s = 1; s <= 4; s++) {
+            amida.timers.push(setTimeout(() => updateCountdown(5 - s), s * 1000));
+          }
+
+          // 3) 5秒間静止したあと、下へおろす
+          amida.timers.push(setTimeout(() => {
+            if (amida.phase !== "revealNumbers") return;
+            amidaStatusPill.textContent = "ステップ3：座席番号を下へ戻して横線を引きます…";
+            amidaStatusPill.className = "status-pill is-rolling";
+            amidaBottomRow.classList.remove("is-flashing", "is-center-hold", "is-lifted");
+            amidaBottomRow.style.removeProperty("--amida-lift-y");
+            amidaLadderStage.classList.remove("is-dimmed");
+            amidaTopRow.classList.remove("is-dimmed");
+            playTone(587.33, 0.08, "triangle", 0.05);
+
+            // 4) 下におろし終わったら横線を描画してあみだスタート
+            amida.timers.push(setTimeout(() => {
+              if (amida.phase !== "revealNumbers") return;
+              startAmidaDrawPhase();
+            }, LOWER_MS));
+          }, HOLD_MS));
+        }, LIFT_MS));
+      }
+
+      function startAmidaDrawPhase() {
+        amida.phase = "draw";
+        amida.numbersShown = true;
+        amidaUndoPickBtn.hidden = true;
+        amidaAutoPickBtn.hidden = true;
+        amidaBackStep1Btn.hidden = true;
+        amidaSkipTraceBtn.hidden = false;
+
+        if (!amida.rungs || amida.rungs.length === 0) {
+          amida.rungs = generateAmidaRungs(amida.numLines);
+        }
+        if (!amida.bottomSeatNums || amida.bottomSeatNums.length !== amida.numLines) {
+          const seatNums = [];
+          for (let i = 1; i <= amida.numLines; i++) seatNums.push(i);
+          amida.bottomSeatNums = shuffleArray(seatNums);
+        }
+
+        amidaStatusPill.textContent = "ステップ4：横線をランダムに引いています…";
         amidaStatusPill.className = "status-pill is-rolling";
 
         // 選択完了後は右パネルを隠してあみだくじ盤面を画面幅いっぱいに最適化
         applyAmidaResponsiveLayout();
-        // 下段の座席番号をランダム表示
+        // 下段の座席番号を表示した状態で横線を描画
         renderAmidaPickUI();
         playTone(659.25, 0.08, "triangle", 0.06);
 
@@ -6645,12 +6832,18 @@
         amida.activeStudentId = null;
         renderAmidaPickUI();
         if (amida.pickHistory.length >= amida.numStudents) {
-          startAmidaDrawPhase();
+          startAmidaRevealNumbersPhase();
         }
       });
       amidaSkipTraceBtn.addEventListener("click", () => {
-        if (amida.phase !== "draw" && amida.phase !== "trace") return;
+        if (amida.phase !== "revealNumbers" && amida.phase !== "draw" && amida.phase !== "trace") return;
         clearAmidaTimers();
+        amida.numbersShown = true;
+        amidaBottomRow.classList.remove("is-lifted", "is-flashing", "is-center-hold");
+        amidaBottomRow.style.removeProperty("--amida-lift-y");
+        amidaLadderStage.classList.remove("is-dimmed");
+        amidaTopRow.classList.remove("is-dimmed");
+        renderAmidaPickUI();
         renderAmidaSvg(amida.rungs.length);
         const assign = amida.finalAssignment || computeAmidaPaths().finalAssign;
         startAmidaPullUpReveal(assign);
@@ -6968,9 +7161,9 @@
       });
 
       const handleAmidaResize = () => {
-        if (amida.phase === "pick" || amida.phase === "draw") {
+        if (amida.phase === "pick" || amida.phase === "revealNumbers" || amida.phase === "draw") {
           applyAmidaResponsiveLayout();
-          renderAmidaSvg(amida.phase === "pick" ? 0 : amida.rungs.length);
+          renderAmidaSvg(amida.phase === "draw" ? amida.rungs.length : 0);
         }
       };
 
