@@ -14,12 +14,12 @@
           id: "kojiseigo",
           name: "故事成語 意味チェック",
           icon: "📜",
-          tag: "3択・全100問＋AI",
+          tag: "3択・全120問＋AI",
           tagStyle: "green",
-          desc: "有名な故事成語100語の意味・由来・使い方を3択で確認。AI生成問題と保存問題バンクでの演習も可能です。",
+          desc: "有名な故事成語120語の意味・由来・使い方を3択で確認。AI生成問題と保存問題バンクでの演習も可能です。",
           href: "./koji-seigo.html",
           levels: [
-            { value: "all", label: "全レベル混合", desc: "全100語からランダム" },
+            { value: "all", label: "全レベル混合", desc: "全120語からランダム" },
             { value: "1", label: "初級", desc: "中学必修の基本語" },
             { value: "2", label: "中級", desc: "よく出る故事成語" },
             { value: "3", label: "上級", desc: "高校入試・漢文重要語" }
