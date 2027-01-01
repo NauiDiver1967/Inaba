@@ -1011,6 +1011,49 @@ select {
 
 .river .mj-tile.is-called-away { opacity: 0.28; }
 
+/* アシスタント「見てください」根拠牌フラッシュ強調（自画面限定・回転牌にも対応） */
+.river .mj-tile.is-evidence-flash-danger,
+.meld-zone .mj-tile.is-evidence-flash-danger {
+  position: relative;
+  z-index: 12 !important;
+  outline: 3.5px solid #ff3b5c;
+  animation: riverEvidenceDangerFlash 0.68s ease-in-out infinite;
+}
+
+.river .mj-tile.is-evidence-flash-safe,
+.meld-zone .mj-tile.is-evidence-flash-safe {
+  position: relative;
+  z-index: 12 !important;
+  outline: 3.5px solid #34d399;
+  animation: riverEvidenceSafeFlash 0.72s ease-in-out infinite;
+}
+
+@keyframes riverEvidenceDangerFlash {
+  0%, 100% {
+    outline-color: #ff2e55;
+    box-shadow: 0 0 0 2px #fff, 0 0 18px 6px rgba(255, 46, 85, 0.95), 0 0 34px 10px rgba(250, 204, 21, 0.85);
+    filter: brightness(1.26) saturate(1.2);
+  }
+  50% {
+    outline-color: #facc15;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.65), 0 0 8px 2px rgba(255, 46, 85, 0.55);
+    filter: brightness(1.0);
+  }
+}
+
+@keyframes riverEvidenceSafeFlash {
+  0%, 100% {
+    outline-color: #34d399;
+    box-shadow: 0 0 0 2px #fff, 0 0 18px 6px rgba(16, 185, 129, 0.95), 0 0 30px 8px rgba(56, 189, 248, 0.85);
+    filter: brightness(1.22);
+  }
+  50% {
+    outline-color: #38bdf8;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.6), 0 0 8px 2px rgba(16, 185, 129, 0.5);
+    filter: brightness(1.0);
+  }
+}
+
 /* ==========================================================================
    中央デジタルコンパス＆立体サイコロBOX
    ========================================================================== */

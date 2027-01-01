@@ -866,6 +866,8 @@
       wrapPlan: function (isEarly, core) {
         return (isEarly ? "配牌チェックです！この状態だと" : "状況が変わりました。この状態だと") + core + "を狙うといいですよ。";
       },
+      lookPrefix: "見てください。",
+      maybeWaitEnd: "を待っている可能性がありますよ。",
       toneEnd: "ですよ。",
       goDiscard: "そのままもう一度クリックして打牌しましょうね！"
     },
@@ -898,6 +900,8 @@
       wrapPlan: function (isEarly, core) {
         return (isEarly ? "あら、面白い配牌ね♪ この状態だと" : "手が変わってきたわね。今なら") + core + "を狙ってみるといいわよ♪";
       },
+      lookPrefix: "見てみて♪ ",
+      maybeWaitEnd: "を待っている可能性があるわよ♪",
       toneEnd: "よ♪",
       goDiscard: "そのままもう一度クリックして切ってみてね♪"
     },
@@ -930,6 +934,8 @@
       wrapPlan: function (isEarly, core) {
         return (isEarly ? "おっ、配牌見せてみろ！これなら" : "おお、手が変わったな！今なら") + core + "を狙うのが熱いぜ！";
       },
+      lookPrefix: "おい、見てみろ！",
+      maybeWaitEnd: "を待ってる可能性があるぜ！",
       toneEnd: "だぜ！",
       goDiscard: "そのままもう一回クリックでバシッと切ろうぜ！"
     },
@@ -962,6 +968,8 @@
       wrapPlan: function (isEarly, core) {
         return (isEarly ? "配牌分析完了。この構成なら" : "盤面更新。現在の手牌では") + core + "を狙うのが最も合理的だ。";
       },
+      lookPrefix: "よく見てくれ。",
+      maybeWaitEnd: "を待っている可能性が高い。",
       toneEnd: "だ。",
       goDiscard: "再クリックで打牌を実行してくれ。"
     }
@@ -1531,7 +1539,159 @@
     };
   };
 
-  // ---------------- 牌シングルクリック選択から1秒後の個別診断（河読み・役推測・口調対応） ----------------
+  // ---------------- 捨て牌から具体的な「根拠牌」と「待ち候補」を抽出する教育ヘルパー ----------------
+  function describePredictedWaits(tile, opp, read) {
+    const tName = MJ.tileName(tile.type, tile.isRed);
+    const suitNames = ["萬子", "筒子", "索子"];
+    const safeSet = opp.safeTypes || new Set();
+
+    // 染め手（混一色・清一色）
+    if (read && (read.yakuKey === "honitsu" || read.yakuKey === "chinitsu") && read.targetSuit >= 0) {
+      const sName = suitNames[read.targetSuit];
+      if (tile.type < 27 && MJ.tileSuit(tile.type) === read.targetSuit) {
+        const n = (tile.type % 9) + 1;
+        const base = read.targetSuit * 9;
+        const pairs = [];
+        if (n >= 4 && !safeSet.has(base + n - 4)) pairs.push(MJ.tileName(base + n - 4) + "・" + tName);
+        if (n <= 6 && !safeSet.has(base + n + 2)) pairs.push(tName + "・" + MJ.tileName(base + n + 2));
+        if (pairs.length > 0) return "「" + pairs.join("」や「") + "」などの" + sName;
+        return "「" + tName + "」をはじめとした" + sName;
+      }
+      return "「" + tName + "」などの字牌や" + sName;
+    }
+
+    // 国士無双
+    if (read && read.yakuKey === "kokushi") {
+      return "「" + tName + "」など場に少ない1・9・字牌";
+    }
+
+    // 対々和
+    if (read && read.yakuKey === "toitoi") {
+      return "「" + tName + "」などのシャンポン・単騎待ち";
+    }
+
+    // 断么九（タンヤオ）
+    if (read && read.yakuKey === "tanyao" && tile.type < 27) {
+      const n = (tile.type % 9) + 1;
+      const base = MJ.tileSuit(tile.type) * 9;
+      const pairs = [];
+      if (n >= 5 && !safeSet.has(base + n - 4)) pairs.push(MJ.tileName(base + n - 4) + "・" + tName);
+      if (n <= 5 && !safeSet.has(base + n + 2)) pairs.push(tName + "・" + MJ.tileName(base + n + 2));
+      if (pairs.length > 0) return "「" + pairs.join("」や「") + "」など2〜8の中張牌";
+      return "「" + tName + "」などの2〜8の中張牌";
+    }
+
+    // リーチ宣言牌のそば（またぎスジ・隣接牌）
+    if (opp.isRiichi && read && read.riichiTile && tile.type < 27 && read.riichiTile.type < 27 &&
+        MJ.tileSuit(tile.type) === MJ.tileSuit(read.riichiTile.type) &&
+        Math.abs((tile.type % 9) - (read.riichiTile.type % 9)) <= 2) {
+      const rSuit = MJ.tileSuit(read.riichiTile.type) * 9;
+      const rn = (read.riichiTile.type % 9) + 1;
+      const near = [];
+      if (rn > 1) near.push(MJ.tileName(rSuit + rn - 2));
+      if (rn < 9) near.push(MJ.tileName(rSuit + rn));
+      const nearTxt = near.indexOf(tName) >= 0 ? near.join("・") : tName;
+      return "宣言牌そばの「" + nearTxt + "」周辺";
+    }
+
+    // 数牌の一般的な両面スジ推測
+    if (tile.type < 27) {
+      const n = (tile.type % 9) + 1;
+      const base = MJ.tileSuit(tile.type) * 9;
+      const sujiWaits = [];
+      if (n >= 4 && !safeSet.has(base + n - 4)) sujiWaits.push(MJ.tileName(base + n - 4) + "・" + tName);
+      if (n <= 6 && !safeSet.has(base + n + 2)) sujiWaits.push(tName + "・" + MJ.tileName(base + n + 2));
+      if (sujiWaits.length > 0) {
+        return "「" + sujiWaits.join("」や「") + "」の両面待ちなど";
+      }
+      return "「" + tName + "」のカンチャン・単騎・シャンポン待ち";
+    }
+
+    return "「" + tName + "」のシャンポン・単騎待ち";
+  }
+
+  function extractRiverEvidence(opp, oppIdx, read, tile) {
+    const discards = opp.discards || [];
+    const melds = opp.melds || [];
+    const picked = [];
+    const seenIds = new Set();
+
+    function addRiverTile(t) {
+      if (!t || seenIds.has(t.id) || picked.length >= 3) return;
+      seenIds.add(t.id);
+      picked.push({ playerIdx: oppIdx, tileId: t.id, zone: "river", mode: "danger", name: MJ.tileName(t.type, t.isRed) });
+    }
+    function addMeldTile(t) {
+      if (!t || seenIds.has(t.id) || picked.length >= 3) return;
+      seenIds.add(t.id);
+      picked.push({ playerIdx: oppIdx, tileId: t.id, zone: "meld", mode: "danger", name: MJ.tileName(t.type, t.isRed) });
+    }
+
+    // リーチ宣言牌は最優先の根拠！
+    const riichiDisc = discards.find(function (d) { return d.isRiichiTile; });
+    if (riichiDisc) addRiverTile(riichiDisc.tile);
+
+    if (read && (read.yakuKey === "honitsu" || read.yakuKey === "chinitsu") && read.targetSuit >= 0) {
+      // 他色の捨て牌（および余り牌があればそれも含める）を根拠として抽出
+      for (let i = discards.length - 1; i >= 0 && picked.length < 3; i--) {
+        const dt = discards[i].tile;
+        if (dt.type < 27 && MJ.tileSuit(dt.type) !== read.targetSuit) addRiverTile(dt);
+      }
+    } else if (read && read.yakuKey === "tanyao") {
+      // 1・9・字牌の捨て牌を根拠として抽出
+      for (let i = 0; i < discards.length && picked.length < 3; i++) {
+        if (MJ.isYaochu(discards[i].tile.type)) addRiverTile(discards[i].tile);
+      }
+    } else if (read && read.yakuKey === "kokushi") {
+      // 2〜8の中張牌ばかりの捨て牌を根拠として抽出
+      for (let i = discards.length - 1; i >= 0 && picked.length < 3; i--) {
+        if (MJ.isSimple(discards[i].tile.type)) addRiverTile(discards[i].tile);
+      }
+    } else if (read && read.yakuKey === "toitoi") {
+      // ポンしている副露牌＋直近の捨て牌
+      for (let m = 0; m < melds.length && picked.length < 2; m++) {
+        if (melds[m].tiles && melds[m].tiles[0]) addMeldTile(melds[m].tiles[0]);
+      }
+      if (discards.length > 0) addRiverTile(discards[discards.length - 1].tile);
+    } else if (read && read.yakuKey === "yakuhai") {
+      for (let m = 0; m < melds.length && picked.length < 2; m++) {
+        if (melds[m].baseType >= 27 && melds[m].tiles && melds[m].tiles[0]) addMeldTile(melds[m].tiles[0]);
+      }
+      if (discards.length > 0) addRiverTile(discards[discards.length - 1].tile);
+    }
+
+    // まだ根拠牌が足りない場合は直近の捨て牌（または宣言牌と近い色）を補完
+    if (picked.length === 0 && discards.length > 0) {
+      addRiverTile(discards[discards.length - 1].tile);
+      if (discards.length >= 2) addRiverTile(discards[discards.length - 2].tile);
+    }
+
+    const labelParts = picked.map(function (x) {
+      if (riichiDisc && x.tileId === riichiDisc.tile.id) return "リーチ宣言牌の" + x.name;
+      if (x.zone === "meld") return x.name + "の鳴き";
+      return x.name;
+    });
+    return {
+      evidenceTiles: picked,
+      evidenceLabel: labelParts.join("・")
+    };
+  }
+
+  function extractGenbutsuEvidence(state, playerIdx, tile) {
+    const list = [];
+    for (let p = 0; p < 4; p++) {
+      if (p === playerIdx) continue;
+      const opp = state.players[p];
+      if (!opp.isRiichi) continue;
+      const match = (opp.discards || []).find(function (d) { return d.tile.type === tile.type; });
+      if (match) {
+        list.push({ playerIdx: p, tileId: match.tile.id, zone: "river", mode: "safe", oppName: opp.name });
+      }
+    }
+    return list;
+  }
+
+  // ---------------- 牌シングルクリック選択から1秒後の個別診断（河読み・役推測・根拠牌フラッシュ対応） ----------------
   MJ.evaluateSelectedTileForAssistant = function (state, playerIdx, tile) {
     const persona = getActivePersona();
     const player = state.players[playerIdx];
@@ -1548,13 +1708,15 @@
         headline: "リーチ中：そのまま打牌OK！",
         message: tName + " をツモ切りします。" + persona.goDiscard,
         planTag: plan.planTag,
-        yakuInfo: MJ.YAKU_GUIDE.riichi
+        yakuInfo: MJ.YAKU_GUIDE.riichi,
+        evidenceTiles: []
       };
     }
 
     // 他家ごとの危険度＋河から推測した狙い役をチェック！
     let worstDanger = 0;
     let worstOpp = null;
+    let worstOppIdx = -1;
     let worstIsRiichi = false;
     let worstRead = null;
     let anyRiichi = false;
@@ -1597,6 +1759,7 @@
       if (d > worstDanger) {
         worstDanger = d;
         worstOpp = opp;
+        worstOppIdx = p;
         worstIsRiichi = opp.isRiichi;
         worstRead = read;
       }
@@ -1608,9 +1771,14 @@
     const bestName = best ? MJ.tileName(best.tile.type, best.tile.isRed) : "";
     const shStr = selfOpt.shanten === 0 ? "テンパイ" : selfOpt.shanten === 1 ? "イーシャンテン" : selfOpt.shanten + "シャンテン";
 
-    // 1. 高危険牌（リーチ無スジ／染め手本命色／国士警戒など）→ 誰が何の役を狙っているか根拠つきで解説！
+    // 1. 高危険牌（リーチ無スジ／染め手本命色／国士警戒など）→ 根拠牌フラッシュ＋役＆待ち推測つきで丁寧に解説！
     if (worstOpp && worstDanger >= 50) {
-      const reasonTxt = worstRead ? worstRead.reason : (worstOpp.name + "さんの捨て牌に通っていない無スジ牌です。");
+      const ev = extractRiverEvidence(worstOpp, worstOppIdx, worstRead, tile);
+      const yakuLabel = worstRead ? worstRead.yakuName : (worstIsRiichi ? "立直（リーチ）" : "テンパイ仕掛け");
+      const waitDesc = describePredictedWaits(tile, worstOpp, worstRead);
+      const evClause = ev.evidenceLabel
+        ? worstOpp.name + "さんの捨て牌には「" + ev.evidenceLabel + "」があり、これは『" + yakuLabel + "』を狙っていて" + waitDesc + persona.maybeWaitEnd
+        : worstOpp.name + "さんは『" + yakuLabel + "』を狙っていて" + waitDesc + persona.maybeWaitEnd;
       const altHint = best && best.type !== tile.type && best.danger < worstDanger
         ? " かわりに " + bestName + "（危険度" + best.danger + "%）が安全" + persona.toneEnd
         : "";
@@ -1618,15 +1786,21 @@
       return {
         mood: "warn",
         headline: persona.selDangerHigh(worstDanger),
-        message: tName + " は危険！ " + reasonTxt + (isDora ? " しかもドラなので放銃すると大失点になります！" : "") + altHint,
-        planTag: worstRead ? "🚨 警戒：" + worstOpp.name + "（" + worstRead.yakuName + "）" : plan.planTag,
-        yakuInfo: warnYaku
+        message: persona.lookPrefix + evClause + (isDora ? " しかもドラなので放銃すると大失点になります！" : "") + altHint,
+        planTag: "🚨 警戒：" + worstOpp.name + "（" + yakuLabel + "）",
+        yakuInfo: warnYaku,
+        evidenceTiles: ev.evidenceTiles
       };
     }
 
-    // 2. 中危険牌（リーチや仕掛け・染め手傾向に注意）
-    if (worstOpp && worstDanger >= 30 && (!best || best.type !== tile.type || selfOpt.shanten >= 2)) {
-      const reasonTxt = worstRead ? worstRead.reason : (worstOpp.name + "さんの仕掛けに通っていない牌です。");
+    // 2. 中危険牌（リーチや仕掛け・染め手傾向に注意）→ 根拠牌フラッシュ＋役＆待ち推測！
+    if (worstOpp && worstDanger >= 30 && (!best || best.type !== tile.type || selfOpt.shanten >= 2 || worstIsRiichi)) {
+      const ev = extractRiverEvidence(worstOpp, worstOppIdx, worstRead, tile);
+      const yakuLabel = worstRead ? worstRead.yakuName : (worstIsRiichi ? "立直（リーチ）" : "テンパイ仕掛け");
+      const waitDesc = describePredictedWaits(tile, worstOpp, worstRead);
+      const evClause = ev.evidenceLabel
+        ? worstOpp.name + "さんの捨て牌には「" + ev.evidenceLabel + "」があり、これは『" + yakuLabel + "』を狙っていて" + waitDesc + persona.maybeWaitEnd
+        : worstOpp.name + "さんは『" + yakuLabel + "』を狙っていて" + waitDesc + persona.maybeWaitEnd;
       const altHint = best && best.type !== tile.type && best.danger < worstDanger
         ? " 守るなら " + bestName + "（危険度" + best.danger + "%）がおすすめ" + persona.toneEnd
         : "";
@@ -1634,9 +1808,10 @@
       return {
         mood: "warn",
         headline: persona.selDangerMid(worstDanger),
-        message: tName + " には注意が必要" + persona.toneEnd + " " + reasonTxt + altHint,
-        planTag: worstRead ? "⚠ 注意：" + worstOpp.name + "（" + worstRead.yakuName + "）" : plan.planTag,
-        yakuInfo: warnYaku
+        message: persona.lookPrefix + evClause + altHint,
+        planTag: "⚠ 注意：" + worstOpp.name + "（" + yakuLabel + "）",
+        yakuInfo: warnYaku,
+        evidenceTiles: ev.evidenceTiles
       };
     }
 
@@ -1650,16 +1825,22 @@
           headline: persona.selBestRiichi,
           message: tName + " を切ってテンパイ（残り" + selfOpt.ukeire + "枚待ち）！上の「リーチ」ボタンで勝負" + persona.toneEnd,
           planTag: plan.planTag,
-          yakuInfo: MJ.YAKU_GUIDE.riichi
+          yakuInfo: MJ.YAKU_GUIDE.riichi,
+          evidenceTiles: []
         };
       }
       if (anyRiichi && allGenbutsu) {
+        const safeEv = extractGenbutsuEvidence(state, playerIdx, tile);
+        const safeMsg = safeEv.length > 0
+          ? persona.lookPrefix + safeEv[0].oppName + "さんの捨て牌に同じ「" + tName + "」があります。これは『現物』で放銃の心配がなく、いま最善の一打" + persona.toneEnd + " " + persona.goDiscard
+          : tName + " は" + (safeExplain || "リーチ者の現物") + "なので放銃の心配がなく、いま最善の一打" + persona.toneEnd + " " + persona.goDiscard;
         return {
           mood: "push",
           headline: persona.selBestSafe,
-          message: tName + " は" + (safeExplain || "リーチ者の現物") + "なので放銃の心配がなく、いま最善の一打" + persona.toneEnd + " " + persona.goDiscard,
+          message: safeMsg,
           planTag: plan.planTag,
-          yakuInfo: MJ.YAKU_GUIDE.defense
+          yakuInfo: MJ.YAKU_GUIDE.defense,
+          evidenceTiles: safeEv
         };
       }
       const curHC = MJ.countsFromTiles(player.hand);
@@ -1672,7 +1853,8 @@
           headline: persona.selBest,
           message: "場にすでに " + tName + " が" + seenOutBest + "枚切られているため、これから集めるのは難しく先に整理するのがベスト（" + shStr + "・有効牌" + selfOpt.ukeire + "枚）" + persona.toneEnd + " " + persona.goDiscard,
           planTag: plan.planTag,
-          yakuInfo: planYaku
+          yakuInfo: planYaku,
+          evidenceTiles: []
         };
       }
       return {
@@ -1680,18 +1862,24 @@
         headline: persona.selBest,
         message: tName + " 切りは " + shStr + "・有効牌" + selfOpt.ukeire + "枚でベスト！" + persona.goDiscard,
         planTag: plan.planTag,
-        yakuInfo: planYaku
+        yakuInfo: planYaku,
+        evidenceTiles: []
       };
     }
 
-    // 4. リーチ者への現物（完全安全牌）
+    // 4. リーチ者への現物（完全安全牌）→ 河にある現物を緑フラッシュで明示！
     if (anyRiichi && allGenbutsu) {
+      const safeEv = extractGenbutsuEvidence(state, playerIdx, tile);
+      const safeMsg = safeEv.length > 0
+        ? persona.lookPrefix + safeEv[0].oppName + "さんの捨て牌に同じ「" + tName + "」がありますね。これは『現物』なので100%安全に切れます。" + persona.goDiscard
+        : tName + " は" + (safeExplain || "リーチ者の現物") + "なので100%安全に切れます。" + persona.goDiscard;
       return {
         mood: "calm",
         headline: persona.selSafe,
-        message: tName + " は" + (safeExplain || "リーチ者の現物") + "なので100%安全に切れます。" + persona.goDiscard,
+        message: safeMsg,
         planTag: plan.planTag,
-        yakuInfo: MJ.YAKU_GUIDE.defense
+        yakuInfo: MJ.YAKU_GUIDE.defense,
+        evidenceTiles: safeEv
       };
     }
 

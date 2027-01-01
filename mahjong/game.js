@@ -139,6 +139,7 @@
     pendingPlayerCall: null, // { options, tile, fromIdx, otherDecisions }
     pendingCalls: null, // マルチプレイ対応の複数人間同時鳴き管理
     waitingCallNames: [],
+    evidenceHighlights: [], // 自画面限定：アシスタントが指す根拠牌フラッシュ一覧
     lastAdvice: null,
     roundToken: 0,
     players: []
@@ -556,6 +557,7 @@
     state.pendingPlayerCall = null;
     state.pendingCalls = null;
     state.waitingCallNames = [];
+    clearEvidenceHighlights();
     state.kanCount = 0;
     state.firstTurnUninterrupted = true;
 
@@ -687,6 +689,7 @@
   // ========================================================================
   function beginDrawPhase(playerIdx) {
     clearSelectCommentTimer();
+    clearEvidenceHighlights();
     state.turn = playerIdx;
     state.selectedTileId = null;
     state.riichiSelecting = false;
@@ -920,6 +923,7 @@
 
   function performDiscard(playerIdx, tile, declareRiichi) {
     clearSelectCommentTimer();
+    clearEvidenceHighlights();
     const pl = state.players[playerIdx];
     const tileIdx = pl.hand.findIndex(function (t) { return t.id === tile.id; });
     if (tileIdx < 0) return;
@@ -1618,6 +1622,7 @@
     // すでに選択中の同じ牌を再クリック → 打牌確定！
     if (state.selectedTileId === tile.id) {
       clearSelectCommentTimer();
+      clearEvidenceHighlights();
       if (state.mpMode === "guest") {
         const declRiichi = state.riichiSelecting;
         state.selectedTileId = null;
@@ -1635,6 +1640,7 @@
 
     // 1回目のシングルクリック → 選択状態にし、1秒後にアシスタントがその牌を評価して発言！
     state.selectedTileId = tile.id;
+    clearEvidenceHighlights();
     MJ.Sound.playSelect();
     renderPlayerHand();
 
@@ -1650,6 +1656,30 @@
     }, 1000);
   }
 
+  // 自画面限定（他プレイヤーへは一切送信しない）：アシスタントが言及した河・副露の根拠牌をフラッシュ強調
+  function clearEvidenceHighlights() {
+    state.evidenceHighlights = [];
+    document.querySelectorAll(".is-evidence-flash-danger, .is-evidence-flash-safe").forEach(function (node) {
+      node.classList.remove("is-evidence-flash-danger", "is-evidence-flash-safe");
+    });
+  }
+
+  function applyEvidenceHighlights(list) {
+    clearEvidenceHighlights();
+    if (!Array.isArray(list) || list.length === 0) return;
+    state.evidenceHighlights = list.slice();
+    list.forEach(function (item) {
+      if (!item || typeof item.playerIdx !== "number") return;
+      const rootId = (item.zone === "meld" ? "melds" : "river") + item.playerIdx;
+      const container = el(rootId);
+      if (!container) return;
+      const target = container.querySelector('.mj-tile[data-tile-id="' + item.tileId + '"]');
+      if (target) {
+        target.classList.add(item.mode === "safe" ? "is-evidence-flash-safe" : "is-evidence-flash-danger");
+      }
+    });
+  }
+
   function showSelectedTileComment(tile) {
     const react = MJ.evaluateSelectedTileForAssistant(state, 0, tile);
     if (!react) return;
@@ -1660,6 +1690,13 @@
     if (react.planTag) el("asstPlanPill").textContent = react.planTag;
     el("asstMessage").textContent = react.message;
     renderYakuBubble(react.yakuInfo, react.mood === "warn");
+
+    // 根拠牌がある場合は自分の画面だけフラッシュ強調！
+    if (react.evidenceTiles && react.evidenceTiles.length > 0) {
+      applyEvidenceHighlights(react.evidenceTiles);
+    } else {
+      clearEvidenceHighlights();
+    }
 
     const bubble = el("asstSpeechBubble");
     if (bubble) {
@@ -1853,6 +1890,9 @@
         }
         rEl.appendChild(tileEl);
       });
+    }
+    if (state.evidenceHighlights && state.evidenceHighlights.length > 0) {
+      applyEvidenceHighlights(state.evidenceHighlights);
     }
   }
 
@@ -2097,6 +2137,7 @@
       return;
     }
     state.assistantEnabled = Boolean(enabled);
+    if (!state.assistantEnabled) clearEvidenceHighlights();
     el("assistantPanel").classList.toggle("is-hidden", !state.assistantEnabled);
     const btn = el("btnToggleAssistant");
     btn.disabled = false;
@@ -2734,6 +2775,7 @@
     if (state.phase !== "player_discard") {
       state.selectedTileId = null;
       state.riichiSelecting = false;
+      clearEvidenceHighlights();
     }
 
     state.players = snap.players.map(function (sp, idx) {
