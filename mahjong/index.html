@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="リアル麻雀">
+  <meta name="theme-color" content="#0d2118">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
+  <title>一人称リアル麻雀 — 4段階思考AI ＆ 個性派アシスタント</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 画面全体：和モダン雀荘ルーム＋一人称3D緑卓ステージ -->
+    <main class="parlor-stage" aria-label="一人称リアル麻雀卓">
+      <!-- 背景：温かい雀荘ラウンジ（提灯・木柱・スポット光） -->
+      <div class="parlor-room-bg" aria-hidden="true">
+        <div class="room-wall-wood"></div>
+        <div class="room-spotlight-beam"></div>
+        <div class="lantern lantern-l1"></div>
+        <div class="lantern lantern-l2"></div>
+        <div class="lantern lantern-r1"></div>
+        <div class="lantern lantern-r2"></div>
+        <div class="room-bokeh"></div>
+      </div>
+
+      <!-- 上部オーバーレイHUD（左：局・本場/供託・残り牌数・ドラ／右：操作ボタン） -->
+      <header class="floating-hud">
+        <div class="hud-left">
+          <div class="hud-glass-box hud-round-box">
+            <div class="hud-round-main" id="hudRoundPill">東1局</div>
+            <div class="hud-round-sub" id="hudHonbaPill">本場: 0　供託: 0点</div>
+          </div>
+          <div class="hud-glass-box hud-wall-box" id="hudWallPill">
+            <span class="hud-label">残り</span>
+            <strong class="hud-wall-num" id="hudWallNum">70</strong>
+            <span class="hud-wall-unit">枚</span>
+          </div>
+          <div class="hud-glass-box hud-dora-box">
+            <span class="hud-label">ドラ</span>
+            <div class="hud-dora-tiles" id="hudDoraTiles"></div>
+            <span class="hud-riichi-mini" aria-hidden="true"></span>
+          </div>
+          <div class="hud-practice-pill" id="hudPracticePill" style="display:none;">🎲 役満練習</div>
+        </div>
+
+        <div class="hud-right">
+          <button type="button" class="hud-btn is-active" id="btnToggleAssistant">✨ アシスタント ON</button>
+          <button type="button" class="hud-btn" id="btnOpenPhotoStudio">💬 キャラ・口調</button>
+          <button type="button" class="hud-btn" id="btnToggleSound">🔊 音 ON</button>
+          <button type="button" class="hud-btn is-gold" id="btnOpenSetup">⚙ 対戦設定</button>
+        </div>
+      </header>
+
+      <!-- 3名の対戦相手（卓を囲んで着席する大きな動きのある棒人間） -->
+      <!-- 対面（seat 2：正面奥） -->
+      <div class="opp-seat opp-seat-top" id="oppSeat2">
+        <div class="sf-holder sf-idle" id="sfHolder2"></div>
+        <div class="opp-plate opp-plate-top">
+          <span class="wind-tag" id="windTag2">西</span>
+          <div class="opp-plate-text">
+            <div class="opp-plate-line1">
+              <span class="opp-name" id="oppName2">対面</span>
+              <span class="opp-score" id="oppScore2">25,000</span>
+            </div>
+            <div class="opp-plate-line2">
+              <span class="opp-level-tag" id="oppLevel2">🔥 10年経験者</span>
+              <span class="riichi-badge">リーチ</span>
+            </div>
+          </div>
+          <div class="opp-speech" id="oppSpeech2"></div>
+        </div>
+      </div>
+
+      <!-- 上家（seat 3：左席） -->
+      <div class="opp-seat opp-seat-left" id="oppSeat3">
+        <div class="sf-holder sf-idle" id="sfHolder3"></div>
+        <div class="opp-plate opp-plate-left">
+          <span class="wind-tag" id="windTag3">北</span>
+          <div class="opp-plate-text">
+            <div class="opp-plate-line1">
+              <span class="opp-name" id="oppName3">上家</span>
+              <span class="opp-score" id="oppScore3">25,000</span>
+            </div>
+            <div class="opp-plate-line2">
+              <span class="opp-level-tag" id="oppLevel3">👑 プロ</span>
+              <span class="riichi-badge">リーチ</span>
+            </div>
+          </div>
+          <div class="opp-speech" id="oppSpeech3"></div>
+        </div>
+      </div>
+
+      <!-- 下家（seat 1：右席） -->
+      <div class="opp-seat opp-seat-right" id="oppSeat1">
+        <div class="sf-holder sf-idle" id="sfHolder1"></div>
+        <div class="opp-plate opp-plate-right">
+          <span class="wind-tag" id="windTag1">南</span>
+          <div class="opp-plate-text">
+            <div class="opp-plate-line1">
+              <span class="opp-name" id="oppName1">下家</span>
+              <span class="opp-score" id="oppScore1">25,000</span>
+            </div>
+            <div class="opp-plate-line2">
+              <span class="opp-level-tag" id="oppLevel1">🎓 大学の友達</span>
+              <span class="riichi-badge">リーチ</span>
+            </div>
+          </div>
+          <div class="opp-speech" id="oppSpeech1"></div>
+        </div>
+      </div>
+
+      <!-- 3D台形 一人称リアル緑麻雀卓（画面下2/3いっぱいに大きく広がる） -->
+      <div class="table-perspective-wrap">
+        <div class="table-3d-surface">
+          <div class="table-front-apron" aria-hidden="true"></div>
+          <span class="corner-brass cb-tl"></span>
+          <span class="corner-brass cb-tr"></span>
+          <span class="corner-brass cb-bl"></span>
+          <span class="corner-brass cb-br"></span>
+
+          <div class="table-felt">
+            <!-- 高級卓の幾何学インレイ線＆スポットライト -->
+            <svg class="felt-inlay-lines" viewBox="0 0 1000 660" preserveAspectRatio="none" aria-hidden="true">
+              <line x1="28" y1="22" x2="360" y2="235" stroke="rgba(0,0,0,0.22)" stroke-width="2.5"/>
+              <line x1="972" y1="22" x2="640" y2="235" stroke="rgba(0,0,0,0.22)" stroke-width="2.5"/>
+              <line x1="28" y1="638" x2="360" y2="425" stroke="rgba(0,0,0,0.22)" stroke-width="2.5"/>
+              <line x1="972" y1="638" x2="640" y2="425" stroke="rgba(0,0,0,0.22)" stroke-width="2.5"/>
+              <rect x="28" y="22" width="944" height="616" rx="14" fill="none" stroke="rgba(255,235,180,0.12)" stroke-width="2"/>
+            </svg>
+            <div class="felt-spotlight"></div>
+
+            <!-- 他家の立体起立手牌（卓の奥・左・右の縁に並ぶ） -->
+            <div class="opp-hand-strip opp-hand-top" id="oppHand2"></div>
+            <div class="opp-hand-strip opp-hand-left" id="oppHand3"></div>
+            <div class="opp-hand-strip opp-hand-right" id="oppHand1"></div>
+
+            <!-- 他家副露（角エリアに整理） -->
+            <div class="meld-zone meld-top" id="melds2"></div>
+            <div class="meld-zone meld-left" id="melds3"></div>
+            <div class="meld-zone meld-right" id="melds1"></div>
+
+            <!-- 中央コンパスをぴったり囲む4家の捨て牌の河 -->
+            <div class="river river-top" id="river2"></div>
+            <div class="river river-left" id="river3"></div>
+            <div class="river river-right" id="river1"></div>
+            <div class="river river-bottom" id="river0"></div>
+
+            <!-- 全自動卓 中央サイコロBOX＆デジタル点数盤 -->
+            <div class="center-compass">
+              <div class="compass-led-bar led-top" id="led2"></div>
+              <div class="compass-led-bar led-left" id="led3"></div>
+              <div class="compass-led-bar led-right" id="led1"></div>
+              <div class="compass-led-bar led-bottom" id="led0"></div>
+
+              <div class="compass-seat-score compass-score-top" id="cScore2">西 25000</div>
+              <div class="compass-seat-score compass-score-left" id="cScore3">北 25000</div>
+              <div class="compass-seat-score compass-score-right" id="cScore1">南 25000</div>
+              <div class="compass-seat-score compass-score-bottom" id="cScore0">東 25000</div>
+
+              <div class="compass-center-dish">
+                <div class="compass-round" id="compassRound">東1局</div>
+                <div class="compass-dice-row" aria-hidden="true">
+                  <span class="mini-die d-one"><i class="pip-red"></i></span>
+                  <span class="mini-die d-five"><i class="pip"></i><i class="pip"></i><i class="pip"></i><i class="pip"></i><i class="pip"></i></span>
+                </div>
+                <div class="compass-sub">
+                  <span id="compassHonba">0本場</span>
+                  <span id="compassSticks">供託 0</span>
+                </div>
+                <div class="compass-rem" id="compassRem">残 70</div>
+              </div>
+
+              <!-- 卓上の物理リーチ棒（1000点棒） -->
+              <div class="riichi-stick riichi-stick-top" id="rStick2"></div>
+              <div class="riichi-stick riichi-stick-left" id="rStick3"></div>
+              <div class="riichi-stick riichi-stick-right" id="rStick1"></div>
+              <div class="riichi-stick riichi-stick-bottom" id="rStick0"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 発声カットイン -->
+      <div class="call-banner" id="callBanner">リーチ！</div>
+
+      <!-- アクションボタン（リーチ・ロン・ツモ・鳴きが可能な時のみ手牌上に横並び表示） -->
+      <div class="hand-action-row">
+        <div class="action-bar" id="actionBar">
+          <div class="chi-picker" id="chiPicker"></div>
+        </div>
+      </div>
+
+      <!-- 左下：プレイヤー情報プレート（日本語HUD・順位バッジ付き） -->
+      <div class="player-status-bar" id="playerStatusBar">
+        <span class="wind-tag is-dealer" id="windTag0">東</span>
+        <div class="player-plate-info">
+          <div class="player-plate-top">
+            <span id="playerNameLabel">プレイヤー（東家）</span>
+            <span class="player-rank-badge" id="playerRankBadge">1位</span>
+            <span class="riichi-badge">リーチ中</span>
+          </div>
+          <div class="player-score-val"><span id="playerScore0">25,000</span><small>点</small></div>
+        </div>
+      </div>
+
+      <!-- 手前下部ヒントピル -->
+      <div class="turn-hint-pill" id="turnHintPill">対戦設定から対局を開始してください</div>
+
+      <!-- 最前面手前：大きく輝く自分の手牌 ＋ 副露 ＋ すぐ右に吹き出し付きアシスタント -->
+      <div class="player-foreground">
+        <div class="player-hand-row">
+          <div class="hand-tray-group">
+            <div class="player-hand-tiles" id="playerHandTiles"></div>
+            <div class="player-melds" id="melds0"></div>
+          </div>
+
+          <!-- 自分の牌のすぐ右：アニメアシスタント（上にメイン吹き出し） ＋ 右隣に役ミニ解説吹き出し -->
+          <aside class="assistant-inline-dock" id="assistantPanel" aria-label="麻雀アシスタント">
+            <div class="asst-char-box">
+              <div class="asst-speech-bubble" id="asstSpeechBubble">
+                <div class="asst-bubble-top">
+                  <span class="asst-headline" id="asstHeadline">準備OKです！</span>
+                  <span class="asst-mini-stat" id="asstShantenBadge">—</span>
+                </div>
+                <div class="asst-plan-pill" id="asstPlanPill">🎯 配牌を見て狙い役を診断します</div>
+                <div class="asst-message" id="asstMessage">
+                  配牌やツモに合わせて、狙うべき役と最適打牌を随時アドバイスします！
+                </div>
+
+                <div class="asst-rec-row">
+                  <div class="asst-rec-box" id="asstRecBox" title="クリックするとこの牌を手牌で選択します">
+                    <div class="asst-rec-tile-slot" id="asstRecTileSlot"></div>
+                    <div class="asst-rec-info">
+                      <div class="asst-rec-tag">★おすすめ</div>
+                      <div class="asst-rec-name" id="asstRecName">—</div>
+                      <div class="asst-rec-sub" id="asstRecSub">—</div>
+                    </div>
+                  </div>
+                  <div class="asst-cand-chips" id="asstCandList"></div>
+                </div>
+              </div>
+
+              <div class="asst-avatar-wrap mood-calm" id="asstAvatarWrap"></div>
+              <div class="asst-char-footer">
+                <span class="asst-name-label" id="asstNameLabel">ナビちゃん</span>
+                <button type="button" class="asst-mini-photo-btn" id="btnPanelPhoto" title="アシスタントのキャラ・しゃべり方を変更">💬</button>
+              </div>
+            </div>
+
+            <!-- 役の名前＆初心者向け解説ミニ吹き出し（アシスタントの右隣） -->
+            <div class="asst-yaku-bubble" id="asstYakuBubble" aria-live="polite">
+              <div class="asst-yaku-header">
+                <span class="asst-yaku-kicker">📖 役ミニ解説</span>
+                <span class="asst-yaku-tag" id="asstYakuTag">1翻</span>
+              </div>
+              <div class="asst-yaku-name" id="asstYakuName">立直（リーチ）</div>
+              <div class="asst-yaku-desc" id="asstYakuDesc">鳴かずにあと1枚で和了の形にして1,000点を供託する基本役です。</div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ======================================================================
+       モーダル1：対戦設定・相手レベル選択
+       ====================================================================== -->
+  <div class="modal-backdrop is-open" id="setupModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title">🀄 4人対戦リーチ麻雀 — 対局設定</div>
+          <div class="modal-sub">対戦相手3名の思考レベルを選んでスタート！配牌・ツモは完全公正です。</div>
+        </div>
+        <button type="button" class="modal-close-btn" id="btnCloseSetup" aria-label="閉じる">✕</button>
+      </div>
+
+      <div class="fair-note">
+        ✅ <strong>完全公正シャッフル保証：</strong>レベルによる配牌操作・ツモ操作は一切行いません。暗号乱数で完全にランダムな山を積み、各レベル固有の思考ルーチン（牌効率・鳴き判断・リーチ押し引き・現物／スジ守備）のみで強さを表現しています。<br>
+        🖱 <strong>PC／iPad操作：</strong>自分の番になると<strong>自動でツモ</strong>されます → 手牌を<strong>1回クリック（タップ）で選択</strong>（1秒後にアシスタント診断）→ <strong>同じ牌をもう一度クリック（タップ）で打牌</strong>。
+      </div>
+
+      <!-- 🔑 認証ステータスバー（パスワード解除済み表示＆再ロック） -->
+      <div class="access-mode-box is-freepass" id="accessModeBox">
+        <div class="access-mode-info">
+          <span class="access-mode-badge" id="accessModeBadge">🔓 パスワード認証済み</span>
+          <span class="access-mode-status" id="accessModeStatus">無制限モード（東風・半荘・役満練習すべて利用可能）</span>
+        </div>
+        <button type="button" class="access-reset-link" id="btnLockFreePass">🔒 パスワードロックに戻す</button>
+      </div>
+
+      <div class="setup-section">
+        <div class="setup-label">
+          <span>対戦相手の思考レベル（下家・対面・上家）</span>
+          <div class="preset-row">
+            <button type="button" class="preset-chip" data-preset="beginner">全員 初心者</button>
+            <button type="button" class="preset-chip" data-preset="friend">全員 大学の友達</button>
+            <button type="button" class="preset-chip" data-preset="veteran">全員 10年経験者</button>
+            <button type="button" class="preset-chip" data-preset="pro">全員 プロ</button>
+            <button type="button" class="preset-chip" data-preset="mix">ミックス卓</button>
+          </div>
+        </div>
+
+        <div class="opp-setup-grid">
+          <div class="opp-setup-box">
+            <div class="opp-seat-header">
+              <span class="opp-seat-title">右席（下家）</span>
+              <span class="gender-pill" id="setupGender1">♀ 女性</span>
+            </div>
+            <div class="setup-char-preview-row">
+              <div class="setup-char-thumb" id="setupThumb1"></div>
+              <div class="setup-char-fields">
+                <select class="form-select" id="setupLevel1">
+                  <option value="beginner" selected>🔰 初心者</option>
+                  <option value="friend">🎓 大学の友達</option>
+                  <option value="veteran">🔥 10年経験者</option>
+                  <option value="pro">👑 プロ</option>
+                </select>
+                <div class="setup-name-reroll">
+                  <input type="text" class="form-input" id="setupName1" maxlength="10" value="ゆい" placeholder="対戦相手の名前">
+                  <button type="button" class="reroll-btn" id="btnReroll1" title="このレベルから別の男女キャラをランダム選出">🎲</button>
+                </div>
+              </div>
+            </div>
+            <div class="opp-level-desc" id="setupDesc1"></div>
+          </div>
+
+          <div class="opp-setup-box">
+            <div class="opp-seat-header">
+              <span class="opp-seat-title">正面（対面）</span>
+              <span class="gender-pill" id="setupGender2">♂ 男性</span>
+            </div>
+            <div class="setup-char-preview-row">
+              <div class="setup-char-thumb" id="setupThumb2"></div>
+              <div class="setup-char-fields">
+                <select class="form-select" id="setupLevel2">
+                  <option value="beginner">🔰 初心者</option>
+                  <option value="friend">🎓 大学の友達</option>
+                  <option value="veteran">🔥 10年経験者</option>
+                  <option value="pro" selected>👑 プロ</option>
+                </select>
+                <div class="setup-name-reroll">
+                  <input type="text" class="form-input" id="setupName2" maxlength="10" value="鳳凰 誠" placeholder="対戦相手の名前">
+                  <button type="button" class="reroll-btn" id="btnReroll2" title="このレベルから別の男女キャラをランダム選出">🎲</button>
+                </div>
+              </div>
+            </div>
+            <div class="opp-level-desc" id="setupDesc2"></div>
+          </div>
+
+          <div class="opp-setup-box">
+            <div class="opp-seat-header">
+              <span class="opp-seat-title">左席（上家）</span>
+              <span class="gender-pill" id="setupGender3">♂ 男性</span>
+            </div>
+            <div class="setup-char-preview-row">
+              <div class="setup-char-thumb" id="setupThumb3"></div>
+              <div class="setup-char-fields">
+                <select class="form-select" id="setupLevel3">
+                  <option value="beginner">🔰 初心者</option>
+                  <option value="friend" selected>🎓 大学の友達</option>
+                  <option value="veteran">🔥 10年経験者</option>
+                  <option value="pro">👑 プロ</option>
+                </select>
+                <div class="setup-name-reroll">
+                  <input type="text" class="form-input" id="setupName3" maxlength="10" value="カズキ" placeholder="対戦相手の名前">
+                  <button type="button" class="reroll-btn" id="btnReroll3" title="このレベルから別の男女キャラをランダム選出">🎲</button>
+                </div>
+              </div>
+            </div>
+            <div class="opp-level-desc" id="setupDesc3"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="setup-section">
+        <div class="setup-options-grid">
+          <div class="option-box">
+            <div>
+              <div style="font-size:13px;font-weight:800;">対局ルール</div>
+              <div style="font-size:11px;color:#94a3b8;">25,000点持ち・赤ドラ各1枚あり</div>
+            </div>
+            <select class="form-select" id="setupGameType" style="width:130px;">
+              <option value="tonpu" selected>東風戦（4局）</option>
+              <option value="hanchan">半荘戦（8局）</option>
+            </select>
+          </div>
+
+          <div class="option-box">
+            <label class="toggle-switch">
+              <input type="checkbox" id="setupAssistantEnabled" checked>
+              <span>アシスタント機能を使う</span>
+            </label>
+            <button type="button" class="asst-photo-btn" id="btnSetupPhotoStudio">💬 キャラ・口調を選ぶ</button>
+          </div>
+        </div>
+
+        <!-- 🎲 いんちき！役満練習モード -->
+        <div class="yakuman-practice-box" id="yakumanPracticeBox">
+          <div class="yakuman-practice-top">
+            <label class="toggle-switch yakuman-toggle">
+              <input type="checkbox" id="setupYakumanMode">
+              <span>🎲 いんちき！役満練習モード</span>
+              <span class="yakuman-badge">練習専用</span>
+            </label>
+            <select class="form-select yakuman-select" id="setupYakumanTarget" disabled>
+              <option value="random" selected>🎲 毎局ランダム（全9種を順番に体験）</option>
+              <option value="kokushi">👑 国士無双（コクシムソウ）</option>
+              <option value="daisangen">👑 大三元（ダイサンゲン）</option>
+              <option value="suuankou">👑 四暗刻（スーアンコウ）</option>
+              <option value="shousuushii">👑 小四喜（ショウスーシー）</option>
+              <option value="daisuushii">👑 大四喜（ダイスーシー）</option>
+              <option value="tsuuiisou">👑 字一色（ツーイーソー）</option>
+              <option value="ryuuiisou">👑 緑一色（リューイーソー）</option>
+              <option value="chinroutou">👑 清老頭（チンロウトウ）</option>
+              <option value="chuuren">👑 九蓮宝燈（チューレンポウトウ）</option>
+            </select>
+          </div>
+          <div class="yakuman-practice-desc" id="setupYakumanDesc">
+            ONにすると配牌とツモが「いんちき仕様」になり、選んだ役満が非常にそろいやすくなります！役満の形や鳴き可否を楽しく覚えるための練習モードです（※OFFの通常対局は完全公正のままです）。
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="primary-btn" id="btnStartGame">🀄 対局スタート！</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       モーダル2：アシスタント選択（4キャラクター＆個性豊かなしゃべり方）
+       ====================================================================== -->
+  <div class="modal-backdrop" id="photoModal">
+    <div class="modal-card" style="max-width:820px;">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title">💬 アシスタント選択 — キャラクター ＆ しゃべり方</div>
+          <div class="modal-sub">4人のアニメアシスタントから選べます。キャラによって性格・口調・危険牌や役の解説スタイルが変わります！</div>
+        </div>
+        <button type="button" class="modal-close-btn" id="btnClosePhoto" aria-label="閉じる">✕</button>
+      </div>
+
+      <div class="persona-card-grid" id="studioPersonaGrid">
+        <button type="button" class="persona-card is-active" data-body="f_blazer">
+          <div class="persona-portrait">
+            <img src="assets/assistant/full_f_blazer.png" alt="ナビちゃん" draggable="false">
+          </div>
+          <div class="persona-body">
+            <div class="persona-head">
+              <span class="persona-name">ナビちゃん</span>
+              <span class="persona-role">丁寧・優等生コーチ</span>
+            </div>
+            <div class="persona-sample">「この手ならタンヤオを狙うのがおすすめですよ！一緒に頑張りましょうね！」</div>
+          </div>
+        </button>
+
+        <button type="button" class="persona-card" data-body="f_knit">
+          <div class="persona-portrait">
+            <img src="assets/assistant/full_f_knit.png" alt="ほのか" draggable="false">
+          </div>
+          <div class="persona-body">
+            <div class="persona-head">
+              <span class="persona-name">ほのか</span>
+              <span class="persona-role">おっとり優しいお姉さん</span>
+            </div>
+            <div class="persona-sample">「あら、いい配牌ね♪ ゆっくりタンヤオを狙ってみましょうか？」</div>
+          </div>
+        </button>
+
+        <button type="button" class="persona-card" data-body="m_casual">
+          <div class="persona-portrait">
+            <img src="assets/assistant/full_m_casual.png" alt="ハルト" draggable="false">
+          </div>
+          <div class="persona-body">
+            <div class="persona-head">
+              <span class="persona-name">ハルト</span>
+              <span class="persona-role">熱血フレンドリー兄貴系</span>
+            </div>
+            <div class="persona-sample">「おっ、いい手じゃん！こいつはタンヤオで一気に攻めようぜ！」</div>
+          </div>
+        </button>
+
+        <button type="button" class="persona-card" data-body="m_suit">
+          <div class="persona-portrait">
+            <img src="assets/assistant/full_m_suit.png" alt="レイジ" draggable="false">
+          </div>
+          <div class="persona-body">
+            <div class="persona-head">
+              <span class="persona-name">レイジ</span>
+              <span class="persona-role">理論派・クール参謀</span>
+            </div>
+            <div class="persona-sample">「期待値から見て、タンヤオ進行が最も合理的だ。冷静に進めよう。」</div>
+          </div>
+        </button>
+      </div>
+
+      <div class="persona-name-bar">
+        <label for="studioNameInput">表示名（自由にカスタマイズ可）</label>
+        <input type="text" class="form-input" id="studioNameInput" maxlength="12" value="ナビちゃん">
+        <button type="button" class="secondary-btn" id="btnResetAvatar">標準に戻す</button>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="secondary-btn" id="btnCancelPhoto">キャンセル</button>
+        <button type="button" class="primary-btn" id="btnSavePhoto">✨ このアシスタントを適用</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       モーダル3：和了・流局・終局リザルト
+       ====================================================================== -->
+  <div class="modal-backdrop" id="resultModal">
+    <div class="modal-card" style="max-width:680px;">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title" id="resultTitle">和了！</div>
+          <div class="modal-sub" id="resultSub"></div>
+        </div>
+      </div>
+
+      <div class="result-hand-row" id="resultHandRow"></div>
+      <div class="result-yaku-list" id="resultYakuList"></div>
+      <div class="result-points-banner" id="resultPointsBanner"></div>
+
+      <table class="score-table">
+        <thead>
+          <tr>
+            <th>席・プレイヤー</th>
+            <th>現在点棒</th>
+            <th>増減</th>
+          </tr>
+        </thead>
+        <tbody id="resultScoreBody"></tbody>
+      </table>
+
+      <div class="modal-footer">
+        <button type="button" class="primary-btn" id="btnNextRound">次の局へ進む →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 🔒 パスワード専用アクセスゲート（未認証時は全画面ロック） -->
+  <div class="pass-gate-overlay is-open" id="passGateOverlay" role="dialog" aria-modal="true" aria-label="パスワード認証">
+    <div class="pass-gate-card">
+      <div class="pass-gate-icon">🀄🔒</div>
+      <h1 class="pass-gate-title">一人称リアル麻雀</h1>
+      <p class="pass-gate-sub">このコンテンツは<strong>パスワード専用</strong>です。<br>合言葉を入力すると利用できます（一度認証するとこの端末に記憶されます）。</p>
+      <div class="pass-gate-form">
+        <input type="password" inputmode="numeric" class="form-input pass-gate-input" id="gatePassInput" maxlength="16" placeholder="パスワードを入力" autocomplete="off">
+        <button type="button" class="primary-btn pass-gate-submit" id="btnGateUnlock">🔓 認証して入室</button>
+      </div>
+      <div class="pass-gate-msg" id="gatePassMsg"></div>
+      <a class="pass-gate-back" href="../index.html">← 学習・ゲーム ポータルへ戻る</a>
+    </div>
+  </div>
+
+  <!-- iPad縦向き時の横向き案内オーバーレイ -->
+  <div class="portrait-rotate-overlay" id="portraitRotateOverlay" aria-live="polite">
+    <div class="portrait-rotate-card">
+      <div class="portrait-rotate-icon">📱↻</div>
+      <div class="portrait-rotate-title">画面を横向きにして遊んでください</div>
+      <div class="portrait-rotate-sub">iPadを横向きにすると、麻雀卓・手牌・アシスタント解説がきれいに収まります。</div>
+    </div>
+  </div>
+
+  <script src="tiles.js"></script>
+  <script src="sound.js"></script>
+  <script src="rules.js"></script>
+  <script src="ai.js"></script>
+  <script src="characters.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

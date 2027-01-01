@@ -1,0 +1,1872 @@
+/**
+ * 一人称リアル麻雀 PC — メインゲームコントローラ＆UIバインディング
+ * - 完全公正な山（crypto乱数シャッフル）
+ * - 牌の山シングルクリックでツモ／手牌1クリック選択→同じ牌再クリックで打牌
+ * - 4段階思考AI（初心者・大学の友達・10年経験者・プロ）＋動きのある棒人間
+ * - ON/OFF可能な写真デフォルメ上半身アニメーション・アシスタント
+ */
+(function () {
+  "use strict";
+  const MJ = (window.MJ = window.MJ || {});
+
+  const WIND_CHARS = ["東", "南", "西", "北"];
+
+  // ========================================================================
+  // 🔑 パスワード専用アクセスゲート（09210520 認証者のみプレイ可能・端末記憶）
+  // ========================================================================
+  const FREE_PASS_KEY = "mj_inaba_freepass_v1";
+  const FREE_PASS_HASH = "5524a1ee"; // salted FNV-1a
+
+  function hashFreePass(raw) {
+    const s = "mj_inaba_fp::" + String(raw || "").trim();
+    let h = 2166136261 >>> 0;
+    for (let i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    return ("00000000" + h.toString(16)).slice(-8);
+  }
+
+  function verifyFreePass(raw) {
+    return hashFreePass(raw) === FREE_PASS_HASH;
+  }
+
+  function isFreePassUnlocked() {
+    try {
+      return localStorage.getItem(FREE_PASS_KEY) === FREE_PASS_HASH;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function setFreePassUnlocked(unlocked) {
+    try {
+      if (unlocked) localStorage.setItem(FREE_PASS_KEY, FREE_PASS_HASH);
+      else localStorage.removeItem(FREE_PASS_KEY);
+    } catch (_) {}
+  }
+
+  function checkUrlFreePass() {
+    try {
+      const params = new URLSearchParams(window.location.search || "");
+      const code = params.get("pass") || params.get("key") || "";
+      if (code && verifyFreePass(code)) {
+        setFreePassUnlocked(true);
+        if (window.history && window.history.replaceState && (location.protocol === "https:" || location.protocol === "http:")) {
+          params.delete("pass");
+          params.delete("key");
+          const q = params.toString();
+          window.history.replaceState({}, "", location.pathname + (q ? "?" + q : "") + location.hash);
+        }
+      }
+    } catch (_) {}
+  }
+
+  function getStudentBlockReason() {
+    return isFreePassUnlocked() ? null : "password_required";
+  }
+
+  function syncYakumanSetupUI() {
+    const chk = el("setupYakumanMode");
+    const sel = el("setupYakumanTarget");
+    const box = el("yakumanPracticeBox");
+    const desc = el("setupYakumanDesc");
+    if (!chk || !sel || !box || !desc) return;
+    chk.disabled = false;
+    const on = chk.checked;
+    sel.disabled = !on;
+    box.classList.toggle("is-enabled", on);
+    if (!on) {
+      desc.textContent = "ONにすると配牌とツモが「いんちき仕様」になり、選んだ役満が非常にそろいやすくなります！役満の形や鳴き可否を楽しく覚えるための練習モードです（※OFFの通常対局は完全公正のままです）。";
+    } else if (sel.value === "random") {
+      desc.textContent = "🎲 毎局ランダムに9種類の役満（国士無双・大三元・四暗刻・小四喜・大四喜・字一色・緑一色・清老頭・九蓮宝燈）が出題されます！アシスタントの役解説を見ながら覚えられます。";
+    } else if (MJ.YAKUMAN_PRESETS && MJ.YAKUMAN_PRESETS[sel.value]) {
+      const yp = MJ.YAKUMAN_PRESETS[sel.value];
+      desc.textContent = "👑 【" + yp.name + "】" + yp.summary + "（配牌＆ツモで揃いやすくサポートします！）";
+    }
+  }
+
+  function syncAccessModeUI() {
+    const unlocked = isFreePassUnlocked();
+    const gate = el("passGateOverlay");
+    const startBtn = el("btnStartGame");
+    if (gate) {
+      gate.classList.toggle("is-open", !unlocked);
+    }
+    if (startBtn) {
+      startBtn.disabled = !unlocked;
+      startBtn.textContent = "🀄 対局スタート！";
+    }
+    syncYakumanSetupUI();
+  }
+
+  const state = {
+    gameType: "tonpu", // "tonpu" | "hanchan"
+    assistantEnabled: true,
+    yakumanPractice: false,
+    yakumanChoice: "random",
+    yakumanTarget: null,
+    yakumanSuit: 0,
+    yakumanNeededTypes: [],
+    yakumanQueue: [],
+    matchStarted: false,
+    matchOver: false,
+    roundWind: 27, // 27=東, 28=南
+    roundIndex: 0, // 0..3 (東1〜東4 / 南1〜南4)
+    dealerIdx: 0,
+    honba: 0,
+    riichiSticks: 0,
+    wall: [],
+    deadWall: [],
+    rinshanTiles: [],
+    doraIndicators: [],
+    uraIndicators: [],
+    kanCount: 0,
+    firstTurnUninterrupted: true,
+    turn: 0,
+    phase: "idle", // "idle"|"player_draw"|"player_discard"|"ai_turn"|"call_prompt"|"round_end"
+    selectedTileId: null,
+    riichiSelecting: false,
+    latestDiscard: null, // { playerIdx, tileId }
+    pendingPlayerCall: null, // { options, tile, fromIdx, otherDecisions }
+    lastAdvice: null,
+    roundToken: 0,
+    players: []
+  };
+
+  let activeTimers = [];
+  let selectCommentTimer = null;
+
+  function clearSelectCommentTimer() {
+    if (selectCommentTimer) {
+      clearTimeout(selectCommentTimer);
+      selectCommentTimer = null;
+    }
+  }
+
+  function schedule(fn, ms) {
+    const token = state.roundToken;
+    const id = setTimeout(function () {
+      activeTimers = activeTimers.filter(function (x) { return x !== id; });
+      if (state.roundToken !== token) return;
+      fn();
+    }, ms);
+    activeTimers.push(id);
+    return id;
+  }
+
+  function clearAllTimers() {
+    clearSelectCommentTimer();
+    for (let i = 0; i < activeTimers.length; i++) {
+      clearTimeout(activeTimers[i]);
+    }
+    activeTimers = [];
+  }
+
+  function el(id) {
+    return document.getElementById(id);
+  }
+
+  function randBetween(min, max) {
+    return min + Math.floor(Math.random() * (max - min + 1));
+  }
+
+  // ========================================================================
+  // 発声カットイン＆棒人間吹き出し
+  // ========================================================================
+  let bannerTimer = null;
+  function showCallBanner(text, ms) {
+    const b = el("callBanner");
+    b.textContent = text;
+    b.classList.add("is-show");
+    if (bannerTimer) clearTimeout(bannerTimer);
+    bannerTimer = setTimeout(function () {
+      b.classList.remove("is-show");
+    }, ms || 950);
+  }
+
+  function showOppSpeech(seatIdx, text, ms) {
+    if (seatIdx === 0) return;
+    const sp = el("oppSpeech" + seatIdx);
+    if (!sp) return;
+    sp.textContent = text;
+    sp.classList.add("is-visible");
+    if (sp._timer) clearTimeout(sp._timer);
+    sp._timer = setTimeout(function () {
+      sp.classList.remove("is-visible");
+    }, ms || 1300);
+  }
+
+  function setStickPose(seatIdx, pose, ms) {
+    if (seatIdx === 0) return;
+    MJ.setStickFigurePose(el("sfHolder" + seatIdx), pose, ms);
+  }
+
+  // ========================================================================
+  // 対局・局の初期化（完全公正シャッフル）
+  // ========================================================================
+  const setupChars = [null, null, null, null];
+  const SEAT_POS_MAP = { 1: "right", 2: "top", 3: "left" };
+
+  function createPlayersFromSetup() {
+    const levels = [
+      null,
+      el("setupLevel1").value,
+      el("setupLevel2").value,
+      el("setupLevel3").value
+    ];
+    const usedIds = [];
+    for (let p = 1; p <= 3; p++) {
+      if (!setupChars[p]) {
+        setupChars[p] = MJ.pickRandomOpponent(levels[p], usedIds);
+      }
+      usedIds.push(setupChars[p].id);
+    }
+
+    const names = [
+      "あなた",
+      (el("setupName1").value || "").trim() || setupChars[1].name,
+      (el("setupName2").value || "").trim() || setupChars[2].name,
+      (el("setupName3").value || "").trim() || setupChars[3].name
+    ];
+
+    state.players = [0, 1, 2, 3].map(function (idx) {
+      return {
+        idx,
+        name: names[idx],
+        isHuman: idx === 0,
+        aiLevel: levels[idx],
+        charSpec: setupChars[idx],
+        score: 25000,
+        seatWind: 27 + idx,
+        isDealer: idx === 0,
+        hand: [],
+        melds: [],
+        discards: [],
+        lastDrawn: null,
+        isRiichi: false,
+        isDoubleRiichi: false,
+        ippatsuEligible: false,
+        tempFuriten: false,
+        riichiFuriten: false,
+        justDrewRinshan: false,
+        safeTypes: new Set()
+      };
+    });
+
+    // 対戦相手3名のキャラを描画（男女別・各レベル10人ロスターから選出）
+    for (let p = 1; p <= 3; p++) {
+      const holder = el("sfHolder" + p);
+      holder.innerHTML = MJ.renderStickFigureSvg(state.players[p].aiLevel, SEAT_POS_MAP[p], state.players[p].charSpec);
+      MJ.setStickFigurePose(holder, "sf-idle");
+      el("oppName" + p).textContent = state.players[p].name;
+      el("oppLevel" + p).textContent = MJ.AI_LEVELS[state.players[p].aiLevel].badge;
+    }
+  }
+
+  function startNewMatch() {
+    if (!isFreePassUnlocked()) {
+      syncAccessModeUI();
+      return;
+    }
+    clearAllTimers();
+    state.roundToken++;
+    state.gameType = el("setupGameType").value;
+    state.yakumanPractice = Boolean(el("setupYakumanMode") && el("setupYakumanMode").checked);
+    state.yakumanChoice = el("setupYakumanTarget") ? el("setupYakumanTarget").value : "random";
+    state.yakumanQueue = [];
+    state.yakumanTarget = null;
+    state.yakumanNeededTypes = [];
+    setAssistantEnabled(el("setupAssistantEnabled").checked);
+    createPlayersFromSetup();
+
+    state.matchStarted = true;
+    state.matchOver = false;
+    state.roundWind = 27;
+    state.roundIndex = 0;
+    state.dealerIdx = 0;
+    state.honba = 0;
+    state.riichiSticks = 0;
+
+    el("setupModal").classList.remove("is-open");
+    el("resultModal").classList.remove("is-open");
+    startRound();
+  }
+
+  // ========================================================================
+  // 🎲 いんちき！役満練習モード専用：配牌＆有効山ビルド（※通常モードでは一切呼ばない）
+  // ========================================================================
+  function pickPracticeYakumanId() {
+    if (state.yakumanChoice && state.yakumanChoice !== "random" && MJ.YAKUMAN_PRESETS[state.yakumanChoice]) {
+      return state.yakumanChoice;
+    }
+    if (!state.yakumanQueue || state.yakumanQueue.length === 0) {
+      state.yakumanQueue = MJ.shuffleFair(MJ.YAKUMAN_ORDER.slice());
+    }
+    return state.yakumanQueue.shift();
+  }
+
+  function buildYakumanPracticeTemplate(yId) {
+    const suit = randBetween(0, 2);
+    const b = suit * 9;
+    const otherSuit = ((suit + 1) % 3) * 9;
+    const thirdSuit = ((suit + 2) % 3) * 9;
+
+    if (yId === "kokushi") {
+      const yao = MJ.shuffleFair([0, 8, 9, 17, 18, 26, 27, 28, 29, 30, 31, 32, 33]);
+      const start = yao.slice(0, 11).concat([4, 13]); // 11種の么九牌＋不要な中張牌2枚
+      const needed = [yao[11], yao[12], yao[0], yao[11], yao[12], yao[1]];
+      return { suit: 0, start, needed };
+    }
+    if (yId === "daisangen") {
+      const start = [31, 31, 32, 32, 33, 33, 11, 12, 13, 5, 5, 25, 0];
+      const needed = [31, 32, 33, 31, 32, 33];
+      return { suit: 0, start, needed };
+    }
+    if (yId === "suuankou") {
+      const start = [1, 1, 1, 15, 15, 15, 21, 21, 7, 7, 12, 12, 29];
+      const needed = [21, 7, 12, 21, 7, 12];
+      return { suit: 0, start, needed };
+    }
+    if (yId === "shousuushii") {
+      const start = [27, 27, 28, 28, 29, 29, 30, 30, 3, 4, 5, 17, 20];
+      const needed = [27, 28, 29, 30, 27, 28, 29];
+      return { suit: 0, start, needed };
+    }
+    if (yId === "daisuushii") {
+      const start = [27, 27, 27, 28, 28, 29, 29, 30, 30, 22, 22, 0, 14];
+      const needed = [28, 29, 30, 28, 29, 30];
+      return { suit: 0, start, needed };
+    }
+    if (yId === "tsuuiisou") {
+      const start = [27, 27, 27, 28, 28, 31, 31, 32, 32, 33, 33, 4, 15];
+      const needed = [28, 31, 32, 33, 28, 31, 32, 33];
+      return { suit: 0, start, needed };
+    }
+    if (yId === "ryuuiisou") {
+      const start = [19, 20, 21, 19, 20, 21, 23, 23, 25, 25, 32, 3, 12];
+      const needed = [23, 25, 32, 32, 23, 25];
+      return { suit: 2, start, needed };
+    }
+    if (yId === "chinroutou") {
+      const start = [0, 0, 0, 8, 8, 9, 9, 17, 17, 18, 18, 4, 13];
+      const needed = [8, 9, 17, 18, 8, 9, 17, 18];
+      return { suit: 0, start, needed };
+    }
+    // chuuren（九蓮宝燈）
+    const start = [b, b, b, b + 1, b + 2, b + 3, b + 4, b + 5, b + 6, b + 8, b + 8, otherSuit + 4, thirdSuit + 5];
+    const needed = [b + 7, b + 8, b + 4, b + 7, b + 8, b + 2];
+    return { suit, start, needed };
+  }
+
+  function dealYakumanPracticeRound(deck) {
+    const yId = pickPracticeYakumanId();
+    const tpl = buildYakumanPracticeTemplate(yId);
+    state.yakumanTarget = yId;
+    state.yakumanSuit = tpl.suit;
+    state.yakumanNeededTypes = tpl.needed.slice();
+
+    function pullType(pool, type) {
+      const idx = pool.findIndex(function (t) { return t.type === type; });
+      if (idx >= 0) return pool.splice(idx, 1)[0];
+      return null;
+    }
+
+    // 1. プレイヤー0の13枚を最優先で山から抽出
+    const p0Hand = [];
+    for (let i = 0; i < tpl.start.length; i++) {
+      const t = pullType(deck, tpl.start[i]);
+      if (t) p0Hand.push(t);
+    }
+    while (p0Hand.length < 13 && deck.length > 0) p0Hand.push(deck.shift());
+
+    // 2. 役満完成に必要な仕上げ牌を「王牌・他家に埋もれないよう」ライブ山用に確保
+    const reservedForWall = [];
+    for (let i = 0; i < tpl.needed.length; i++) {
+      const t = pullType(deck, tpl.needed[i]);
+      if (t) reservedForWall.push(t);
+    }
+
+    // 3. 残りの山から王牌14枚・他家3名の手牌（各13枚）を配牌
+    const deadWall = deck.splice(0, 14);
+    const oppHands = [null, deck.splice(0, 13), deck.splice(0, 13), deck.splice(0, 13)];
+
+    // 4. 確保しておいた仕上げ牌をライブ山に戻してシャッフル（ツモ時に引き寄せ）
+    const liveWall = MJ.shuffleFair(deck.concat(reservedForWall));
+    return { deadWall, hands: [p0Hand, oppHands[1], oppHands[2], oppHands[3]], liveWall };
+  }
+
+  function maybeBoostPracticeDraw(pl) {
+    if (!state.yakumanPractice || !state.yakumanTarget || state.wall.length === 0) return;
+    // すでにテンパイしていれば和了牌を高確率でツモ山先頭へ
+    const curSh = MJ.calcShanten(MJ.countsFromTiles(pl.hand), pl.melds.length);
+    if (curSh === 0) {
+      const waits = MJ.getWinningWaits(pl.hand, pl.melds.length);
+      if (waits.length > 0 && (Math.random() < 0.72 || state.wall.length <= 54)) {
+        const wIdx = state.wall.findIndex(function (t) { return waits.indexOf(t.type) >= 0; });
+        if (wIdx > 0) {
+          const picked = state.wall.splice(wIdx, 1)[0];
+          state.wall.unshift(picked);
+        }
+        return;
+      }
+    }
+    // テンパイ前は目標役満の必要牌を引き寄せ（約75%・中盤以降は100%）
+    if (state.yakumanNeededTypes && state.yakumanNeededTypes.length > 0 && (Math.random() < 0.75 || state.wall.length <= 58)) {
+      for (let i = 0; i < state.yakumanNeededTypes.length; i++) {
+        const wantType = state.yakumanNeededTypes[i];
+        const wIdx = state.wall.findIndex(function (t) { return t.type === wantType; });
+        if (wIdx >= 0) {
+          state.yakumanNeededTypes.splice(i, 1);
+          if (wIdx > 0) {
+            const picked = state.wall.splice(wIdx, 1)[0];
+            state.wall.unshift(picked);
+          }
+          return;
+        }
+      }
+    }
+  }
+
+  function startRound() {
+    clearAllTimers();
+    state.roundToken++;
+    state.selectedTileId = null;
+    state.riichiSelecting = false;
+    state.latestDiscard = null;
+    state.pendingPlayerCall = null;
+    state.kanCount = 0;
+    state.firstTurnUninterrupted = true;
+
+    // 136枚の完全ランダムな山を生成（通常モードは配牌操作一切なし）
+    const deck = MJ.shuffleFair(MJ.createDeck());
+    let deadWall;
+    let dealtHands;
+    let liveWall;
+
+    if (state.yakumanPractice) {
+      const dealt = dealYakumanPracticeRound(deck);
+      deadWall = dealt.deadWall;
+      dealtHands = dealt.hands;
+      liveWall = dealt.liveWall;
+    } else {
+      state.yakumanTarget = null;
+      state.yakumanNeededTypes = [];
+      deadWall = deck.splice(0, 14);
+      dealtHands = [
+        deck.splice(0, 13),
+        deck.splice(0, 13),
+        deck.splice(0, 13),
+        deck.splice(0, 13)
+      ];
+      liveWall = deck;
+    }
+
+    state.deadWall = deadWall;
+    state.doraIndicators = [deadWall[0]];
+    state.uraIndicators = [deadWall[5]];
+    state.rinshanTiles = [deadWall[10], deadWall[11], deadWall[12], deadWall[13]];
+
+    for (let p = 0; p < 4; p++) {
+      const pl = state.players[p];
+      pl.seatWind = 27 + ((p - state.dealerIdx + 4) % 4);
+      pl.isDealer = p === state.dealerIdx;
+      pl.hand = MJ.sortHand(dealtHands[p]);
+      pl.melds = [];
+      pl.discards = [];
+      pl.lastDrawn = null;
+      pl.isRiichi = false;
+      pl.isDoubleRiichi = false;
+      pl.ippatsuEligible = false;
+      pl.tempFuriten = false;
+      pl.riichiFuriten = false;
+      pl.justDrewRinshan = false;
+      pl.safeTypes = new Set();
+      setStickPose(p, "sf-idle");
+    }
+
+    // 残り70枚がライブ山
+    state.wall = liveWall;
+    state.turn = state.dealerIdx;
+
+    beginDrawPhase(state.turn);
+  }
+
+  // ========================================================================
+  // ターン進行：ツモ → 打牌 → 鳴き／ロン判定
+  // ========================================================================
+  function beginDrawPhase(playerIdx) {
+    clearSelectCommentTimer();
+    state.turn = playerIdx;
+    state.selectedTileId = null;
+    state.riichiSelecting = false;
+    state.pendingPlayerCall = null;
+
+    if (state.wall.length === 0) {
+      handleExhaustiveDraw();
+      return;
+    }
+
+    if (playerIdx === 0) {
+      // プレイヤーは自動でツモ！
+      state.phase = "player_draw";
+      renderAll();
+      schedule(function () {
+        if (state.phase === "player_draw" && state.turn === 0) {
+          performDraw(0, false);
+        }
+      }, 220);
+    } else {
+      state.phase = "ai_turn";
+      setStickPose(playerIdx, "sf-thinking");
+      renderAll();
+      const lv = MJ.AI_LEVELS[state.players[playerIdx].aiLevel];
+      schedule(function () {
+        performDraw(playerIdx, false);
+      }, randBetween(Math.floor(lv.thinkMs[0] * 0.6), Math.floor(lv.thinkMs[1] * 0.65)));
+    }
+  }
+
+  function performDraw(playerIdx, isRinshan) {
+    const pl = state.players[playerIdx];
+    if (playerIdx === 0 && !isRinshan && state.yakumanPractice) {
+      maybeBoostPracticeDraw(pl);
+    }
+    const drawn = isRinshan ? state.rinshanTiles.shift() : state.wall.shift();
+    if (!drawn) {
+      handleExhaustiveDraw();
+      return;
+    }
+
+    pl.tempFuriten = false;
+    pl.justDrewRinshan = Boolean(isRinshan);
+    pl.lastDrawn = drawn;
+    pl.hand.push(drawn);
+    MJ.Sound.playDraw();
+
+    if (playerIdx === 0) {
+      state.phase = "player_discard";
+      state.selectedTileId = null;
+      state.riichiSelecting = false;
+      renderAll();
+    } else {
+      setStickPose(playerIdx, "sf-draw", 420);
+      renderAll();
+      const lv = MJ.AI_LEVELS[pl.aiLevel];
+      schedule(function () {
+        setStickPose(playerIdx, "sf-thinking");
+        schedule(function () {
+          executeAiTurn(playerIdx);
+        }, randBetween(lv.thinkMs[0], lv.thinkMs[1]));
+      }, 240);
+    }
+  }
+
+  function executeAiTurn(playerIdx) {
+    const pl = state.players[playerIdx];
+    const decision = MJ.chooseAiAction(pl, playerIdx, state);
+
+    if (decision.action === "tsumo") {
+      setStickPose(playerIdx, "sf-win");
+      showOppSpeech(playerIdx, "ツモ！", 2000);
+      showCallBanner("ツモ！", 1200);
+      MJ.Sound.playWin();
+      schedule(function () {
+        handleWin(playerIdx, playerIdx, pl.lastDrawn || pl.hand[pl.hand.length - 1], true, decision.result);
+      }, 850);
+      return;
+    }
+
+    if (decision.action === "ankan") {
+      performSelfKan(playerIdx, decision.kanOpt);
+      return;
+    }
+
+    if (decision.action === "riichi") {
+      performDiscard(playerIdx, decision.tile, true);
+      return;
+    }
+
+    performDiscard(playerIdx, decision.tile, false);
+  }
+
+  function performSelfKan(playerIdx, kanOpt) {
+    const pl = state.players[playerIdx];
+    if (state.kanCount >= 4 || state.rinshanTiles.length === 0) return;
+    state.firstTurnUninterrupted = false;
+    clearAllIppatsu();
+
+    if (kanOpt.kind === "ankan") {
+      const removed = [];
+      pl.hand = pl.hand.filter(function (t) {
+        if (t.type === kanOpt.type && removed.length < 4) {
+          removed.push(t);
+          return false;
+        }
+        return true;
+      });
+      pl.melds.push({ kind: "ankan", baseType: kanOpt.type, tiles: removed, fromIdx: playerIdx });
+    } else if (kanOpt.kind === "kakan") {
+      const idx = pl.hand.findIndex(function (t) { return t.type === kanOpt.type; });
+      if (idx < 0) return;
+      const added = pl.hand.splice(idx, 1)[0];
+      const meld = pl.melds[kanOpt.meldIdx];
+      meld.kind = "kakan";
+      meld.tiles.push(added);
+    }
+
+    state.kanCount++;
+    if (state.doraIndicators.length < 5) {
+      state.doraIndicators.push(state.deadWall[state.kanCount]);
+      state.uraIndicators.push(state.deadWall[5 + state.kanCount]);
+    }
+    if (state.wall.length > 0) state.wall.pop(); // 王牌14枚維持
+
+    MJ.Sound.playCall();
+    showCallBanner("カン！", 850);
+    if (playerIdx !== 0) {
+      setStickPose(playerIdx, "sf-call", 600);
+      showOppSpeech(playerIdx, "カン！", 1200);
+    }
+    pl.hand = MJ.sortHand(pl.hand);
+    renderAll();
+
+    schedule(function () {
+      performDraw(playerIdx, true);
+    }, 520);
+  }
+
+  function clearAllIppatsu() {
+    for (let i = 0; i < 4; i++) state.players[i].ippatsuEligible = false;
+  }
+
+  function performDiscard(playerIdx, tile, declareRiichi) {
+    clearSelectCommentTimer();
+    const pl = state.players[playerIdx];
+    const tileIdx = pl.hand.findIndex(function (t) { return t.id === tile.id; });
+    if (tileIdx < 0) return;
+    pl.hand.splice(tileIdx, 1);
+    pl.lastDrawn = null;
+    pl.justDrewRinshan = false;
+    pl.hand = MJ.sortHand(pl.hand);
+
+    if (declareRiichi && !pl.isRiichi && pl.score >= 1000) {
+      pl.isRiichi = true;
+      pl.isDoubleRiichi = state.firstTurnUninterrupted && pl.discards.length === 0;
+      pl.ippatsuEligible = true;
+      pl.score -= 1000;
+      state.riichiSticks++;
+      pl.safeTypes = new Set(pl.discards.map(function (d) { return d.tile.type; }));
+      MJ.Sound.playRiichi();
+      showCallBanner(pl.isDoubleRiichi ? "ダブルリーチ！" : "リーチ！", 1050);
+      if (playerIdx !== 0) {
+        setStickPose(playerIdx, "sf-call", 700);
+        showOppSpeech(playerIdx, "リーチ！", 1600);
+      }
+      // リーチ発生で他家が少し緊張ポーズ
+      for (let o = 1; o <= 3; o++) {
+        if (o !== playerIdx) setStickPose(o, "sf-shock", 650);
+      }
+    } else {
+      // リーチ後の次巡打牌で一発権利消滅
+      if (pl.isRiichi && pl.ippatsuEligible) {
+        pl.ippatsuEligible = false;
+      }
+      MJ.Sound.playDiscard();
+      if (playerIdx !== 0) {
+        setStickPose(playerIdx, "sf-discard", 420);
+      }
+    }
+
+    const discardEntry = {
+      tile,
+      isRiichiTile: Boolean(declareRiichi),
+      calledAway: false
+    };
+    pl.discards.push(discardEntry);
+    state.latestDiscard = { playerIdx, tileId: tile.id };
+
+    // リーチ中の全プレイヤーに対してこの牌を現物（safeTypes）登録＆見逃しフリテン更新
+    for (let p = 0; p < 4; p++) {
+      const other = state.players[p];
+      if (other.isRiichi) {
+        other.safeTypes.add(tile.type);
+      }
+    }
+
+    state.selectedTileId = null;
+    state.riichiSelecting = false;
+    renderAll();
+
+    // 他家のロン・ポン・カン・チー確認
+    evaluateCallsAfterDiscard(playerIdx, tile, discardEntry);
+  }
+
+  function evaluateCallsAfterDiscard(fromIdx, tile, discardEntry) {
+    const aiDecisions = [];
+    let playerCallOpts = null;
+
+    for (let step = 1; step <= 3; step++) {
+      const pIdx = (fromIdx + step) % 4;
+      const pl = state.players[pIdx];
+      const opts = MJ.getCallOptions(pl, pIdx, tile, fromIdx, state);
+      const hasAny = Boolean(opts.ron || opts.pon || opts.kan || (opts.chi && opts.chi.length > 0));
+      if (!hasAny) continue;
+
+      if (pIdx === 0) {
+        playerCallOpts = opts;
+      } else {
+        const dec = MJ.chooseAiCall(pl, pIdx, opts, tile, state);
+        if (dec.action !== "pass") {
+          aiDecisions.push({ playerIdx: pIdx, step, decision: dec });
+        }
+      }
+    }
+
+    // プレイヤーに鳴き／ロン候補がある場合は応答待ち
+    if (playerCallOpts) {
+      state.phase = "call_prompt";
+      state.pendingPlayerCall = {
+        options: playerCallOpts,
+        tile,
+        fromIdx,
+        discardEntry,
+        aiDecisions
+      };
+      renderAll();
+      return;
+    }
+
+    resolveCallDecisions(fromIdx, tile, discardEntry, null, aiDecisions);
+  }
+
+  function resolvePlayerCall(choice) {
+    const pending = state.pendingPlayerCall;
+    if (!pending) return;
+
+    // ロンを見逃した場合はフリテン記録
+    if (pending.options.ron && choice.action !== "ron") {
+      state.players[0].tempFuriten = true;
+      if (state.players[0].isRiichi) state.players[0].riichiFuriten = true;
+    }
+
+    state.pendingPlayerCall = null;
+    const playerDec = choice.action === "pass" ? null : { playerIdx: 0, step: (0 - pending.fromIdx + 4) % 4, decision: choice };
+    resolveCallDecisions(pending.fromIdx, pending.tile, pending.discardEntry, playerDec, pending.aiDecisions);
+  }
+
+  function resolveCallDecisions(fromIdx, tile, discardEntry, playerDec, aiDecisions) {
+    const all = aiDecisions.slice();
+    if (playerDec) all.push(playerDec);
+
+    // 優先順位：1) ロン（頭ハネ＝放銃者から近い順） 2) ポン／大明槓 3) チー
+    const rons = all.filter(function (x) { return x.decision.action === "ron"; });
+    if (rons.length > 0) {
+      rons.sort(function (a, b) { return a.step - b.step; });
+      const winEntry = rons[0];
+      const wIdx = winEntry.playerIdx;
+      setStickPose(wIdx, "sf-win");
+      setStickPose(fromIdx, "sf-shock", 1200);
+      showOppSpeech(wIdx, "ロン！", 2000);
+      showCallBanner("ロン！", 1200);
+      MJ.Sound.playWin();
+      schedule(function () {
+        handleWin(wIdx, fromIdx, tile, false, winEntry.decision.result);
+      }, 850);
+      return;
+    }
+
+    const ponKans = all.filter(function (x) { return x.decision.action === "pon" || x.decision.action === "kan"; });
+    if (ponKans.length > 0) {
+      executeOpenMeld(ponKans[0].playerIdx, fromIdx, tile, discardEntry, ponKans[0].decision);
+      return;
+    }
+
+    const chis = all.filter(function (x) { return x.decision.action === "chi"; });
+    if (chis.length > 0) {
+      executeOpenMeld(chis[0].playerIdx, fromIdx, tile, discardEntry, chis[0].decision);
+      return;
+    }
+
+    // 誰も鳴かない → 次のプレイヤーのツモ番へ
+    const nextIdx = (fromIdx + 1) % 4;
+    schedule(function () {
+      beginDrawPhase(nextIdx);
+    }, 180);
+  }
+
+  function executeOpenMeld(callerIdx, fromIdx, tile, discardEntry, decision) {
+    const pl = state.players[callerIdx];
+    discardEntry.calledAway = true;
+    state.firstTurnUninterrupted = false;
+    clearAllIppatsu();
+    pl.tempFuriten = false;
+
+    let usedTiles = [];
+    let meldKind = decision.action;
+    let baseType = tile.type;
+
+    if (decision.action === "pon") {
+      usedTiles = decision.tiles;
+      meldKind = "pon";
+    } else if (decision.action === "kan") {
+      usedTiles = decision.tiles;
+      meldKind = "daiminkan";
+    } else if (decision.action === "chi") {
+      usedTiles = decision.chiOpt.tiles;
+      meldKind = "chi";
+      baseType = decision.chiOpt.baseType;
+    }
+
+    const usedIds = new Set(usedTiles.map(function (t) { return t.id; }));
+    pl.hand = pl.hand.filter(function (t) { return !usedIds.has(t.id); });
+    const meldTiles = MJ.sortHand(usedTiles.concat([tile]));
+    pl.melds.push({
+      kind: meldKind,
+      baseType,
+      tiles: meldTiles,
+      calledTileId: tile.id,
+      fromIdx
+    });
+
+    const label = meldKind === "pon" ? "ポン！" : meldKind === "chi" ? "チー！" : "カン！";
+    MJ.Sound.playCall();
+    showCallBanner(label, 850);
+    if (callerIdx !== 0) {
+      setStickPose(callerIdx, "sf-call", 650);
+      showOppSpeech(callerIdx, label, 1300);
+    }
+
+    state.turn = callerIdx;
+
+    if (meldKind === "daiminkan") {
+      state.kanCount++;
+      if (state.doraIndicators.length < 5) {
+        state.doraIndicators.push(state.deadWall[state.kanCount]);
+        state.uraIndicators.push(state.deadWall[5 + state.kanCount]);
+      }
+      if (state.wall.length > 0) state.wall.pop();
+      renderAll();
+      schedule(function () {
+        performDraw(callerIdx, true);
+      }, 480);
+      return;
+    }
+
+    // ポン・チー後はそのまま打牌フェーズへ
+    if (callerIdx === 0) {
+      state.phase = "player_discard";
+      state.selectedTileId = null;
+      state.riichiSelecting = false;
+      renderAll();
+    } else {
+      state.phase = "ai_turn";
+      renderAll();
+      const lv = MJ.AI_LEVELS[pl.aiLevel];
+      schedule(function () {
+        executeAiTurn(callerIdx);
+      }, randBetween(lv.thinkMs[0], lv.thinkMs[1]));
+    }
+  }
+
+  // ========================================================================
+  // 和了・流局・終局処理
+  // ========================================================================
+  function handleWin(winnerIdx, loserIdx, winTile, isTsumo, res) {
+    clearAllTimers();
+    state.phase = "round_end";
+
+    const winner = state.players[winnerIdx];
+    const deltas = [0, 0, 0, 0];
+    const riichiBonus = state.riichiSticks * 1000;
+    const honbaBonus = state.honba * 300;
+
+    if (isTsumo) {
+      for (let p = 0; p < 4; p++) {
+        if (p === winnerIdx) continue;
+        const pay = winner.isDealer
+          ? res.nonDealerPay + state.honba * 100
+          : (state.players[p].isDealer ? res.dealerPay : res.nonDealerPay) + state.honba * 100;
+        deltas[p] -= pay;
+        deltas[winnerIdx] += pay;
+      }
+    } else {
+      const pay = res.totalPoints + honbaBonus;
+      deltas[loserIdx] -= pay;
+      deltas[winnerIdx] += pay;
+    }
+    deltas[winnerIdx] += riichiBonus;
+
+    for (let p = 0; p < 4; p++) state.players[p].score += deltas[p];
+    state.riichiSticks = 0;
+
+    const dealerContinues = winnerIdx === state.dealerIdx;
+    const nextPlan = computeNextRoundPlan(dealerContinues, false);
+
+    // モーダル表示
+    el("resultTitle").textContent = (isTsumo ? "🀄 ツモ和了！" : "🀄 ロン和了！") + " — " + winner.name;
+    el("resultSub").textContent =
+      formatRoundName() +
+      (isTsumo ? " / 自摸和了" : " / 放銃：" + state.players[loserIdx].name) +
+      (riichiBonus > 0 ? "（供託 +" + riichiBonus + "点）" : "");
+
+    const handRow = el("resultHandRow");
+    handRow.innerHTML = "";
+    const closedList = isTsumo
+      ? winner.hand.filter(function (t) { return t.id !== winTile.id; })
+      : winner.hand.slice();
+    MJ.sortHand(closedList).forEach(function (t) {
+      handRow.appendChild(MJ.createTileEl(t));
+    });
+    const winEl = MJ.createTileEl(winTile, { className: "result-win-sep" });
+    handRow.appendChild(winEl);
+    winner.melds.forEach(function (m) {
+      const grp = document.createElement("div");
+      grp.className = "meld-group";
+      grp.style.marginLeft = "10px";
+      m.tiles.forEach(function (t) { grp.appendChild(MJ.createTileEl(t)); });
+      handRow.appendChild(grp);
+    });
+
+    const yakuList = el("resultYakuList");
+    yakuList.innerHTML = res.yaku.map(function (y) {
+      return `<div class="yaku-row"><span>${escapeHtml(y.name)}</span><span class="yaku-han">${y.han}翻</span></div>`;
+    }).join("");
+
+    const limText = res.limitLabel ? res.limitLabel + " " : "";
+    const fuHanText = res.isYakuman ? "役満" : (res.han + "翻 " + res.fu + "符");
+    el("resultPointsBanner").innerHTML =
+      `<div style="font-size:13px;color:#fde68a;font-weight:800;">${limText}${fuHanText}</div>` +
+      `<div class="result-points-big">+${deltas[winnerIdx].toLocaleString()} 点</div>`;
+
+    renderScoreTable(deltas);
+    applyNextButtonLabel(nextPlan);
+    state._nextPlan = nextPlan;
+    renderAll();
+    el("resultModal").classList.add("is-open");
+  }
+
+  function handleExhaustiveDraw() {
+    clearAllTimers();
+    state.phase = "round_end";
+
+    const tenpaiFlags = state.players.map(function (p) {
+      return MJ.calcShanten(MJ.countsFromTiles(p.hand), p.melds.length) === 0;
+    });
+    const tenpaiCount = tenpaiFlags.filter(Boolean).length;
+    const deltas = [0, 0, 0, 0];
+
+    if (tenpaiCount > 0 && tenpaiCount < 4) {
+      const gain = Math.round(3000 / tenpaiCount);
+      const loss = Math.round(3000 / (4 - tenpaiCount));
+      for (let p = 0; p < 4; p++) {
+        deltas[p] = tenpaiFlags[p] ? gain : -loss;
+        state.players[p].score += deltas[p];
+      }
+    }
+
+    const dealerContinues = tenpaiFlags[state.dealerIdx];
+    const nextPlan = computeNextRoundPlan(dealerContinues, true);
+
+    el("resultTitle").textContent = "🌊 流局（荒牌平局）";
+    el("resultSub").textContent = formatRoundName() + " — テンパイ：" + tenpaiCount + "名";
+    el("resultHandRow").innerHTML = state.players.map(function (p, i) {
+      const tag = tenpaiFlags[i]
+        ? `<span style="color:#34d399;font-weight:900;">テンパイ</span>`
+        : `<span style="color:#94a3b8;">ノーテン</span>`;
+      return `<div style="padding:4px 10px;border-radius:8px;background:rgba(15,23,42,0.75);font-size:12.5px;">${escapeHtml(p.name)}：${tag}</div>`;
+    }).join("");
+    el("resultYakuList").innerHTML = "";
+    el("resultPointsBanner").innerHTML =
+      `<div style="font-size:14px;font-weight:800;color:#cbd5e1;">${dealerContinues ? "親テンパイのため連荘（次局 " + (state.honba + 1) + "本場）" : "親流れ（次の親へ移ります）"}</div>`;
+
+    renderScoreTable(deltas);
+    applyNextButtonLabel(nextPlan);
+    state._nextPlan = nextPlan;
+    renderAll();
+    el("resultModal").classList.add("is-open");
+  }
+
+  function computeNextRoundPlan(dealerContinues, isDraw) {
+    const bust = state.players.some(function (p) { return p.score < 0; });
+    if (bust) return { matchOver: true };
+
+    if (dealerContinues) {
+      return {
+        matchOver: false,
+        roundWind: state.roundWind,
+        roundIndex: state.roundIndex,
+        dealerIdx: state.dealerIdx,
+        honba: state.honba + 1
+      };
+    }
+
+    const nextRoundIndex = state.roundIndex + 1;
+    const maxWind = state.gameType === "hanchan" ? 28 : 27;
+    if (nextRoundIndex >= 4) {
+      if (state.roundWind >= maxWind) {
+        return { matchOver: true };
+      }
+      return {
+        matchOver: false,
+        roundWind: state.roundWind + 1,
+        roundIndex: 0,
+        dealerIdx: (state.dealerIdx + 1) % 4,
+        honba: isDraw ? state.honba + 1 : 0
+      };
+    }
+
+    return {
+      matchOver: false,
+      roundWind: state.roundWind,
+      roundIndex: nextRoundIndex,
+      dealerIdx: (state.dealerIdx + 1) % 4,
+      honba: isDraw ? state.honba + 1 : 0
+    };
+  }
+
+  function applyNextButtonLabel(plan) {
+    const btn = el("btnNextRound");
+    btn.textContent = plan.matchOver ? "🏆 最終順位を見る" : "次の局へ進む →";
+  }
+
+  function proceedNextRound() {
+    const plan = state._nextPlan;
+    if (!plan) {
+      el("resultModal").classList.remove("is-open");
+      return;
+    }
+    if (plan.matchOver && !state.matchOver) {
+      showFinalRanking();
+      return;
+    }
+    if (state.matchOver) {
+      el("resultModal").classList.remove("is-open");
+      syncAccessModeUI();
+      el("setupModal").classList.add("is-open");
+      return;
+    }
+
+    state.roundWind = plan.roundWind;
+    state.roundIndex = plan.roundIndex;
+    state.dealerIdx = plan.dealerIdx;
+    state.honba = plan.honba;
+    el("resultModal").classList.remove("is-open");
+    startRound();
+  }
+
+  function showFinalRanking() {
+    state.matchOver = true;
+    const sorted = state.players.slice().sort(function (a, b) { return b.score - a.score; });
+    const myRank = sorted.findIndex(function (p) { return p.idx === 0; }) + 1;
+    const medals = ["🥇 1位", "🥈 2位", "🥉 3位", "4位"];
+
+    el("resultTitle").textContent = "🏆 終局 — 最終順位";
+    el("resultSub").textContent = "あなたの最終成績：" + myRank + "位（" + state.players[0].score.toLocaleString() + "点）";
+    el("resultHandRow").innerHTML = "";
+    el("resultYakuList").innerHTML = "";
+    el("resultPointsBanner").innerHTML =
+      `<div style="font-size:13px;color:#fde68a;font-weight:800;">対局お疲れさまでした！</div>` +
+      `<div class="result-points-big">${medals[myRank - 1]} — ${state.players[0].score.toLocaleString()} 点</div>`;
+
+    el("resultScoreBody").innerHTML = sorted.map(function (p, rank) {
+      const diff = p.score - 25000;
+      const cls = diff >= 0 ? "score-delta-pos" : "score-delta-neg";
+      const lv = p.isHuman ? "プレイヤー" : MJ.AI_LEVELS[p.aiLevel].badge;
+      return (
+        `<tr>` +
+        `<td><strong>${medals[rank]}</strong> ${escapeHtml(p.name)} <span style="font-size:11px;color:#94a3b8;">(${lv})</span></td>` +
+        `<td><strong>${p.score.toLocaleString()}</strong> 点</td>` +
+        `<td class="${cls}">${diff >= 0 ? "+" : ""}${diff.toLocaleString()}</td>` +
+        `</tr>`
+      );
+    }).join("");
+
+    el("btnNextRound").textContent = "⚙ 新しい対局を設定する";
+    el("resultModal").classList.add("is-open");
+  }
+
+  function renderScoreTable(deltas) {
+    el("resultScoreBody").innerHTML = state.players.map(function (p, i) {
+      const d = deltas[i];
+      const cls = d > 0 ? "score-delta-pos" : d < 0 ? "score-delta-neg" : "";
+      const dStr = d > 0 ? "+" + d.toLocaleString() : d < 0 ? d.toLocaleString() : "±0";
+      return (
+        `<tr>` +
+        `<td><strong>${WIND_CHARS[p.seatWind - 27]}</strong> ${escapeHtml(p.name)}</td>` +
+        `<td>${p.score.toLocaleString()} 点</td>` +
+        `<td class="${cls}">${dStr}</td>` +
+        `</tr>`
+      );
+    }).join("");
+  }
+
+  // ========================================================================
+  // プレイヤー操作：山クリックツモ／手牌1クリック選択→再クリック打牌
+  // ========================================================================
+  function onClickDrawWall() {
+    // 自動ツモ仕様のため手動クリック不要
+  }
+
+  function onClickPlayerTile(tile) {
+    if (state.phase !== "player_discard" || state.turn !== 0) return;
+    const pl = state.players[0];
+
+    // リーチ中はツモ牌のみ切れる
+    if (pl.isRiichi) {
+      const allowed = pl.lastDrawn || pl.hand[pl.hand.length - 1];
+      if (tile.id !== allowed.id) return;
+    }
+
+    // リーチ宣言モード中はテンパイ維持牌のみ選択可
+    if (state.riichiSelecting) {
+      const validIds = MJ.getRiichiDiscardIds(pl);
+      if (validIds.indexOf(tile.id) < 0) return;
+    }
+
+    // すでに選択中の同じ牌を再クリック → 打牌確定！
+    if (state.selectedTileId === tile.id) {
+      clearSelectCommentTimer();
+      performDiscard(0, tile, state.riichiSelecting);
+      return;
+    }
+
+    // 1回目のシングルクリック → 選択状態にし、1秒後にアシスタントがその牌を評価して発言！
+    state.selectedTileId = tile.id;
+    MJ.Sound.playSelect();
+    renderPlayerHand();
+
+    clearSelectCommentTimer();
+    const tokenAtClick = state.roundToken;
+    selectCommentTimer = setTimeout(function () {
+      selectCommentTimer = null;
+      if (state.roundToken !== tokenAtClick) return;
+      if (!state.assistantEnabled) return;
+      if (state.phase !== "player_discard" || state.turn !== 0) return;
+      if (state.selectedTileId !== tile.id) return;
+      showSelectedTileComment(tile);
+    }, 1000);
+  }
+
+  function showSelectedTileComment(tile) {
+    const react = MJ.evaluateSelectedTileForAssistant(state, 0, tile);
+    if (!react) return;
+
+    const avatarWrap = el("asstAvatarWrap");
+    MJ.AssistantAvatar.setMood(avatarWrap, react.mood);
+    el("asstHeadline").textContent = react.headline;
+    if (react.planTag) el("asstPlanPill").textContent = react.planTag;
+    el("asstMessage").textContent = react.message;
+    renderYakuBubble(react.yakuInfo, react.mood === "warn");
+
+    const bubble = el("asstSpeechBubble");
+    if (bubble) {
+      bubble.style.borderColor =
+        react.mood === "warn" ? "#ef4444" :
+        react.mood === "riichi" ? "#e11d48" :
+        react.mood === "push" ? "#10b981" :
+        "#2563eb";
+      bubble.classList.remove("is-reacting");
+      void bubble.offsetWidth;
+      bubble.classList.add("is-reacting");
+    }
+  }
+
+  // ========================================================================
+  // 画面レンダリング全体
+  // ========================================================================
+  function formatRoundName() {
+    return WIND_CHARS[state.roundWind - 27] + (state.roundIndex + 1) + "局";
+  }
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function renderAll() {
+    if (!state.players || state.players.length < 4) return;
+    updateAssistantAnalysis();
+    renderHudAndCompass();
+    renderWalls();
+    renderOpponentsAndRivers();
+    renderPlayerHand();
+    renderActionBar();
+    renderAssistantPanel();
+  }
+
+  function renderHudAndCompass() {
+    const rName = formatRoundName();
+    el("hudRoundPill").textContent = rName;
+    el("hudHonbaPill").textContent = "本場: " + state.honba + "　供託: " + (state.riichiSticks * 1000) + "点";
+    el("hudWallNum").textContent = String(state.wall.length);
+    el("compassRound").textContent = rName;
+    el("compassHonba").textContent = state.honba + "本場";
+    el("compassSticks").textContent = "供託 " + state.riichiSticks;
+    el("compassRem").textContent = "残 " + state.wall.length;
+
+    const doraBox = el("hudDoraTiles");
+    doraBox.innerHTML = "";
+    state.doraIndicators.forEach(function (t) {
+      const actualType = MJ.nextDoraType(t.type);
+      const tileEl = MJ.createTileEl({ id: -1, type: actualType, isRed: false });
+      tileEl.title = "ドラ：" + MJ.tileName(actualType) + "（ドラ表示牌：" + MJ.tileName(t.type, t.isRed) + "）";
+      doraBox.appendChild(tileEl);
+    });
+
+    const pracPill = el("hudPracticePill");
+    if (pracPill) {
+      if (state.yakumanPractice && state.yakumanTarget && MJ.YAKUMAN_PRESETS[state.yakumanTarget]) {
+        pracPill.style.display = "inline-flex";
+        pracPill.textContent = "🎲 役満練習：" + MJ.YAKUMAN_PRESETS[state.yakumanTarget].shortName;
+      } else {
+        pracPill.style.display = "none";
+      }
+    }
+
+    for (let p = 0; p < 4; p++) {
+      const pl = state.players[p];
+      const wCh = WIND_CHARS[pl.seatWind - 27];
+      const wt = el("windTag" + p);
+      if (wt) {
+        wt.textContent = wCh;
+        wt.classList.toggle("is-dealer", pl.isDealer);
+      }
+      const cSc = el("cScore" + p);
+      if (cSc) {
+        cSc.textContent = wCh + " " + pl.score.toLocaleString() + "点";
+        cSc.classList.toggle("is-turn", state.turn === p);
+      }
+      const led = el("led" + p);
+      if (led) led.classList.toggle("is-turn", state.turn === p);
+      const rSt = el("rStick" + p);
+      if (rSt) rSt.classList.toggle("is-active", pl.isRiichi);
+
+      if (p === 0) {
+        el("playerNameLabel").textContent = "プレイヤー（" + wCh + "家）";
+        el("playerScore0").textContent = pl.score.toLocaleString();
+        const myRank = 1 + state.players.filter(function (x) { return x.score > pl.score; }).length;
+        el("playerRankBadge").textContent = myRank + "位";
+        el("playerStatusBar").classList.toggle("is-riichi", pl.isRiichi);
+      } else {
+        el("oppScore" + p).textContent = pl.score.toLocaleString() + "点";
+        const seatEl = el("oppSeat" + p);
+        seatEl.classList.toggle("is-turn", state.turn === p && state.phase === "ai_turn");
+        seatEl.classList.toggle("is-riichi", pl.isRiichi);
+      }
+    }
+
+    // プレイヤー手前のヒント表示
+    const hint = el("turnHintPill");
+    hint.classList.remove("is-highlight");
+    if (state.phase === "player_draw") {
+      hint.textContent = "🀄 自動ツモ中…";
+      hint.classList.add("is-highlight");
+    } else if (state.phase === "player_discard") {
+      if (state.riichiSelecting) {
+        hint.textContent = "🔥 リーチ宣言：切る牌をクリック選択 → 同じ牌を再クリックでリーチ！";
+        hint.classList.add("is-highlight");
+      } else {
+        hint.textContent = "🀄 あなたの打牌：シングルクリックで選択 → 同じ牌を再クリックで打牌";
+        hint.classList.add("is-highlight");
+      }
+    } else if (state.phase === "call_prompt") {
+      hint.textContent = "⚡ 鳴き／ロンが可能です！ボタンを選んでください";
+      hint.classList.add("is-highlight");
+    } else if (state.phase === "ai_turn") {
+      hint.textContent = state.players[state.turn].name + " が思考中…";
+    } else {
+      hint.textContent = "局終了";
+    }
+  }
+
+  function renderWalls() {
+    // 牌山は卓上に表示せず、上部HUDの「残り○枚」で表示
+  }
+
+  function renderOpponentsAndRivers() {
+    for (let p = 0; p < 4; p++) {
+      const pl = state.players[p];
+
+      // 他家の裏向き手牌
+      if (p > 0) {
+        const hEl = el("oppHand" + p);
+        hEl.innerHTML = "";
+        for (let i = 0; i < pl.hand.length; i++) {
+          const b = document.createElement("div");
+          b.className = "opp-back-tile";
+          hEl.appendChild(b);
+        }
+      }
+
+      // 副露
+      const mEl = el("melds" + p);
+      mEl.innerHTML = "";
+      pl.melds.forEach(function (m) {
+        const grp = document.createElement("div");
+        grp.className = "meld-group";
+        m.tiles.forEach(function (t, idx) {
+          const faceDown = m.kind === "ankan" && (idx === 0 || idx === 3);
+          const rotated = !faceDown && m.calledTileId === t.id && m.kind !== "ankan";
+          grp.appendChild(MJ.createTileEl(t, { faceDown, rotated }));
+        });
+        mEl.appendChild(grp);
+      });
+
+      // 捨て牌の河
+      const rEl = el("river" + p);
+      rEl.innerHTML = "";
+      pl.discards.forEach(function (d) {
+        const tileEl = MJ.createTileEl(d.tile, { rotated: d.isRiichiTile });
+        if (d.calledAway) tileEl.classList.add("is-called-away");
+        if (state.latestDiscard && state.latestDiscard.playerIdx === p && state.latestDiscard.tileId === d.tile.id) {
+          tileEl.classList.add("is-latest-discard");
+        }
+        rEl.appendChild(tileEl);
+      });
+    }
+  }
+
+  function renderPlayerHand() {
+    const pl = state.players[0];
+    const box = el("playerHandTiles");
+    box.innerHTML = "";
+
+    const drawnId = pl.lastDrawn ? pl.lastDrawn.id : null;
+    const ordered = drawnId !== null
+      ? MJ.sortHand(pl.hand.filter(function (t) { return t.id !== drawnId; })).concat([pl.lastDrawn])
+      : MJ.sortHand(pl.hand);
+
+    const riichiCands = state.riichiSelecting ? new Set(MJ.getRiichiDiscardIds(pl)) : null;
+    const recId =
+      state.assistantEnabled &&
+      state.phase === "player_discard" &&
+      state.lastAdvice &&
+      state.lastAdvice.recommendedTile
+        ? state.lastAdvice.recommendedTile.id
+        : null;
+
+    ordered.forEach(function (tile) {
+      const tileEl = MJ.createTileEl(tile, { button: true });
+      if (drawnId !== null && tile.id === drawnId) {
+        tileEl.classList.add("is-just-drawn");
+      }
+      if (state.selectedTileId === tile.id) {
+        tileEl.classList.add("is-selected");
+      }
+      if (recId !== null && tile.id === recId && !state.riichiSelecting) {
+        tileEl.classList.add("is-recommended");
+      }
+
+      if (state.phase === "player_discard" && state.turn === 0) {
+        if (pl.isRiichi && drawnId !== null && tile.id !== drawnId) {
+          tileEl.classList.add("is-disabled");
+        } else if (riichiCands) {
+          if (riichiCands.has(tile.id)) tileEl.classList.add("is-riichi-cand");
+          else tileEl.classList.add("is-disabled");
+        }
+      }
+
+      tileEl.addEventListener("click", function () {
+        onClickPlayerTile(tile);
+      });
+      box.appendChild(tileEl);
+    });
+  }
+
+  function renderActionBar() {
+    const bar = el("actionBar");
+    const chiPicker = el("chiPicker");
+    chiPicker.classList.remove("is-visible");
+    chiPicker.innerHTML = "";
+
+    // chiPicker以外の既存ボタンを削除
+    Array.from(bar.children).forEach(function (ch) {
+      if (ch.id !== "chiPicker") ch.remove();
+    });
+
+    const pl = state.players[0];
+
+    // 1. 自分の打牌フェーズ（ツモ和了・リーチ・暗槓/加槓）
+    if (state.phase === "player_discard" && state.turn === 0) {
+      // ツモ和了チェック
+      if (MJ.calcShanten(MJ.countsFromTiles(pl.hand), pl.melds.length) === -1) {
+        const winTile = pl.lastDrawn || pl.hand[pl.hand.length - 1];
+        const res = MJ.evaluateWin({
+          handTiles: pl.hand,
+          melds: pl.melds,
+          winTile,
+          isTsumo: true,
+          isRiichi: pl.isRiichi,
+          isDoubleRiichi: pl.isDoubleRiichi,
+          isIppatsu: pl.ippatsuEligible,
+          isHaitei: state.wall.length === 0,
+          isRinshan: pl.justDrewRinshan,
+          seatWind: pl.seatWind,
+          roundWind: state.roundWind,
+          doraIndicators: state.doraIndicators,
+          uraIndicators: state.uraIndicators,
+          isDealer: pl.isDealer
+        });
+        if (res) {
+          addActionBtn("🀄 ツモ和了！", "act-win", function () {
+            showCallBanner("ツモ！", 1100);
+            MJ.Sound.playWin();
+            schedule(function () {
+              handleWin(0, 0, winTile, true, res);
+            }, 650);
+          });
+        }
+      }
+
+      // リーチボタン
+      const riichiIds = MJ.getRiichiDiscardIds(pl);
+      if (riichiIds.length > 0 && state.wall.length >= 4) {
+        if (state.riichiSelecting) {
+          addActionBtn("リーチ取消", "act-pass", function () {
+            state.riichiSelecting = false;
+            state.selectedTileId = null;
+            renderAll();
+          });
+        } else {
+          addActionBtn("🔥 リーチ", "act-riichi", function () {
+            state.riichiSelecting = true;
+            state.selectedTileId = null;
+            renderAll();
+          });
+        }
+      }
+
+      // 暗槓・加槓ボタン
+      const selfKans = MJ.getSelfKanOptions(pl);
+      if (selfKans.length > 0 && state.kanCount < 4 && state.wall.length >= 1 && !state.riichiSelecting) {
+        addActionBtn("カン（" + MJ.tileName(selfKans[0].type) + "）", "act-call", function () {
+          performSelfKan(0, selfKans[0]);
+        });
+      }
+      return;
+    }
+
+    // 2. 他家打牌に対する鳴き・ロン応答
+    if (state.phase === "call_prompt" && state.pendingPlayerCall) {
+      const opts = state.pendingPlayerCall.options;
+      if (opts.ron) {
+        addActionBtn("🀄 ロン！", "act-win", function () {
+          resolvePlayerCall({ action: "ron", result: opts.ron });
+        });
+      }
+      if (opts.pon) {
+        addActionBtn("ポン", "act-call", function () {
+          resolvePlayerCall({ action: "pon", tiles: opts.pon });
+        });
+      }
+      if (opts.kan) {
+        addActionBtn("カン", "act-call", function () {
+          resolvePlayerCall({ action: "kan", tiles: opts.kan });
+        });
+      }
+      if (opts.chi && opts.chi.length > 0) {
+        addActionBtn("チー", "act-call", function () {
+          if (opts.chi.length === 1) {
+            resolvePlayerCall({ action: "chi", chiOpt: opts.chi[0] });
+          } else {
+            openChiPicker(opts.chi);
+          }
+        });
+      }
+      addActionBtn("パス", "act-pass", function () {
+        resolvePlayerCall({ action: "pass" });
+      });
+    }
+  }
+
+  function addActionBtn(label, cls, onClick) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "act-btn " + cls;
+    btn.textContent = label;
+    btn.addEventListener("click", onClick);
+    el("actionBar").insertBefore(btn, el("chiPicker"));
+  }
+
+  function openChiPicker(chiList) {
+    const picker = el("chiPicker");
+    picker.innerHTML = `<span style="font-size:12px;font-weight:800;color:#7dd3fc;">使う牌を選択：</span>`;
+    chiList.forEach(function (opt) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "chi-choice-btn";
+      opt.tiles.forEach(function (t) { btn.appendChild(MJ.createTileEl(t)); });
+      btn.addEventListener("click", function () {
+        resolvePlayerCall({ action: "chi", chiOpt: opt });
+      });
+      picker.appendChild(btn);
+    });
+    picker.classList.add("is-visible");
+  }
+
+  // ========================================================================
+  // アシスタント機能（リアルタイム解析・UI描画・ON/OFF切替）
+  // ========================================================================
+  function setAssistantEnabled(enabled) {
+    state.assistantEnabled = Boolean(enabled);
+    el("assistantPanel").classList.toggle("is-hidden", !state.assistantEnabled);
+    const btn = el("btnToggleAssistant");
+    btn.classList.toggle("is-active", state.assistantEnabled);
+    btn.textContent = state.assistantEnabled ? "✨ アシスタント ON" : "✨ アシスタント OFF";
+    el("setupAssistantEnabled").checked = state.assistantEnabled;
+    if (state.matchStarted) {
+      renderPlayerHand();
+      renderAssistantPanel();
+    }
+  }
+
+  function updateAssistantAnalysis() {
+    if (!state.players[0]) return;
+    if (state.phase === "round_end" || state.phase === "idle") return;
+    state.lastAdvice = MJ.analyzeForAssistant(state, 0);
+  }
+
+  function renderYakuBubble(yakuInfo, isDanger) {
+    const box = el("asstYakuBubble");
+    if (!box) return;
+    if (!yakuInfo || !yakuInfo.name) {
+      box.classList.remove("is-visible", "is-danger-yaku", "is-updated");
+      return;
+    }
+    const prevName = el("asstYakuName").textContent;
+    el("asstYakuName").textContent = yakuInfo.name;
+    el("asstYakuTag").textContent = yakuInfo.tag || "役解説";
+    el("asstYakuDesc").textContent = yakuInfo.desc || "";
+    box.classList.toggle("is-danger-yaku", Boolean(isDanger));
+    box.classList.add("is-visible");
+    if (prevName !== yakuInfo.name) {
+      box.classList.remove("is-updated");
+      void box.offsetWidth;
+      box.classList.add("is-updated");
+    }
+  }
+
+  function renderAssistantPanel() {
+    const prof = MJ.AssistantAvatar.getProfile();
+    el("asstNameLabel").textContent = prof.name || "ナビちゃん";
+    const avatarWrap = el("asstAvatarWrap");
+    if (!avatarWrap.querySelector(".asst-stage-figure")) {
+      MJ.AssistantAvatar.renderInto(avatarWrap, "calm", prof);
+    }
+
+    const adv = state.lastAdvice;
+    if (!adv) {
+      renderYakuBubble(null, false);
+      return;
+    }
+
+    MJ.AssistantAvatar.setMood(avatarWrap, adv.mood);
+    el("asstHeadline").textContent = adv.headline;
+    el("asstPlanPill").textContent = adv.planTag || "🎯 手牌に合わせて狙い役を診断中";
+    el("asstMessage").textContent = adv.message;
+    renderYakuBubble(adv.yakuInfo, adv.mood === "warn");
+
+    const bubble = el("asstSpeechBubble");
+    if (bubble) {
+      bubble.style.borderColor =
+        adv.mood === "warn" ? "#f59e0b" :
+        adv.mood === "riichi" || adv.mood === "celebrate" ? "#e11d48" :
+        "#2563eb";
+    }
+
+    const shLabel =
+      adv.shanten < 0 ? "和了形！" :
+      adv.shanten === 0 ? "テンパイ" :
+      adv.shanten === 1 ? "1向聴" :
+      adv.shanten + "向聴";
+    el("asstShantenBadge").textContent =
+      adv.shanten < 0 ? "和了可！" : shLabel + "・残" + adv.ukeire + "枚";
+
+    // 推奨打牌ミニカード
+    const recBox = el("asstRecBox");
+    const recSlot = el("asstRecTileSlot");
+    if (adv.recommendedTile && state.phase === "player_discard") {
+      recBox.classList.add("is-visible");
+      recSlot.innerHTML = "";
+      recSlot.appendChild(MJ.createTileEl(adv.recommendedTile));
+      el("asstRecName").textContent = "打 " + MJ.tileName(adv.recommendedTile.type, adv.recommendedTile.isRed);
+      el("asstRecSub").textContent = adv.shanten === 0 ? "聴牌・残" + adv.ukeire + "枚" : "有効" + adv.ukeire + "枚";
+      recBox.onclick = function () {
+        if (state.phase === "player_discard" && state.turn === 0) {
+          state.selectedTileId = adv.recommendedTile.id;
+          MJ.Sound.playSelect();
+          renderPlayerHand();
+        }
+      };
+    } else {
+      recBox.classList.remove("is-visible");
+      recBox.onclick = null;
+    }
+
+    // 上位候補チップ（2位・3位を比較表示、クリックで手牌選択）
+    const candBox = el("asstCandList");
+    candBox.innerHTML = "";
+    if (adv.topCandidates && adv.topCandidates.length > 1 && state.phase === "player_discard") {
+      adv.topCandidates.slice(1, 3).forEach(function (c, i) {
+        const chip = document.createElement("div");
+        chip.className = "asst-cand-chip";
+        const dCls = c.danger <= 15 ? "danger-safe" : c.danger <= 45 ? "danger-mid" : "danger-high";
+        const dTxt = c.riichiCount > 0 ? `<span class="danger-pill ${dCls}">危${c.danger}%</span>` : "";
+        chip.innerHTML = `<span>${i + 2}. ${MJ.tileName(c.tile.type, c.tile.isRed)} (${c.ukeire}枚)</span>${dTxt}`;
+        chip.addEventListener("click", function () {
+          if (state.phase === "player_discard" && state.turn === 0) {
+            state.selectedTileId = c.tile.id;
+            MJ.Sound.playSelect();
+            renderPlayerHand();
+          }
+        });
+        candBox.appendChild(chip);
+      });
+    }
+  }
+
+  // ========================================================================
+  // アシスタント選択モーダル（4キャラクター＆しゃべり方切替）
+  // ========================================================================
+  let studioDraft = null;
+
+  function isAnyDefaultPersonaName(name) {
+    const trimmed = String(name || "").trim();
+    if (!trimmed) return true;
+    return Object.keys(MJ.ASSISTANT_BODIES).some(function (k) {
+      return MJ.ASSISTANT_BODIES[k].defaultName === trimmed;
+    });
+  }
+
+  function openPhotoStudio() {
+    studioDraft = MJ.AssistantAvatar.getProfile();
+    syncStudioFields();
+    el("photoModal").classList.add("is-open");
+  }
+
+  function syncStudioFields() {
+    const bodyId = studioDraft.bodyId || "f_blazer";
+    const defName = (MJ.ASSISTANT_BODIES[bodyId] && MJ.ASSISTANT_BODIES[bodyId].defaultName) || "ナビちゃん";
+    el("studioNameInput").value = studioDraft.name || defName;
+
+    document.querySelectorAll("#studioPersonaGrid .persona-card").forEach(function (card) {
+      card.classList.toggle("is-active", card.dataset.body === bodyId);
+    });
+  }
+
+  // ========================================================================
+  // セットアップ画面＆イベント配線（各レベル男女5人ずつ＝計40人からランダム選出）
+  // ========================================================================
+  function pickAndRenderSetupSeat(seatNum, forceReroll) {
+    const lvId = el("setupLevel" + seatNum).value;
+    const info = MJ.AI_LEVELS[lvId];
+    el("setupDesc" + seatNum).textContent = info.desc;
+
+    const excludeIds = [];
+    for (let k = 1; k <= 3; k++) {
+      if (k !== seatNum && setupChars[k]) excludeIds.push(setupChars[k].id);
+    }
+    if (forceReroll && setupChars[seatNum]) {
+      excludeIds.push(setupChars[seatNum].id);
+    }
+
+    const picked = MJ.pickRandomOpponent(lvId, excludeIds);
+    setupChars[seatNum] = picked;
+    el("setupName" + seatNum).value = picked.name;
+
+    const gEl = el("setupGender" + seatNum);
+    if (gEl) {
+      gEl.textContent = picked.gender === "female" ? "♀ 女性" : "♂ 男性";
+      gEl.classList.toggle("is-female", picked.gender === "female");
+    }
+    const thumb = el("setupThumb" + seatNum);
+    if (thumb) {
+      thumb.innerHTML = MJ.renderStickFigureSvg(lvId, "top", picked);
+    }
+    if (!state.matchStarted) {
+      el("sfHolder" + seatNum).innerHTML = MJ.renderStickFigureSvg(lvId, SEAT_POS_MAP[seatNum], picked);
+      el("oppName" + seatNum).textContent = picked.name;
+      el("oppLevel" + seatNum).textContent = info.badge;
+    }
+  }
+
+  function updateSetupLevelUI(seatNum, autoRename) {
+    if (autoRename || !setupChars[seatNum]) {
+      pickAndRenderSetupSeat(seatNum, true);
+    } else {
+      el("setupDesc" + seatNum).textContent = MJ.AI_LEVELS[el("setupLevel" + seatNum).value].desc;
+    }
+  }
+
+  function bindEvents() {
+    // 上部HUD
+    el("btnToggleAssistant").addEventListener("click", function () {
+      setAssistantEnabled(!state.assistantEnabled);
+    });
+    el("btnOpenPhotoStudio").addEventListener("click", openPhotoStudio);
+    el("btnPanelPhoto").addEventListener("click", openPhotoStudio);
+    el("btnSetupPhotoStudio").addEventListener("click", openPhotoStudio);
+
+    el("btnToggleSound").addEventListener("click", function () {
+      const next = !MJ.Sound.isEnabled();
+      MJ.Sound.setEnabled(next);
+      el("btnToggleSound").textContent = next ? "🔊 音 ON" : "🔇 音 OFF";
+    });
+
+    el("btnOpenSetup").addEventListener("click", function () {
+      syncAccessModeUI();
+      el("setupModal").classList.add("is-open");
+    });
+    el("btnCloseSetup").addEventListener("click", function () {
+      if (state.matchStarted) el("setupModal").classList.remove("is-open");
+    });
+
+    // レベル変更・ランダム選出・プリセット
+    [1, 2, 3].forEach(function (n) {
+      pickAndRenderSetupSeat(n, false);
+      el("setupLevel" + n).addEventListener("change", function () {
+        pickAndRenderSetupSeat(n, true);
+      });
+      el("btnReroll" + n).addEventListener("click", function () {
+        pickAndRenderSetupSeat(n, true);
+      });
+    });
+
+    document.querySelectorAll(".preset-chip").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        const p = btn.dataset.preset;
+        const map = p === "mix" ? ["beginner", "veteran", "pro"] : [p, p, p];
+        [1, 2, 3].forEach(function (n, i) {
+          el("setupLevel" + n).value = map[i];
+          updateSetupLevelUI(n, true);
+        });
+      });
+    });
+
+    // 🔑 パスワード専用アクセスゲート＆役満練習モードUIイベント配線
+    function tryUnlockFromGate() {
+      const inp = el("gatePassInput");
+      const msg = el("gatePassMsg");
+      if (!inp) return;
+      if (verifyFreePass(inp.value)) {
+        setFreePassUnlocked(true);
+        inp.value = "";
+        if (msg) msg.textContent = "";
+        syncAccessModeUI();
+      } else {
+        if (msg) msg.textContent = "パスワードが違います";
+        inp.focus();
+        inp.select();
+      }
+    }
+
+    if (el("btnGateUnlock")) {
+      el("btnGateUnlock").addEventListener("click", tryUnlockFromGate);
+      el("gatePassInput").addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          tryUnlockFromGate();
+        }
+      });
+    }
+    if (el("btnLockFreePass")) {
+      el("btnLockFreePass").addEventListener("click", function () {
+        setFreePassUnlocked(false);
+        syncAccessModeUI();
+      });
+    }
+
+    if (el("setupYakumanMode")) {
+      el("setupYakumanMode").addEventListener("change", syncYakumanSetupUI);
+      el("setupYakumanTarget").addEventListener("change", syncYakumanSetupUI);
+    }
+
+    checkUrlFreePass();
+    syncAccessModeUI();
+
+    el("btnStartGame").addEventListener("click", startNewMatch);
+    el("btnNextRound").addEventListener("click", proceedNextRound);
+
+    // アシスタント選択（4キャラ＆しゃべり方切替）イベント
+    document.querySelectorAll("#studioPersonaGrid .persona-card").forEach(function (card) {
+      card.addEventListener("click", function () {
+        const nextBody = card.dataset.body;
+        if (!MJ.ASSISTANT_BODIES[nextBody]) return;
+        const prevName = el("studioNameInput").value;
+        studioDraft.bodyId = nextBody;
+        if (isAnyDefaultPersonaName(prevName)) {
+          studioDraft.name = MJ.ASSISTANT_BODIES[nextBody].defaultName;
+        }
+        syncStudioFields();
+      });
+    });
+
+    el("studioNameInput").addEventListener("input", function (e) {
+      studioDraft.name = e.target.value;
+    });
+
+    el("btnResetAvatar").addEventListener("click", function () {
+      studioDraft = MJ.AssistantAvatar.resetToDefault();
+      syncStudioFields();
+    });
+
+    function closePhoto() {
+      el("photoModal").classList.remove("is-open");
+    }
+    el("btnClosePhoto").addEventListener("click", closePhoto);
+    el("btnCancelPhoto").addEventListener("click", closePhoto);
+    function renderIdlePersonaGreeting(prof) {
+      const persona = MJ.ASSISTANT_PERSONAS && MJ.ASSISTANT_PERSONAS[prof.bodyId];
+      if (!persona) return;
+      el("asstHeadline").textContent = persona.role;
+      el("asstMessage").textContent = persona.sample.replace(/^「|」$/g, "");
+      renderYakuBubble(MJ.YAKU_GUIDE ? MJ.YAKU_GUIDE.tanyao : null, false);
+    }
+
+    el("btnSavePhoto").addEventListener("click", function () {
+      const defName = (MJ.ASSISTANT_BODIES[studioDraft.bodyId] && MJ.ASSISTANT_BODIES[studioDraft.bodyId].defaultName) || "ナビちゃん";
+      studioDraft.name = (el("studioNameInput").value || "").trim() || defName;
+      const saved = MJ.AssistantAvatar.saveProfile(studioDraft);
+      MJ.AssistantAvatar.renderInto(el("asstAvatarWrap"), state.lastAdvice ? state.lastAdvice.mood : "calm", saved);
+      el("asstNameLabel").textContent = saved.name;
+      if (state.matchStarted) {
+        clearSelectCommentTimer();
+        updateAssistantAnalysis();
+        renderAssistantPanel();
+      } else {
+        renderIdlePersonaGreeting(saved);
+      }
+      closePhoto();
+    });
+  }
+
+  // 初期化（開始前でも各レベル男女ロスターからランダム選出した3名が着席）
+  window.addEventListener("DOMContentLoaded", function () {
+    bindEvents();
+    const prof = MJ.AssistantAvatar.getProfile();
+    el("asstNameLabel").textContent = prof.name;
+    MJ.AssistantAvatar.renderInto(el("asstAvatarWrap"), "calm", prof);
+    const persona = MJ.ASSISTANT_PERSONAS && MJ.ASSISTANT_PERSONAS[prof.bodyId];
+    if (persona) {
+      el("asstHeadline").textContent = persona.role;
+      el("asstMessage").textContent = persona.sample.replace(/^「|」$/g, "");
+      renderYakuBubble(MJ.YAKU_GUIDE ? MJ.YAKU_GUIDE.tanyao : null, false);
+    }
+
+    // iPad Safari等の初回タップで効果音WebAudioを確実に有効化
+    function unlockAudioOnce() {
+      if (MJ.Sound && MJ.Sound.unlock) MJ.Sound.unlock();
+    }
+    window.addEventListener("touchstart", unlockAudioOnce, { once: true, passive: true });
+    window.addEventListener("pointerdown", unlockAudioOnce, { once: true, passive: true });
+
+    // Web公開時（http/https）のみPWA Service Workerを登録（file:/// ではスキップ）
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.protocol === "http:")) {
+      navigator.serviceWorker.register("./sw.js").catch(function () {});
+    }
+  });
+})();

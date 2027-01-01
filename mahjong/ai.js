@@ -1,0 +1,1731 @@
+/**
+ * 4段階AI思考ルーチン（初心者・大学の友達・10年経験者・プロ）＆ アシスタント打牌アドバイスエンジン
+ * ※ 配牌やツモは完全ランダム（完全公正）。強さの差は思考ルーチンのみで表現する。
+ */
+(function () {
+  "use strict";
+  const MJ = (window.MJ = window.MJ || {});
+
+  MJ.AI_LEVELS = {
+    beginner: {
+      id: "beginner",
+      label: "初心者",
+      badge: "🔰 初心者",
+      desc: "役や基本ルールを覚えたて。孤立牌や安全牌の判断がまだ甘め。",
+      defaultNames: ["ゆい", "けんた", "さくら"],
+      thinkMs: [550, 950]
+    },
+    friend: {
+      id: "friend",
+      label: "大学の友達",
+      badge: "🎓 大学の友達",
+      desc: "牌効率よくテンパイを目指し、役牌やタンヤオで楽しく鳴くバランス型。",
+      defaultNames: ["たかし", "りょう", "みほ"],
+      thinkMs: [450, 820]
+    },
+    veteran: {
+      id: "veteran",
+      label: "10年経験者",
+      badge: "🔥 10年経験者",
+      desc: "受け入れ枚数とドラを重視し、リーチ相手には現物・スジで堅実に守る。",
+      defaultNames: ["佐藤さん", "高橋さん", "渡辺さん"],
+      thinkMs: [500, 880]
+    },
+    pro: {
+      id: "pro",
+      label: "プロ",
+      badge: "👑 プロ",
+      desc: "牌効率・期待打点・押し引き・ベタオリを徹底する最強思考ルーチン。",
+      defaultNames: ["鳳凰 誠", "雀聖 玲奈", "玄人 源三"],
+      thinkMs: [580, 960]
+    }
+  };
+
+  // ---------------- 危険度評価（現物・スジ・壁・字牌） ----------------
+  MJ.calcTileDangerAgainst = function (tileType, oppPlayer, visibleCounts) {
+    // 1. 現物（その相手の捨て牌にある、またはリーチ後の他家捨て牌）
+    for (let i = 0; i < oppPlayer.discards.length; i++) {
+      if (oppPlayer.discards[i].tile.type === tileType) return 0;
+    }
+    if (oppPlayer.safeTypes && oppPlayer.safeTypes.has(tileType)) {
+      return 0;
+    }
+
+    // 2. 字牌：見え枚数が多いほど安全（3枚見えは超安全）
+    if (tileType >= 27) {
+      const seen = visibleCounts[tileType] || 0;
+      if (seen >= 3) return 8;
+      if (seen === 2) return 22;
+      if (seen === 1) return 38;
+      return 52;
+    }
+
+    // 3. 数牌：スジ・ノーチャンス（壁）・端牌
+    const suitBase = Math.floor(tileType / 9) * 9;
+    const n = tileType % 9; // 0..8 (1..9)
+    const oppGenbutsu = new Set();
+    for (let i = 0; i < oppPlayer.discards.length; i++) {
+      oppGenbutsu.add(oppPlayer.discards[i].tile.type);
+    }
+    if (oppPlayer.safeTypes) {
+      oppPlayer.safeTypes.forEach(function (t) { oppGenbutsu.add(t); });
+    }
+
+    // 基本危険度（真ん中ほど高い）
+    const baseByNum = [42, 56, 68, 76, 80, 76, 68, 56, 42];
+    let danger = baseByNum[n];
+
+    // スジ判定
+    if (n <= 2 && oppGenbutsu.has(suitBase + n + 3)) {
+      danger -= n === 0 ? 24 : 18;
+    } else if (n >= 6 && oppGenbutsu.has(suitBase + n - 3)) {
+      danger -= n === 8 ? 24 : 18;
+    } else if (n >= 3 && n <= 5) {
+      const sL = oppGenbutsu.has(suitBase + n - 3);
+      const sR = oppGenbutsu.has(suitBase + n + 3);
+      if (sL && sR) danger -= 36;
+      else if (sL || sR) danger -= 10;
+    }
+
+    // ノーチャンス（壁：4枚見え）
+    if (n === 0 && visibleCounts[suitBase + 1] >= 4) danger = Math.min(danger, 14);
+    if (n === 8 && visibleCounts[suitBase + 7] >= 4) danger = Math.min(danger, 14);
+    if (n === 1 && visibleCounts[suitBase + 2] >= 4) danger = Math.min(danger, 18);
+    if (n === 7 && visibleCounts[suitBase + 6] >= 4) danger = Math.min(danger, 18);
+
+    // 3枚見えワンチャンス軽減
+    if (n === 0 && visibleCounts[suitBase + 1] === 3) danger -= 10;
+    if (n === 8 && visibleCounts[suitBase + 7] === 3) danger -= 10;
+
+    return Math.max(4, Math.min(95, danger));
+  };
+
+  MJ.calcMaxDanger = function (tileType, state, selfIdx, visibleCounts) {
+    let maxD = 0;
+    let riichiCount = 0;
+    for (let p = 0; p < 4; p++) {
+      if (p === selfIdx) continue;
+      const opp = state.players[p];
+      if (opp.isRiichi) {
+        riichiCount++;
+        const d = MJ.calcTileDangerAgainst(tileType, opp, visibleCounts);
+        if (d > maxD) maxD = d;
+      } else if (opp.melds.length >= 2) {
+        const d = MJ.calcTileDangerAgainst(tileType, opp, visibleCounts) * 0.45;
+        if (d > maxD) maxD = d;
+      }
+    }
+    return { danger: Math.round(maxD), riichiCount };
+  };
+
+  function getDoraTypeSet(state) {
+    const s = new Set();
+    for (let i = 0; i < state.doraIndicators.length; i++) {
+      s.add(MJ.nextDoraType(state.doraIndicators[i].type));
+    }
+    return s;
+  }
+
+  // 手牌の価値・狙いやすさ評価（ドラ・役牌・タンヤオ・一色傾向）
+  function calcHandPotential(handTiles, melds, player, state, doraSet) {
+    let score = 0;
+    const all = handTiles.slice();
+    for (let i = 0; i < melds.length; i++) {
+      for (let j = 0; j < melds[i].tiles.length; j++) all.push(melds[i].tiles[j]);
+    }
+    const counts = MJ.countsFromTiles(all);
+
+    // ドラ枚数
+    for (let i = 0; i < all.length; i++) {
+      if (all[i].isRed) score += 14;
+      if (doraSet.has(all[i].type)) score += 14;
+    }
+
+    // 役牌の対子・刻子（自風・場風・三元牌は最重要の役種）
+    const yakuhai = [31, 32, 33, player.seatWind, state.roundWind];
+    const seenYh = new Set();
+    for (let i = 0; i < yakuhai.length; i++) {
+      const t = yakuhai[i];
+      if (seenYh.has(t)) continue;
+      seenYh.add(t);
+      if (counts[t] >= 3) score += 42;
+      else if (counts[t] === 2) score += 24;
+    }
+
+    // タンヤオ傾向
+    let yaochuCount = 0;
+    for (let i = 0; i < all.length; i++) if (MJ.isYaochu(all[i].type)) yaochuCount++;
+    if (yaochuCount === 0) score += 14;
+    else if (yaochuCount <= 2) score += 5;
+
+    // 混一色・清一色傾向
+    const suitCounts = [0, 0, 0];
+    let honors = 0;
+    for (let i = 0; i < all.length; i++) {
+      const t = all[i].type;
+      if (t >= 27) honors++;
+      else suitCounts[MJ.tileSuit(t)]++;
+    }
+    const maxSuit = Math.max(suitCounts[0], suitCounts[1], suitCounts[2]);
+    if (maxSuit + honors >= 11) score += 16;
+    if (maxSuit >= 11) score += 12;
+
+    // 中張牌の連結度ボーナス（両面形になりやすい）
+    for (let i = 0; i < handTiles.length; i++) {
+      const t = handTiles[i].type;
+      if (t < 27) {
+        const n = t % 9;
+        if (n >= 2 && n <= 6) score += 1.2;
+        if (n <= 7 && counts[t + 1] > 0) score += 1.5;
+      }
+    }
+
+    return score;
+  }
+
+  // 各打牌候補の総合スコア計算（プロ／経験者／アシスタント共通コア）
+  MJ.scoreDiscardCandidates = function (player, playerIdx, state, levelId) {
+    const visibleCounts = MJ.getVisibleCounts(state, playerIdx);
+    const doraSet = getDoraTypeSet(state);
+    const options = MJ.evaluateDiscardOptions(player.hand, player.melds.length, visibleCounts);
+    const bestShanten = options.length > 0 ? options[0].shanten : 8;
+    const anyRiichi = state.players.some(function (p, idx) { return idx !== playerIdx && p.isRiichi; });
+
+    // 手牌＋副露の構造（対子・刻子・孤立字牌・孤立端牌・七対子／対々和／染め手／国士傾向）を事前解析
+    const handCounts = MJ.countsFromTiles(player.hand);
+    const allForStruct = player.hand.slice();
+    let ponKanMeldCount = 0;
+    let hasChiMeld = false;
+    for (let mi = 0; mi < player.melds.length; mi++) {
+      const md = player.melds[mi];
+      if (md.kind === "chi") hasChiMeld = true;
+      else ponKanMeldCount++;
+      for (let mj = 0; mj < md.tiles.length; mj++) allForStruct.push(md.tiles[mj]);
+    }
+    const allCounts = MJ.countsFromTiles(allForStruct);
+
+    let pairCount = 0;
+    let tripletCount = 0;
+    let hasSingleTile = false;
+    let hasIsolatedHonorOrTerminal = false;
+    let yaochuKinds = 0;
+    const suitCounts = [0, 0, 0];
+    let honorTotal = 0;
+    for (let t = 0; t < 34; t++) {
+      const c = handCounts[t];
+      if (c === 1) hasSingleTile = true;
+      if (c >= 2) pairCount++;
+      if (c >= 3) tripletCount++;
+      if (allCounts[t] > 0) {
+        if (MJ.isYaochu(t)) yaochuKinds++;
+        if (t >= 27) honorTotal += allCounts[t];
+        else suitCounts[MJ.tileSuit(t)] += allCounts[t];
+      }
+      if (c === 0) continue;
+      if (t >= 27) {
+        if (c === 1) hasIsolatedHonorOrTerminal = true;
+      } else {
+        const n = t % 9;
+        if (c === 1 && n === 0 && handCounts[t + 1] === 0 && handCounts[t + 2] === 0) hasIsolatedHonorOrTerminal = true;
+        if (c === 1 && n === 8 && handCounts[t - 1] === 0 && handCounts[t - 2] === 0) hasIsolatedHonorOrTerminal = true;
+      }
+    }
+    let totalAllPairs = 0;
+    let totalAllTriplets = 0;
+    for (let t = 0; t < 34; t++) {
+      if (allCounts[t] >= 2) totalAllPairs++;
+      if (allCounts[t] >= 3) totalAllTriplets++;
+    }
+    const isMenzen = player.melds.every(function (m) { return m.kind === "ankan"; });
+    const isChiitoiLean = isMenzen && pairCount >= 4 && tripletCount <= 1;
+    const isToitoiLean = !hasChiMeld && totalAllTriplets >= 2 && totalAllPairs >= 4;
+    const isKokushiLean = isMenzen && player.discards.length === 0 && yaochuKinds >= 9;
+    let dominantSuit = -1;
+    for (let s = 0; s < 3; s++) {
+      if (suitCounts[s] + honorTotal >= 10 && suitCounts[s] >= 7) dominantSuit = s;
+    }
+
+    // 押し引きモード判定
+    let defenseWeight = 0;
+    if (anyRiichi) {
+      if (levelId === "beginner") {
+        defenseWeight = 0.08;
+      } else if (levelId === "friend") {
+        defenseWeight = bestShanten >= 2 ? 1.1 : bestShanten === 1 ? 0.35 : 0.08;
+      } else if (levelId === "veteran") {
+        defenseWeight = bestShanten >= 2 ? 2.4 : bestShanten === 1 ? 0.95 : 0.25;
+      } else {
+        // pro / assistant
+        const pot = calcHandPotential(player.hand, player.melds, player, state, doraSet);
+        const highValue = pot >= 36;
+        if (bestShanten >= 2) defenseWeight = 3.2;
+        else if (bestShanten === 1) defenseWeight = highValue ? 0.85 : 1.75;
+        else defenseWeight = highValue ? 0.18 : 0.55;
+      }
+    }
+
+    const scored = options.map(function (opt) {
+      const rest = player.hand.filter(function (t) { return t.id !== opt.tile.id; });
+      const dangerInfo = MJ.calcMaxDanger(opt.type, state, playerIdx, visibleCounts);
+      const potential = calcHandPotential(rest, player.melds, player, state, doraSet);
+      const cntInHand = handCounts[opt.type] || 1;
+      const isYakuHonor =
+        opt.type >= 27 &&
+        (opt.type >= 31 || opt.type === player.seatWind || opt.type === state.roundWind);
+
+      // ドラ切りペナルティ
+      let doraPenalty = 0;
+      if (opt.tile.isRed) doraPenalty += 16;
+      if (doraSet.has(opt.type)) doraPenalty += 15;
+
+      // 孤立字牌・孤立端牌の優先処理ボーナス（※対子・刻子には絶対に与えない）
+      let discardPreference = 0;
+      if (opt.type >= 27) {
+        if (cntInHand === 1) {
+          // 場に見えている枚数（1枚切れ・2枚切れの孤立字牌は集めるのが難しく最優先で処理）
+          const seenOutside = Math.max(0, (visibleCounts[opt.type] || 1) - cntInHand);
+          if (!isYakuHonor) {
+            discardPreference += 42 + seenOutside * 14;
+          } else if (seenOutside >= 2) {
+            discardPreference += 64;
+          } else if (seenOutside === 1) {
+            discardPreference += 46;
+          } else {
+            discardPreference += 20;
+          }
+        }
+      } else {
+        const n = opt.type % 9;
+        const hasAdj1 = (n > 0 && handCounts[opt.type - 1] > 0) || (n < 8 && handCounts[opt.type + 1] > 0);
+        const hasAdj2 = (n > 1 && handCounts[opt.type - 2] > 0) || (n < 7 && handCounts[opt.type + 2] > 0);
+        if (cntInHand === 1 && !hasAdj1 && !hasAdj2) {
+          if (n === 0 || n === 8) discardPreference += 22;
+          else if (n === 1 || n === 7) discardPreference += 10;
+        } else if (cntInHand === 1 && !hasAdj1) {
+          if (n === 0 || n === 8) discardPreference += 7;
+        }
+      }
+
+      // 役牌の対子・刻子および雀頭候補の保護（4向聴等で見かけの有効牌が増える罠を防止）
+      let structurePenalty = 0;
+      if (isYakuHonor && cntInHand === 2) {
+        // 役牌トイツ崩しを強く抑制（テンパイ・1向聴で明確にシャンテンが進む場合のみ許容）
+        structurePenalty += opt.shanten >= 2 ? 105 : 42;
+      } else if (isYakuHonor && cntInHand >= 3) {
+        structurePenalty += 145;
+      } else if (cntInHand === 2 && pairCount === 1 && opt.shanten >= 2 && hasIsolatedHonorOrTerminal) {
+        // 唯一の雀頭候補を崩して見かけの有効牌を水増しするのを防止
+        structurePenalty += 78;
+      }
+
+      // 方針との整合ボーナス／ペナルティ（七対子・対々和・染め手・国士）
+      if (isChiitoiLean && cntInHand === 2) {
+        structurePenalty += 115;
+      }
+      if (isToitoiLean) {
+        if (cntInHand === 2 && hasSingleTile) {
+          structurePenalty += 125;
+        } else if (cntInHand >= 3) {
+          structurePenalty += 165;
+        } else if (cntInHand === 1) {
+          discardPreference += 45;
+          // すでにポン済みの4枚目など残り山に0枚の単騎牌は最優先で整理
+          if ((visibleCounts[opt.type] || 0) >= 4) {
+            discardPreference += 22;
+          }
+        }
+      }
+      if (dominantSuit >= 0) {
+        if (opt.type < 27 && MJ.tileSuit(opt.type) !== dominantSuit) {
+          discardPreference += 26;
+        } else if (opt.type < 27 && MJ.tileSuit(opt.type) === dominantSuit) {
+          structurePenalty += 18;
+        }
+      }
+      if (isKokushiLean) {
+        if (!MJ.isYaochu(opt.type)) discardPreference += 55;
+        else if (cntInHand === 1) structurePenalty += 120;
+      }
+
+      // 🎲 いんちき！役満練習モード（プレイヤー専用）：目標役満に不要な牌を最優先で整理
+      if (playerIdx === 0 && state.yakumanPractice && state.yakumanTarget && MJ.YAKUMAN_PRESETS) {
+        const yp = MJ.YAKUMAN_PRESETS[state.yakumanTarget];
+        if (yp) {
+          const suit = state.yakumanSuit || 0;
+          const keep = yp.isKeepTile(opt.type, cntInHand, suit, handCounts);
+          if (!keep) {
+            discardPreference += 480;
+          } else {
+            structurePenalty += 380;
+          }
+        }
+      }
+
+      // 攻撃スコア（シャンテン進行を最優先：見かけの有効牌水増しでシャンテン後退しない重み）
+      const shantenScore = (8 - opt.shanten) * 350;
+      const ukeireScore =
+        levelId === "beginner"
+          ? opt.ukeire * 0.7
+          : levelId === "friend"
+            ? opt.ukeire * 2.1
+            : opt.ukeire * 3.1;
+      const valueScore =
+        levelId === "beginner"
+          ? potential * 0.25
+          : levelId === "friend"
+            ? potential * 0.55
+            : potential * 0.9;
+
+      // ベタオリ時は攻撃を捨てて安全度を最優先
+      let total = shantenScore + ukeireScore + valueScore + discardPreference - doraPenalty - structurePenalty;
+      if (anyRiichi && defenseWeight >= 2.0) {
+        // しっかりオリるモード
+        total = (100 - dangerInfo.danger) * 5.0 + (8 - opt.shanten) * 18 + opt.ukeire * 0.5 - doraPenalty * 0.4;
+      } else {
+        total -= dangerInfo.danger * defenseWeight;
+      }
+
+      // 初心者レベルの人間らしい揺らぎ
+      if (levelId === "beginner") {
+        total += (Math.random() - 0.5) * 42;
+      } else if (levelId === "friend") {
+        total += (Math.random() - 0.5) * 9;
+      }
+
+      return {
+        tile: opt.tile,
+        type: opt.type,
+        shanten: opt.shanten,
+        waits: opt.waits,
+        ukeire: opt.ukeire,
+        danger: dangerInfo.danger,
+        riichiCount: dangerInfo.riichiCount,
+        potential: Math.round(potential),
+        total,
+        isFolding: anyRiichi && defenseWeight >= 2.0
+      };
+    });
+
+    scored.sort(function (a, b) { return b.total - a.total; });
+    return scored;
+  };
+
+  // ---------------- AIの打牌・リーチ判断 ----------------
+  MJ.chooseAiAction = function (player, playerIdx, state) {
+    const levelId = player.aiLevel || "friend";
+
+    // 1. ツモ和了チェック（全レベル和了できるなら必ずツモ）
+    if (MJ.calcShanten(MJ.countsFromTiles(player.hand), player.melds.length) === -1) {
+      const winTile = player.lastDrawn || player.hand[player.hand.length - 1];
+      const res = MJ.evaluateWin({
+        handTiles: player.hand,
+        melds: player.melds,
+        winTile,
+        isTsumo: true,
+        isRiichi: player.isRiichi,
+        isDoubleRiichi: player.isDoubleRiichi,
+        isIppatsu: player.ippatsuEligible,
+        isHaitei: state.wall.length === 0,
+        isRinshan: player.justDrewRinshan,
+        seatWind: player.seatWind,
+        roundWind: state.roundWind,
+        doraIndicators: state.doraIndicators,
+        uraIndicators: state.uraIndicators,
+        isDealer: player.isDealer
+      });
+      if (res) return { action: "tsumo", result: res };
+    }
+
+    // 2. リーチ中ならツモ切り固定
+    if (player.isRiichi) {
+      return { action: "discard", tile: player.lastDrawn || player.hand[player.hand.length - 1] };
+    }
+
+    // 3. 打牌候補を評価
+    const scored = MJ.scoreDiscardCandidates(player, playerIdx, state, levelId);
+    const best = scored[0];
+
+    // 4. リーチ判断
+    const riichiIds = MJ.getRiichiDiscardIds(player);
+    if (riichiIds.length > 0 && state.wall.length >= 4) {
+      const bestRiichi = scored.find(function (s) { return riichiIds.indexOf(s.tile.id) >= 0; });
+      if (bestRiichi && bestRiichi.ukeire > 0) {
+        let shouldRiichi = true;
+        if (levelId === "beginner") {
+          shouldRiichi = Math.random() < 0.78;
+        } else if (levelId === "pro") {
+          // プロはダマで十分高い（4翻以上相当のポテンシャル）かつ待ちが狭いときはダマも選択
+          if (bestRiichi.potential >= 54 && bestRiichi.ukeire <= 4 && !bestRiichi.isFolding) {
+            shouldRiichi = false;
+          } else if (bestRiichi.isFolding && bestRiichi.danger >= 55) {
+            shouldRiichi = false;
+          }
+        } else if (levelId === "veteran") {
+          if (bestRiichi.isFolding && bestRiichi.danger >= 65) shouldRiichi = false;
+        }
+        if (shouldRiichi) {
+          return { action: "riichi", tile: bestRiichi.tile };
+        }
+      }
+    }
+
+    // 5. 暗槓判断（経験者・プロはテンパイ・イーシャンテンでドラ増やし／初心者は控えめ）
+    const selfKans = MJ.getSelfKanOptions(player);
+    if (selfKans.length > 0 && state.kanCount < 4 && state.wall.length >= 4) {
+      const ankan = selfKans.find(function (k) { return k.kind === "ankan"; });
+      if (ankan && best.shanten <= 1 && !best.isFolding) {
+        if (levelId === "friend" || levelId === "veteran" || (levelId === "pro" && best.shanten === 0)) {
+          return { action: "ankan", kanOpt: ankan };
+        }
+      }
+    }
+
+    return { action: "discard", tile: best.tile };
+  };
+
+  // ---------------- AIの鳴き・ロン判断 ----------------
+  MJ.chooseAiCall = function (player, playerIdx, callOpts, discardedTile, state) {
+    const levelId = player.aiLevel || "friend";
+    // ロンは全レベル常に和了
+    if (callOpts.ron) return { action: "ron", result: callOpts.ron };
+
+    const anyRiichi = state.players.some(function (p, idx) { return idx !== playerIdx && p.isRiichi; });
+    const visibleCounts = MJ.getVisibleCounts(state, playerIdx);
+    const curShanten = MJ.calcShanten(MJ.countsFromTiles(player.hand), player.melds.length);
+    const doraSet = getDoraTypeSet(state);
+
+    // リーチ者がいるとき経験者・プロは基本鳴かない（テンパイ以外は守備優先）
+    if (anyRiichi && (levelId === "veteran" || levelId === "pro") && curShanten >= 2) {
+      return { action: "pass" };
+    }
+
+    // ポン判断
+    if (callOpts.pon) {
+      const isYakuhai =
+        discardedTile.type >= 31 ||
+        discardedTile.type === player.seatWind ||
+        discardedTile.type === state.roundWind;
+      const afterHand = player.hand.filter(function (t) {
+        return t.id !== callOpts.pon[0].id && t.id !== callOpts.pon[1].id;
+      });
+      const optsAfter = MJ.evaluateDiscardOptions(afterHand, player.melds.length + 1, visibleCounts);
+      const nextShanten = optsAfter.length > 0 ? optsAfter[0].shanten : 8;
+
+      if (nextShanten < curShanten) {
+        if (isYakuhai) {
+          if (levelId === "beginner") return Math.random() < 0.65 ? { action: "pon", tiles: callOpts.pon } : { action: "pass" };
+          return { action: "pon", tiles: callOpts.pon };
+        }
+        // タンヤオ・対々和・ホンイツ狙い
+        const pot = calcHandPotential(afterHand, player.melds, player, state, doraSet);
+        const canTanyao = MJ.isSimple(discardedTile.type) && pot >= 22;
+        if (levelId === "beginner" && Math.random() < 0.25) {
+          return { action: "pon", tiles: callOpts.pon };
+        }
+        if (levelId === "friend" && (canTanyao || nextShanten === 0) && Math.random() < 0.55) {
+          return { action: "pon", tiles: callOpts.pon };
+        }
+        if ((levelId === "veteran" || levelId === "pro") && (canTanyao || pot >= 32) && nextShanten <= 1) {
+          return { action: "pon", tiles: callOpts.pon };
+        }
+      }
+    }
+
+    // チー判断
+    if (callOpts.chi && callOpts.chi.length > 0) {
+      const hasOpenYakuPath =
+        player.melds.length > 0 ||
+        calcHandPotential(player.hand, player.melds, player, state, doraSet) >= 26;
+      if (hasOpenYakuPath) {
+        let bestChi = null;
+        let bestSh = curShanten;
+        for (let i = 0; i < callOpts.chi.length; i++) {
+          const ch = callOpts.chi[i];
+          const afterHand = player.hand.filter(function (t) {
+            return t.id !== ch.tiles[0].id && t.id !== ch.tiles[1].id;
+          });
+          const optsAfter = MJ.evaluateDiscardOptions(afterHand, player.melds.length + 1, visibleCounts);
+          const ns = optsAfter.length > 0 ? optsAfter[0].shanten : 8;
+          if (ns < bestSh) {
+            bestSh = ns;
+            bestChi = ch;
+          }
+        }
+        if (bestChi) {
+          if (levelId === "friend" && bestSh <= 1 && Math.random() < 0.45) {
+            return { action: "chi", chiOpt: bestChi };
+          }
+          if ((levelId === "veteran" || levelId === "pro") && bestSh === 0 && !anyRiichi) {
+            return { action: "chi", chiOpt: bestChi };
+          }
+        }
+      }
+    }
+
+    return { action: "pass" };
+  };
+
+  // ========================================================================
+  // 役ミニ辞典（初心者でも一目で分かる「役名・翻数・どんな役か・コツ」）
+  // ========================================================================
+  MJ.YAKU_GUIDE = {
+    riichi: {
+      name: "立直（リーチ）",
+      tag: "1翻・門前のみ",
+      desc: "ポン・チーをせずテンパイした時に1000点を供託して宣言する基本の役。上がると裏ドラのチャンスもあります。"
+    },
+    pinfu: {
+      name: "平和（ピンフ）",
+      tag: "1翻・門前のみ",
+      desc: "鳴かずに「3枚続きの順子×4組＋役牌以外の雀頭＋両面待ち」で揃える、最も王道で上がりやすい役です。"
+    },
+    tanyao: {
+      name: "断么九（タンヤオ）",
+      tag: "1翻・鳴きOK",
+      desc: "1・9・字牌を1枚も使わず、数牌の「2〜8」だけで手牌を揃える役。ポン・チーして素早く上がれるのが強みです。"
+    },
+    yakuhai: {
+      name: "役牌（ヤクハイ）",
+      tag: "1翻・鳴きOK",
+      desc: "白・發・中、または場風（東など）・自風を3枚揃えるだけで成立する役。ポンしても有効なのでスピード勝負に最適です。"
+    },
+    chiitoi: {
+      name: "七対子（チートイツ）",
+      tag: "2翻・門前のみ",
+      desc: "同じ牌2枚のペア（対子）を7組そろえる特殊な役。鳴くことはできませんが、対子が多い配牌から一気に狙えます。"
+    },
+    toitoi: {
+      name: "対々和（トイトイ）",
+      tag: "2翻・鳴きOK",
+      desc: "3枚同じ牌（刻子）を4組＋雀頭で揃える役。ポンを重ねて作れるため、対子や刻子が多い時に強力です。"
+    },
+    ittsu: {
+      name: "一気通貫（イッツー）",
+      tag: "2翻（鳴き1翻）",
+      desc: "同じ種類（萬子・筒子・索子）で「123・456・789」と1〜9まで一列に揃える、爽快で高打点な役です。"
+    },
+    honitsu: {
+      name: "混一色（ホンイツ）",
+      tag: "3翻（鳴き2翻）",
+      desc: "数牌1種類（萬子・筒子・索子のどれか）と字牌だけで揃える高打点役。鳴いても満貫クラスが狙えます。"
+    },
+    chinitsu: {
+      name: "清一色（チンイツ）",
+      tag: "6翻（鳴き5翻）",
+      desc: "字牌すら使わず、たった1種類の数牌だけで14枚すべてを揃える大物手！跳満以上の爆発力があります。"
+    },
+    kokushi: {
+      name: "国士無双（コクシムソウ）",
+      tag: "役満・門前のみ",
+      desc: "1・9・字牌の全13種類を1枚ずつ揃え、そのうち1種だけ2枚にする伝説の役満（32,000点〜48,000点）です。"
+    },
+    daisangen: {
+      name: "大三元（ダイサンゲン）",
+      tag: "役満・鳴きOK",
+      desc: "三元牌「白・發・中」の3種類すべてを3枚ずつ（刻子）揃える人気No.1の役満！ポンして揃えても成立します。"
+    },
+    suuankou: {
+      name: "四暗刻（スーアンコウ）",
+      tag: "役満・門前のみ",
+      desc: "鳴かずに同じ牌3枚（暗刻）を4組＋雀頭で揃える役満。基本はツモ和了で成立（単騎待ちならロンでもOK）！"
+    },
+    shousuushii: {
+      name: "小四喜（ショウスーシー）",
+      tag: "役満・鳴きOK",
+      desc: "風牌「東・南・西・北」のうち3種類を3枚（刻子）、残り1種類を2枚（雀頭）にする豪華な役満。ポンしても成立します。"
+    },
+    daisuushii: {
+      name: "大四喜（ダイスーシー）",
+      tag: "役満・鳴きOK",
+      desc: "風牌「東・南・西・北」の全4種類すべてを3枚ずつ（刻子）揃える超ド級の役満！ポンを重ねて狙えます。"
+    },
+    tsuuiisou: {
+      name: "字一色（ツーイーソー）",
+      tag: "役満・鳴きOK",
+      desc: "数牌を1枚も使わず、字牌（東・南・西・北・白・發・中）だけで手牌すべてを揃える美しい役満です。"
+    },
+    ryuuiisou: {
+      name: "緑一色（リューイーソー）",
+      tag: "役満・鳴きOK",
+      desc: "緑色の牌（2・3・4・6・8索と發）だけで14枚すべてを揃えるおしゃれな役満！順子（234索）やポンも使えます。"
+    },
+    chinroutou: {
+      name: "清老頭（チンロウトウ）",
+      tag: "役満・鳴きOK",
+      desc: "字牌を使わず、数牌の「1と9」だけで4刻子＋1雀頭を揃える豪快な役満。ポンで積極的に集められます。"
+    },
+    chuuren: {
+      name: "九蓮宝燈（チューレンポウトウ）",
+      tag: "役満・門前のみ",
+      desc: "1種類の数牌だけで「1112345678999」＋同じ色のどれか1枚を鳴かずに揃える、究極のロマン役満です！"
+    },
+    defense: {
+      name: "ベタオリ（守備戦術）",
+      tag: "失点防止の基本",
+      desc: "役ではありませんが超重要！相手のリーチに対して「現物（相手の捨て牌と同じ牌）」や「スジ」を切り、放銃を防ぐ技術です。"
+    },
+    dora_speed: {
+      name: "ドラ活用・スピード和了",
+      tag: "ドラ1枚＝+1翻",
+      desc: "ドラ単体では上がれませんが、リーチ・役牌・タンヤオなどの1翻役と組み合わせるだけで一気に満貫（8,000点〜）になります。"
+    }
+  };
+
+  // ========================================================================
+  // 🎲 いんちき！役満練習モード：全9種の役満プリセット定義
+  // ========================================================================
+  const GREEN_SET = new Set([19, 20, 21, 23, 25, 32]); // 2s,3s,4s,6s,8s,發
+  MJ.YAKUMAN_ORDER = [
+    "kokushi", "daisangen", "suuankou", "shousuushii",
+    "daisuushii", "tsuuiisou", "ryuuiisou", "chinroutou", "chuuren"
+  ];
+  MJ.YAKUMAN_PRESETS = {
+    kokushi: {
+      id: "kokushi",
+      name: "国士無双（コクシムソウ）",
+      shortName: "国士無双",
+      menzenOnly: true,
+      summary: "1・9・字牌の全13種を1枚ずつ＋どれか1種を2枚（門前のみ・鳴きNG）",
+      isKeepTile: function (type, cntInHand, suit, handCounts) {
+        if (!MJ.isYaochu(type)) return false;
+        if (cntInHand >= 3) return false;
+        if (cntInHand === 2) {
+          // 既に他の么九牌にも対子がある場合は余剰対子側を整理してよい
+          let yaoPairs = 0;
+          for (let t = 0; t < 34; t++) if (MJ.isYaochu(t) && handCounts[t] >= 2) yaoPairs++;
+          return yaoPairs <= 1;
+        }
+        return true;
+      }
+    },
+    daisangen: {
+      id: "daisangen",
+      name: "大三元（ダイサンゲン）",
+      shortName: "大三元",
+      menzenOnly: false,
+      summary: "白・發・中の三元牌すべてを3枚ずつ揃える（ポンOK！）",
+      isKeepTile: function (type, cntInHand) {
+        if (type >= 31) return true;
+        return cntInHand >= 2;
+      }
+    },
+    suuankou: {
+      id: "suuankou",
+      name: "四暗刻（スーアンコウ）",
+      shortName: "四暗刻",
+      menzenOnly: true,
+      summary: "鳴かずに同じ牌3枚（暗刻）を4組＋雀頭でツモ和了（門前のみ）",
+      isKeepTile: function (type, cntInHand) {
+        return cntInHand >= 2;
+      }
+    },
+    shousuushii: {
+      id: "shousuushii",
+      name: "小四喜（ショウスーシー）",
+      shortName: "小四喜",
+      menzenOnly: false,
+      summary: "東・南・西・北のうち3種を刻子、残り1種を雀頭に（ポンOK！）",
+      isKeepTile: function (type, cntInHand) {
+        if (type >= 27 && type <= 30) return true;
+        return cntInHand >= 2;
+      }
+    },
+    daisuushii: {
+      id: "daisuushii",
+      name: "大四喜（ダイスーシー）",
+      shortName: "大四喜",
+      menzenOnly: false,
+      summary: "東・南・西・北の風牌すべてを3枚ずつ揃える（ポンOK！）",
+      isKeepTile: function (type, cntInHand) {
+        if (type >= 27 && type <= 30) return true;
+        return cntInHand >= 2;
+      }
+    },
+    tsuuiisou: {
+      id: "tsuuiisou",
+      name: "字一色（ツーイーソー）",
+      shortName: "字一色",
+      menzenOnly: false,
+      summary: "東南西北・白發中の字牌だけで揃える（ポンOK！）",
+      isKeepTile: function (type) {
+        return type >= 27;
+      }
+    },
+    ryuuiisou: {
+      id: "ryuuiisou",
+      name: "緑一色（リューイーソー）",
+      shortName: "緑一色",
+      menzenOnly: false,
+      summary: "緑の牌（2・3・4・6・8索と發）だけで揃える（ポン・チーOK！）",
+      isKeepTile: function (type) {
+        return GREEN_SET.has(type);
+      }
+    },
+    chinroutou: {
+      id: "chinroutou",
+      name: "清老頭（チンロウトウ）",
+      shortName: "清老頭",
+      menzenOnly: false,
+      summary: "1と9の数牌だけで4刻子＋1雀頭を揃える（ポンOK！）",
+      isKeepTile: function (type) {
+        return MJ.isTerminal(type);
+      }
+    },
+    chuuren: {
+      id: "chuuren",
+      name: "九蓮宝燈（チューレンポウトウ）",
+      shortName: "九蓮宝燈",
+      menzenOnly: true,
+      summary: "1種類の数牌で「1112345678999」＋同色1枚を門前で揃える",
+      isKeepTile: function (type, cntInHand, suit) {
+        if (type >= 27 || MJ.tileSuit(type) !== suit) return false;
+        const n = type % 9;
+        if (n === 0 || n === 8) return cntInHand <= 3;
+        return cntInHand <= 2;
+      }
+    }
+  };
+
+  // ========================================================================
+  // 4キャラクター別のしゃべり方テンプレート（性格・語尾・雰囲気の差別化）
+  // ========================================================================
+  MJ.ASSISTANT_PERSONAS = {
+    f_blazer: {
+      id: "f_blazer",
+      name: "ナビちゃん",
+      role: "丁寧・優等生コーチ",
+      sample: "「この手ならタンヤオを狙うのがおすすめですよ！一緒に頑張りましょうね！」",
+      drawHead: "ツモを確認中です…",
+      ronHead: "ロン和了のチャンスです！",
+      tsumoHead: "おめでとうございます！ツモ和了です！",
+      riichiHead: function (t) { return "リーチがおすすめです！打 " + t; },
+      foldHead: function (t) { return "ここは守備優先で " + t + " にしましょう"; },
+      tenpaiHead: function (t) { return "テンパイです！打 " + t + " がおすすめ"; },
+      bestHead: function (t) { return "おすすめ打牌：" + t; },
+      passHead: "ここは「パス」がおすすめですよ",
+      ponHead: "「ポン」で仕掛けるのがおすすめです！",
+      chiHead: "「チー」して勝負に出ましょう！",
+      thinkWaitHead: function (n) { return n + " さんの番を見守りましょう"; },
+      selDangerHigh: function (d) { return "⚠ それは危ないです！（危険度" + d + "%）"; },
+      selDangerMid: function (d) { return "💦 少し危ないかもしれません（危険度" + d + "%）"; },
+      selBest: "✨ それはおすすめの一打です！",
+      selBestRiichi: "🔥 それはおすすめです！リーチしましょう！",
+      selBestSafe: "🛡 安全でおすすめの一打ですよ！",
+      selSafe: "🛡 それは安全に通る牌ですよ！",
+      selDoraWarn: "⚠ ドラを切るのはもったいないですよ！",
+      selRegress: "⚠ 手が遠くなってしまいます！",
+      selNarrow: "🤔 もう少し広い牌がありますよ",
+      selOk: "👍 悪くない選択ですよ！",
+      wrapPlan: function (isEarly, core) {
+        return (isEarly ? "配牌チェックです！この状態だと" : "状況が変わりました。この状態だと") + core + "を狙うといいですよ。";
+      },
+      toneEnd: "ですよ。",
+      goDiscard: "そのままもう一度クリックして打牌しましょうね！"
+    },
+    f_knit: {
+      id: "f_knit",
+      name: "ほのか",
+      role: "おっとり優しいお姉さん",
+      sample: "「あら、いい配牌ね♪ ゆっくりタンヤオを狙ってみましょうか？」",
+      drawHead: "何が来るかしら…♪",
+      ronHead: "まあ！ロンできるわよ♪",
+      tsumoHead: "やったわね！ツモ和了よ♪",
+      riichiHead: function (t) { return "さあリーチよ♪ " + t + " を切りましょう"; },
+      foldHead: function (t) { return "無理は禁物よ…安全な " + t + " にしましょ"; },
+      tenpaiHead: function (t) { return "テンパイね♪ " + t + " 切りが綺麗よ"; },
+      bestHead: function (t) { return "私のおすすめは " + t + " ね♪"; },
+      passHead: "ここは落ち着いてパスしましょ",
+      ponHead: "あら、ここは「ポン」すると良さそうよ♪",
+      chiHead: "「チー」してテンパイへ近づけましょ♪",
+      thinkWaitHead: function (n) { return n + " さんの動きを見てみましょうね"; },
+      selDangerHigh: function (d) { return "⚠ あらっ！それは危ないわよ（危険度" + d + "%）"; },
+      selDangerMid: function (d) { return "💦 ちょっと心配な牌ね…（危険度" + d + "%）"; },
+      selBest: "✨ 素敵！それが一番おすすめよ♪",
+      selBestRiichi: "🔥 絶好のチャンスね！リーチしちゃいましょ♪",
+      selBestSafe: "🛡 安全でとてもいい一打よ♪",
+      selSafe: "🛡 大丈夫、それは安心して切れる牌よ♪",
+      selDoraWarn: "⚠ あら、ドラは大事に残しておきたいわね",
+      selRegress: "⚠ ちょっと手が遠くなっちゃうみたいよ？",
+      selNarrow: "🤔 もっと受け入れが広い牌があるわよ",
+      selOk: "👍 うん、悪くないと思うわ♪",
+      wrapPlan: function (isEarly, core) {
+        return (isEarly ? "あら、面白い配牌ね♪ この状態だと" : "手が変わってきたわね。今なら") + core + "を狙ってみるといいわよ♪";
+      },
+      toneEnd: "よ♪",
+      goDiscard: "そのままもう一度クリックして切ってみてね♪"
+    },
+    m_casual: {
+      id: "m_casual",
+      name: "ハルト",
+      role: "熱血フレンドリー兄貴系",
+      sample: "「おっ、いい手じゃん！こいつはタンヤオで一気に攻めようぜ！」",
+      drawHead: "いい牌こいよ…！",
+      ronHead: "キタァ！ロンできるぜ！！",
+      tsumoHead: "よっしゃあ！！ツモ和了だぜ！！",
+      riichiHead: function (t) { return "勝負だ！打 " + t + " でリーチ行こうぜ！"; },
+      foldHead: function (t) { return "ここは我慢だ！" + t + " で堅くオリようぜ"; },
+      tenpaiHead: function (t) { return "テンパイだぜ！打 " + t + " で決まり！"; },
+      bestHead: function (t) { return "俺のイチオシは " + t + " だぜ！"; },
+      passHead: "ここはスルー（パス）が吉だぜ！",
+      ponHead: "よし、「ポン」してスピード勝負だぜ！",
+      chiHead: "「チー」して一気に押し切ろうぜ！",
+      thinkWaitHead: function (n) { return n + " の捨て牌をしっかり見とけよ！"; },
+      selDangerHigh: function (d) { return "⚠ おいおい！そいつは危ないぜ！（危険度" + d + "%）"; },
+      selDangerMid: function (d) { return "💦 そいつはちょっと危ねえかも（危険度" + d + "%）"; },
+      selBest: "✨ ナイス！そいつがベストだぜ！",
+      selBestRiichi: "🔥 最高だぜ！そのままリーチぶちかまそう！",
+      selBestSafe: "🛡 安全バッチリ＆最高の一打だぜ！",
+      selSafe: "🛡 安心しな！そいつは安全牌だぜ！",
+      selDoraWarn: "⚠ ちょっと待て！ドラ切るのはもったいないぜ！",
+      selRegress: "⚠ おっと、それ切ると手が遠くなるぜ！",
+      selNarrow: "🤔 もっといい待ちが残る牌があるぜ！",
+      selOk: "👍 おう、悪くない選択だぜ！",
+      wrapPlan: function (isEarly, core) {
+        return (isEarly ? "おっ、配牌見せてみろ！これなら" : "おお、手が変わったな！今なら") + core + "を狙うのが熱いぜ！";
+      },
+      toneEnd: "だぜ！",
+      goDiscard: "そのままもう一回クリックでバシッと切ろうぜ！"
+    },
+    m_suit: {
+      id: "m_suit",
+      name: "レイジ",
+      role: "理論派・クール参謀",
+      sample: "「期待値から見て、タンヤオ進行が最も合理的だ。冷静に進めよう。」",
+      drawHead: "次巡のツモを解析中…",
+      ronHead: "和了を確認。ロンを宣言せよ。",
+      tsumoHead: "見事だ。ツモ和了が成立している。",
+      riichiHead: function (t) { return "リーチ推奨。打 " + t + " が最適解だ。"; },
+      foldHead: function (t) { return "撤退を推奨する。安全な " + t + " を切れ。"; },
+      tenpaiHead: function (t) { return "聴牌到達。打 " + t + " を推奨する。"; },
+      bestHead: function (t) { return "最適解：打 " + t; },
+      passHead: "ここはパスが合理的だ。",
+      ponHead: "ポンを推奨する。和了速度が大幅に上がる。",
+      chiHead: "チーで聴牌へ迫る価値がある。",
+      thinkWaitHead: function (n) { return n + " の河から手役を分析中だ。"; },
+      selDangerHigh: function (d) { return "⚠ 警告する。極めて危険だ（危険度" + d + "%）"; },
+      selDangerMid: function (d) { return "💦 リスクが高い牌だ（危険度" + d + "%）"; },
+      selBest: "✨ 完璧だ。それが理論上の最適解だ。",
+      selBestRiichi: "🔥 最善の聴牌だ。リーチ宣言を推奨する。",
+      selBestSafe: "🛡 安全かつ最適。迷わず打牌してよい。",
+      selSafe: "🛡 現物確認済み。放銃リスクはゼロだ。",
+      selDoraWarn: "⚠ ドラの放出は打点期待値を大きく下げる。",
+      selRegress: "⚠ シャンテン数が後退する。再考を勧める。",
+      selNarrow: "🤔 有効牌枚数で劣る選択だ。",
+      selOk: "👍 十分に許容範囲の選択だ。",
+      wrapPlan: function (isEarly, core) {
+        return (isEarly ? "配牌分析完了。この構成なら" : "盤面更新。現在の手牌では") + core + "を狙うのが最も合理的だ。";
+      },
+      toneEnd: "だ。",
+      goDiscard: "再クリックで打牌を実行してくれ。"
+    }
+  };
+
+  function getActivePersona() {
+    const prof = MJ.AssistantAvatar ? MJ.AssistantAvatar.getProfile() : null;
+    const id = prof && prof.bodyId ? prof.bodyId : "f_blazer";
+    return MJ.ASSISTANT_PERSONAS[id] || MJ.ASSISTANT_PERSONAS.f_blazer;
+  }
+
+  // ========================================================================
+  // 他家の河（捨て牌）＆副露から「誰が何の役を狙っているか」を推測する読みエンジン
+  // ========================================================================
+  MJ.readOpponentTendency = function (opp, state) {
+    const discards = opp.discards || [];
+    const melds = opp.melds || [];
+    const suitNames = ["萬子", "筒子", "索子"];
+
+    // 捨て牌の統計
+    const discSuits = [0, 0, 0];
+    let discYaochu = 0;
+    let discHonors = 0;
+    let riichiTile = null;
+    for (let i = 0; i < discards.length; i++) {
+      const t = discards[i].tile.type;
+      if (discards[i].isRiichiTile) riichiTile = discards[i].tile;
+      if (t >= 27) discHonors++;
+      else discSuits[MJ.tileSuit(t)]++;
+      if (MJ.isYaochu(t)) discYaochu++;
+    }
+
+    // 副露の統計
+    let ponKanCount = 0;
+    let yakuhaiMeldName = "";
+    const meldSuits = new Set();
+    let meldHasHonor = false;
+    let meldAllSimple = melds.length > 0;
+    for (let m = 0; m < melds.length; m++) {
+      const md = melds[m];
+      if (md.kind === "pon" || md.kind === "daiminkan" || md.kind === "kakan" || md.kind === "ankan") {
+        ponKanCount++;
+      }
+      const bt = md.baseType;
+      if (bt >= 27) {
+        meldHasHonor = true;
+        meldAllSimple = false;
+        if (bt >= 31 || bt === opp.seatWind || bt === state.roundWind) {
+          yakuhaiMeldName = MJ.tileName(bt);
+        }
+      } else {
+        meldSuits.add(MJ.tileSuit(bt));
+        if (md.tiles.some(function (x) { return MJ.isYaochu(x.type); })) meldAllSimple = false;
+      }
+    }
+
+    // 1. 染め手（混一色／清一色）の読み
+    if (discards.length >= 5) {
+      for (let s = 0; s < 3; s++) {
+        const otherDisc = discSuits[(s + 1) % 3] + discSuits[(s + 2) % 3];
+        const meldsMatchSuit = melds.length === 0 || (meldSuits.size <= 1 && (meldSuits.size === 0 || meldSuits.has(s)));
+        if (discSuits[s] <= 1 && otherDisc >= 4 && meldsMatchSuit) {
+          const isChinitsu = discHonors >= 3 && !meldHasHonor;
+          const yKey = isChinitsu ? "chinitsu" : "honitsu";
+          const yName = isChinitsu ? "清一色（チンイツ）" : "混一色（ホンイツ）";
+          const otherNames = suitNames[(s + 1) % 3] + "・" + suitNames[(s + 2) % 3];
+          return {
+            yakuKey: yKey,
+            yakuName: yName,
+            targetSuit: s,
+            reason: opp.name + "さんの捨て牌は" + otherNames + "ばかりで" + suitNames[s] + "がほとんど切られていないため、" + suitNames[s] + "の『" + yName + "』を狙っていると推測できます。",
+            riichiTile
+          };
+        }
+      }
+    }
+
+    // 2. 対々和（トイトイ）の読み（ポン・カン2回以上）
+    if (ponKanCount >= 2) {
+      return {
+        yakuKey: "toitoi",
+        yakuName: "対々和（トイトイ）",
+        targetSuit: -1,
+        reason: opp.name + "さんは同じ牌を3枚揃えるポン（刻子）を" + ponKanCount + "回仕掛けているため、『対々和（トイトイ）』で高打点を狙っていると推測できます。",
+        riichiTile
+      };
+    }
+
+    // 3. 国士無双の気配（中張牌ばかり切り、1・9・字牌がほぼゼロ）
+    if (melds.length === 0 && discards.length >= 6 && discYaochu <= 1) {
+      return {
+        yakuKey: "kokushi",
+        yakuName: "国士無双（コクシムソウ）",
+        targetSuit: -1,
+        reason: opp.name + "さんの捨て牌は2〜8の中張牌ばかりで1・9・字牌がほとんど切られていないため、『国士無双』や『七対子』など特殊な大物手を狙っている気配があります。",
+        riichiTile
+      };
+    }
+
+    // 4. 役牌の確定仕掛け
+    if (yakuhaiMeldName) {
+      return {
+        yakuKey: "yakuhai",
+        yakuName: "役牌（" + yakuhaiMeldName + "）",
+        targetSuit: -1,
+        reason: opp.name + "さんは『役牌（" + yakuhaiMeldName + "）』をすでにポンして役が確定しているため、テンパイが近いスピード仕掛けと推測できます。",
+        riichiTile
+      };
+    }
+
+    // 5. タンヤオ（断么九）の読み（1・9・字牌を多く切り、2〜8の副露またはリーチ）
+    if ((meldAllSimple && melds.length >= 1) || (discards.length >= 5 && discYaochu >= 4 && (opp.isRiichi || melds.length >= 1))) {
+      return {
+        yakuKey: "tanyao",
+        yakuName: "断么九（タンヤオ）",
+        targetSuit: -1,
+        reason: opp.name + "さんの捨て牌は1・9・字牌が多く切られているため、2〜8だけで揃える『断么九（タンヤオ）』を狙っていると推測できます。",
+        riichiTile
+      };
+    }
+
+    // 6. リーチ一般（門前・平和／リーチ）
+    if (opp.isRiichi) {
+      const rTxt = riichiTile ? "リーチ宣言牌（横向き）の" + MJ.tileName(riichiTile.type, riichiTile.isRed) + "の周辺を含め、" : "";
+      return {
+        yakuKey: "riichi",
+        yakuName: "立直（リーチ）",
+        targetSuit: -1,
+        reason: opp.name + "さんは門前で『立直（リーチ）』を宣言しています。" + rTxt + "捨て牌に通っていない牌（無スジ）は放銃リスクが高いです。",
+        riichiTile
+      };
+    }
+
+    return null;
+  };
+
+  // ---------------- 狙い役・あがりプラン随時診断（配牌直後〜毎巡更新） ----------------
+  MJ.suggestTargetPlan = function (player, playerIdx, state) {
+    const persona = getActivePersona();
+    const all = player.hand.slice();
+    for (let i = 0; i < player.melds.length; i++) {
+      for (let j = 0; j < player.melds[i].tiles.length; j++) all.push(player.melds[i].tiles[j]);
+    }
+    const counts = MJ.countsFromTiles(all);
+    const isMenzen = player.melds.every(function (m) { return m.kind === "ankan"; });
+    const doraSet = getDoraTypeSet(state);
+    const isEarly = player.discards.length === 0;
+    const riichiOpps = state.players.filter(function (p, idx) { return idx !== playerIdx && p.isRiichi; });
+    const curShanten = MJ.calcShanten(MJ.countsFromTiles(player.hand), player.melds.length);
+
+    let doraCount = 0;
+    for (let i = 0; i < all.length; i++) {
+      if (all[i].isRed) doraCount++;
+      if (doraSet.has(all[i].type)) doraCount++;
+    }
+
+    if (playerIdx === 0 && state.yakumanPractice && state.yakumanTarget && MJ.YAKUMAN_PRESETS[state.yakumanTarget]) {
+      const yp = MJ.YAKUMAN_PRESETS[state.yakumanTarget];
+      const ruleHint = yp.menzenOnly ? "（門前限定・鳴かずに！）" : "（ポン活用OK！）";
+      return {
+        yakuKey: yp.id,
+        planTag: "👑 役満練習：" + yp.name,
+        planText: persona.wrapPlan(isEarly, "役満『" + yp.name + "』" + ruleHint)
+      };
+    }
+
+    if (riichiOpps.length > 0 && curShanten >= 2 && !player.isRiichi) {
+      return {
+        yakuKey: "defense",
+        planTag: "🛡 方針：守備・ベタオリ",
+        planText: persona.wrapPlan(false, "『ベタオリ（現物・安全牌で守備）』")
+      };
+    }
+
+    if (player.isRiichi) {
+      return {
+        yakuKey: "riichi",
+        planTag: "🔥 狙い：立直（リーチ）和了",
+        planText: persona.wrapPlan(false, "『立直（リーチ）』でのツモ・ロン和了")
+      };
+    }
+
+    const suitCounts = [0, 0, 0];
+    let honors = 0, yaochuCount = 0, yaochuKinds = 0, pairCount = 0, tripletCount = 0;
+    for (let t = 0; t < 34; t++) {
+      const c = counts[t];
+      if (c === 0) continue;
+      if (t >= 27) honors += c;
+      else suitCounts[MJ.tileSuit(t)] += c;
+      if (MJ.isYaochu(t)) { yaochuCount += c; yaochuKinds++; }
+      if (c >= 2) pairCount++;
+      if (c >= 3) tripletCount++;
+    }
+
+    const yakuhaiTypes = [31, 32, 33, player.seatWind, state.roundWind];
+    const seenYaku = new Set();
+    const yakuTriplets = [];
+    const yakuPairs = [];
+    for (let i = 0; i < yakuhaiTypes.length; i++) {
+      const yt = yakuhaiTypes[i];
+      if (seenYaku.has(yt)) continue;
+      seenYaku.add(yt);
+      if (counts[yt] >= 3) yakuTriplets.push(MJ.tileName(yt));
+      else if (counts[yt] === 2) yakuPairs.push(MJ.tileName(yt));
+    }
+
+    const suitNames = ["萬子", "筒子", "索子"];
+    let bestSuit = 0;
+    if (suitCounts[1] > suitCounts[bestSuit]) bestSuit = 1;
+    if (suitCounts[2] > suitCounts[bestSuit]) bestSuit = 2;
+    const maxSuitCnt = suitCounts[bestSuit];
+    const doraSuffix = doraCount >= 2 ? "（ドラ" + doraCount + "枚で満貫クラス！）" : doraCount === 1 ? "（ドラ1枚付き）" : "";
+
+    if (isMenzen && isEarly && yaochuKinds >= 9) {
+      return {
+        yakuKey: "kokushi",
+        planTag: "👑 狙い：国士無双",
+        planText: persona.wrapPlan(isEarly, "么九牌" + yaochuKinds + "種の『国士無双（役満）』")
+      };
+    }
+
+    if (maxSuitCnt >= 10 && honors === 0) {
+      return {
+        yakuKey: "chinitsu",
+        planTag: "🎯 狙い：清一色（" + suitNames[bestSuit] + "）",
+        planText: persona.wrapPlan(isEarly, suitNames[bestSuit] + "の『清一色（チンイツ）』") + doraSuffix
+      };
+    }
+    if (maxSuitCnt + honors >= 10 && maxSuitCnt >= 7) {
+      return {
+        yakuKey: "honitsu",
+        planTag: "🎯 狙い：混一色（" + suitNames[bestSuit] + "）",
+        planText: persona.wrapPlan(isEarly, suitNames[bestSuit] + "と字牌の『混一色（ホンイツ）』") + doraSuffix
+      };
+    }
+
+    if (isMenzen && pairCount >= 4 && tripletCount <= 1) {
+      return {
+        yakuKey: "chiitoi",
+        planTag: "🎯 狙い：七対子（チートイツ）",
+        planText: persona.wrapPlan(isEarly, "対子" + pairCount + "組を活かした『七対子（チートイツ）』") + doraSuffix
+      };
+    }
+
+    const hasChiMeld = player.melds.some(function (m) { return m.kind === "chi"; });
+    if (!hasChiMeld && tripletCount >= 2 && pairCount >= 4) {
+      return {
+        yakuKey: "toitoi",
+        planTag: "🎯 狙い：対々和（トイトイ）",
+        planText: persona.wrapPlan(isEarly, "ポンを活用した『対々和（トイトイ）』") + doraSuffix
+      };
+    }
+
+    if (yakuTriplets.length > 0) {
+      const yName = yakuTriplets.join("・");
+      return {
+        yakuKey: "yakuhai",
+        planTag: "🎯 狙い：役牌（" + yName + "）",
+        planText: persona.wrapPlan(isEarly, "『役牌（" + yName + "）』でのスピード和了") + doraSuffix
+      };
+    }
+    if (yakuPairs.length > 0 && (!isMenzen || yaochuCount >= 3 || pairCount === 1)) {
+      const yName = yakuPairs[0];
+      return {
+        yakuKey: "yakuhai",
+        planTag: "🎯 狙い：役牌（" + yName + "）ポン",
+        planText: persona.wrapPlan(isEarly, "『" + yName + "』ポンからの『役牌』和了") + doraSuffix
+      };
+    }
+
+    if (yaochuCount <= 2) {
+      return {
+        yakuKey: "tanyao",
+        planTag: "🎯 狙い：断么九（タンヤオ）" + (doraCount > 0 ? "・ドラ" + doraCount : ""),
+        planText: persona.wrapPlan(isEarly, "2〜8だけで揃える『断么九（タンヤオ）』") + doraSuffix
+      };
+    }
+
+    for (let s = 0; s < 3; s++) {
+      let kinds = 0;
+      for (let n = 0; n < 9; n++) if (counts[s * 9 + n] > 0) kinds++;
+      if (kinds >= 7) {
+        return {
+          yakuKey: "ittsu",
+          planTag: "🎯 狙い：一気通貫（" + suitNames[s] + "）",
+          planText: persona.wrapPlan(isEarly, suitNames[s] + "1〜9の『一気通貫（イッツー）』") + doraSuffix
+        };
+      }
+    }
+
+    if (isMenzen) {
+      const hasYakuHead = yakuPairs.length > 0;
+      const yKey = doraCount >= 2 ? "dora_speed" : hasYakuHead ? "riichi" : "pinfu";
+      const goalName = doraCount >= 2 ? "リーチ・ドラ" + doraCount + "（満貫）" : hasYakuHead ? "立直（リーチ）" : "立直・平和（ピンフ）";
+      return {
+        yakuKey: yKey,
+        planTag: "🎯 狙い：" + goalName,
+        planText: persona.wrapPlan(isEarly, "門前での『" + goalName + "』") + doraSuffix
+      };
+    }
+
+    return {
+      yakuKey: "dora_speed",
+      planTag: "🎯 狙い：スピード和了",
+      planText: persona.wrapPlan(isEarly, "鳴きを活かした『スピード和了』") + doraSuffix
+    };
+  };
+
+  // ---------------- アシスタント専用：最適打牌＆状況アドバイス解析（4キャラ別口調） ----------------
+  MJ.analyzeForAssistant = function (state, playerIdx) {
+    const persona = getActivePersona();
+    const player = state.players[playerIdx];
+    const visibleCounts = MJ.getVisibleCounts(state, playerIdx);
+    const riichiOpps = state.players.filter(function (p, idx) { return idx !== playerIdx && p.isRiichi; });
+    const plan = MJ.suggestTargetPlan(player, playerIdx, state);
+    const yakuInfo = MJ.YAKU_GUIDE[plan.yakuKey] || MJ.YAKU_GUIDE.pinfu;
+
+    if (state.phase === "player_draw" && state.turn === playerIdx) {
+      const uk = MJ.calcUkeire(player.hand, player.melds.length, visibleCounts);
+      return {
+        mood: riichiOpps.length > 0 ? "warn" : uk.shanten === 0 ? "riichi" : "calm",
+        shanten: uk.shanten,
+        ukeire: uk.totalRem,
+        waits: uk.waits,
+        recommendedTile: null,
+        topCandidates: [],
+        planTag: plan.planTag,
+        planText: plan.planText,
+        yakuInfo,
+        headline: persona.drawHead,
+        message: plan.planText
+      };
+    }
+
+    if (state.phase === "call_prompt" && state.pendingPlayerCall) {
+      const opts = state.pendingPlayerCall.options;
+      const tile = state.pendingPlayerCall.tile;
+      const tName = MJ.tileName(tile.type, tile.isRed);
+      if (opts.ron) {
+        const isYakumanRon = opts.ron.isYakuman;
+        const ronYakuInfo =
+          state.yakumanPractice && state.yakumanTarget && MJ.YAKU_GUIDE[state.yakumanTarget]
+            ? MJ.YAKU_GUIDE[state.yakumanTarget]
+            : MJ.YAKU_GUIDE.riichi;
+        return {
+          mood: "celebrate",
+          shanten: -1,
+          ukeire: 0,
+          waits: [],
+          recommendedTile: null,
+          topCandidates: [],
+          planTag: isYakumanRon ? "👑 役満ロン和了チャンス！！" : "🎉 ロン和了チャンス！",
+          planText: "和了可能！",
+          yakuInfo: ronYakuInfo,
+          headline: persona.ronHead,
+          message: tName + " でロン可能（" + (isYakumanRon ? "役満・" : opts.ron.han + "翻・") + opts.ron.totalPoints.toLocaleString() + "点）" + persona.toneEnd
+        };
+      }
+      // 役満練習モード時の鳴きナビゲーション
+      if (state.yakumanPractice && state.yakumanTarget && MJ.YAKUMAN_PRESETS[state.yakumanTarget]) {
+        const yp = MJ.YAKUMAN_PRESETS[state.yakumanTarget];
+        if (yp.menzenOnly) {
+          return {
+            mood: "warn",
+            shanten: MJ.calcShanten(MJ.countsFromTiles(player.hand), player.melds.length),
+            ukeire: 0,
+            waits: [],
+            recommendedTile: null,
+            topCandidates: [],
+            planTag: plan.planTag,
+            planText: plan.planText,
+            yakuInfo,
+            headline: "⚠ 門前限定の役満！ここはパス",
+            message: "『" + yp.name + "』は鳴くと成立しない役満なので、ここは必ず「パス」を選びましょう！"
+          };
+        }
+        const needCall = yp.isKeepTile(tile.type, 2, state.yakumanSuit || 0, MJ.countsFromTiles(player.hand));
+        if (opts.pon && needCall) {
+          return {
+            mood: "push",
+            shanten: MJ.calcShanten(MJ.countsFromTiles(player.hand), player.melds.length),
+            ukeire: 0,
+            waits: [],
+            recommendedTile: null,
+            topCandidates: [],
+            planTag: plan.planTag,
+            planText: plan.planText,
+            yakuInfo,
+            headline: "🔥 「ポン」して役満へ一気に前進！",
+            message: tName + " は『" + yp.name + "』の必須牌！迷わず「ポン」して刻子を確定させましょう！"
+          };
+        }
+      }
+      const aiRec = MJ.chooseAiCall(player, playerIdx, opts, tile, state);
+      if (aiRec.action === "pon") {
+        return {
+          mood: "push",
+          shanten: MJ.calcShanten(MJ.countsFromTiles(player.hand), player.melds.length),
+          ukeire: 0,
+          waits: [],
+          recommendedTile: null,
+          topCandidates: [],
+          planTag: plan.planTag,
+          planText: plan.planText,
+          yakuInfo,
+          headline: persona.ponHead,
+          message: tName + " をポンして進めるのが有効" + persona.toneEnd + " " + plan.planText
+        };
+      }
+      if (aiRec.action === "chi") {
+        return {
+          mood: "push",
+          shanten: MJ.calcShanten(MJ.countsFromTiles(player.hand), player.melds.length),
+          ukeire: 0,
+          waits: [],
+          recommendedTile: null,
+          topCandidates: [],
+          planTag: plan.planTag,
+          planText: plan.planText,
+          yakuInfo,
+          headline: persona.chiHead,
+          message: tName + " をチーしてテンパイへ迫る手も有力" + persona.toneEnd
+        };
+      }
+      return {
+        mood: "calm",
+        shanten: MJ.calcShanten(MJ.countsFromTiles(player.hand), player.melds.length),
+        ukeire: 0,
+        waits: [],
+        recommendedTile: null,
+        topCandidates: [],
+        planTag: plan.planTag,
+        planText: plan.planText,
+        yakuInfo,
+        headline: persona.passHead,
+        message: "門前を保ったほうが有利" + persona.toneEnd + " " + plan.planText
+      };
+    }
+
+    if (state.phase === "player_discard" && state.turn === playerIdx) {
+      if (MJ.calcShanten(MJ.countsFromTiles(player.hand), player.melds.length) === -1) {
+        const winTile = player.lastDrawn || player.hand[player.hand.length - 1];
+        const res = MJ.evaluateWin({
+          handTiles: player.hand,
+          melds: player.melds,
+          winTile,
+          isTsumo: true,
+          isRiichi: player.isRiichi,
+          isDoubleRiichi: player.isDoubleRiichi,
+          isIppatsu: player.ippatsuEligible,
+          isHaitei: state.wall.length === 0,
+          isRinshan: player.justDrewRinshan,
+          seatWind: player.seatWind,
+          roundWind: state.roundWind,
+          doraIndicators: state.doraIndicators,
+          uraIndicators: state.uraIndicators,
+          isDealer: player.isDealer
+        });
+        if (res) {
+          return {
+            mood: "celebrate",
+            shanten: -1,
+            ukeire: 0,
+            waits: [],
+            recommendedTile: null,
+            topCandidates: [],
+            planTag: "🎉 ツモ和了確定！",
+            planText: "ツモ和了！",
+            yakuInfo,
+            headline: persona.tsumoHead,
+            message: res.han + "翻（" + res.totalPoints + "点）で和了確定！上の「ツモ和了！」ボタンを押してください。"
+          };
+        }
+      }
+
+      if (player.isRiichi) {
+        const t = player.lastDrawn || player.hand[player.hand.length - 1];
+        return {
+          mood: "riichi",
+          shanten: 0,
+          ukeire: 0,
+          waits: [],
+          recommendedTile: t,
+          topCandidates: [],
+          planTag: plan.planTag,
+          planText: plan.planText,
+          yakuInfo: MJ.YAKU_GUIDE.riichi,
+          headline: "リーチ中：打 " + MJ.tileName(t.type, t.isRed),
+          message: "リーチ中なのでツモった " + MJ.tileName(t.type, t.isRed) + " をそのまま切ります。和了牌を待ちましょう！"
+        };
+      }
+
+      const scored = MJ.scoreDiscardCandidates(player, playerIdx, state, "pro");
+      const best = scored[0];
+      const top3 = scored.slice(0, 3);
+      // 推奨打牌を切った後の手牌で狙い役を診断し、狙い役とおすすめ打牌の矛盾を完全に防ぐ
+      const postBestPlayer = Object.assign({}, player, {
+        hand: player.hand.filter(function (t) { return t.id !== best.tile.id; })
+      });
+      const consistentPlan = MJ.suggestTargetPlan(postBestPlayer, playerIdx, state);
+      const consistentYaku = MJ.YAKU_GUIDE[consistentPlan.yakuKey] || yakuInfo;
+
+      const riichiIds = MJ.getRiichiDiscardIds(player);
+      const canRiichiBest = riichiIds.indexOf(best.tile.id) >= 0 && state.wall.length >= 4;
+      const bName = MJ.tileName(best.tile.type, best.tile.isRed);
+      const waitNames = best.waits.slice(0, 4).map(function (w) { return MJ.tileName(w.type); }).join("・");
+      const moreWaits = best.waits.length > 4 ? " など" : "";
+
+      let mood = "think";
+      let headline = persona.bestHead(bName);
+      let msg = "";
+      let activeYaku = consistentYaku;
+
+      if (canRiichiBest && !best.isFolding) {
+        mood = "riichi";
+        headline = persona.riichiHead(bName);
+        activeYaku = MJ.YAKU_GUIDE.riichi;
+        msg = bName + " を切ってリーチすると " + waitNames + moreWaits + " 待ち（残" + best.ukeire + "枚）" + persona.toneEnd;
+      } else if (best.isFolding) {
+        mood = "warn";
+        headline = persona.foldHead(bName);
+        activeYaku = MJ.YAKU_GUIDE.defense;
+        const safetyWord = best.danger === 0 ? "相手の現物（完全安全牌）" : best.danger <= 25 ? "通りやすい牌" : "最も危険度が低い牌";
+        msg = consistentPlan.planText + " " + safetyWord + "の " + bName + "（危険度" + best.danger + "%）が安心" + persona.toneEnd;
+      } else if (best.shanten === 0) {
+        mood = "push";
+        headline = persona.tenpaiHead(bName);
+        msg = bName + " 切りでテンパイ！待ちは " + waitNames + moreWaits + "（残" + best.ukeire + "枚）" + persona.toneEnd;
+      } else {
+        mood = riichiOpps.length > 0 ? "warn" : "think";
+        const dangerTxt = riichiOpps.length > 0 ? "・危険度" + best.danger + "%" : "";
+        msg = consistentPlan.planText + " まずは " + bName + " 切り（有効" + best.ukeire + "枚" + dangerTxt + "）がベスト" + persona.toneEnd;
+      }
+
+      return {
+        mood,
+        shanten: best.shanten,
+        ukeire: best.ukeire,
+        waits: best.waits,
+        recommendedTile: best.tile,
+        topCandidates: top3,
+        planTag: consistentPlan.planTag,
+        planText: consistentPlan.planText,
+        yakuInfo: activeYaku,
+        headline,
+        message: msg
+      };
+    }
+
+    const uk = MJ.calcUkeire(player.hand, player.melds.length, visibleCounts);
+    const turnOpp = state.players[state.turn];
+    const oppRead = turnOpp && state.turn !== playerIdx ? MJ.readOpponentTendency(turnOpp, state) : null;
+    return {
+      mood: riichiOpps.length > 0 ? "warn" : "calm",
+      shanten: uk.shanten,
+      ukeire: uk.totalRem,
+      waits: uk.waits,
+      recommendedTile: null,
+      topCandidates: [],
+      planTag: plan.planTag,
+      planText: plan.planText,
+      yakuInfo: oppRead && MJ.YAKU_GUIDE[oppRead.yakuKey] ? MJ.YAKU_GUIDE[oppRead.yakuKey] : yakuInfo,
+      headline: persona.thinkWaitHead(turnOpp ? turnOpp.name : "相手"),
+      message: oppRead ? oppRead.reason : plan.planText
+    };
+  };
+
+  // ---------------- 牌シングルクリック選択から1秒後の個別診断（河読み・役推測・口調対応） ----------------
+  MJ.evaluateSelectedTileForAssistant = function (state, playerIdx, tile) {
+    const persona = getActivePersona();
+    const player = state.players[playerIdx];
+    const visibleCounts = MJ.getVisibleCounts(state, playerIdx);
+    const doraSet = getDoraTypeSet(state);
+    const plan = MJ.suggestTargetPlan(player, playerIdx, state);
+    const planYaku = MJ.YAKU_GUIDE[plan.yakuKey] || MJ.YAKU_GUIDE.pinfu;
+    const tName = MJ.tileName(tile.type, tile.isRed);
+    const isDora = tile.isRed || doraSet.has(tile.type);
+
+    if (player.isRiichi) {
+      return {
+        mood: "riichi",
+        headline: "リーチ中：そのまま打牌OK！",
+        message: tName + " をツモ切りします。" + persona.goDiscard,
+        planTag: plan.planTag,
+        yakuInfo: MJ.YAKU_GUIDE.riichi
+      };
+    }
+
+    // 他家ごとの危険度＋河から推測した狙い役をチェック！
+    let worstDanger = 0;
+    let worstOpp = null;
+    let worstIsRiichi = false;
+    let worstRead = null;
+    let anyRiichi = false;
+    let allGenbutsu = true;
+    let safeExplain = "";
+
+    for (let p = 0; p < 4; p++) {
+      if (p === playerIdx) continue;
+      const opp = state.players[p];
+      const read = MJ.readOpponentTendency(opp, state);
+      let d = 0;
+
+      if (opp.isRiichi) {
+        anyRiichi = true;
+        d = MJ.calcTileDangerAgainst(tile.type, opp, visibleCounts);
+        if (d > 0) allGenbutsu = false;
+        // スジ・壁などの理由も記録
+        if (d === 0 && !safeExplain) {
+          safeExplain = opp.name + "さんの捨て牌にすでに通っている『現物』";
+        }
+        // リーチ宣言牌のそばなら危険度上乗せ
+        if (read && read.riichiTile && tile.type < 27 && read.riichiTile.type < 27 &&
+            MJ.tileSuit(tile.type) === MJ.tileSuit(read.riichiTile.type) &&
+            Math.abs((tile.type % 9) - (read.riichiTile.type % 9)) <= 2 && d > 0) {
+          d = Math.min(96, d + 10);
+        }
+      } else if (read && read.targetSuit >= 0 && tile.type < 27 && MJ.tileSuit(tile.type) === read.targetSuit) {
+        // 染め手（混一色／清一色）のターゲット色！
+        d = opp.melds.length >= 1 ? 66 : 44;
+      } else if (read && read.yakuKey === "honitsu" && tile.type >= 27 && visibleCounts[tile.type] <= 2) {
+        d = opp.melds.length >= 1 ? 56 : 36;
+      } else if (read && read.yakuKey === "kokushi" && MJ.isYaochu(tile.type) && visibleCounts[tile.type] <= 2) {
+        d = 68;
+      } else if (opp.melds.length >= 2) {
+        d = Math.round(MJ.calcTileDangerAgainst(tile.type, opp, visibleCounts) * 0.65);
+      } else if (read && read.yakuKey === "tanyao" && opp.melds.length >= 1 && MJ.isSimple(tile.type)) {
+        d = Math.round(MJ.calcTileDangerAgainst(tile.type, opp, visibleCounts) * 0.55);
+      }
+
+      if (d > worstDanger) {
+        worstDanger = d;
+        worstOpp = opp;
+        worstIsRiichi = opp.isRiichi;
+        worstRead = read;
+      }
+    }
+
+    const scored = MJ.scoreDiscardCandidates(player, playerIdx, state, "pro");
+    const best = scored[0];
+    const selfOpt = scored.find(function (s) { return s.type === tile.type; }) || scored[0];
+    const bestName = best ? MJ.tileName(best.tile.type, best.tile.isRed) : "";
+    const shStr = selfOpt.shanten === 0 ? "テンパイ" : selfOpt.shanten === 1 ? "イーシャンテン" : selfOpt.shanten + "シャンテン";
+
+    // 1. 高危険牌（リーチ無スジ／染め手本命色／国士警戒など）→ 誰が何の役を狙っているか根拠つきで解説！
+    if (worstOpp && worstDanger >= 50) {
+      const reasonTxt = worstRead ? worstRead.reason : (worstOpp.name + "さんの捨て牌に通っていない無スジ牌です。");
+      const altHint = best && best.type !== tile.type && best.danger < worstDanger
+        ? " かわりに " + bestName + "（危険度" + best.danger + "%）が安全" + persona.toneEnd
+        : "";
+      const warnYaku = worstRead && MJ.YAKU_GUIDE[worstRead.yakuKey] ? MJ.YAKU_GUIDE[worstRead.yakuKey] : MJ.YAKU_GUIDE.defense;
+      return {
+        mood: "warn",
+        headline: persona.selDangerHigh(worstDanger),
+        message: tName + " は危険！ " + reasonTxt + (isDora ? " しかもドラなので放銃すると大失点になります！" : "") + altHint,
+        planTag: worstRead ? "🚨 警戒：" + worstOpp.name + "（" + worstRead.yakuName + "）" : plan.planTag,
+        yakuInfo: warnYaku
+      };
+    }
+
+    // 2. 中危険牌（リーチや仕掛け・染め手傾向に注意）
+    if (worstOpp && worstDanger >= 30 && (!best || best.type !== tile.type || selfOpt.shanten >= 2)) {
+      const reasonTxt = worstRead ? worstRead.reason : (worstOpp.name + "さんの仕掛けに通っていない牌です。");
+      const altHint = best && best.type !== tile.type && best.danger < worstDanger
+        ? " 守るなら " + bestName + "（危険度" + best.danger + "%）がおすすめ" + persona.toneEnd
+        : "";
+      const warnYaku = worstRead && MJ.YAKU_GUIDE[worstRead.yakuKey] ? MJ.YAKU_GUIDE[worstRead.yakuKey] : MJ.YAKU_GUIDE.defense;
+      return {
+        mood: "warn",
+        headline: persona.selDangerMid(worstDanger),
+        message: tName + " には注意が必要" + persona.toneEnd + " " + reasonTxt + altHint,
+        planTag: worstRead ? "⚠ 注意：" + worstOpp.name + "（" + worstRead.yakuName + "）" : plan.planTag,
+        yakuInfo: warnYaku
+      };
+    }
+
+    // 3. 最適おすすめ打牌を選んだ！
+    if (best && best.type === tile.type) {
+      const riichiIds = MJ.getRiichiDiscardIds(player);
+      const canRiichi = riichiIds.indexOf(tile.id) >= 0 && state.wall.length >= 4;
+      if (canRiichi && !best.isFolding) {
+        return {
+          mood: "riichi",
+          headline: persona.selBestRiichi,
+          message: tName + " を切ってテンパイ（残り" + selfOpt.ukeire + "枚待ち）！上の「リーチ」ボタンで勝負" + persona.toneEnd,
+          planTag: plan.planTag,
+          yakuInfo: MJ.YAKU_GUIDE.riichi
+        };
+      }
+      if (anyRiichi && allGenbutsu) {
+        return {
+          mood: "push",
+          headline: persona.selBestSafe,
+          message: tName + " は" + (safeExplain || "リーチ者の現物") + "なので放銃の心配がなく、いま最善の一打" + persona.toneEnd + " " + persona.goDiscard,
+          planTag: plan.planTag,
+          yakuInfo: MJ.YAKU_GUIDE.defense
+        };
+      }
+      const curHC = MJ.countsFromTiles(player.hand);
+      const seenOutBest = tile.type >= 27 && curHC[tile.type] === 1
+        ? Math.max(0, (visibleCounts[tile.type] || 1) - 1)
+        : 0;
+      if (seenOutBest >= 1) {
+        return {
+          mood: "push",
+          headline: persona.selBest,
+          message: "場にすでに " + tName + " が" + seenOutBest + "枚切られているため、これから集めるのは難しく先に整理するのがベスト（" + shStr + "・有効牌" + selfOpt.ukeire + "枚）" + persona.toneEnd + " " + persona.goDiscard,
+          planTag: plan.planTag,
+          yakuInfo: planYaku
+        };
+      }
+      return {
+        mood: "push",
+        headline: persona.selBest,
+        message: tName + " 切りは " + shStr + "・有効牌" + selfOpt.ukeire + "枚でベスト！" + persona.goDiscard,
+        planTag: plan.planTag,
+        yakuInfo: planYaku
+      };
+    }
+
+    // 4. リーチ者への現物（完全安全牌）
+    if (anyRiichi && allGenbutsu) {
+      return {
+        mood: "calm",
+        headline: persona.selSafe,
+        message: tName + " は" + (safeExplain || "リーチ者の現物") + "なので100%安全に切れます。" + persona.goDiscard,
+        planTag: plan.planTag,
+        yakuInfo: MJ.YAKU_GUIDE.defense
+      };
+    }
+
+    // 5. ドラ切り警告
+    if (isDora && best && best.type !== tile.type) {
+      return {
+        mood: "warn",
+        headline: persona.selDoraWarn,
+        message: tName + " は貴重なドラ" + persona.toneEnd + " " + bestName + " 切りならドラを残しつつ有効牌" + best.ukeire + "枚で進められます。",
+        planTag: plan.planTag,
+        yakuInfo: MJ.YAKU_GUIDE.dora_speed
+      };
+    }
+
+    // 5.4 役満練習モード：目標役満に必須な牌を切ろうとしたときの専用警告
+    if (playerIdx === 0 && state.yakumanPractice && state.yakumanTarget && MJ.YAKUMAN_PRESETS[state.yakumanTarget] && best && best.type !== tile.type) {
+      const yp = MJ.YAKUMAN_PRESETS[state.yakumanTarget];
+      const hc = MJ.countsFromTiles(player.hand);
+      if (yp.isKeepTile(tile.type, hc[tile.type] || 1, state.yakumanSuit || 0, hc)) {
+        return {
+          mood: "warn",
+          headline: "⚠ 役満に必要な牌です！",
+          message: tName + " は『" + yp.name + "』を作るために大事な牌" + persona.toneEnd + " 不要な " + bestName + " から先に切るのがおすすめ" + persona.toneEnd,
+          planTag: plan.planTag,
+          yakuInfo: MJ.YAKU_GUIDE[yp.id] || planYaku
+        };
+      }
+    }
+
+    // 5.5 狙い役（対々和・七対子・役牌）の要となる対子・刻子を崩す警告
+    const curHandCounts = MJ.countsFromTiles(player.hand);
+    const selCnt = curHandCounts[tile.type] || 1;
+    const isSelYakuhai = tile.type >= 27 && (tile.type >= 31 || tile.type === player.seatWind || tile.type === state.roundWind);
+    if (best && best.type !== tile.type) {
+      if ((plan.yakuKey === "toitoi" || plan.yakuKey === "chiitoi") && selCnt >= 2) {
+        return {
+          mood: "warn",
+          headline: "⚠ 対子が崩れてしまいます！",
+          message: tName + " は『" + planYaku.name + "』に必要な" + (selCnt >= 3 ? "刻子" : "対子（ペア）") + "なので残すのがベスト" + persona.toneEnd + " かわりに " + bestName + " 切りがおすすめ" + persona.toneEnd,
+          planTag: plan.planTag,
+          yakuInfo: planYaku
+        };
+      }
+      if (plan.yakuKey === "yakuhai" && isSelYakuhai && selCnt >= 2) {
+        return {
+          mood: "warn",
+          headline: "⚠ 狙いの役牌が崩れます！",
+          message: tName + " は役牌の" + (selCnt >= 3 ? "刻子" : "対子") + "なので残してポン・和了を狙うのがベスト" + persona.toneEnd + " かわりに " + bestName + " 切りがおすすめ" + persona.toneEnd,
+          planTag: plan.planTag,
+          yakuInfo: MJ.YAKU_GUIDE.yakuhai
+        };
+      }
+    }
+
+    // 6. シャンテン戻し警告
+    if (best && selfOpt.shanten > best.shanten) {
+      return {
+        mood: "warn",
+        headline: persona.selRegress,
+        message: tName + " を切るとシャンテン数が下がってしまうため、" + bestName + " 切り（有効牌" + best.ukeire + "枚）の方が有利" + persona.toneEnd,
+        planTag: plan.planTag,
+        yakuInfo: planYaku
+      };
+    }
+
+    // 7. 受け入れ減少
+    if (best && selfOpt.ukeire <= best.ukeire - 5) {
+      return {
+        mood: "think",
+        headline: persona.selNarrow,
+        message: tName + " 切りだと有効牌が" + selfOpt.ukeire + "枚に減ります。" + bestName + " 切り（有効" + best.ukeire + "枚）のほうがおすすめ" + persona.toneEnd,
+        planTag: plan.planTag,
+        yakuInfo: planYaku
+      };
+    }
+
+    // 8. 十分に良い選択
+    return {
+      mood: "calm",
+      headline: persona.selOk,
+      message: tName + " 切りも " + shStr + "・有効牌" + selfOpt.ukeire + "枚で有力" + persona.toneEnd + " " + persona.goDiscard,
+      planTag: plan.planTag,
+      yakuInfo: planYaku
+    };
+  };
+})();

@@ -1,0 +1,26 @@
+{
+  "name": "一人称リアル麻雀 — 4段階思考AI＆アシスタント",
+  "short_name": "リアル麻雀",
+  "description": "4段階AI・個性派アシスタント・役解説＆役満練習モード付きの4人対戦リーチ麻雀",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#090d16",
+  "theme_color": "#0d2118",
+  "lang": "ja",
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
