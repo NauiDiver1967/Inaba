@@ -410,7 +410,262 @@
 
   let masteredSet = loadMastered();
   let curIndex = 0;
+  let curInstance = null;
   let picks = []; // array of tileType (or null) length = slotCount
+
+  function shuffleArr(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+    }
+    return a;
+  }
+
+  function randInt(min, max) {
+    return min + Math.floor(Math.random() * (max - min + 1));
+  }
+
+  function buildDynamicTips(inst) {
+    const idealStr = inst.idealPick.map(function (t) { return MJ.tileName(t); }).join("・");
+    const id = inst.id;
+    if (id === "tanyao") {
+      return {
+        hint: "1・9・字牌を1枚も使わず、数牌の「2〜8」だけで2つのターツを完成させましょう！（例：" + idealStr + "）",
+        missedTip: "1や9・字牌を1枚でも使うと『断么九（タンヤオ）』が消えてしまいます！「" + idealStr + "」など2〜8だけで揃えるとタンヤオ（+1翻）がつきます。"
+      };
+    }
+    if (id === "yakuhai") {
+      const yhName = MJ.tileName(inst.idealPick[0]);
+      return {
+        hint: "役牌「" + yhName + "」を3枚（刻子）にし、残りの孤立牌を2枚（雀頭）に揃えましょう！",
+        missedTip: "「" + yhName + "」を3枚揃えると、鳴いても成立する便利な『役牌：" + yhName + "（+1翻）』になります！"
+      };
+    }
+    if (id === "pinfu") {
+      return {
+        hint: "4つの順子は完成済み！あとは「役牌（白・發・中・東）以外の数牌ペア（雀頭）」を2枚選びましょう。",
+        missedTip: "『平和（ピンフ）』は白・發・中・東（場風・自風）を雀頭にすると成立しません！「" + idealStr + "」など数牌のペアを雀頭にすると平和がつきます。"
+      };
+    }
+    if (id === "chiitoi") {
+      return {
+        hint: "対子（ペア）がすでに5組できています！残りの孤立している2枚をそれぞれペアにして7組揃えましょう。",
+        missedTip: "同じ牌を2枚ずつ7組そろえると『七対子（2翻）』が完成します！（今回の答え：" + idealStr + "）"
+      };
+    }
+    if (id === "iipeikou") {
+      return {
+        hint: "同じ色の中にほぼ同じ順子が2組あります。逆側でも上がれますが、ピッタリ同じ並び2組にする牌は？",
+        missedTip: "逆の端でも平和などで上がれますが、『一盃口（+1翻）』を作り損ねています！「" + idealStr + "」を選ぶと同じ順子が2組揃って一盃口がつきます！"
+      };
+    }
+    if (id === "sanshoku") {
+      return {
+        hint: "他の2色ですでに同じ数字の順子が揃っています！残る1色も同じ数字の並びになる牌を選びましょう。",
+        missedTip: "逆の端でも平和（1翻）で上がれますが、高得点の『三色同順（+2翻）』を作り損ねています！「" + idealStr + "」を選ぶと3色すべてが同じ数字で揃い大幅アップします！"
+      };
+    }
+    if (id === "sanshoku_iipeikou") {
+      return {
+        hint: "2箇所の両面待ちに注目！安い端ではなく「3色同じ並び」と「同じ順子2組」を同時に叶える2枚は？",
+        missedTip: "逆の端でも上がれますが、『三色同順（+2翻）』や『一盃口（+1翻）』を作り損ねています！「" + idealStr + "」を選ぶと両方ついて一気に満貫クラスになります！"
+      };
+    }
+    if (id === "ittsu") {
+      const sName = ["萬子", "筒子", "索子"][MJ.tileSuit(inst.idealPick[0])];
+      return {
+        hint: sName + "で1〜9が一列につながりかけています！内側ではなく端の牌を選んで123・456・789を完成させましょう。",
+        missedTip: "内側の牌でも平和になりますが、『一気通貫（+2翻）』を作り損ねています！「" + idealStr + "」を選ぶと" + sName + "の1〜9が一列につながり3翻になります！"
+      };
+    }
+    if (id === "toitoi") {
+      return {
+        hint: "すでに3枚組が2組、2枚組が3組あります。あと2組を3枚組（刻子）にすれば対々和＋三暗刻が完成します！",
+        missedTip: "すべての面子を同じ牌3枚組（刻子）で揃えると『対々和（2翻）』＋『三暗刻（2翻）』になります！"
+      };
+    }
+    if (id === "junchan") {
+      return {
+        hint: "どのブロックにも「1か9」が入っています！残るターツも1か9を含む側で完成させましょう。",
+        missedTip: "内側の牌でも平和（1翻）になりますが、『純全帯么九（+3翻）』を作り損ねています！「" + idealStr + "」を選ぶと全ブロックに1か9が入り一気に4翻になります！"
+      };
+    }
+    if (id === "chanta") {
+      return {
+        hint: "すべての組に「1・9・字牌」を含める役！残るターツも1か9を含む側で完成させましょう。",
+        missedTip: "内側の牌でも役牌のみで上がれますが、『混全帯么九（+2翻）』を作り損ねています！「" + idealStr + "」を選ぶと全組に1・9・字牌が入り高得点になります！"
+      };
+    }
+    if (id === "sanshoku_doukou") {
+      const num = (inst.idealPick[0] % 9) + 1;
+      return {
+        hint: "他の2色で「" + num + "」の3枚組（刻子）が完成済み！残る1色も「" + num + "」を3枚組にしましょう。",
+        missedTip: "別の対子を刻子にしても上がれますが、『三色同刻（+2翻）』を作り損ねています！「" + idealStr + "」を選ぶと3色すべて「" + num + "」の刻子が揃います！"
+      };
+    }
+    if (id === "honroutou") {
+      return {
+        hint: "1・9・字牌のペアが6組！最後の1組も「1・9・字牌」のペアにすると七対子＋混老頭（4翻）になります！",
+        missedTip: "2〜8の数牌ペアを選ぶと『七対子（2翻）』止まりで『混老頭（+2翻）』を作り損ねてしまいます！1・9・字牌のペア（例：" + idealStr + "）を選びましょう！"
+      };
+    }
+    if (id === "honitsu") {
+      const suitTile = inst.baseTiles.find(function (t) { return t < 27; });
+      const sName = ["萬子", "筒子", "索子"][suitTile !== undefined ? MJ.tileSuit(suitTile) : 0];
+      return {
+        hint: "すでに" + sName + "と字牌だけで揃っています！雀頭の2枚も「" + sName + "」か「字牌」のペアを選びましょう。",
+        missedTip: "他の色の数牌を雀頭にすると『混一色（+3翻）』が消えてしまいます！「" + idealStr + "」など字牌か" + sName + "のペアを選びましょう！"
+      };
+    }
+    if (id === "chinitsu") {
+      const sName = ["萬子", "筒子", "索子"][MJ.tileSuit(inst.idealPick[0])];
+      return {
+        hint: "12枚すべてが" + sName + "！雀頭にも字牌や別色を混ぜず、" + sName + "だけのペアを2枚選びましょう。",
+        missedTip: "字牌だと『混一色（3翻）』止まり、別色だと色が消えてしまいます！「" + idealStr + "」など" + sName + "のペアを選ぶと『清一色（6翻）』になります！"
+      };
+    }
+    if (id === "ryanpeikou") {
+      return {
+        hint: "すでに一盃口が1組できています！もう1組も同じ並び2セットにして上位役『二盃口（3翻）』を目指しましょう。",
+        missedTip: "逆の端でも『一盃口（1翻）』になりますが、『二盃口（3翻・+2翻アップ！）』を作り損ねています！「" + idealStr + "」を選ぶと満貫になります！"
+      };
+    }
+    if (id === "shousangen") {
+      return {
+        hint: "三元牌（白・發・中）のうち1種が3枚、残り2種が2枚ずつ！あと1種を3枚にし、残る順子も完成させましょう。",
+        missedTip: "三元牌のうち2種を3枚、残り1種を2枚（雀頭）にすると『小三元（2翻＋役牌2＝実質4翻・満貫）』が成立します！（例：" + idealStr + "）"
+      };
+    }
+    if (id === "kokushi") {
+      const missName = MJ.tileName(inst.idealPick[0]);
+      return {
+        hint: "1・9・字牌の全13種のうち12種まで揃っています！足りない最後の1種「" + missName + "」と、どれか么九牌もう1枚を選びましょう。",
+        missedTip: "1・9・字牌の全13種をすべて1枚以上集め、そのうち1種だけ2枚にすると役満『国士無双』が完成します！"
+      };
+    }
+    return {
+      hint: inst.hint + "（例：" + idealStr + "）",
+      missedTip: inst.missedTip
+    };
+  }
+
+  function generateLessonInstance(lesson, prevSignature) {
+    const yaochuAll = [0, 8, 9, 17, 18, 26, 27, 28, 29, 30, 31, 32, 33];
+
+    for (let attempt = 0; attempt < 10; attempt++) {
+      let baseTiles = lesson.baseTiles.slice();
+      let idealPick = lesson.idealPick.slice();
+      let forcedWinType = lesson.forcedWinType;
+      let targetMatch = lesson.targetMatch;
+      let title = lesson.title;
+
+      if (lesson.id === "kokushi") {
+        // 13種の么九牌から毎回ランダムに1種を欠けさせる
+        const shuffledY = shuffleArr(yaochuAll);
+        const missing = shuffledY[0];
+        baseTiles = shuffledY.slice(1);
+        idealPick = [missing, missing];
+      } else if (lesson.id === "ryuuiisou") {
+        // 緑一色：234s×2 + 6s×2 + 8s×2 + 發×2 から欠ける2枚を毎回変化
+        const variants = [
+          { base: [19, 20, 21, 19, 20, 21, 23, 23, 25, 25, 32, 32], ideal: [23, 25] },
+          { base: [19, 20, 21, 23, 23, 23, 25, 25, 32, 32, 19, 20], ideal: [21, 25] },
+          { base: [19, 20, 21, 19, 20, 21, 23, 23, 23, 25, 32, 32], ideal: [25, 32] },
+          { base: [23, 23, 23, 25, 25, 25, 32, 32, 19, 20, 19, 20], ideal: [21, 21] }
+        ];
+        const v = variants[randInt(0, variants.length - 1)];
+        baseTiles = v.base.slice();
+        idealPick = v.ideal.slice();
+      } else if (lesson.id === "sanshoku") {
+        // 三色同順：数字 k∈[1..5] (234〜678)・欠ける色・高/低端を毎回ランダム生成
+        const k = randInt(1, 5); // 0-indexed start (1=234, 5=678)
+        const suits = shuffleArr([0, 1, 2]);
+        const sA = suits[0] * 9, sB = suits[1] * 9, sC = suits[2] * 9;
+        const dropHigh = Math.random() < 0.5;
+        // 他の1面子と雀頭を安全に構築（同じ牌が4枚超えないように）
+        const extraStart = k <= 2 ? 5 : 0; // 678 or 123
+        const pairNum = k <= 2 ? 8 : 0;
+        const cPart = dropHigh ? [sC + k, sC + k + 1] : [sC + k + 1, sC + k + 2];
+        const ans = dropHigh ? sC + k + 2 : sC + k;
+        baseTiles = [
+          sA + k, sA + k + 1, sA + k + 2,
+          sB + k, sB + k + 1, sB + k + 2,
+          cPart[0], cPart[1],
+          sA + extraStart, sA + extraStart + 1, sA + extraStart + 2,
+          sB + pairNum, sB + pairNum
+        ];
+        idealPick = [ans];
+      } else if (lesson.id === "sanshoku_doukou") {
+        // 三色同刻：数字 n∈[1..7] (2〜8)・欠ける色を毎回ランダム生成
+        const n = randInt(1, 7);
+        const suits = shuffleArr([0, 1, 2]);
+        const sA = suits[0] * 9, sB = suits[1] * 9, sC = suits[2] * 9;
+        const seqStart = n <= 3 ? 5 : 1;
+        const pairN = n === 7 ? 1 : 7;
+        baseTiles = [
+          sA + n, sA + n, sA + n,
+          sB + n, sB + n, sB + n,
+          sC + n, sC + n,
+          sA + seqStart, sA + seqStart + 1, sA + seqStart + 2,
+          sC + pairN, sC + pairN
+        ];
+        idealPick = [sC + n];
+      } else {
+        // 汎用対称変換：色のシャッフル(6通り) × 左右反転(2通り) × 三元牌シャッフル(6通り) × 風牌シャッフル
+        const suitPerm = shuffleArr([0, 1, 2]);
+        const mirror = Math.random() < 0.5;
+        const dragonPerm = shuffleArr([31, 32, 33]);
+        // 場風・自風が東(27)なので、chanta / pinfu では東を動かさない
+        const keepEast = lesson.id === "chanta" || lesson.id === "pinfu";
+        const windPerm = keepEast ? [27].concat(shuffleArr([28, 29, 30])) : shuffleArr([27, 28, 29, 30]);
+
+        function remap(t) {
+          if (t < 27) {
+            const s = suitPerm[MJ.tileSuit(t)];
+            const n = mirror ? (8 - (t % 9)) : (t % 9);
+            return s * 9 + n;
+          }
+          if (t <= 30) return windPerm[t - 27];
+          return dragonPerm[t - 31];
+        }
+
+        baseTiles = lesson.baseTiles.map(remap);
+        idealPick = lesson.idealPick.map(remap);
+        if (forcedWinType !== undefined) forcedWinType = remap(forcedWinType);
+        if (lesson.id === "yakuhai") {
+          const dName = MJ.tileName(idealPick[0]);
+          targetMatch = "役牌：" + dName;
+          title = "役牌（" + dName + "）";
+        }
+      }
+
+      const inst = Object.assign({}, lesson, {
+        title,
+        targetMatch,
+        baseTiles,
+        idealPick,
+        forcedWinType
+      });
+      const tips = buildDynamicTips(inst);
+      inst.hint = tips.hint;
+      inst.missedTip = tips.missedTip;
+
+      const sig = baseTiles.slice().sort(function (a, b) { return a - b; }).join(",");
+      const check = evaluateLessonHand(inst, inst.idealPick);
+      if (check && check.win) {
+        const names = check.win.yaku.map(function (y) { return y.name; });
+        const okMain = names.some(function (n) { return n.indexOf(inst.targetMatch) >= 0; });
+        const okExtra = !inst.requireExtraMatch || names.some(function (n) { return n.indexOf(inst.requireExtraMatch) >= 0; });
+        if (okMain && okExtra) {
+          if (!prevSignature || sig !== prevSignature || attempt >= 6) {
+            return inst;
+          }
+        }
+      }
+    }
+    return Object.assign({}, lesson);
+  }
 
   function loadMastered() {
     try {
@@ -531,7 +786,7 @@
   }
 
   function renderDojoHand() {
-    const lesson = MJ.YAKU_DOJO_LESSONS[curIndex];
+    const lesson = curInstance || MJ.YAKU_DOJO_LESSONS[curIndex];
     const row = el("dojoHandRow");
     if (!row) return;
     row.innerHTML = "";
@@ -572,7 +827,7 @@
   function renderDojoPalette() {
     const pal = el("dojoPalette");
     if (!pal) return;
-    const lesson = MJ.YAKU_DOJO_LESSONS[curIndex];
+    const lesson = curInstance || MJ.YAKU_DOJO_LESSONS[curIndex];
     const usedCounts = new Array(34).fill(0);
     lesson.baseTiles.forEach(function (t) { usedCounts[t]++; });
     picks.forEach(function (t) { if (t !== null && t !== undefined) usedCounts[t]++; });
@@ -664,9 +919,16 @@
     }
   }
 
-  function loadLesson(idx) {
+  function loadLesson(idx, keepSameInstance) {
     curIndex = (idx + MJ.YAKU_DOJO_LESSONS.length) % MJ.YAKU_DOJO_LESSONS.length;
-    const lesson = MJ.YAKU_DOJO_LESSONS[curIndex];
+    const baseLesson = MJ.YAKU_DOJO_LESSONS[curIndex];
+    if (!keepSameInstance || !curInstance || curInstance.id !== baseLesson.id) {
+      const prevSig = curInstance && curInstance.id === baseLesson.id
+        ? curInstance.baseTiles.slice().sort(function (a, b) { return a - b; }).join(",")
+        : null;
+      curInstance = generateLessonInstance(baseLesson, prevSig);
+    }
+    const lesson = curInstance;
     picks = new Array(lesson.slotCount).fill(null);
 
     const persona = getPersona();
@@ -688,7 +950,7 @@
   }
 
   function checkCurrentLesson() {
-    const lesson = MJ.YAKU_DOJO_LESSONS[curIndex];
+    const lesson = curInstance || MJ.YAKU_DOJO_LESSONS[curIndex];
     if (picks.some(function (p) { return p === null || p === undefined; })) return;
     const persona = getPersona();
     const yakuInfo = (MJ.YAKU_GUIDE && MJ.YAKU_GUIDE[lesson.yakuKey]) || null;
@@ -862,19 +1124,33 @@
     if (el("btnDojoCheck")) el("btnDojoCheck").addEventListener("click", checkCurrentLesson);
     if (el("btnDojoReset")) {
       el("btnDojoReset").addEventListener("click", function () {
-        loadLesson(curIndex);
+        loadLesson(curIndex, true);
+      });
+    }
+    if (el("btnDojoVariant")) {
+      el("btnDojoVariant").addEventListener("click", function () {
+        loadLesson(curIndex, false);
+      });
+    }
+    if (el("btnDojoRandom")) {
+      el("btnDojoRandom").addEventListener("click", function () {
+        let next = randInt(0, MJ.YAKU_DOJO_LESSONS.length - 1);
+        if (next === curIndex && MJ.YAKU_DOJO_LESSONS.length > 1) {
+          next = (next + 1) % MJ.YAKU_DOJO_LESSONS.length;
+        }
+        loadLesson(next, false);
       });
     }
     if (el("btnDojoHint")) {
       el("btnDojoHint").addEventListener("click", function () {
-        const lesson = MJ.YAKU_DOJO_LESSONS[curIndex];
+        const lesson = curInstance || MJ.YAKU_DOJO_LESSONS[curIndex];
         const yakuInfo = (MJ.YAKU_GUIDE && MJ.YAKU_GUIDE[lesson.yakuKey]) || null;
         setDojoAssistant("think", "💡 ヒント", lesson.hint, yakuInfo);
       });
     }
     if (el("btnDojoNext")) {
       el("btnDojoNext").addEventListener("click", function () {
-        loadLesson(curIndex + 1);
+        loadLesson(curIndex + 1, false);
       });
     }
     document.querySelectorAll("#dojoModeTabs .dojo-tab-btn").forEach(function (b) {
@@ -899,6 +1175,7 @@
     loadLesson: loadLesson,
     checkCurrentLesson: checkCurrentLesson,
     switchTab: switchDojoTab,
+    getCurrentInstance: function () { return curInstance; },
     _setPicksForTest: function (arr) {
       picks = arr.slice();
       renderDojoHand();
