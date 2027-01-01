@@ -429,6 +429,353 @@
   ];
 
   // ========================================================================
+  // 2-B. 用語4択クイズ専用バンク（1問＝1つの明確な用語のみ！複数併記なし）
+  // ========================================================================
+  MJ.TERM_QUIZ_BANK = [
+    // ---------- 基本・進行・席 ----------
+    {
+      id: "q_oya", dictId: "oya_ko", cat: "基本・進行・席",
+      answer: "親（おや）", reading: "オヤ",
+      prompt: "その局の東家にあたり、和了すると点数が子の1.5倍になる立場を何と呼ぶ？",
+      desc: "その局の「東家（トンチャ）」が親です。親が和了またはテンパイで流局すると連荘になります。",
+      tip: "親番は大きく稼ぐチャンス！",
+      sampleTiles: [{ type: 27 }]
+    },
+    {
+      id: "q_ko", dictId: "oya_ko", cat: "基本・進行・席",
+      answer: "子（こ）", reading: "コ",
+      prompt: "その局で東家以外の3人（南家・西家・北家）を何と呼ぶ？",
+      desc: "親（東家）以外の3人が「子」です。満貫は8,000点、親のツモ和了では全員均等に支払います。",
+      tip: "親の番を終わらせるために子が素早く上がる作戦も有効です。"
+    },
+    {
+      id: "q_bakaze", dictId: "bakaze_jikaze", cat: "基本・進行・席",
+      answer: "場風（ばかぜ）", reading: "バカゼ",
+      prompt: "「東1〜4局の東」のように、その場の全員に共通して役牌になる風牌を何と呼ぶ？",
+      desc: "東場なら「東」、南場なら「南」が場風となり、どの席のプレイヤーでも3枚集めれば1翻の役牌になります。",
+      tip: "東場では「東」が誰にとっても大事な牌です！",
+      sampleTiles: [{ type: 27 }, { type: 28 }]
+    },
+    {
+      id: "q_jikaze", dictId: "bakaze_jikaze", cat: "基本・進行・席",
+      answer: "自風（じかぜ）", reading: "ジカゼ",
+      prompt: "自分の席の方角（東・南・西・北）に対応し、3枚揃えると役牌になる風牌を何と呼ぶ？",
+      desc: "自分が座っている席の風が「自風」です。例えば西家なら「西」を3枚揃えると1翻の役牌になります。",
+      tip: "場風と自風が重なると「ダブ東」「ダブ南」で2翻になります！",
+      sampleTiles: [{ type: 27 }, { type: 28 }, { type: 29 }, { type: 30 }]
+    },
+    {
+      id: "q_haipai", dictId: "haipai_rihai", cat: "基本・進行・席",
+      answer: "配牌（はいぱい）", reading: "ハイパイ",
+      prompt: "局の開始時に各プレイヤーへ最初に配られる手牌（親14枚・子13枚）を何と呼ぶ？",
+      desc: "局の最初に4枚ずつ配られる手牌が「配牌」です。親は14枚、子は13枚からスタートします。",
+      tip: "配牌を見たら、まずは狙えそうな役と不要な孤立牌を確認しましょう！"
+    },
+    {
+      id: "q_rihai", dictId: "haipai_rihai", cat: "基本・進行・席",
+      answer: "理牌（りーぱい）", reading: "リーパイ",
+      prompt: "配られたバラバラの手牌を、種類や数字の順にわかりやすく並べ替えることを何と言う？",
+      desc: "手牌を左から萬子・筒子・索子・字牌の順に整えることを「理牌」と言います。",
+      tip: "このゲームでは配牌直後に自動で理牌してくれます！"
+    },
+    {
+      id: "q_dahai", dictId: "tsumo_dahai", cat: "基本・進行・席",
+      answer: "打牌（だはい）", reading: "ダハイ",
+      prompt: "自分の手牌から不要な牌を1枚選んで河に捨てることを何と言う？",
+      desc: "手牌から不要な牌を1枚選んで場に出す動作を「打牌」と言います。",
+      tip: "1枚ツモって1枚打牌するのが麻雀の基本サイクルです。"
+    },
+    {
+      id: "q_kawa", dictId: "kawa", cat: "基本・進行・席",
+      answer: "河（かわ）", reading: "カワ",
+      prompt: "各プレイヤーが捨てた牌を6枚1列で並べておく卓上のエリアを何と呼ぶ？",
+      desc: "各プレイヤーの前に捨て牌が並ぶ場所が「河（ホー）」です。相手の狙い役や安全牌を読む手がかりになります。",
+      tip: "相手の河を見て「現物」を探すのが守備の第一歩です！"
+    },
+    {
+      id: "q_dora", dictId: "dora", cat: "基本・進行・席",
+      answer: "ドラ", reading: "ドラ",
+      prompt: "和了時に持っているだけで1枚につき+1翻のボーナスがつく特別な牌を何と言う？",
+      desc: "ドラ表示牌の「次の牌」がドラになります。赤5萬・赤5筒・赤5索もドラ+1翻です。",
+      tip: "ドラだけでは役にならない点に注意しましょう！",
+      sampleTiles: [{ type: 4, isRed: true }, { type: 13, isRed: true }, { type: 22, isRed: true }]
+    },
+    {
+      id: "q_renchan", dictId: "renchan_honba", cat: "基本・進行・席",
+      answer: "連荘（れんちゃん）", reading: "レンチャン",
+      prompt: "親が和了または流局時にテンパイして、親が交代せずにもう一度親を続けることを何と言う？",
+      desc: "親が続けて親番を行うことを「連荘」と呼び、連荘するたびに本場が増えていきます。",
+      tip: "親番で連荘を重ねると一気に大量リードを築けます！"
+    },
+    {
+      id: "q_honba", dictId: "renchan_honba", cat: "基本・進行・席",
+      answer: "本場（ほんば）", reading: "ホンバ",
+      prompt: "連荘や流局のたびに1つずつ増え、次の和了時に1つにつき+300点加算されるカウントを何と言う？",
+      desc: "親の連荘や流局が続くと「1本場、2本場…」と増え、和了点に300点×本場数が上乗せされます。",
+      tip: "本場がたまっている時は安くても上がる価値が高くなります。"
+    },
+    {
+      id: "q_tonpu", dictId: "tonpu_hanchan", cat: "基本・進行・席",
+      answer: "東風戦（とんぷうせん）", reading: "トンプウセン",
+      prompt: "東1局から東4局までの4局（連荘除く）で決着がつく短い対局形式を何と言う？",
+      desc: "東場だけで終了するスピーディーな対局形式が「東風戦」です。",
+      tip: "短時間でサクッと遊びたい時にぴったりです！"
+    },
+    {
+      id: "q_hanchan", dictId: "tonpu_hanchan", cat: "基本・進行・席",
+      answer: "半荘戦（はんちゃんせん）", reading: "ハンチャンセン",
+      prompt: "東1〜4局のあとに南1〜4局まで行う、合計8局（連荘除く）の標準的な対局形式を何と言う？",
+      desc: "東場と南場の2周で行うのが「半荘戦」です。公式戦でも最もよく使われるルールです。",
+      tip: "後半の南場で大逆転を狙えるのが醍醐味です！"
+    },
+    {
+      id: "q_yaochu", dictId: "yaochu_chunchan", cat: "基本・進行・席",
+      answer: "么九牌（ヤオチューパイ）", reading: "ヤオチューパイ",
+      prompt: "数牌の「1・9」と「字牌（東南西北白發中）」をまとめて何と呼ぶ？",
+      desc: "端の数字（1・9）と字牌の合計13種類を「么九牌」と呼びます。",
+      tip: "チャンタや国士無双で主役になる牌グループです！",
+      sampleTiles: [{ type: 0 }, { type: 8 }, { type: 27 }, { type: 33 }]
+    },
+    {
+      id: "q_chunchan", dictId: "yaochu_chunchan", cat: "基本・進行・席",
+      answer: "中張牌（チュンチャンパイ）", reading: "チュンチャンパイ",
+      prompt: "1・9と字牌を除いた「2〜8の数牌」だけをまとめて何と呼ぶ？",
+      desc: "萬子・筒子・索子の「2〜8」の牌を「中張牌」と呼びます。",
+      tip: "中張牌だけで手牌を揃えると「断么九（タンヤオ）」になります！",
+      sampleTiles: [{ type: 1 }, { type: 4 }, { type: 13 }, { type: 24 }]
+    },
+
+    // ---------- 手牌の形・待ち ----------
+    {
+      id: "q_mentsu", dictId: "mentsu_janto", cat: "手牌の形・待ち",
+      answer: "面子（メンツ）", reading: "メンツ",
+      prompt: "順子・刻子・槓子など、和了形を構成する「3枚（カンは4枚）1組のブロック」をまとめて何と呼ぶ？",
+      desc: "基本の和了形は「4面子＋1雀頭」で作ります。面子には順子・刻子・槓子の3種類があります。",
+      tip: "まずは手牌の中で面子を4組作ることを目指しましょう！",
+      sampleTiles: [{ type: 1 }, { type: 2 }, { type: 3 }]
+    },
+    {
+      id: "q_janto", dictId: "mentsu_janto", cat: "手牌の形・待ち",
+      answer: "雀頭（ジャントウ）", reading: "ジャントウ",
+      prompt: "基本の和了形「4面子1雀頭」において、同じ牌2枚のペア（アタマ）を何と呼ぶ？",
+      desc: "和了形に必ず1組だけ必要な「同じ牌2枚のペア」を雀頭（アタマ）と呼びます。",
+      tip: "平和（ピンフ）を狙う時は、役牌以外を雀頭にするのが条件です！",
+      sampleTiles: [{ type: 13 }, { type: 13 }]
+    },
+    {
+      id: "q_shuntsu", dictId: "shuntsu", cat: "手牌の形・待ち",
+      answer: "順子（シュンツ）", reading: "シュンツ",
+      prompt: "同じ種類の数牌が「2・3・4」のように数字が3つ連続して並んだ面子を何と言う？",
+      desc: "同色3連番の面子が「順子」です。字牌では作れません。",
+      tip: "一番作りやすい基本の面子です！",
+      sampleTiles: [{ type: 1 }, { type: 2 }, { type: 3 }]
+    },
+    {
+      id: "q_koutsu", dictId: "koutsu_kantsu", cat: "手牌の形・待ち",
+      answer: "刻子（コーツ）", reading: "コーツ",
+      prompt: "「5筒・5筒・5筒」や「發・發・發」のように、同じ牌を3枚揃えた面子を何と言う？",
+      desc: "まったく同じ牌を3枚揃えた面子が「刻子」です。ポンで作ったものを明刻、自力で揃えたものを暗刻と呼びます。",
+      tip: "刻子を4組集めると対々和（トイトイ）になります！",
+      sampleTiles: [{ type: 13 }, { type: 13 }, { type: 13 }]
+    },
+    {
+      id: "q_toitsu", dictId: "toitsu_taatsu", cat: "手牌の形・待ち",
+      answer: "対子（トイツ）", reading: "トイツ",
+      prompt: "同じ牌が2枚揃ったペアのことを何と呼ぶ？",
+      desc: "同じ牌2枚のペアが「対子」です。雀頭の候補になったり、ポンして刻子にしたりできます。",
+      tip: "対子を7組集めると「七対子（チートイツ）」という2翻役になります！",
+      sampleTiles: [{ type: 31 }, { type: 31 }]
+    },
+    {
+      id: "q_taatsu", dictId: "toitsu_taatsu", cat: "手牌の形・待ち",
+      answer: "搭子（ターツ）", reading: "ターツ",
+      prompt: "「4索・5索」や「6筒・8筒」のように、あと1枚引けば順子になる2枚組を何と言う？",
+      desc: "順子の1歩手前の2枚組が「搭子」です。両面・嵌張・辺張の3種類があります。",
+      tip: "面子と搭子と対子で合計5ブロックを意識すると手が進みやすくなります！",
+      sampleTiles: [{ type: 21 }, { type: 22 }]
+    },
+    {
+      id: "q_ryanmen", dictId: "ryanmen", cat: "手牌の形・待ち",
+      answer: "両面待ち（リャンメン）", reading: "リャンメンマチ",
+      prompt: "「4索・5索」を持っていて「3索」と「6索」のどちらでも上がれる強い待ち方を何と言う？",
+      desc: "連続する2枚の両側2種（最大8枚）を待つ最も上がりやすい待ち形です。",
+      tip: "迷ったら両面待ちを残すのが麻雀の基本セオリーです！",
+      sampleTiles: [{ type: 21 }, { type: 22 }]
+    },
+    {
+      id: "q_kanchan", dictId: "kanchan_penchan", cat: "手牌の形・待ち",
+      answer: "嵌張待ち（カンチャン）", reading: "カンチャンマチ",
+      prompt: "「4萬・6萬」のように数字が1つ飛んでいて、真ん中の「5萬」だけを待つ形を何と言う？",
+      desc: "1つ飛ばしの間の牌（最大4枚）だけを待つ形が「嵌張待ち」です。",
+      tip: "両面待ちに変化できそうなら乗り換えを狙いましょう。",
+      sampleTiles: [{ type: 3 }, { type: 5 }]
+    },
+    {
+      id: "q_penchan", dictId: "kanchan_penchan", cat: "手牌の形・待ち",
+      answer: "辺張待ち（ペンチャン）", reading: "ペンチャンマチ",
+      prompt: "「1萬・2萬」で「3萬」だけ、または「8萬・9萬」で「7萬」だけを待つ端の待ち方を何と言う？",
+      desc: "端の2連番（1・2や8・9）から片側1種（最大4枚）だけを待つ形が「辺張待ち」です。",
+      tip: "両面に比べると待ち枚数が半分なので、早めの手替わりが理想です。",
+      sampleTiles: [{ type: 0 }, { type: 1 }]
+    },
+    {
+      id: "q_shanpon", dictId: "shanpon_tanki", cat: "手牌の形・待ち",
+      answer: "双碰待ち（シャンポン）", reading: "シャンポンマチ",
+      prompt: "対子が2組残っていて、そのどちらか一方を3枚目の刻子にして上がる待ち方を何と言う？",
+      desc: "2組の対子のうちどちらかが来れば刻子＋雀頭が完成する待ち方（最大4枚）です。",
+      tip: "字牌の双碰待ちは相手が警戒しにくく狙い目です！",
+      sampleTiles: [{ type: 31 }, { type: 31 }, { type: 15 }, { type: 15 }]
+    },
+    {
+      id: "q_tanki", dictId: "shanpon_tanki", cat: "手牌の形・待ち",
+      answer: "単騎待ち（タンキ）", reading: "タンキマチ",
+      prompt: "4つの面子がすでに完成していて、残り1枚の雀頭（アタマ）の相方を待つ形を何と言う？",
+      desc: "手牌の残り1枚と同じ牌（最大3枚）を引いて雀頭を完成させる待ち方が「単騎待ち」です。",
+      tip: "字牌やスジの牌に待ちを変えやすいのが強みです！",
+      sampleTiles: [{ type: 31 }]
+    },
+    {
+      id: "q_tenpai", dictId: "shanten_tenpai", cat: "手牌の形・待ち",
+      answer: "聴牌（テンパイ）", reading: "テンパイ",
+      prompt: "あと1枚必要な牌が来れば和了（あがり）できる状態を何と言う？",
+      desc: "和了まであと1枚の状態が「テンパイ（0向聴）」です。門前ならリーチをかけられます。",
+      tip: "流局時にテンパイしていればノーテン者から点棒をもらえます！"
+    },
+    {
+      id: "q_furiten", dictId: "furiten", cat: "手牌の形・待ち",
+      answer: "フリテン", reading: "フリテン",
+      prompt: "自分の待ち牌をすでに自分で捨てていて、他家からのロン和了ができなくなる状態を何と言う？",
+      desc: "自分の待ち牌が1種でも自分の河にあるとフリテンとなり、ロン和了が禁止されます（ツモ和了は可能）。",
+      tip: "フリテンになったらツモ和了を狙うか、待ちを変えましょう！"
+    },
+
+    // ---------- 鳴き・宣言・和了 ----------
+    {
+      id: "q_menzen", dictId: "menzen", cat: "鳴き・宣言・和了",
+      answer: "門前（メンゼン）", reading: "メンゼン",
+      prompt: "ポン・チー・明カンなどの「鳴き」を一度もしていない手牌の状態を何と言う？",
+      desc: "他家から鳴かずに自力で組んでいる状態が「門前」です（暗槓は門前のまま）。",
+      tip: "リーチや平和・一盃口は門前限定の強力な役です！"
+    },
+    {
+      id: "q_pon", dictId: "pon_chi", cat: "鳴き・宣言・和了",
+      answer: "ポン", reading: "ポン",
+      prompt: "手牌に同じ牌が2枚ある時、他家の誰が捨てた3枚目でももらって刻子を作る鳴きを何と言う？",
+      desc: "誰の捨て牌からでも同じ牌を3枚揃えて刻子にできる鳴きが「ポン」です。",
+      tip: "役牌（白・發・中など）のポンは初心者が最も使いやすい武器です！"
+    },
+    {
+      id: "q_chi", dictId: "pon_chi", cat: "鳴き・宣言・和了",
+      answer: "チー", reading: "チー",
+      prompt: "左隣（上家）の捨て牌だけをもらって順子（3枚連続）を作る鳴きを何と言う？",
+      desc: "上家（左隣）が捨てた牌でのみ順子を作れる鳴きが「チー」です。",
+      tip: "タンヤオや混一色など、鳴いても成立する役がある時に使いましょう！"
+    },
+    {
+      id: "q_ankan", dictId: "kan", cat: "鳴き・宣言・和了",
+      answer: "暗槓（アンカン）", reading: "アンカン",
+      prompt: "自分の手牌の中に同じ牌を4枚揃えて宣言し、門前（メンゼン）が崩れないカンを何と言う？",
+      desc: "自力で4枚揃えて行うカンが「暗槓」です。門前扱いのまま嶺上牌をツモり、新ドラが増えます。",
+      tip: "門前が維持されるので、暗槓したあとでもリーチできます！",
+      sampleTiles: [{ type: 32 }, { type: 32 }, { type: 32 }, { type: 32 }]
+    },
+    {
+      id: "q_riichi", dictId: "riichi_dama", cat: "鳴き・宣言・和了",
+      answer: "リーチ（立直）", reading: "リーチ",
+      prompt: "門前でテンパイした時に1,000点棒を供託して宣言し、+1翻と裏ドラの権利を得る宣言は？",
+      desc: "門前テンパイ時に1,000点を出して宣言する麻雀の象徴的な役です。一発や裏ドラで一気に高得点になります。",
+      tip: "迷ったら良形テンパイはどんどんリーチしてOK！"
+    },
+    {
+      id: "q_damaten", dictId: "riichi_dama", cat: "鳴き・宣言・和了",
+      answer: "ダマテン（黙聴）", reading: "ダマテン",
+      prompt: "門前でテンパイしているのに、あえてリーチを宣言せずこっそり和了を狙う戦術を何と言う？",
+      desc: "すでに役があり十分な打点がある時など、相手に警戒させず上がるためにリーチしない戦術です。",
+      tip: "役なしだとダマテンでは上がれないので注意しましょう！"
+    },
+    {
+      id: "q_ron", dictId: "ron_tsumo", cat: "鳴き・宣言・和了",
+      answer: "ロン", reading: "ロン",
+      prompt: "他家が捨てた牌で和了（あがり）を宣言し、捨てた人から点棒をもらうことを何と言う？",
+      desc: "他家の捨て牌で和了するのが「ロン」です。その牌を捨てた人が点数を全額支払います。",
+      tip: "フリテン中はロンできないルールに気をつけましょう！"
+    },
+    {
+      id: "q_tsumo", dictId: "ron_tsumo", cat: "鳴き・宣言・和了",
+      answer: "ツモ", reading: "ツモ",
+      prompt: "自分で山から引いてきた牌で和了（あがり）を宣言し、他家3人から点棒を分担してもらうことを何と言う？",
+      desc: "自分のツモ牌で和了するのが「ツモ（ツモ和了）」です。門前なら「門前清自摸和（+1翻）」もつきます！",
+      tip: "フリテン中でも自分のツモ和了なら上がれます！"
+    },
+    {
+      id: "q_ryukyoku", dictId: "ryukyoku", cat: "鳴き・宣言・和了",
+      answer: "流局（りゅうきょく）", reading: "リュウキョク",
+      prompt: "山の牌をすべて使い切っても誰も和了できず、その局が引き分けで終わることを何と言う？",
+      desc: "誰も上がれず山が尽きることを「流局」と言います。ノーテン者からテンパイ者へ合計3,000点が移動します。",
+      tip: "終盤は無理をせず流局に持ち込む守備判断も大切です。"
+    },
+
+    // ---------- 守備・点数 ----------
+    {
+      id: "q_houjuu", dictId: "houjuu", cat: "守備・点数",
+      answer: "放銃（ほうじゅう）", reading: "ホウジュウ",
+      prompt: "自分が捨てた牌で相手にロン和了されてしまうこと（振り込み）を何と言う？",
+      desc: "相手に当たり牌を打ってロンされることを「放銃」と言います。",
+      tip: "放銃を減らすことが勝率アップの一番の近道です！"
+    },
+    {
+      id: "q_genbutsu", dictId: "genbutsu", cat: "守備・点数",
+      answer: "現物（げんぶつ）", reading: "ゲンブツ",
+      prompt: "相手がすでに捨てており、フリテンのルール上100%ロンされない絶対安全な牌を何と言う？",
+      desc: "相手自身の河にある牌（およびリーチ後に通った牌）はフリテン規定により絶対にロンされません。",
+      tip: "相手のリーチを受けたら、まず現物を探しましょう！"
+    },
+    {
+      id: "q_suji", dictId: "suji", cat: "守備・点数",
+      answer: "スジ（筋）", reading: "スジ",
+      prompt: "両面待ちの関係にある「1-4-7」「2-5-8」「3-6-9」の数字のつながりを何と呼ぶ？",
+      desc: "例えば相手が4萬を捨てていれば、1萬・7萬は両面待ちには当たりにくい「スジ」の牌になります。",
+      tip: "両面以外の待ちには当たることがあるので、現物の次に安全な牌として使いましょう。",
+      sampleTiles: [{ type: 0 }, { type: 3 }, { type: 6 }]
+    },
+    {
+      id: "q_kabe", dictId: "kabe_nochance", cat: "守備・点数",
+      answer: "壁（ノーチャンス）", reading: "カベ（ノーチャンス）",
+      prompt: "場に同じ数牌が4枚すべて見えており、その外側の牌で順子を作れないため安全度が高まる状況は？",
+      desc: "例えば8筒が場に4枚見えていると7-8筒や8-9筒の順子が作れないため、外側の9筒が通りやすくなります。",
+      tip: "現物がない時の心強い守備テクニックです！"
+    },
+    {
+      id: "q_betaori", dictId: "betaori", cat: "守備・点数",
+      answer: "ベタオリ", reading: "ベタオリ",
+      prompt: "相手のリーチに対し、自分の和了を完全に諦めて安全な牌だけを切り続ける守備戦術を何と言う？",
+      desc: "自分の手を崩してでも現物などの安全牌を優先し、絶対に放銃しないように守る戦術です。",
+      tip: "自分の手が遠い時のベタオリはプロも徹底する勝つための技術です！"
+    },
+    {
+      id: "q_han", dictId: "han_fu", cat: "守備・点数",
+      answer: "翻（ハン）", reading: "ハン",
+      prompt: "麻雀の点数計算で、役やドラの数によって増え、1つ増えるごとに点数が約2倍になる単位は？",
+      desc: "役やドラの合計数を表す単位が「翻」です。5翻で満貫（子8,000点／親12,000点）になります。",
+      tip: "まずは翻数でだいたいの点数をイメージできるようになればOK！"
+    },
+    {
+      id: "q_mangan", dictId: "mangan_yakuman", cat: "守備・点数",
+      answer: "満貫（マンガン）", reading: "マンガン",
+      prompt: "子の和了で8,000点（親なら12,000点）となる、5翻（または4翻40符以上）の点数ランクは？",
+      desc: "5翻で到達する高得点の基準が「満貫」です。ここから符の計算が不要になります。",
+      tip: "「子8,000・親12,000」は真っ先に覚えたい数字です！"
+    },
+    {
+      id: "q_yakuman", dictId: "mangan_yakuman", cat: "守備・点数",
+      answer: "役満（ヤクマン）", reading: "ヤクマン",
+      prompt: "国士無双や大三元など最高難度の役で、子の和了で32,000点（親なら48,000点）になる最高ランクは？",
+      desc: "麻雀の最高峰ランクが「役満」です。一撃でトップに躍り出る夢の大物手です！",
+      tip: "対戦設定の「いんちき！役満練習モード」で楽しく覚えられます！"
+    }
+  ];
+
+  // ========================================================================
   // 状態管理
   // ========================================================================
   let masteredTiles = new Set();
@@ -500,7 +847,8 @@
   function updateProgressBadge() {
     const badge = el("termsProgressBadge");
     if (!badge) return;
-    badge.textContent = "牌クイズ習得：" + masteredTiles.size + " / 34　用語：" + masteredTerms.size + " / " + MJ.MAHJONG_TERMS.length;
+    const validTermCount = MJ.TERM_QUIZ_BANK.filter(function (q) { return masteredTerms.has(q.id); }).length;
+    badge.textContent = "牌クイズ習得：" + masteredTiles.size + " / 34　用語：" + validTermCount + " / " + MJ.TERM_QUIZ_BANK.length;
   }
 
   function setTermsAssistant(slotPrefix, mood, headline, message) {
@@ -809,13 +1157,16 @@
     }
 
     filtered.forEach(function (item) {
+      const cardMastered = masteredTerms.has(item.id) || MJ.TERM_QUIZ_BANK.some(function (q) {
+        return q.dictId === item.id && masteredTerms.has(q.id);
+      });
       const card = document.createElement("div");
-      card.className = "terms-dict-card" + (masteredTerms.has(item.id) ? " is-mastered" : "");
+      card.className = "terms-dict-card" + (cardMastered ? " is-mastered" : "");
 
       const top = document.createElement("div");
       top.className = "terms-dict-top";
       top.innerHTML =
-        `<div class="terms-dict-name">${masteredTerms.has(item.id) ? "✅ " : ""}${item.term}</div>` +
+        `<div class="terms-dict-name">${cardMastered ? "✅ " : ""}${item.term}</div>` +
         `<span class="terms-dict-cat">${item.cat}</span>`;
       card.appendChild(top);
 
@@ -850,7 +1201,7 @@
   }
 
   function nextTermQuiz() {
-    const pool = MJ.MAHJONG_TERMS;
+    const pool = MJ.TERM_QUIZ_BANK;
     const candidates = pool.filter(function (t) { return !termQuizCurrent || t.id !== termQuizCurrent.id; });
     const unmastered = candidates.filter(function (t) { return !masteredTerms.has(t.id); });
     const pickPool = unmastered.length > 0 && Math.random() < 0.7 ? unmastered : candidates;
@@ -869,7 +1220,7 @@
   function renderTermQuiz() {
     if (!termQuizCurrent) return;
     if (el("termQuizCat")) el("termQuizCat").textContent = "カテゴリ：" + termQuizCurrent.cat;
-    if (el("termQuizPrompt")) el("termQuizPrompt").textContent = termQuizCurrent.quizPrompt;
+    if (el("termQuizPrompt")) el("termQuizPrompt").textContent = termQuizCurrent.prompt;
     const sampleEl = el("termQuizSamples");
     if (sampleEl) {
       sampleEl.innerHTML = "";
@@ -894,7 +1245,7 @@
         btn.type = "button";
         btn.className = "terms-quiz-choice is-term-btn";
         btn.dataset.termId = ch.id;
-        btn.innerHTML = `<span class="tqc-main">${ch.term}</span>`;
+        btn.innerHTML = `<span class="tqc-main">${ch.answer}</span>`;
         btn.disabled = termQuizAnswered;
         btn.addEventListener("click", function () {
           answerTermQuiz(ch);
@@ -923,11 +1274,11 @@
       saveProgress();
       updateProgressBadge();
       if (MJ.Sound) MJ.Sound.playWin();
-      setTermsAssistant("termQuiz", "celebrate", "🎉 正解！" + termQuizCurrent.term, personaReact("correct", termQuizCurrent.term));
+      setTermsAssistant("termQuiz", "celebrate", "🎉 正解！" + termQuizCurrent.answer, personaReact("correct", termQuizCurrent.answer));
     } else {
       termQuizStreak = 0;
       if (MJ.Sound) MJ.Sound.playDiscard();
-      setTermsAssistant("termQuiz", "warn", "💡 正解は「" + termQuizCurrent.term + "」", personaReact("wrong", termQuizCurrent.term));
+      setTermsAssistant("termQuiz", "warn", "💡 正解は「" + termQuizCurrent.answer + "」", personaReact("wrong", termQuizCurrent.answer));
     }
 
     if (el("termQuizStat")) {
@@ -946,7 +1297,7 @@
       explain.style.display = "block";
       explain.className = "terms-quiz-explain " + (isCorrect ? "is-ok" : "is-warn");
       explain.innerHTML =
-        `<strong>${termQuizCurrent.term}</strong>（${termQuizCurrent.reading}）<br>` +
+        `<strong>${termQuizCurrent.answer}</strong>（読み：${termQuizCurrent.reading}）<br>` +
         `<span>${termQuizCurrent.desc}</span><br>` +
         `<span style="color:#fde68a;">💡 ${termQuizCurrent.tip}</span>`;
     }

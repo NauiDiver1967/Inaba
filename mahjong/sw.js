@@ -1,5 +1,5 @@
 /* オフライン＆高速起動用 Service Worker（iPadホーム画面PWA対応） */
-const CACHE_NAME = "mj-real-pwa-v5";
+const CACHE_NAME = "mj-real-pwa-v6";
 const CORE_ASSETS = [
   "./",
   "./index.html",
