@@ -1,5 +1,5 @@
 /* オフライン＆高速起動用 Service Worker（iPadホーム画面PWA対応） */
-const CACHE_NAME = "mj-real-pwa-v1";
+const CACHE_NAME = "mj-real-pwa-v2";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -10,6 +10,7 @@ const CORE_ASSETS = [
   "./ai.js",
   "./characters.js",
   "./game.js",
+  "./yaku_dojo.js",
   "./manifest.json",
   "./assets/icon-192.png",
   "./assets/icon-512.png",

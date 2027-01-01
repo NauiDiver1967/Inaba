@@ -15,6 +15,7 @@
   // 🔑 パスワード専用アクセスゲート（09210520 認証者のみプレイ可能・端末記憶）
   // ========================================================================
   const FREE_PASS_KEY = "mj_inaba_freepass_v1";
+  const DORA_DISPLAY_KEY = "mj_dora_display_v1";
   const FREE_PASS_HASH = "5524a1ee"; // salted FNV-1a
 
   function hashFreePass(raw) {
@@ -102,6 +103,7 @@
 
   const state = {
     gameType: "tonpu", // "tonpu" | "hanchan"
+    doraDisplayMode: "actual", // "actual" | "indicator"
     assistantEnabled: true,
     yakumanPractice: false,
     yakumanChoice: "random",
@@ -632,6 +634,53 @@
       const meld = pl.melds[kanOpt.meldIdx];
       meld.kind = "kakan";
       meld.tiles.push(added);
+
+      // 槍槓（チャンカン）判定：加槓した牌で他家がロン和了できるかチェック
+      for (let off = 1; off <= 3; off++) {
+        const oppIdx = (playerIdx + off) % 4;
+        const opp = state.players[oppIdx];
+        const testHand = opp.hand.concat([added]);
+        if (MJ.calcShanten(MJ.countsFromTiles(testHand), opp.melds.length) === -1) {
+          const chankanRes = MJ.evaluateWin({
+            handTiles: testHand,
+            melds: opp.melds,
+            winTile: added,
+            isTsumo: false,
+            isRiichi: opp.isRiichi,
+            isDoubleRiichi: opp.isDoubleRiichi,
+            isIppatsu: opp.ippatsuEligible,
+            isHaitei: false,
+            isRinshan: false,
+            isChankan: true,
+            seatWind: opp.seatWind,
+            roundWind: state.roundWind,
+            doraIndicators: state.doraIndicators,
+            uraIndicators: state.uraIndicators,
+            isDealer: opp.isDealer
+          });
+          if (chankanRes) {
+            if (oppIdx === 0) {
+              state.pendingPlayerCall = {
+                options: { ron: chankanRes, pon: null, kan: null, chi: [] },
+                tile: added,
+                fromIdx: playerIdx,
+                otherDecisions: []
+              };
+              state.phase = "call_prompt";
+              renderAll();
+              return;
+            }
+            setStickPose(oppIdx, "sf-win");
+            showOppSpeech(oppIdx, "ロン（槍槓）！", 2000);
+            showCallBanner("槍槓ロン！", 1200);
+            MJ.Sound.playWin();
+            schedule(function () {
+              handleWin(oppIdx, playerIdx, added, false, chankanRes);
+            }, 850);
+            return;
+          }
+        }
+      }
     }
 
     state.kanCount++;
@@ -1228,11 +1277,17 @@
     el("compassRem").textContent = "残 " + state.wall.length;
 
     const doraBox = el("hudDoraTiles");
+    const doraLabel = el("hudDoraLabel");
+    const isIndicator = state.doraDisplayMode === "indicator";
+    if (doraLabel) doraLabel.textContent = isIndicator ? "ドラ表示" : "ドラ";
     doraBox.innerHTML = "";
     state.doraIndicators.forEach(function (t) {
       const actualType = MJ.nextDoraType(t.type);
-      const tileEl = MJ.createTileEl({ id: -1, type: actualType, isRed: false });
-      tileEl.title = "ドラ：" + MJ.tileName(actualType) + "（ドラ表示牌：" + MJ.tileName(t.type, t.isRed) + "）";
+      const showTile = isIndicator ? t : { id: -1, type: actualType, isRed: false };
+      const tileEl = MJ.createTileEl(showTile);
+      tileEl.title = isIndicator
+        ? "ドラ表示牌：" + MJ.tileName(t.type, t.isRed) + "（ドラ：" + MJ.tileName(actualType) + "）※クリックで切替"
+        : "ドラ：" + MJ.tileName(actualType) + "（ドラ表示牌：" + MJ.tileName(t.type, t.isRed) + "）※クリックで切替";
       doraBox.appendChild(tileEl);
     });
 
@@ -1424,6 +1479,8 @@
           isIppatsu: pl.ippatsuEligible,
           isHaitei: state.wall.length === 0,
           isRinshan: pl.justDrewRinshan,
+          isTenhou: state.firstTurnUninterrupted && pl.isDealer && pl.discards.length === 0,
+          isChiihou: state.firstTurnUninterrupted && !pl.isDealer && pl.discards.length === 0,
           seatWind: pl.seatWind,
           roundWind: state.roundWind,
           doraIndicators: state.doraIndicators,
@@ -1729,6 +1786,31 @@
     el("btnOpenPhotoStudio").addEventListener("click", openPhotoStudio);
     el("btnPanelPhoto").addEventListener("click", openPhotoStudio);
     el("btnSetupPhotoStudio").addEventListener("click", openPhotoStudio);
+
+    // ドラ表示方法（ドラ牌／ドラ表示牌）の保存・切替
+    function setDoraDisplayMode(mode) {
+      state.doraDisplayMode = mode === "indicator" ? "indicator" : "actual";
+      try { localStorage.setItem(DORA_DISPLAY_KEY, state.doraDisplayMode); } catch (_) {}
+      if (el("setupDoraDisplay")) el("setupDoraDisplay").value = state.doraDisplayMode;
+      if (el("hudDoraLabel")) el("hudDoraLabel").textContent = state.doraDisplayMode === "indicator" ? "ドラ表示" : "ドラ";
+      if (state.matchStarted) renderHudAndCompass();
+    }
+    try {
+      const savedDora = localStorage.getItem(DORA_DISPLAY_KEY);
+      if (savedDora === "indicator" || savedDora === "actual") state.doraDisplayMode = savedDora;
+    } catch (_) {}
+    setDoraDisplayMode(state.doraDisplayMode);
+
+    if (el("setupDoraDisplay")) {
+      el("setupDoraDisplay").addEventListener("change", function (e) {
+        setDoraDisplayMode(e.target.value);
+      });
+    }
+    if (el("hudDoraBox")) {
+      el("hudDoraBox").addEventListener("click", function () {
+        setDoraDisplayMode(state.doraDisplayMode === "actual" ? "indicator" : "actual");
+      });
+    }
 
     el("btnToggleSound").addEventListener("click", function () {
       const next = !MJ.Sound.isEnabled();

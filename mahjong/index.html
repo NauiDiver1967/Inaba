@@ -40,8 +40,8 @@
             <strong class="hud-wall-num" id="hudWallNum">70</strong>
             <span class="hud-wall-unit">枚</span>
           </div>
-          <div class="hud-glass-box hud-dora-box">
-            <span class="hud-label">ドラ</span>
+          <div class="hud-glass-box hud-dora-box" id="hudDoraBox" title="クリックで「ドラ」と「ドラ表示牌」の表示を切替">
+            <span class="hud-label" id="hudDoraLabel">ドラ</span>
             <div class="hud-dora-tiles" id="hudDoraTiles"></div>
             <span class="hud-riichi-mini" aria-hidden="true"></span>
           </div>
@@ -50,6 +50,7 @@
 
         <div class="hud-right">
           <button type="button" class="hud-btn is-active" id="btnToggleAssistant">✨ アシスタント ON</button>
+          <button type="button" class="hud-btn" id="btnOpenDojoHud">📖 役を覚える</button>
           <button type="button" class="hud-btn" id="btnOpenPhotoStudio">💬 キャラ・口調</button>
           <button type="button" class="hud-btn" id="btnToggleSound">🔊 音 ON</button>
           <button type="button" class="hud-btn is-gold" id="btnOpenSetup">⚙ 対戦設定</button>
@@ -400,6 +401,17 @@
           </div>
         </div>
 
+        <div class="option-box" style="margin-top:10px;">
+          <div>
+            <div style="font-size:13px;font-weight:800;">ドラの表示方法</div>
+            <div style="font-size:11px;color:#94a3b8;">対局中でも左上の「ドラ」欄をクリック／タップして切り替えられます</div>
+          </div>
+          <select class="form-select" id="setupDoraDisplay" style="width:230px;">
+            <option value="actual" selected>✨ ドラ牌を表示（わかりやすい）</option>
+            <option value="indicator">🀄 ドラ表示牌を表示（本番ルール）</option>
+          </select>
+        </div>
+
         <!-- 🎲 いんちき！役満練習モード -->
         <div class="yakuman-practice-box" id="yakumanPracticeBox">
           <div class="yakuman-practice-top">
@@ -428,6 +440,7 @@
       </div>
 
       <div class="modal-footer">
+        <button type="button" class="dojo-entry-btn" id="btnOpenDojoSetup">📖 役を覚える練習コーナー</button>
         <button type="button" class="primary-btn" id="btnStartGame">🀄 対局スタート！</button>
       </div>
     </div>
@@ -546,6 +559,92 @@
     </div>
   </div>
 
+  <!-- ======================================================================
+       モーダル4：📖 役を覚える練習コーナー（役パズル道場）
+       ====================================================================== -->
+  <div class="modal-backdrop" id="dojoModal">
+    <div class="modal-card dojo-modal-card">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title">📖 役を覚える練習コーナー — パズル道場 ＆ 全38役ミニ辞典</div>
+          <div class="modal-sub">空き枠（？）に入る牌を下から選んで完成させよう！高得点役（三色同順・一盃口・二盃口・清一色など）の作り損ねも自動で指摘します。</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="dojo-progress-badge" id="dojoProgressBadge">習得済み：0 / 26</span>
+          <button type="button" class="modal-close-btn" id="btnCloseDojo" aria-label="閉じる">✕</button>
+        </div>
+      </div>
+
+      <!-- 2タブ切替（パズル道場／全38役ミニ辞典） -->
+      <div class="dojo-mode-tabs" id="dojoModeTabs">
+        <button type="button" class="dojo-tab-btn is-active" data-tab="puzzle">🧩 役パズル道場（全26問）</button>
+        <button type="button" class="dojo-tab-btn" data-tab="dict">📚 全38役ミニ辞典（1翻〜役満）</button>
+      </div>
+
+      <div id="dojoPuzzlePane">
+      <!-- 問題選択チップ一覧 -->
+      <div class="dojo-stage-bar" id="dojoStageBar"></div>
+
+      <!-- メイン演習エリア（左：手牌＋操作／右：アシスタント＋役ミニ解説） -->
+      <div class="dojo-workspace">
+        <div class="dojo-main-col">
+          <div class="dojo-lesson-title" id="dojoLessonTitle">Q1. 断么九（タンヤオ）を作ってみよう！</div>
+          <div class="dojo-felt-tray">
+            <div class="dojo-hand-row" id="dojoHandRow"></div>
+          </div>
+          <div class="dojo-actions">
+            <button type="button" class="primary-btn" id="btnDojoCheck" disabled>🀄 完成チェック！</button>
+            <button type="button" class="secondary-btn" id="btnDojoHint">💡 ヒント</button>
+            <button type="button" class="secondary-btn" id="btnDojoReset">↺ やり直す</button>
+            <button type="button" class="secondary-btn dojo-next-btn" id="btnDojoNext">次の問題 →</button>
+          </div>
+          <div class="dojo-compare-box" id="dojoResultCompare" style="display:none;"></div>
+        </div>
+
+        <div class="dojo-asst-col">
+          <div class="dojo-speech-bubble" id="dojoSpeechBubble">
+            <div class="dojo-asst-head" id="dojoAsstHead">🎯 チャレンジ！</div>
+            <div class="dojo-asst-msg" id="dojoAsstMsg">下から必要な牌を選んで完成させましょう！</div>
+          </div>
+          <div class="dojo-asst-lower">
+            <div class="dojo-avatar-card">
+              <div class="dojo-avatar-wrap mood-push" id="dojoAvatarWrap"></div>
+              <div class="dojo-asst-name" id="dojoAsstName">ナビちゃん</div>
+            </div>
+            <div class="dojo-yaku-card">
+              <div class="asst-yaku-header">
+                <span class="asst-yaku-kicker">📖 役ミニ解説</span>
+                <span class="asst-yaku-tag" id="dojoYakuTag">1翻</span>
+              </div>
+              <div class="asst-yaku-name" id="dojoYakuName">断么九（タンヤオ）</div>
+              <div class="asst-yaku-desc" id="dojoYakuDesc"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 下部：全34種 牌選択パレット -->
+      <div class="dojo-palette-wrap">
+        <div class="dojo-palette-head">👇 下から必要な牌をクリック／タップして空き枠（？）に入れよう（枠の牌を押すと外せます）</div>
+        <div class="dojo-palette" id="dojoPalette"></div>
+      </div>
+      </div>
+
+      <!-- 📚 全38役ミニ辞典ペイン -->
+      <div id="dojoDictPane" style="display:none;">
+        <div class="dojo-dict-filter-bar" id="dojoDictFilterBar">
+          <button type="button" class="dojo-filter-chip is-active" data-group="all">すべて（38役）</button>
+          <button type="button" class="dojo-filter-chip" data-group="1翻">1翻（11役）</button>
+          <button type="button" class="dojo-filter-chip" data-group="2翻">2翻（11役）</button>
+          <button type="button" class="dojo-filter-chip" data-group="3翻">3翻（3役）</button>
+          <button type="button" class="dojo-filter-chip" data-group="6翻">6翻（1役）</button>
+          <button type="button" class="dojo-filter-chip" data-group="役満">👑 役満（12役）</button>
+        </div>
+        <div class="dojo-dict-grid" id="dojoDictGrid"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- 🔒 パスワード専用アクセスゲート（未認証時は全画面ロック） -->
   <div class="pass-gate-overlay is-open" id="passGateOverlay" role="dialog" aria-modal="true" aria-label="パスワード認証">
     <div class="pass-gate-card">
@@ -576,5 +675,6 @@
   <script src="ai.js"></script>
   <script src="characters.js"></script>
   <script src="game.js"></script>
+  <script src="yaku_dojo.js"></script>
 </body>
 </html>

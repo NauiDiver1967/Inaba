@@ -340,12 +340,13 @@
 
     // 共通役（状況役）
     function addSituationalYaku(list) {
-      if (ctx.isDoubleRiichi) list.push({ name: "ダブルリーチ", han: 2 });
+      if (ctx.isDoubleRiichi) list.push({ name: "ダブル立直", han: 2 });
       else if (ctx.isRiichi) list.push({ name: "立直（リーチ）", han: 1 });
       if (ctx.isIppatsu) list.push({ name: "一発", han: 1 });
       if (ctx.isTsumo && isMenzen) list.push({ name: "門前清自摸和", han: 1 });
-      if (ctx.isHaitei) list.push({ name: ctx.isTsumo ? "海底摸月" : "河底撈魚", han: 1 });
+      if (ctx.isHaitei) list.push({ name: ctx.isTsumo ? "海底撈月" : "河底撈魚", han: 1 });
       if (ctx.isRinshan) list.push({ name: "嶺上開花", han: 1 });
+      if (ctx.isChankan) list.push({ name: "槍槓", han: 1 });
     }
 
     function addSuitAndSimpleYaku(list) {
@@ -424,15 +425,22 @@
 
     // 1. 国士無双チェック
     if (isKokushiWin(closedCounts, openMelds.length)) {
-      consider(finalizeResult([{ name: "国士無双", han: 13 }], 0, true, 1));
+      const kList = [{ name: "国士無双", han: 13 }];
+      if (ctx.isTenhou) kList.push({ name: "天和", han: 13 });
+      else if (ctx.isChiihou) kList.push({ name: "地和", han: 13 });
+      consider(finalizeResult(kList, 0, true, kList.length));
     }
 
     // 2. 七対子チェック
     if (isChiitoiWin(closedCounts, openMelds.length)) {
       let allHonor7 = true;
       for (let i = 0; i < 34; i++) if (allCounts[i] > 0 && !MJ.isHonor(i)) { allHonor7 = false; break; }
-      if (allHonor7) {
-        consider(finalizeResult([{ name: "字一色", han: 13 }], 0, true, 1));
+      const y7Yakuman = [];
+      if (allHonor7) y7Yakuman.push({ name: "字一色", han: 13 });
+      if (ctx.isTenhou) y7Yakuman.push({ name: "天和", han: 13 });
+      else if (ctx.isChiihou) y7Yakuman.push({ name: "地和", han: 13 });
+      if (y7Yakuman.length > 0) {
+        consider(finalizeResult(y7Yakuman, 0, true, y7Yakuman.length));
       } else {
         const yaku = [{ name: "七対子", han: 2 }];
         addSituationalYaku(yaku);
@@ -463,6 +471,8 @@
 
       // 役満チェック
       const yakumanList = [];
+      if (ctx.isTenhou) yakumanList.push({ name: "天和", han: 13 });
+      else if (ctx.isChiihou) yakumanList.push({ name: "地和", han: 13 });
       let allHonor = true;
       let allTerminal = true;
       let allGreen = true;
@@ -579,6 +589,24 @@
       // 三暗刻
       if (closedKoutsuCount === 3) {
         yaku.push({ name: "三暗刻", han: 2 });
+      }
+
+      // 三色同刻（萬子・筒子・索子で同じ数字の刻子3組）
+      if (koutsuList.length >= 3) {
+        for (let n = 0; n <= 8; n++) {
+          const hasM = koutsuList.some(function (k) { return k.type === n; });
+          const hasP = koutsuList.some(function (k) { return k.type === 9 + n; });
+          const hasS = koutsuList.some(function (k) { return k.type === 18 + n; });
+          if (hasM && hasP && hasS) {
+            yaku.push({ name: "三色同刻", han: 2 });
+            break;
+          }
+        }
+      }
+
+      // 三槓子（カン3回）
+      if (kanCountInHand === 3) {
+        yaku.push({ name: "三槓子", han: 2 });
       }
 
       // 小三元

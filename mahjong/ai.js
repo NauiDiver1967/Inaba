@@ -427,6 +427,8 @@
         isIppatsu: player.ippatsuEligible,
         isHaitei: state.wall.length === 0,
         isRinshan: player.justDrewRinshan,
+        isTenhou: state.firstTurnUninterrupted && player.isDealer && player.discards.length === 0,
+        isChiihou: state.firstTurnUninterrupted && !player.isDealer && player.discards.length === 0,
         seatWind: player.seatWind,
         roundWind: state.roundWind,
         doraIndicators: state.doraIndicators,
@@ -603,6 +605,51 @@
       name: "一気通貫（イッツー）",
       tag: "2翻（鳴き1翻）",
       desc: "同じ種類（萬子・筒子・索子）で「123・456・789」と1〜9まで一列に揃える、爽快で高打点な役です。"
+    },
+    sanshoku: {
+      name: "三色同順（サンショクドウジュン）",
+      tag: "2翻（鳴き1翻）",
+      desc: "萬子・筒子・索子の3種類すべてで「同じ数字の並び（例：234・234・234）」を揃える代表的な高得点役です。"
+    },
+    iipeikou: {
+      name: "一盃口（イーペーコー）",
+      tag: "1翻・門前のみ",
+      desc: "鳴かずに、同じ色・同じ数字の順子（例：345萬を2組）をピッタリ2セット揃える美しい役。平和と相性抜群です！"
+    },
+    ryanpeikou: {
+      name: "二盃口（リャンペーコー）",
+      tag: "3翻・門前のみ",
+      desc: "一盃口を2組そろえる上位役（例：234萬×2組＋567筒×2組）。見た目も華やかで一気に満貫クラスになります！"
+    },
+    chanta: {
+      name: "混全帯么九（チャンタ）",
+      tag: "2翻（鳴き1翻）",
+      desc: "4面子と雀頭のすべてに「1・9・字牌」が必ず1枚以上含まれるように揃える役（例：123・789・字牌など）。"
+    },
+    junchan: {
+      name: "純全帯么九（ジュンチャン）",
+      tag: "3翻（鳴き2翻）",
+      desc: "字牌を一切使わず、すべての面子と雀頭に「数牌の1か9」を含めるチャンタの上位役！門前で3翻の高打点です。"
+    },
+    sanankou: {
+      name: "三暗刻（サンアンコウ）",
+      tag: "2翻・鳴きOK",
+      desc: "ポンせず自分で集めた3枚組（暗刻）を3組そろえる役。残りの1面子は鳴いても成立するため実戦でも強力です。"
+    },
+    sanshoku_doukou: {
+      name: "三色同刻（サンショクドウコウ）",
+      tag: "2翻・鳴きOK",
+      desc: "萬子・筒子・索子の3種類すべてで「同じ数字の3枚組（刻子：例 5萬×3・5筒×3・5索×3）」を揃えるレア役です！"
+    },
+    shousangen: {
+      name: "小三元（ショウサンゲン）",
+      tag: "2翻＋役牌2＝実質4翻",
+      desc: "白・發・中のうち2種を3枚（刻子）、残り1種を2枚（雀頭）にする役。役牌2翻も必ずつくため満貫以上が確定します！"
+    },
+    honroutou: {
+      name: "混老頭（ホンロウトウ）",
+      tag: "2翻＋対々和/七対子＝実質4翻",
+      desc: "「1・9・字牌」だけで14枚すべてを揃える役。必ず対々和か七対子が複合するため満貫クラスの大物手になります！"
     },
     honitsu: {
       name: "混一色（ホンイツ）",
@@ -1367,6 +1414,8 @@
           isIppatsu: player.ippatsuEligible,
           isHaitei: state.wall.length === 0,
           isRinshan: player.justDrewRinshan,
+          isTenhou: state.firstTurnUninterrupted && player.isDealer && player.discards.length === 0,
+          isChiihou: state.firstTurnUninterrupted && !player.isDealer && player.discards.length === 0,
           seatWind: player.seatWind,
           roundWind: state.roundWind,
           doraIndicators: state.doraIndicators,
