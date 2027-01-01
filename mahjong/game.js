@@ -127,7 +127,10 @@
     kanCount: 0,
     firstTurnUninterrupted: true,
     turn: 0,
-    phase: "idle", // "idle"|"player_draw"|"player_discard"|"ai_turn"|"call_prompt"|"round_end"
+    phase: "idle", // "idle"|"dealing"|"player_draw"|"player_discard"|"ai_turn"|"call_prompt"|"round_end"
+    dealSorted: true,
+    dealNewCount: 0,
+    rihaiAnimating: false,
     selectedTileId: null,
     riichiSelecting: false,
     latestDiscard: null, // { playerIdx, tileId }
@@ -488,11 +491,20 @@
     state.uraIndicators = [deadWall[5]];
     state.rinshanTiles = [deadWall[10], deadWall[11], deadWall[12], deadWall[13]];
 
+    // 配牌前は全員0枚からスタートし、親は 4→4→4→2（14枚・チョンチョン）、子は 4→4→4→1（13枚）で順番に配って確認後に理牌！
+    const dealQueues = dealtHands.map(function (h) {
+      return state.yakumanPractice ? MJ.shuffleFair(h.slice()) : h.slice();
+    });
+    // 親の14枚目（チョンチョン2枚目）をライブ山先頭から配牌キューへ追加（残山69枚）
+    if (liveWall.length > 0) {
+      dealQueues[state.dealerIdx].push(liveWall.shift());
+    }
+
     for (let p = 0; p < 4; p++) {
       const pl = state.players[p];
       pl.seatWind = 27 + ((p - state.dealerIdx + 4) % 4);
       pl.isDealer = p === state.dealerIdx;
-      pl.hand = MJ.sortHand(dealtHands[p]);
+      pl.hand = [];
       pl.melds = [];
       pl.discards = [];
       pl.lastDrawn = null;
@@ -506,11 +518,66 @@
       setStickPose(p, "sf-idle");
     }
 
-    // 残り70枚がライブ山
+    // 親の14枚目を配った残り69枚がライブ山
     state.wall = liveWall;
     state.turn = state.dealerIdx;
+    state.phase = "dealing";
+    state.dealSorted = false;
+    state.dealNewCount = 0;
+    state.rihaiAnimating = false;
 
-    beginDrawPhase(state.turn);
+    function runDealStep(stepIdx) {
+      if (stepIdx < 4) {
+        for (let p = 0; p < 4; p++) {
+          const take = stepIdx < 3 ? 4 : (p === state.dealerIdx ? 2 : 1);
+          const chunk = dealQueues[p].splice(0, take);
+          state.players[p].hand = state.players[p].hand.concat(chunk);
+        }
+        state.dealSorted = false;
+        state.dealNewCount = stepIdx < 3 ? 4 : (state.dealerIdx === 0 ? 2 : 1);
+        state.rihaiAnimating = false;
+        MJ.Sound.playDraw();
+        renderAll();
+        const nextDelay = stepIdx < 2 ? 580 : stepIdx === 2 ? 540 : 640;
+        schedule(function () {
+          runDealStep(stepIdx + 1);
+        }, nextDelay);
+        return;
+      }
+
+      // すべて配牌完了（親14枚・子13枚） → 左から萬子・筒子・索子・字牌の順に理牌（自動並べ替え）！
+      for (let p = 0; p < 4; p++) {
+        state.players[p].hand = MJ.sortHand(state.players[p].hand);
+      }
+      state.dealSorted = true;
+      state.dealNewCount = 0;
+      state.rihaiAnimating = true;
+      MJ.Sound.playSelect();
+      renderAll();
+
+      schedule(function () {
+        state.rihaiAnimating = false;
+        // 親はすでに14枚持っているため、ツモを挟まずそのまま親の第1打へ！
+        const dIdx = state.dealerIdx;
+        state.turn = dIdx;
+        if (dIdx === 0) {
+          state.phase = "player_discard";
+          state.selectedTileId = null;
+          state.riichiSelecting = false;
+          renderAll();
+        } else {
+          state.phase = "ai_turn";
+          setStickPose(dIdx, "sf-thinking");
+          renderAll();
+          const lv = MJ.AI_LEVELS[state.players[dIdx].aiLevel];
+          schedule(function () {
+            executeAiTurn(dIdx);
+          }, randBetween(lv.thinkMs[0], lv.thinkMs[1]));
+        }
+      }, 560);
+    }
+
+    runDealStep(0);
   }
 
   // ========================================================================
@@ -1384,7 +1451,14 @@
     // プレイヤー手前のヒント表示
     const hint = el("turnHintPill");
     hint.classList.remove("is-highlight");
-    if (state.phase === "player_draw") {
+    if (state.phase === "dealing") {
+      const cnt = state.players[0] ? state.players[0].hand.length : 0;
+      const targetCnt = state.players[0] && state.players[0].isDealer ? 14 : 13;
+      hint.textContent = state.dealSorted
+        ? "✨ 理牌完了！（左から 萬子 → 筒子 → 索子 → 字牌）"
+        : "🀄 配牌中…（" + cnt + " / " + targetCnt + "枚）配られた牌を確認中";
+      hint.classList.add("is-highlight");
+    } else if (state.phase === "player_draw") {
       hint.textContent = "🀄 自動ツモ中…";
       hint.classList.add("is-highlight");
     } else if (state.phase === "player_discard") {
@@ -1458,9 +1532,11 @@
     box.innerHTML = "";
 
     const drawnId = pl.lastDrawn ? pl.lastDrawn.id : null;
-    const ordered = drawnId !== null
-      ? MJ.sortHand(pl.hand.filter(function (t) { return t.id !== drawnId; })).concat([pl.lastDrawn])
-      : MJ.sortHand(pl.hand);
+    const ordered = state.phase === "dealing" && !state.dealSorted
+      ? pl.hand.slice()
+      : drawnId !== null
+        ? MJ.sortHand(pl.hand.filter(function (t) { return t.id !== drawnId; })).concat([pl.lastDrawn])
+        : MJ.sortHand(pl.hand);
 
     const riichiCands = state.riichiSelecting ? new Set(MJ.getRiichiDiscardIds(pl)) : null;
     const recId =
@@ -1471,8 +1547,19 @@
         ? state.lastAdvice.recommendedTile.id
         : null;
 
-    ordered.forEach(function (tile) {
+    const dealStartIdx = state.phase === "dealing" && !state.dealSorted
+      ? Math.max(0, ordered.length - (state.dealNewCount || 0))
+      : ordered.length;
+
+    ordered.forEach(function (tile, idx) {
       const tileEl = MJ.createTileEl(tile, { button: true });
+      if (state.phase === "dealing" && !state.dealSorted && idx >= dealStartIdx) {
+        tileEl.classList.add("is-deal-new");
+        tileEl.style.animationDelay = ((idx - dealStartIdx) * 45) + "ms";
+      } else if (state.rihaiAnimating) {
+        tileEl.classList.add("is-rihai-sort");
+        tileEl.style.animationDelay = (idx * 20) + "ms";
+      }
       if (drawnId !== null && tile.id === drawnId) {
         tileEl.classList.add("is-just-drawn");
       }
@@ -1651,6 +1738,28 @@
   function updateAssistantAnalysis() {
     if (!state.players[0]) return;
     if (state.phase === "round_end" || state.phase === "idle") return;
+    if (state.phase === "dealing") {
+      const cnt = state.players[0].hand.length;
+      const targetCnt = state.players[0].isDealer ? 14 : 13;
+      state.lastAdvice = {
+        mood: state.dealSorted ? "push" : "calm",
+        shanten: 8,
+        ukeire: 0,
+        waits: [],
+        recommendedTile: null,
+        topCandidates: [],
+        planTag: state.dealSorted ? "✨ 理牌完了（萬子→筒子→索子→字牌）" : "🀄 配牌中（" + cnt + " / " + targetCnt + "枚）",
+        planText: "",
+        yakuInfo: null,
+        headline: state.dealSorted ? "✨ きれいに並べ替えました！" : "🀄 配牌を確認中…（" + cnt + "枚）",
+        message: state.dealSorted
+          ? "左から萬子・筒子・索子・字牌の順に理牌しました！まもなく対局が始まります。"
+          : (state.players[0].isDealer
+              ? "親なので 4→4→4→2（計14枚）で配っています。牌を確認しながら待ちましょう！"
+              : "子なので 4→4→4→1（計13枚）で配っています。牌を確認しながら待ちましょう！")
+      };
+      return;
+    }
     state.lastAdvice = MJ.analyzeForAssistant(state, 0);
   }
 

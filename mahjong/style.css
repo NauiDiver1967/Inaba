@@ -1716,6 +1716,26 @@ select {
 
 .player-hand-tiles .mj-tile:hover:not(.is-disabled) { transform: translateY(-11px); }
 
+/* 配牌（4枚ずつ配る）＆理牌（萬子→筒子→索子→字牌の並べ替え）アニメーション */
+.player-hand-tiles .mj-tile.is-deal-new {
+  animation: dealTileIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.player-hand-tiles .mj-tile.is-rihai-sort {
+  animation: rihaiSettle 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes dealTileIn {
+  0% { opacity: 0; transform: translateY(-28px) scale(0.9); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes rihaiSettle {
+  0% { transform: translateY(-14px) rotateY(42deg); }
+  65% { transform: translateY(2px) rotateY(-6deg); }
+  100% { transform: translateY(0) rotateY(0deg); }
+}
+
 /* ツモ直後の牌（参考画像と同じ金色オーラ＋右離し） */
 .player-hand-tiles .mj-tile.is-just-drawn {
   margin-left: 16px;
