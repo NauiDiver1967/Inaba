@@ -29,6 +29,15 @@
     return "./";
   })();
 
+  const IS_ENGLISH_PAGE = (function () {
+    try {
+      const p = decodeURIComponent(location.pathname || "");
+      return /English(\s|%20)Edu/i.test(p);
+    } catch (_) {
+      return /English/i.test(location.pathname || "");
+    }
+  })();
+
   // ========================================================================
   // 4人のアシスタントキャラクター ＆ 学習コーチ口調定義
   // ========================================================================
@@ -40,6 +49,11 @@
       img: "assistant/full_f_blazer.png",
       sample: "「わからない時はいつでもヒントボタンを押してくださいね！一緒に頑張りましょう！」",
       greet: function (subj) { return subj + "のトレーニングですね！つまずいたら下の「💡ヒント」を押してくださいね♪"; },
+      enGreetExtra: "英文や単語・熟語をなぞって選択すると、一般的な和訳もすぐにお伝えしますよ♪",
+      transHead: "📖 和訳をお届けします！",
+      transLoading: "少しお待ちくださいね、自然な和訳を調べています…",
+      transOfflineNote: "オフラインのため語句ごとの和訳を表示しています（ネット接続時は全文を自然訳します）。",
+      transNotFound: "辞書にない単語のようです。スペルを確認するか、ネット接続時にもう一度選択してみてくださいね。",
       correctHead: ["✨ 大正解です！", "🎉 お見事です！", "🌟 すばらしい！"],
       correctMsg: [
         "しっかり理解できていますよ！この調子で次も行きましょうね！",
@@ -67,6 +81,11 @@
       img: "assistant/full_f_knit.png",
       sample: "「焦らなくて大丈夫よ♪ 迷ったらいつでもヒントを聞いてね♪」",
       greet: function (subj) { return subj + "のお勉強ね♪ 自分のペースでゆっくり進めていきましょうね♪"; },
+      enGreetExtra: "英文や単語・熟語を選択すると、和訳もそっと教えてあげるわね♪",
+      transHead: "📖 和訳はこちらよ♪",
+      transLoading: "ちょっと待ってね、自然な和訳を調べているわよ…",
+      transOfflineNote: "オフラインなので語句ごとの和訳よ♪（ネット接続時は全文を自然訳するわね）",
+      transNotFound: "辞書に見当たらない言葉みたいね。ネットに繋がっているときにもう一度選んでみてね♪",
       correctHead: ["✨ 素敵！大正解よ♪", "🎉 やったわね♪", "🌸 よくできたわ♪"],
       correctMsg: [
         "きれいに解けたわね♪ どんどん身についてきているわよ♪",
@@ -94,6 +113,11 @@
       img: "assistant/full_m_casual.png",
       sample: "「よしっ、気合入れていくぜ！詰まったら遠慮なくヒント押せよ！」",
       greet: function (subj) { return "おう！" + subj + "の特訓だな！詰まったら下の「💡ヒント」押せよ、すぐ助けるぜ！"; },
+      enGreetExtra: "英文や単語・熟語を選択すりゃ、すぐ和訳を出してやるぜ！",
+      transHead: "📖 和訳だぜ！",
+      transLoading: "ちょっと待ってろ、バッチリな和訳を調べてるぜ…",
+      transOfflineNote: "オフラインだから語句ごとの和訳だぜ！（ネット接続時は全文を自然訳するぜ）",
+      transNotFound: "辞書に載ってない単語みたいだな。ネット接続中にもう一回選択してみてくれ！",
       correctHead: ["🔥 よっしゃあ！正解だぜ！", "⚡ ナイス一撃！", "🎉 バッチリ決まったな！"],
       correctMsg: [
         "いいキレだな！その調子でガンガン解いていこうぜ！",
@@ -121,6 +145,11 @@
       img: "assistant/full_m_suit.png",
       sample: "「要点さえ押さえれば難しくない。詰まったらヒントを活用してくれ。」",
       greet: function (subj) { return subj + "の演習を開始しよう。判断に迷ったら「💡ヒント」で要点を整理するといい。"; },
+      enGreetExtra: "英文・単語・熟語を選択すれば、一般的な和訳を即座に表示しよう。",
+      transHead: "📖 一般的な和訳だ。",
+      transLoading: "和訳を解析中だ。少し待ってくれ…",
+      transOfflineNote: "オフライン環境のため語句単位の訳を表示している（オンライン時は全文訳に対応）。",
+      transNotFound: "ローカル辞書に該当語が見当たらない。オンライン環境で再度選択してみてくれ。",
       correctHead: ["✨ 正解だ。的確な判断だ。", "✔ 完璧だ。", "🎯 理論通りだ。"],
       correctMsg: [
         "正確に要点を見抜いている。この精度を維持しよう。",
@@ -325,6 +354,59 @@
         color: #334155;
         font-weight: 600;
         word-break: break-word;
+      }
+
+      /* 英語選択和訳カード */
+      .isa-tr-box {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+      .isa-tr-src-row {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 6px;
+        padding: 4px 7px;
+        border-radius: 8px;
+        background: rgba(37, 99, 235, 0.08);
+        border: 1px solid rgba(37, 99, 235, 0.18);
+      }
+      .isa-tr-src {
+        font-size: 11.4px;
+        font-weight: 800;
+        color: #1e3a8a;
+        line-height: 1.38;
+        word-break: break-word;
+      }
+      .isa-tr-speak {
+        border: 1px solid rgba(37, 99, 235, 0.32);
+        background: #ffffff;
+        color: #1d4ed8;
+        border-radius: 999px;
+        padding: 2px 7px;
+        font-size: 10.5px;
+        font-weight: 800;
+        cursor: pointer;
+        flex-shrink: 0;
+        font-family: inherit;
+        line-height: 1.3;
+      }
+      .isa-tr-speak:hover { background: #eff6ff; }
+      .isa-tr-ja {
+        font-size: 12.6px;
+        font-weight: 800;
+        color: #0f172a;
+        line-height: 1.5;
+        padding: 2px 2px 0;
+      }
+      .isa-tr-meta {
+        font-size: 10.5px;
+        color: #64748b;
+        font-weight: 700;
+        line-height: 1.4;
+        border-top: 1px dashed rgba(148, 163, 184, 0.45);
+        padding-top: 4px;
       }
 
       /* キャラ本体＋エフェクト */
@@ -698,6 +780,7 @@
     // イベント配線
     ui.bubClose.addEventListener("click", function () {
       ui.bubble.classList.add("is-hidden");
+      lastSelectedKey = "";
     });
     ui.avatarBox.addEventListener("click", function () {
       if (dragMoved) {
@@ -731,7 +814,8 @@
 
     renderCharacterVisuals();
     const p = getPersona();
-    say("calm", "✨ " + profile.name + "（学習コーチ）", p.greet(detectSubjectLabel()), true);
+    const initMsg = p.greet(detectSubjectLabel()) + (IS_ENGLISH_PAGE && p.enGreetExtra ? (" " + p.enGreetExtra) : "");
+    say("calm", "✨ " + profile.name + "（学習コーチ）", initMsg, true);
   }
 
   function renderCharacterVisuals() {
@@ -820,7 +904,8 @@
     renderCharacterVisuals();
     closeCharModal();
     const p = getPersona();
-    say("celebrate", "✨ " + profile.name + " に交代しました！", p.greet(detectSubjectLabel()));
+    const greetText = p.greet(detectSubjectLabel()) + (IS_ENGLISH_PAGE && p.enGreetExtra ? (" " + p.enGreetExtra) : "");
+    say("celebrate", "✨ " + profile.name + " に交代しました！", greetText);
   }
 
   // ========================================================================
@@ -1066,6 +1151,502 @@
   }
 
   // ========================================================================
+  // 英語学習ページ専用：選択した英文・単語・熟語の和訳アシスタント機能
+  // ========================================================================
+  let dictLoadPromise = null;
+  const transCache = new Map();
+  let transReqSeq = 0;
+  let lastSelectedKey = "";
+  let mouseSelTimer = null;
+  let touchSelTimer = null;
+
+  function ensureEnJaDictLoaded() {
+    if (window.INABA_EN_JA_DICT) return Promise.resolve(window.INABA_EN_JA_DICT);
+    if (dictLoadPromise) return dictLoadPromise;
+    dictLoadPromise = new Promise(function (resolve) {
+      const s = document.createElement("script");
+      s.src = BASE_DIR + "en-ja-dict.js";
+      s.async = true;
+      s.onload = function () { resolve(window.INABA_EN_JA_DICT || null); };
+      s.onerror = function () { resolve(null); };
+      (document.head || document.documentElement).appendChild(s);
+    });
+    return dictLoadPromise;
+  }
+
+  function speakEnglish(text) {
+    try {
+      if (!("speechSynthesis" in window) || !text) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "en-US";
+      u.rate = 0.92;
+      window.speechSynthesis.speak(u);
+    } catch (_) {}
+  }
+
+  function showTranslationCard(opts) {
+    if (!ui.bubble || !ui.msg) return;
+    if (ui.root && ui.root.classList.contains("is-collapsed")) {
+      ui.root.classList.remove("is-collapsed");
+    }
+    setMood(opts.mood || "think");
+    ui.head.textContent = opts.headline || getPersona().transHead;
+    ui.msg.textContent = "";
+
+    const box = document.createElement("div");
+    box.className = "isa-tr-box";
+
+    const srcRow = document.createElement("div");
+    srcRow.className = "isa-tr-src-row";
+    const srcSpan = document.createElement("span");
+    srcSpan.className = "isa-tr-src";
+    srcSpan.textContent = cleanText(opts.src, 110);
+    srcRow.appendChild(srcSpan);
+
+    if ("speechSynthesis" in window && opts.src) {
+      const spBtn = document.createElement("button");
+      spBtn.type = "button";
+      spBtn.className = "isa-tr-speak";
+      spBtn.textContent = "🔊 発音";
+      spBtn.title = "選択した英語を読み上げる";
+      spBtn.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        speakEnglish(opts.src);
+      });
+      srcRow.appendChild(spBtn);
+    }
+    box.appendChild(srcRow);
+
+    const jaDiv = document.createElement("div");
+    jaDiv.className = "isa-tr-ja";
+    jaDiv.textContent = opts.ja || "";
+    box.appendChild(jaDiv);
+
+    if (opts.meta) {
+      const metaDiv = document.createElement("div");
+      metaDiv.className = "isa-tr-meta";
+      metaDiv.textContent = opts.meta;
+      box.appendChild(metaDiv);
+    }
+
+    ui.msg.appendChild(box);
+    ui.bubble.classList.remove("is-hidden");
+    if (!opts.quiet) triggerBubblePop();
+  }
+
+  function normalizeEnChunk(raw) {
+    return String(raw || "")
+      .replace(/[’‘`]/g, "'")
+      .replace(/[“”]/g, '"')
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function stripOuterPunct(s) {
+    return s
+      .replace(/^[("'「『\[【,.;:!?—–\-]+/, "")
+      .replace(/[)"'」』\]】,.;:!?—–\-]+$/, "")
+      .trim();
+  }
+
+  function isTranslatableEnglish(raw) {
+    const cleaned = normalizeEnChunk(raw);
+    if (cleaned.length < 2 || cleaned.length > 300) return false;
+    const enChars = (cleaned.match(/[A-Za-z]/g) || []).length;
+    if (enChars < 2) return false;
+    const jaChars = (cleaned.match(/[\u3040-\u30ff\u4e00-\u9faf]/g) || []).length;
+    const nonSpace = cleaned.replace(/\s+/g, "").length || 1;
+    if (jaChars / nonSpace >= 0.35) return false;
+    return true;
+  }
+
+  function candidateLemmas(word) {
+    const w = word.toLowerCase();
+    const out = [];
+    function push(c) {
+      if (c && c.length >= 2 && c !== w && out.indexOf(c) === -1) out.push(c);
+    }
+    const dict = window.INABA_EN_JA_DICT;
+    if (dict && dict.irregular && dict.irregular[w]) {
+      push(dict.irregular[w]);
+    }
+    if (w === "am" || w === "is" || w === "are" || w === "was" || w === "were" || w === "been" || w === "being") {
+      push("be");
+    }
+    if (w.endsWith("'s") && w.length > 3) push(w.slice(0, -2));
+    if (w.endsWith("ies") && w.length > 4) push(w.slice(0, -3) + "y");
+    if (w.endsWith("ves") && w.length > 4) {
+      push(w.slice(0, -3) + "f");
+      push(w.slice(0, -3) + "fe");
+    }
+    if (w.endsWith("es") && w.length > 3) {
+      push(w.slice(0, -2));
+      push(w.slice(0, -1));
+    }
+    if (w.endsWith("s") && !w.endsWith("ss") && w.length > 2) push(w.slice(0, -1));
+    if (w.endsWith("ied") && w.length > 4) push(w.slice(0, -3) + "y");
+    if (w.endsWith("ed") && w.length > 3) {
+      push(w.slice(0, -2));
+      push(w.slice(0, -1));
+      if (w.length > 4 && w[w.length - 3] === w[w.length - 4]) push(w.slice(0, -3));
+    }
+    if (w.endsWith("ying") && w.length > 5) push(w.slice(0, -4) + "ie");
+    if (w.endsWith("ing") && w.length > 4) {
+      push(w.slice(0, -3));
+      push(w.slice(0, -3) + "e");
+      if (w.length > 5 && w[w.length - 4] === w[w.length - 5]) push(w.slice(0, -4));
+    }
+    if (w.endsWith("ier") && w.length > 4) push(w.slice(0, -3) + "y");
+    if (w.endsWith("iest") && w.length > 5) push(w.slice(0, -4) + "y");
+    if (w.endsWith("er") && w.length > 3) {
+      push(w.slice(0, -2));
+      push(w.slice(0, -1));
+      if (w.length > 4 && w[w.length - 3] === w[w.length - 4]) push(w.slice(0, -3));
+    }
+    if (w.endsWith("est") && w.length > 4) {
+      push(w.slice(0, -3));
+      push(w.slice(0, -2));
+      if (w.length > 5 && w[w.length - 4] === w[w.length - 5]) push(w.slice(0, -4));
+    }
+    if (w.endsWith("ily") && w.length > 4) push(w.slice(0, -3) + "y");
+    if (w.endsWith("ly") && w.length > 4) {
+      push(w.slice(0, -2));
+      push(w.slice(0, -2) + "e");
+    }
+    return out;
+  }
+
+  function lookupLocalWord(rawWord) {
+    const dict = window.INABA_EN_JA_DICT;
+    if (!dict || !dict.words) return null;
+    const w = stripOuterPunct(rawWord).toLowerCase();
+    if (!w) return null;
+
+    if (dict.words[w]) {
+      return { ja: dict.words[w], base: null, kind: "単語" };
+    }
+    if (w.endsWith("'s") && w.length > 3) {
+      const stem = w.slice(0, -2);
+      if (dict.words[stem]) {
+        return { ja: dict.words[stem] + "の", base: stem, kind: "単語" };
+      }
+    }
+    const lemmas = candidateLemmas(w);
+    for (let i = 0; i < lemmas.length; i++) {
+      const lm = lemmas[i];
+      if (dict.words[lm]) {
+        return { ja: dict.words[lm], base: lm, kind: "単語" };
+      }
+    }
+    return null;
+  }
+
+  function lookupLocalIdiom(rawPhrase) {
+    const dict = window.INABA_EN_JA_DICT;
+    if (!dict || !dict.idioms) return null;
+    const norm = stripOuterPunct(rawPhrase).toLowerCase().replace(/\s+/g, " ");
+    if (!norm || norm.indexOf(" ") < 0) return null;
+
+    if (dict.idioms[norm]) {
+      return { ja: dict.idioms[norm], base: null, kind: "熟語・表現" };
+    }
+    // 先頭動詞の活用を原形に戻して熟語照合（例: was interested in → be interested in, took care of → take care of）
+    const parts = norm.split(" ");
+    const first = parts[0];
+    const rest = parts.slice(1).join(" ");
+    const firstLemmas = candidateLemmas(first);
+    for (let i = 0; i < firstLemmas.length; i++) {
+      const probe = firstLemmas[i] + " " + rest;
+      if (dict.idioms[probe]) {
+        return { ja: dict.idioms[probe], base: probe, kind: "熟語・表現" };
+      }
+    }
+    // 主語や be動詞が前に付いた場合（例: "is good at" → "be good at" は上で解決済み、他 "really good at" 等）
+    if (parts.length >= 3) {
+      const tail = parts.slice(1).join(" ");
+      if (dict.idioms[tail]) {
+        return { ja: dict.idioms[tail], base: tail, kind: "熟語・表現" };
+      }
+    }
+    return null;
+  }
+
+  function extractIdiomsInSentence(sentence) {
+    const dict = window.INABA_EN_JA_DICT;
+    if (!dict || !dict.idioms) return [];
+    const tokens = normalizeEnChunk(sentence)
+      .toLowerCase()
+      .replace(/[^a-z'\s-]/g, " ")
+      .split(/\s+/)
+      .filter(Boolean);
+    const found = [];
+    const seen = {};
+    for (let i = 0; i < tokens.length; i++) {
+      for (let len = Math.min(4, tokens.length - i); len >= 2; len--) {
+        const sub = tokens.slice(i, i + len).join(" ");
+        const hit = lookupLocalIdiom(sub);
+        if (hit) {
+          const key = hit.base || sub;
+          if (!seen[key]) {
+            seen[key] = true;
+            found.push({ en: key, ja: hit.ja });
+          }
+          i += len - 1;
+          break;
+        }
+      }
+    }
+    return found.slice(0, 3);
+  }
+
+  function buildOfflineGloss(sentence) {
+    const dict = window.INABA_EN_JA_DICT;
+    if (!dict) return "";
+    const tokens = normalizeEnChunk(sentence)
+      .replace(/[^A-Za-z'\-\s]/g, " ")
+      .split(/\s+/)
+      .filter(Boolean);
+    if (!tokens.length) return "";
+
+    const STOP_SHORT = { a: 1, an: 1, the: 1 };
+    const pieces = [];
+    const used = {};
+
+    for (let i = 0; i < tokens.length; i++) {
+      // まず熟語（2〜4語）を優先
+      let matchedIdiom = false;
+      for (let len = Math.min(4, tokens.length - i); len >= 2; len--) {
+        const sub = tokens.slice(i, i + len).join(" ");
+        const idHit = lookupLocalIdiom(sub);
+        if (idHit) {
+          const key = (idHit.base || sub).toLowerCase();
+          if (!used[key]) {
+            used[key] = true;
+            pieces.push(sub + "（" + idHit.ja + "）");
+          }
+          i += len - 1;
+          matchedIdiom = true;
+          break;
+        }
+      }
+      if (matchedIdiom) continue;
+
+      const tk = tokens[i];
+      const low = tk.toLowerCase();
+      if (tokens.length > 3 && STOP_SHORT[low]) continue;
+      if (used[low]) continue;
+      const wHit = lookupLocalWord(tk);
+      if (wHit) {
+        used[low] = true;
+        const shortJa = wHit.ja.split("・")[0];
+        pieces.push(tk + "（" + shortJa + "）");
+      }
+      if (pieces.length >= 10) break;
+    }
+    return pieces.join(" ／ ");
+  }
+
+  function fetchWithTimeout(url, ms) {
+    if (typeof fetch !== "function") return Promise.reject(new Error("no fetch"));
+    const ctrl = typeof AbortController === "function" ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (_) {} }, ms || 4200) : null;
+    return fetch(url, ctrl ? { signal: ctrl.signal } : {})
+      .then(function (res) {
+        if (timer) clearTimeout(timer);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return res.json();
+      })
+      .catch(function (err) {
+        if (timer) clearTimeout(timer);
+        throw err;
+      });
+  }
+
+  function fetchOnlineTranslation(text) {
+    // 1. Google Translate 公開エンドポイント（自然な日本語訳・CORS対応）
+    const gUrl = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ja&dt=t&q=" + encodeURIComponent(text);
+    return fetchWithTimeout(gUrl, 4200)
+      .then(function (data) {
+        if (Array.isArray(data) && Array.isArray(data[0])) {
+          const joined = data[0].map(function (seg) { return Array.isArray(seg) ? (seg[0] || "") : ""; }).join("").trim();
+          if (joined && /[\u3040-\u30ff\u4e00-\u9faf]/.test(joined)) return joined;
+        }
+        throw new Error("empty gtx");
+      })
+      .catch(function () {
+        // 2. フォールバック：MyMemory 無料翻訳API
+        const mUrl = "https://api.mymemory.translated.net/get?q=" + encodeURIComponent(text) + "&langpair=en|ja";
+        return fetchWithTimeout(mUrl, 4200).then(function (data) {
+          const tr = data && data.responseData && data.responseData.translatedText;
+          if (tr && typeof tr === "string" && /[\u3040-\u30ff\u4e00-\u9faf]/.test(tr)) {
+            return tr.trim();
+          }
+          throw new Error("empty mymemory");
+        });
+      });
+  }
+
+  function translateSelectionText(rawText) {
+    const cleaned = normalizeEnChunk(rawText);
+    if (!isTranslatableEnglish(cleaned)) return;
+
+    const mySeq = ++transReqSeq;
+    const p = getPersona();
+
+    ensureEnJaDictLoaded().then(function () {
+      if (mySeq !== transReqSeq) return;
+
+      const stripped = stripOuterPunct(cleaned);
+      const isSingleWord = stripped.length > 0 && stripped.indexOf(" ") < 0;
+
+      // Tier 1A: 熟語・慣用表現の即座オフライン和訳
+      if (!isSingleWord) {
+        const idiomHit = lookupLocalIdiom(stripped);
+        if (idiomHit) {
+          const meta = idiomHit.base ? ("熟語・表現（基本形：" + idiomHit.base + "）") : "熟語・表現の一般的な和訳";
+          showTranslationCard({
+            mood: "calm",
+            headline: "📖 熟語・表現の和訳",
+            src: stripped,
+            ja: idiomHit.ja,
+            meta: meta
+          });
+          return;
+        }
+      }
+
+      // Tier 1B: 単語の即座オフライン和訳（活用・複数形・比較級の原形還元つき）
+      if (isSingleWord) {
+        const wordHit = lookupLocalWord(stripped);
+        if (wordHit) {
+          const meta = wordHit.base ? ("単語の和訳（原形：" + wordHit.base + "）") : "単語の一般的な和訳";
+          showTranslationCard({
+            mood: "calm",
+            headline: "📖 単語の和訳",
+            src: stripped,
+            ja: wordHit.ja,
+            meta: meta
+          });
+          return;
+        }
+      }
+
+      // Tier 2: キャッシュ確認 → オンライン全文／未収録語和訳
+      const cacheKey = cleaned.toLowerCase();
+      if (transCache.has(cacheKey)) {
+        const cached = transCache.get(cacheKey);
+        showTranslationCard({
+          mood: "calm",
+          headline: p.transHead,
+          src: cleaned,
+          ja: cached.ja,
+          meta: cached.meta
+        });
+        return;
+      }
+
+      const embeddedIdioms = !isSingleWord ? extractIdiomsInSentence(cleaned) : [];
+      const idiomNote = embeddedIdioms.length
+        ? ("含まれる熟語：" + embeddedIdioms.map(function (it) { return it.en + "（" + it.ja + "）"; }).join(" ／ "))
+        : "";
+
+      showTranslationCard({
+        mood: "think",
+        headline: "🔄 和訳を調べています…",
+        src: cleaned,
+        ja: p.transLoading,
+        meta: idiomNote
+      });
+
+      fetchOnlineTranslation(cleaned)
+        .then(function (jaText) {
+          if (mySeq !== transReqSeq) return;
+          transCache.set(cacheKey, { ja: jaText, meta: idiomNote });
+          showTranslationCard({
+            mood: "calm",
+            headline: p.transHead,
+            src: cleaned,
+            ja: jaText,
+            meta: idiomNote
+          });
+        })
+        .catch(function () {
+          if (mySeq !== transReqSeq) return;
+          // Tier 3: オフライン語句訳フォールバック
+          const gloss = buildOfflineGloss(cleaned);
+          if (gloss) {
+            showTranslationCard({
+              mood: "calm",
+              headline: "📖 語句ごとの和訳",
+              src: cleaned,
+              ja: gloss,
+              meta: p.transOfflineNote
+            });
+          } else {
+            showTranslationCard({
+              mood: "think",
+              headline: "📖 和訳が見つかりません",
+              src: cleaned,
+              ja: p.transNotFound,
+              meta: ""
+            });
+          }
+        });
+    });
+  }
+
+  function handleCurrentSelection() {
+    if (!IS_ENGLISH_PAGE) return;
+    const sel = window.getSelection ? window.getSelection() : null;
+    if (!sel || sel.isCollapsed) {
+      lastSelectedKey = "";
+      return;
+    }
+    const anchor = sel.anchorNode;
+    const focus = sel.focusNode;
+    const anchorEl = anchor ? (anchor.nodeType === 1 ? anchor : anchor.parentElement) : null;
+    const focusEl = focus ? (focus.nodeType === 1 ? focus : focus.parentElement) : null;
+    if (anchorEl && anchorEl.closest && anchorEl.closest("#isaRoot")) return;
+    if (focusEl && focusEl.closest && focusEl.closest("#isaRoot")) return;
+    if (anchorEl && /^(INPUT|TEXTAREA|SELECT)$/i.test(anchorEl.tagName)) return;
+
+    const text = normalizeEnChunk(sel.toString());
+    if (!text) {
+      lastSelectedKey = "";
+      return;
+    }
+    if (!isTranslatableEnglish(text)) return;
+    if (text === lastSelectedKey) return;
+    lastSelectedKey = text;
+    translateSelectionText(text);
+  }
+
+  function setupEnglishSelectionTranslator() {
+    if (!IS_ENGLISH_PAGE) return;
+    ensureEnJaDictLoaded();
+
+    document.addEventListener("mouseup", function (ev) {
+      if (ev.target && ev.target.closest && ev.target.closest("#isaRoot")) return;
+      if (mouseSelTimer) clearTimeout(mouseSelTimer);
+      mouseSelTimer = setTimeout(handleCurrentSelection, 40);
+    });
+
+    document.addEventListener("keyup", function (ev) {
+      if (ev.shiftKey || ev.key === "Shift" || (ev.key && ev.key.indexOf("Arrow") === 0)) {
+        if (mouseSelTimer) clearTimeout(mouseSelTimer);
+        mouseSelTimer = setTimeout(handleCurrentSelection, 120);
+      }
+    });
+
+    // iPad / タッチ端末でのテキスト選択ハンドル操作にも対応（mouseup の即時タイマーはキャンセルしない）
+    document.addEventListener("selectionchange", function () {
+      if (touchSelTimer) clearTimeout(touchSelTimer);
+      touchSelTimer = setTimeout(handleCurrentSelection, 380);
+    });
+  }
+
+  // ========================================================================
   // 初期化＆公開API
   // ========================================================================
   window.StudyAssistant = {
@@ -1080,12 +1661,14 @@
     onFinish: onFinish,
     setHintProvider: function (fn) { explicitHintProvider = fn; },
     openCharacterModal: openCharModal,
+    translateSelection: translateSelectionText,
     getProfile: function () { return Object.assign({}, profile); }
   };
 
   function boot() {
     buildUI();
     startAutoObserver();
+    setupEnglishSelectionTranslator();
   }
 
   if (document.readyState === "loading") {
