@@ -46,10 +46,12 @@
             <span class="hud-riichi-mini" aria-hidden="true"></span>
           </div>
           <div class="hud-practice-pill" id="hudPracticePill" style="display:none;">🎲 役満練習</div>
+          <button type="button" class="hud-mp-pill" id="hudMpPill" style="display:none;" title="クリックでルーム情報を確認">👥 友達対戦</button>
         </div>
 
         <div class="hud-right">
           <button type="button" class="hud-btn is-active" id="btnToggleAssistant">✨ アシスタント ON</button>
+          <button type="button" class="hud-btn" id="btnOpenTermsHud">🀄 牌・用語</button>
           <button type="button" class="hud-btn" id="btnOpenDojoHud">📖 役を覚える</button>
           <button type="button" class="hud-btn" id="btnOpenPhotoStudio">💬 キャラ・口調</button>
           <button type="button" class="hud-btn" id="btnToggleSound">🔊 音 ON</button>
@@ -437,9 +439,18 @@
             ONにすると配牌とツモが「いんちき仕様」になり、選んだ役満が非常にそろいやすくなります！役満の形や鳴き可否を楽しく覚えるための練習モードです（※OFFの通常対局は完全公正のままです）。
           </div>
         </div>
+        <!-- 👥 同じWi-Fi・友達同士で対戦バナー -->
+        <div class="mp-setup-banner">
+          <div class="mp-setup-banner-text">
+            <div class="mp-setup-banner-title">👥 友達とオンライン／同じWi-Fiで対戦（2〜4人）</div>
+            <div class="mp-setup-banner-sub">合言葉（4桁）を共有するだけでiPad・PC同士で対戦！足りない席はAIが自動参加。練習卓（アシスタント許可）／ガチ卓（禁止）も選べます。</div>
+          </div>
+          <button type="button" class="mp-entry-btn" id="btnOpenMpSetup">🌐 ルーム作成・参加</button>
+        </div>
       </div>
 
-      <div class="modal-footer">
+      <div class="modal-footer setup-modal-footer">
+        <button type="button" class="terms-entry-btn" id="btnOpenTermsSetup">🀄 牌の呼び方・用語を覚える</button>
         <button type="button" class="dojo-entry-btn" id="btnOpenDojoSetup">📖 役を覚える練習コーナー</button>
         <button type="button" class="primary-btn" id="btnStartGame">🀄 対局スタート！</button>
       </div>
@@ -647,6 +658,260 @@
     </div>
   </div>
 
+  <!-- ======================================================================
+       モーダル5：🀄 牌の呼び方・麻雀用語を覚えるコーナー
+       ====================================================================== -->
+  <div class="modal-backdrop" id="termsModal">
+    <div class="modal-card dojo-modal-card terms-modal-card">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title">🀄 牌の呼び方・麻雀用語を覚えるコーナー</div>
+          <div class="modal-sub">全34種の麻雀牌の読み方一覧・4択クイズと、よく使う基本用語辞典＆クイズで初心者でもバッチリ習得！</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="dojo-progress-badge terms-progress-badge" id="termsProgressBadge">牌クイズ習得：0 / 34</span>
+          <button type="button" class="modal-close-btn" id="btnCloseTerms" aria-label="閉じる">✕</button>
+        </div>
+      </div>
+
+      <!-- 3タブ切替 -->
+      <div class="dojo-mode-tabs" id="termsModeTabs">
+        <button type="button" class="dojo-tab-btn is-active" data-tab="tiles">🀄 牌の呼び方一覧（全34種）</button>
+        <button type="button" class="dojo-tab-btn" data-tab="tile_quiz">🎯 牌の読み方クイズ</button>
+        <button type="button" class="dojo-tab-btn" data-tab="terms">📚 麻雀用語辞典 ＆ クイズ</button>
+      </div>
+
+      <!-- タブ1：牌の呼び方一覧 -->
+      <div id="termsTilesPane">
+        <div class="terms-spotlight-card">
+          <div class="terms-spot-tile" id="termsSpotTile"></div>
+          <div class="terms-spot-body">
+            <div class="terms-spot-top">
+              <span class="terms-spot-kanji" id="termsSpotKanji">一萬（1萬）</span>
+              <span class="terms-spot-cat" id="termsSpotCat">萬子（マンズ） ｜ 数牌・老頭牌（么九牌）</span>
+            </div>
+            <div class="terms-spot-reading" id="termsSpotReading">イーワン ／ 別名：イーマン</div>
+            <div class="terms-spot-memo" id="termsSpotMemo"></div>
+          </div>
+        </div>
+
+        <div class="terms-quick-rule-bar">
+          <span><strong>数牌（シューパイ）：</strong>1〜9の萬子・筒子・索子</span>
+          <span><strong>中張牌（チュンチャン）：</strong>2〜8の牌（タンヤオに使う）</span>
+          <span><strong>么九牌（ヤオチュー）：</strong>1・9と字牌（東南西北白發中）</span>
+        </div>
+
+        <div class="terms-tiles-chart" id="termsTilesChart"></div>
+      </div>
+
+      <!-- タブ2：牌の読み方クイズ -->
+      <div id="termsTileQuizPane" style="display:none;">
+        <div class="terms-quiz-topbar">
+          <div class="dojo-dict-filter-bar" id="tileQuizGroupBar" style="margin-bottom:0;">
+            <button type="button" class="dojo-filter-chip is-active" data-group="all">すべて（34種）</button>
+            <button type="button" class="dojo-filter-chip" data-group="manzu">萬子（マンズ）</button>
+            <button type="button" class="dojo-filter-chip" data-group="pinzu">筒子（ピンズ）</button>
+            <button type="button" class="dojo-filter-chip" data-group="souzu">索子（ソウズ）</button>
+            <button type="button" class="dojo-filter-chip" data-group="honor">字牌（風・三元）</button>
+          </div>
+          <span class="terms-quiz-stat" id="tileQuizStat">連続正解：0 ｜ 正解数：0 / 0</span>
+        </div>
+
+        <div class="terms-quiz-workspace">
+          <div class="terms-quiz-main">
+            <div class="terms-quiz-felt">
+              <div class="terms-quiz-qlabel">この麻雀牌の呼び方はどれでしょう？</div>
+              <div class="terms-quiz-big-tile" id="tileQuizTileSlot"></div>
+            </div>
+            <div class="terms-quiz-choices" id="tileQuizChoices"></div>
+            <div class="terms-quiz-explain" id="tileQuizExplain" style="display:none;"></div>
+            <div class="terms-quiz-footer">
+              <button type="button" class="primary-btn" id="btnTileQuizNext">次の牌へ →</button>
+            </div>
+          </div>
+
+          <div class="terms-quiz-asst">
+            <div class="dojo-speech-bubble" id="tileQuizSpeechBubble">
+              <div class="dojo-asst-head" id="tileQuizAsstHead">🎯 牌の読み方クイズ！</div>
+              <div class="dojo-asst-msg" id="tileQuizAsstMsg">この牌の呼び方を4択から選んでみましょう！</div>
+            </div>
+            <div class="dojo-avatar-card terms-quiz-avatar-card">
+              <div class="dojo-avatar-wrap mood-push" id="tileQuizAvatarWrap"></div>
+              <div class="dojo-asst-name" id="tileQuizAsstName">ナビちゃん</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- タブ3：麻雀用語辞典 ＆ クイズ -->
+      <div id="termsGlossaryPane" style="display:none;">
+        <div class="terms-sub-toolbar">
+          <div class="terms-sub-toggle" id="termsSubToggle">
+            <button type="button" class="terms-sub-btn is-active" data-sub="dict">📖 用語辞典を読む</button>
+            <button type="button" class="terms-sub-btn" data-sub="quiz">❓ 用語4択クイズに挑戦</button>
+          </div>
+          <input type="search" class="form-input terms-search-input" id="termsSearchInput" placeholder="用語・読み方・キーワード検索（例：両面、ドラ、フリテン）">
+        </div>
+
+        <div id="termsDictView">
+          <div class="dojo-dict-filter-bar" id="termsCatBar">
+            <button type="button" class="dojo-filter-chip is-active" data-cat="all">すべて</button>
+            <button type="button" class="dojo-filter-chip" data-cat="基本・進行・席">基本・進行・席</button>
+            <button type="button" class="dojo-filter-chip" data-cat="手牌の形・待ち">手牌の形・待ち</button>
+            <button type="button" class="dojo-filter-chip" data-cat="鳴き・宣言・和了">鳴き・宣言・和了</button>
+            <button type="button" class="dojo-filter-chip" data-cat="守備・点数">守備・点数</button>
+          </div>
+          <div class="terms-dict-grid" id="termsDictGrid"></div>
+        </div>
+
+        <div id="termsTermQuizView" style="display:none;">
+          <div class="terms-quiz-topbar">
+            <span class="terms-quiz-cat-pill" id="termQuizCat">カテゴリ：基本・進行・席</span>
+            <span class="terms-quiz-stat" id="termQuizStat">連続正解：0 ｜ 正解数：0 / 0</span>
+          </div>
+
+          <div class="terms-quiz-workspace">
+            <div class="terms-quiz-main">
+              <div class="terms-quiz-felt is-term-prompt">
+                <div class="terms-quiz-qlabel">この説明に当てはまる麻雀用語はどれでしょう？</div>
+                <div class="terms-term-prompt-text" id="termQuizPrompt"></div>
+                <div class="terms-dict-samples terms-quiz-samples" id="termQuizSamples" style="display:none;"></div>
+              </div>
+              <div class="terms-quiz-choices is-term-grid" id="termQuizChoices"></div>
+              <div class="terms-quiz-explain" id="termQuizExplain" style="display:none;"></div>
+              <div class="terms-quiz-footer">
+                <button type="button" class="primary-btn" id="btnTermQuizNext">次の問題へ →</button>
+              </div>
+            </div>
+
+            <div class="terms-quiz-asst">
+              <div class="dojo-speech-bubble" id="termQuizSpeechBubble">
+                <div class="dojo-asst-head" id="termQuizAsstHead">❓ 麻雀用語クイズ！</div>
+                <div class="dojo-asst-msg" id="termQuizAsstMsg">説明にぴったりの麻雀用語を選んでみましょう！</div>
+              </div>
+              <div class="dojo-avatar-card terms-quiz-avatar-card">
+                <div class="dojo-avatar-wrap mood-push" id="termQuizAvatarWrap"></div>
+                <div class="dojo-asst-name" id="termQuizAsstName">ナビちゃん</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       モーダル6：👥 友達対戦ロビー（ルーム作成・合言葉で参加）
+       ====================================================================== -->
+  <div class="modal-backdrop" id="mpModal">
+    <div class="modal-card mp-modal-card">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title">👥 友達と対戦する（合言葉ルーム・2〜4人）</div>
+          <div class="modal-sub">同じWi-FiのiPad・PC同士でもそのまま対戦！ホストがルームを作って4桁の合言葉を伝えるだけです。</div>
+        </div>
+        <button type="button" class="modal-close-btn" id="btnCloseMp" aria-label="閉じる">✕</button>
+      </div>
+
+      <div class="mp-status-msg" id="mpStatusMsg">自分の名前を入力して「ルームを作る」か「合言葉で参加」を選んでください。</div>
+
+      <!-- 未入室：作成／参加フォーム -->
+      <div id="mpEntryArea">
+        <div class="mp-name-row">
+          <label for="mpPlayerName">あなたの名前（卓に表示されます）</label>
+          <input type="text" class="form-input" id="mpPlayerName" maxlength="10" placeholder="例：ゆうた">
+        </div>
+
+        <div class="dojo-mode-tabs" id="mpModeTabs">
+          <button type="button" class="dojo-tab-btn is-active" data-tab="create">🏠 ルームを作る（ホスト）</button>
+          <button type="button" class="dojo-tab-btn" data-tab="join">🔑 合言葉で参加（ゲスト）</button>
+        </div>
+
+        <div id="mpCreatePane" class="mp-pane">
+          <div class="mp-form-grid">
+            <div class="mp-field">
+              <label for="mpGameType">対局ルール</label>
+              <select class="form-select" id="mpGameType">
+                <option value="tonpu" selected>東風戦（4局）</option>
+                <option value="hanchan">半荘戦（8局）</option>
+              </select>
+            </div>
+            <div class="mp-field">
+              <label for="mpAllowAssistant">アシスタント機能</label>
+              <select class="form-select" id="mpAllowAssistant">
+                <option value="allow" selected>✨ 許可する（初心者練習卓・各自ON/OFF可）</option>
+                <option value="ban">🔒 禁止する（全員OFF固定・ガチ対戦卓）</option>
+              </select>
+            </div>
+            <div class="mp-field">
+              <label for="mpAiFillLevel">空き席を埋めるAIレベル</label>
+              <select class="form-select" id="mpAiFillLevel">
+                <option value="beginner">🔰 初心者</option>
+                <option value="friend" selected>🎓 大学の友達</option>
+                <option value="veteran">🔥 10年経験者</option>
+                <option value="pro">👑 プロ</option>
+              </select>
+            </div>
+            <div class="mp-field">
+              <label for="mpCustomCodeInput">合言葉（空欄なら4桁を自動発行）</label>
+              <input type="text" class="form-input" id="mpCustomCodeInput" maxlength="8" placeholder="空欄で自動（例：4829）" autocomplete="off">
+            </div>
+          </div>
+          <div class="mp-pane-actions">
+            <button type="button" class="primary-btn" id="btnMpCreateRoom">🏠 ルームを作成する</button>
+          </div>
+        </div>
+
+        <div id="mpJoinPane" class="mp-pane" style="display:none;">
+          <div class="mp-join-box">
+            <label for="mpJoinCodeInput">ホストから教えてもらった合言葉（ルームID）</label>
+            <div class="mp-join-row">
+              <input type="text" class="form-input mp-code-input" id="mpJoinCodeInput" maxlength="8" placeholder="例：4829" autocomplete="off">
+              <button type="button" class="primary-btn" id="btnMpJoinRoom">🔑 ルームに参加する</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 入室中：待機ロビー -->
+      <div id="mpRoomArea" style="display:none;">
+        <div class="mp-room-banner">
+          <div>
+            <div class="mp-room-code-label">このルームの合言葉（友達に伝えてください）</div>
+            <div class="mp-room-code-row">
+              <span class="mp-room-code-badge" id="mpRoomCodeBadge">0000</span>
+              <button type="button" class="secondary-btn" id="btnMpCopyInvite">📋 招待リンクをコピー</button>
+            </div>
+          </div>
+          <div class="mp-room-rule-summary" id="mpRoomRuleSummary">東風戦 ｜ アシスタント許可</div>
+        </div>
+
+        <div class="mp-seat-grid" id="mpSeatGrid"></div>
+
+        <div class="mp-host-controls" id="mpHostControls">
+          <div class="mp-ai-live-wrap">
+            <label for="mpHostAiLevelLive">空き席AI：</label>
+            <select class="form-select" id="mpHostAiLevelLive" style="width:155px;">
+              <option value="beginner">🔰 初心者</option>
+              <option value="friend" selected>🎓 大学の友達</option>
+              <option value="veteran">🔥 10年経験者</option>
+              <option value="pro">👑 プロ</option>
+            </select>
+          </div>
+          <button type="button" class="primary-btn" id="btnMpStartMatch">🀄 対局スタート！</button>
+        </div>
+
+        <div class="mp-guest-wait-note" id="mpGuestWaitNote" style="display:none;">
+          ⏳ ホストが「対局スタート！」を押すと、全員同時に自動で配牌が始まります！
+        </div>
+
+        <div class="modal-footer" style="justify-content:flex-start;">
+          <button type="button" class="secondary-btn" id="btnMpLeaveRoom">🚪 ルームから退室する</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- 🔒 パスワード専用アクセスゲート（未認証時は全画面ロック） -->
   <div class="pass-gate-overlay is-open" id="passGateOverlay" role="dialog" aria-modal="true" aria-label="パスワード認証">
     <div class="pass-gate-card">
@@ -678,5 +943,7 @@
   <script src="characters.js"></script>
   <script src="game.js"></script>
   <script src="yaku_dojo.js"></script>
+  <script src="terms_dojo.js"></script>
+  <script src="mp.js"></script>
 </body>
 </html>

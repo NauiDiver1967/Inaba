@@ -102,6 +102,8 @@
   }
 
   const state = {
+    mpMode: "offline", // "offline" | "host" | "guest"
+    allowAssistant: true,
     gameType: "tonpu", // "tonpu" | "hanchan"
     doraDisplayMode: "actual", // "actual" | "indicator"
     assistantEnabled: true,
@@ -127,7 +129,7 @@
     kanCount: 0,
     firstTurnUninterrupted: true,
     turn: 0,
-    phase: "idle", // "idle"|"dealing"|"player_draw"|"player_discard"|"ai_turn"|"call_prompt"|"round_end"
+    phase: "idle", // "idle"|"dealing"|"player_draw"|"player_discard"|"remote_draw"|"remote_discard"|"ai_turn"|"call_prompt"|"waiting_calls"|"round_end"
     dealSorted: true,
     dealNewCount: 0,
     rihaiAnimating: false,
@@ -135,6 +137,8 @@
     riichiSelecting: false,
     latestDiscard: null, // { playerIdx, tileId }
     pendingPlayerCall: null, // { options, tile, fromIdx, otherDecisions }
+    pendingCalls: null, // マルチプレイ対応の複数人間同時鳴き管理
+    waitingCallNames: [],
     lastAdvice: null,
     roundToken: 0,
     players: []
@@ -181,7 +185,13 @@
   // 発声カットイン＆棒人間吹き出し
   // ========================================================================
   let bannerTimer = null;
-  function showCallBanner(text, ms) {
+  function broadcastFx(payload) {
+    if (state.mpMode === "host" && MJ.MP && MJ.MP.sendToAllGuests) {
+      MJ.MP.sendToAllGuests(Object.assign({ type: "fx" }, payload));
+    }
+  }
+
+  function showCallBanner(text, ms, fromNet) {
     const b = el("callBanner");
     b.textContent = text;
     b.classList.add("is-show");
@@ -189,9 +199,11 @@
     bannerTimer = setTimeout(function () {
       b.classList.remove("is-show");
     }, ms || 950);
+    if (!fromNet) broadcastFx({ kind: "banner", text: text, ms: ms || 950 });
   }
 
-  function showOppSpeech(seatIdx, text, ms) {
+  function showOppSpeech(seatIdx, text, ms, fromNet) {
+    if (!fromNet) broadcastFx({ kind: "speech", absSeat: seatIdx, text: text, ms: ms || 1300 });
     if (seatIdx === 0) return;
     const sp = el("oppSpeech" + seatIdx);
     if (!sp) return;
@@ -203,9 +215,15 @@
     }, ms || 1300);
   }
 
-  function setStickPose(seatIdx, pose, ms) {
+  function setStickPose(seatIdx, pose, ms, fromNet) {
+    if (!fromNet) broadcastFx({ kind: "pose", absSeat: seatIdx, pose: pose, ms: ms || 0 });
     if (seatIdx === 0) return;
     MJ.setStickFigurePose(el("sfHolder" + seatIdx), pose, ms);
+  }
+
+  function playSoundSynced(method) {
+    if (MJ.Sound && typeof MJ.Sound[method] === "function") MJ.Sound[method]();
+    broadcastFx({ kind: "sound", sound: method });
   }
 
   // ========================================================================
@@ -261,12 +279,26 @@
     });
 
     // 対戦相手3名のキャラを描画（男女別・各レベル10人ロスターから選出）
+    renderOpponentVisualHeaders();
+  }
+
+  function renderOpponentVisualHeaders() {
     for (let p = 1; p <= 3; p++) {
+      const pl = state.players[p];
+      if (!pl) continue;
       const holder = el("sfHolder" + p);
-      holder.innerHTML = MJ.renderStickFigureSvg(state.players[p].aiLevel, SEAT_POS_MAP[p], state.players[p].charSpec);
-      MJ.setStickFigurePose(holder, "sf-idle");
-      el("oppName" + p).textContent = state.players[p].name;
-      el("oppLevel" + p).textContent = MJ.AI_LEVELS[state.players[p].aiLevel].badge;
+      const lvKey = pl.aiLevel || "friend";
+      const spec = pl.charSpec || (MJ.pickRandomOpponent ? MJ.pickRandomOpponent(lvKey, []) : null);
+      if (holder && spec) {
+        holder.innerHTML = MJ.renderStickFigureSvg(lvKey, SEAT_POS_MAP[p], spec);
+        MJ.setStickFigurePose(holder, "sf-idle");
+      }
+      if (el("oppName" + p)) el("oppName" + p).textContent = pl.name;
+      if (el("oppLevel" + p)) {
+        el("oppLevel" + p).textContent = pl.isHuman
+          ? (pl.isHost ? "👑 ホスト" : "👤 友達")
+          : (MJ.AI_LEVELS[lvKey] ? MJ.AI_LEVELS[lvKey].badge : "AI");
+      }
     }
   }
 
@@ -275,7 +307,12 @@
       syncAccessModeUI();
       return;
     }
+    if (MJ.MP && MJ.MP.isMultiplayer && MJ.MP.isMultiplayer()) {
+      MJ.MP.leaveRoom();
+    }
     clearAllTimers();
+    state.mpMode = "offline";
+    state.allowAssistant = true;
     state.roundToken++;
     state.gameType = el("setupGameType").value;
     state.yakumanPractice = Boolean(el("setupYakumanMode") && el("setupYakumanMode").checked);
@@ -283,8 +320,66 @@
     state.yakumanQueue = [];
     state.yakumanTarget = null;
     state.yakumanNeededTypes = [];
+    syncAssistantPolicy();
     setAssistantEnabled(el("setupAssistantEnabled").checked);
     createPlayersFromSetup();
+
+    state.matchStarted = true;
+    state.matchOver = false;
+    state.roundWind = 27;
+    state.roundIndex = 0;
+    state.dealerIdx = 0;
+    state.honba = 0;
+    state.riichiSticks = 0;
+
+    el("setupModal").classList.remove("is-open");
+    el("resultModal").classList.remove("is-open");
+    startRound();
+  }
+
+  function startMultiplayerHostMatch(lobbyData) {
+    clearAllTimers();
+    state.mpMode = "host";
+    state.allowAssistant = Boolean(lobbyData.allowAssistant);
+    state.roundToken++;
+    state.gameType = lobbyData.gameType || "tonpu";
+    state.yakumanPractice = false;
+    state.yakumanChoice = "random";
+    state.yakumanQueue = [];
+    state.yakumanTarget = null;
+    state.yakumanNeededTypes = [];
+
+    state.players = [0, 1, 2, 3].map(function (idx) {
+      const s = lobbyData.seats[idx] || {};
+      return {
+        idx: idx,
+        name: s.name || (idx === 0 ? "ホスト" : "プレイヤー" + idx),
+        isHuman: Boolean(s.isHuman),
+        isHost: Boolean(s.isHost),
+        aiLevel: s.isHuman ? null : (s.aiLevel || lobbyData.aiFillLevel || "friend"),
+        charSpec: s.charSpec || (MJ.pickRandomOpponent ? MJ.pickRandomOpponent(s.aiLevel || "friend", []) : null),
+        score: 25000,
+        seatWind: 27 + idx,
+        isDealer: idx === 0,
+        hand: [],
+        melds: [],
+        discards: [],
+        lastDrawn: null,
+        isRiichi: false,
+        isDoubleRiichi: false,
+        ippatsuEligible: false,
+        tempFuriten: false,
+        riichiFuriten: false,
+        justDrewRinshan: false,
+        safeTypes: new Set()
+      };
+    });
+
+    renderOpponentVisualHeaders();
+    syncAssistantPolicy();
+    if (!state.allowAssistant) {
+      setAssistantEnabled(false);
+    }
 
     state.matchStarted = true;
     state.matchOver = false;
@@ -459,6 +554,8 @@
     state.riichiSelecting = false;
     state.latestDiscard = null;
     state.pendingPlayerCall = null;
+    state.pendingCalls = null;
+    state.waitingCallNames = [];
     state.kanCount = 0;
     state.firstTurnUninterrupted = true;
 
@@ -535,8 +632,9 @@
         }
         state.dealSorted = false;
         state.dealNewCount = stepIdx < 3 ? 4 : (state.dealerIdx === 0 ? 2 : 1);
+        state.dealStepIdx = stepIdx;
         state.rihaiAnimating = false;
-        MJ.Sound.playDraw();
+        playSoundSynced("playDraw");
         renderAll();
         const nextDelay = stepIdx < 2 ? 580 : stepIdx === 2 ? 540 : 640;
         schedule(function () {
@@ -552,7 +650,7 @@
       state.dealSorted = true;
       state.dealNewCount = 0;
       state.rihaiAnimating = true;
-      MJ.Sound.playSelect();
+      playSoundSynced("playSelect");
       renderAll();
 
       schedule(function () {
@@ -564,6 +662,10 @@
           state.phase = "player_discard";
           state.selectedTileId = null;
           state.riichiSelecting = false;
+          renderAll();
+        } else if (state.players[dIdx].isHuman) {
+          state.phase = "remote_discard";
+          setStickPose(dIdx, "sf-thinking");
           renderAll();
         } else {
           state.phase = "ai_turn";
@@ -589,6 +691,8 @@
     state.selectedTileId = null;
     state.riichiSelecting = false;
     state.pendingPlayerCall = null;
+    state.pendingCalls = null;
+    state.waitingCallNames = [];
 
     if (state.wall.length === 0) {
       handleExhaustiveDraw();
@@ -602,6 +706,16 @@
       schedule(function () {
         if (state.phase === "player_draw" && state.turn === 0) {
           performDraw(0, false);
+        }
+      }, 220);
+    } else if (state.players[playerIdx].isHuman) {
+      // リモート友達プレイヤーの自動ツモ
+      state.phase = "remote_draw";
+      setStickPose(playerIdx, "sf-thinking");
+      renderAll();
+      schedule(function () {
+        if (state.phase === "remote_draw" && state.turn === playerIdx) {
+          performDraw(playerIdx, false);
         }
       }, 220);
     } else {
@@ -630,12 +744,16 @@
     pl.justDrewRinshan = Boolean(isRinshan);
     pl.lastDrawn = drawn;
     pl.hand.push(drawn);
-    MJ.Sound.playDraw();
+    playSoundSynced("playDraw");
 
     if (playerIdx === 0) {
       state.phase = "player_discard";
       state.selectedTileId = null;
       state.riichiSelecting = false;
+      renderAll();
+    } else if (pl.isHuman) {
+      state.phase = "remote_discard";
+      setStickPose(playerIdx, "sf-draw", 420);
       renderAll();
     } else {
       setStickPose(playerIdx, "sf-draw", 420);
@@ -658,7 +776,7 @@
       setStickPose(playerIdx, "sf-win");
       showOppSpeech(playerIdx, "ツモ！", 2000);
       showCallBanner("ツモ！", 1200);
-      MJ.Sound.playWin();
+      playSoundSynced("playWin");
       schedule(function () {
         handleWin(playerIdx, playerIdx, pl.lastDrawn || pl.hand[pl.hand.length - 1], true, decision.result);
       }, 850);
@@ -702,7 +820,9 @@
       meld.kind = "kakan";
       meld.tiles.push(added);
 
-      // 槍槓（チャンカン）判定：加槓した牌で他家がロン和了できるかチェック
+      // 槍槓（チャンカン）判定：加槓した牌で他家がロン和了できるかチェック（マルチプレイ複数人間対応）
+      const aiChankan = [];
+      const humanChankan = {};
       for (let off = 1; off <= 3; off++) {
         const oppIdx = (playerIdx + off) % 4;
         const opp = state.players[oppIdx];
@@ -726,30 +846,53 @@
             isDealer: opp.isDealer
           });
           if (chankanRes) {
-            if (oppIdx === 0) {
-              state.pendingPlayerCall = {
-                options: { ron: chankanRes, pon: null, kan: null, chi: [] },
-                tile: added,
-                fromIdx: playerIdx,
-                otherDecisions: []
-              };
-              state.phase = "call_prompt";
-              renderAll();
-              return;
+            if (opp.isHuman) {
+              humanChankan[oppIdx] = { ron: chankanRes, pon: null, kan: null, chi: [] };
+            } else {
+              aiChankan.push({ playerIdx: oppIdx, step: off, decision: { action: "ron", result: chankanRes } });
             }
-            setStickPose(oppIdx, "sf-win");
-            showOppSpeech(oppIdx, "ロン（槍槓）！", 2000);
-            showCallBanner("槍槓ロン！", 1200);
-            MJ.Sound.playWin();
-            schedule(function () {
-              handleWin(oppIdx, playerIdx, added, false, chankanRes);
-            }, 850);
-            return;
           }
         }
       }
+      if (Object.keys(humanChankan).length > 0) {
+        state.pendingCalls = {
+          fromIdx: playerIdx,
+          tile: added,
+          discardEntry: null,
+          isChankan: true,
+          chankanKanPlayer: playerIdx,
+          aiDecisions: aiChankan,
+          humanPending: humanChankan,
+          humanChoices: {}
+        };
+        if (humanChankan[0]) {
+          state.phase = "call_prompt";
+          state.pendingPlayerCall = { options: humanChankan[0], tile: added, fromIdx: playerIdx, discardEntry: null };
+        } else {
+          state.phase = "waiting_calls";
+          state.pendingPlayerCall = null;
+        }
+        renderAll();
+        return;
+      }
+      if (aiChankan.length > 0) {
+        const w = aiChankan[0];
+        setStickPose(w.playerIdx, "sf-win");
+        showOppSpeech(w.playerIdx, "ロン（槍槓）！", 2000);
+        showCallBanner("槍槓ロン！", 1200);
+        playSoundSynced("playWin");
+        schedule(function () {
+          handleWin(w.playerIdx, playerIdx, added, false, w.decision.result);
+        }, 850);
+        return;
+      }
     }
 
+    finishSelfKanDraw(playerIdx);
+  }
+
+  function finishSelfKanDraw(playerIdx) {
+    const pl = state.players[playerIdx];
     state.kanCount++;
     if (state.doraIndicators.length < 5) {
       state.doraIndicators.push(state.deadWall[state.kanCount]);
@@ -757,7 +900,7 @@
     }
     if (state.wall.length > 0) state.wall.pop(); // 王牌14枚維持
 
-    MJ.Sound.playCall();
+    playSoundSynced("playCall");
     showCallBanner("カン！", 850);
     if (playerIdx !== 0) {
       setStickPose(playerIdx, "sf-call", 600);
@@ -792,7 +935,7 @@
       pl.score -= 1000;
       state.riichiSticks++;
       pl.safeTypes = new Set(pl.discards.map(function (d) { return d.tile.type; }));
-      MJ.Sound.playRiichi();
+      playSoundSynced("playRiichi");
       showCallBanner(pl.isDoubleRiichi ? "ダブルリーチ！" : "リーチ！", 1050);
       if (playerIdx !== 0) {
         setStickPose(playerIdx, "sf-call", 700);
@@ -807,7 +950,7 @@
       if (pl.isRiichi && pl.ippatsuEligible) {
         pl.ippatsuEligible = false;
       }
-      MJ.Sound.playDiscard();
+      playSoundSynced("playDiscard");
       if (playerIdx !== 0) {
         setStickPose(playerIdx, "sf-discard", 420);
       }
@@ -839,7 +982,7 @@
 
   function evaluateCallsAfterDiscard(fromIdx, tile, discardEntry) {
     const aiDecisions = [];
-    let playerCallOpts = null;
+    const humanPending = {};
 
     for (let step = 1; step <= 3; step++) {
       const pIdx = (fromIdx + step) % 4;
@@ -848,51 +991,110 @@
       const hasAny = Boolean(opts.ron || opts.pon || opts.kan || (opts.chi && opts.chi.length > 0));
       if (!hasAny) continue;
 
-      if (pIdx === 0) {
-        playerCallOpts = opts;
+      if (pl.isHuman) {
+        humanPending[pIdx] = opts;
       } else {
         const dec = MJ.chooseAiCall(pl, pIdx, opts, tile, state);
         if (dec.action !== "pass") {
-          aiDecisions.push({ playerIdx: pIdx, step, decision: dec });
+          aiDecisions.push({ playerIdx: pIdx, step: step, decision: dec });
         }
       }
     }
 
-    // プレイヤーに鳴き／ロン候補がある場合は応答待ち
-    if (playerCallOpts) {
-      state.phase = "call_prompt";
-      state.pendingPlayerCall = {
-        options: playerCallOpts,
-        tile,
-        fromIdx,
-        discardEntry,
-        aiDecisions
+    // 1人以上の人間プレイヤーに鳴き／ロン候補がある場合は全員の応答を待機
+    const pendingKeys = Object.keys(humanPending);
+    if (pendingKeys.length > 0) {
+      state.pendingCalls = {
+        fromIdx: fromIdx,
+        tile: tile,
+        discardEntry: discardEntry,
+        isChankan: false,
+        aiDecisions: aiDecisions,
+        humanPending: humanPending,
+        humanChoices: {}
       };
+      if (humanPending[0]) {
+        state.phase = "call_prompt";
+        state.pendingPlayerCall = {
+          options: humanPending[0],
+          tile: tile,
+          fromIdx: fromIdx,
+          discardEntry: discardEntry
+        };
+      } else {
+        state.phase = "waiting_calls";
+        state.pendingPlayerCall = null;
+      }
       renderAll();
       return;
     }
 
-    resolveCallDecisions(fromIdx, tile, discardEntry, null, aiDecisions);
+    resolveCallDecisions(fromIdx, tile, discardEntry, [], aiDecisions, false, null);
   }
 
   function resolvePlayerCall(choice) {
-    const pending = state.pendingPlayerCall;
-    if (!pending) return;
-
-    // ロンを見逃した場合はフリテン記録
-    if (pending.options.ron && choice.action !== "ron") {
-      state.players[0].tempFuriten = true;
-      if (state.players[0].isRiichi) state.players[0].riichiFuriten = true;
+    if (state.mpMode === "guest") {
+      // ゲストはホストへ選択を送信（手牌・牌配列の代わりにアクション種別＋チーのbaseTypeのみ送信）
+      state.pendingPlayerCall = null;
+      state.phase = "ai_turn";
+      const payload = { type: "action_call", action: choice.action };
+      if (choice.action === "chi" && choice.chiOpt) {
+        payload.chiBaseType = choice.chiOpt.baseType;
+        payload.chiTileIds = choice.chiOpt.tiles.map(function (t) { return t.id; });
+      }
+      if (MJ.MP) MJ.MP.sendGuestAction(payload);
+      renderAll();
+      return;
     }
-
-    state.pendingPlayerCall = null;
-    const playerDec = choice.action === "pass" ? null : { playerIdx: 0, step: (0 - pending.fromIdx + 4) % 4, decision: choice };
-    resolveCallDecisions(pending.fromIdx, pending.tile, pending.discardEntry, playerDec, pending.aiDecisions);
+    submitHumanCallChoice(0, choice);
   }
 
-  function resolveCallDecisions(fromIdx, tile, discardEntry, playerDec, aiDecisions) {
-    const all = aiDecisions.slice();
-    if (playerDec) all.push(playerDec);
+  function submitHumanCallChoice(seatIdx, choice) {
+    const pc = state.pendingCalls;
+    if (!pc || !pc.humanPending || !pc.humanPending[seatIdx]) return;
+    const opts = pc.humanPending[seatIdx];
+
+    // ロンを見逃した場合はフリテン記録
+    if (opts.ron && choice.action !== "ron") {
+      state.players[seatIdx].tempFuriten = true;
+      if (state.players[seatIdx].isRiichi) state.players[seatIdx].riichiFuriten = true;
+    }
+
+    if (choice.action !== "pass") {
+      pc.humanChoices[seatIdx] = {
+        playerIdx: seatIdx,
+        step: (seatIdx - pc.fromIdx + 4) % 4,
+        decision: choice
+      };
+    }
+    delete pc.humanPending[seatIdx];
+    if (seatIdx === 0) state.pendingPlayerCall = null;
+
+    if (Object.keys(pc.humanPending).length === 0) {
+      const finished = pc;
+      state.pendingCalls = null;
+      state.pendingPlayerCall = null;
+      const humanDecList = Object.keys(finished.humanChoices).map(function (k) { return finished.humanChoices[k]; });
+      resolveCallDecisions(
+        finished.fromIdx,
+        finished.tile,
+        finished.discardEntry,
+        humanDecList,
+        finished.aiDecisions,
+        finished.isChankan,
+        finished.chankanKanPlayer
+      );
+      return;
+    }
+
+    if (!pc.humanPending[0]) {
+      state.phase = "waiting_calls";
+    }
+    renderAll();
+  }
+
+  function resolveCallDecisions(fromIdx, tile, discardEntry, humanDecList, aiDecisions, isChankan, chankanKanPlayer) {
+    const all = (aiDecisions || []).concat(humanDecList || []);
 
     // 優先順位：1) ロン（頭ハネ＝放銃者から近い順） 2) ポン／大明槓 3) チー
     const rons = all.filter(function (x) { return x.decision.action === "ron"; });
@@ -902,12 +1104,18 @@
       const wIdx = winEntry.playerIdx;
       setStickPose(wIdx, "sf-win");
       setStickPose(fromIdx, "sf-shock", 1200);
-      showOppSpeech(wIdx, "ロン！", 2000);
-      showCallBanner("ロン！", 1200);
-      MJ.Sound.playWin();
+      showOppSpeech(wIdx, isChankan ? "ロン（槍槓）！" : "ロン！", 2000);
+      showCallBanner(isChankan ? "槍槓ロン！" : "ロン！", 1200);
+      playSoundSynced("playWin");
       schedule(function () {
         handleWin(wIdx, fromIdx, tile, false, winEntry.decision.result);
       }, 850);
+      return;
+    }
+
+    if (isChankan) {
+      // 槍槓ロンなし → 通常の加槓嶺上ツモへ続行
+      finishSelfKanDraw(chankanKanPlayer);
       return;
     }
 
@@ -965,7 +1173,7 @@
     });
 
     const label = meldKind === "pon" ? "ポン！" : meldKind === "chi" ? "チー！" : "カン！";
-    MJ.Sound.playCall();
+    playSoundSynced("playCall");
     showCallBanner(label, 850);
     if (callerIdx !== 0) {
       setStickPose(callerIdx, "sf-call", 650);
@@ -993,6 +1201,9 @@
       state.phase = "player_discard";
       state.selectedTileId = null;
       state.riichiSelecting = false;
+      renderAll();
+    } else if (pl.isHuman) {
+      state.phase = "remote_discard";
       renderAll();
     } else {
       state.phase = "ai_turn";
@@ -1079,6 +1290,38 @@
     state._nextPlan = nextPlan;
     renderAll();
     el("resultModal").classList.add("is-open");
+
+    if (state.mpMode === "host" && MJ.MP) {
+      MJ.MP.sendToAllGuests({
+        type: "round_result",
+        payload: {
+          kind: "win",
+          title: el("resultTitle").textContent,
+          sub: el("resultSub").textContent,
+          closedTiles: MJ.sortHand(closedList),
+          winTile: winTile,
+          melds: winner.melds,
+          yaku: res.yaku,
+          pointsHtml: el("resultPointsBanner").innerHTML,
+          scoreRows: buildScoreRowsData(deltas),
+          matchOver: Boolean(nextPlan.matchOver)
+        }
+      });
+    }
+  }
+
+  function buildScoreRowsData(deltas) {
+    return state.players.map(function (p, i) {
+      return {
+        idx: p.idx,
+        wind: WIND_CHARS[p.seatWind - 27],
+        name: p.name,
+        score: p.score,
+        delta: deltas[i],
+        isHuman: p.isHuman,
+        aiLevel: p.aiLevel
+      };
+    });
   }
 
   function handleExhaustiveDraw() {
@@ -1136,6 +1379,21 @@
       state._nextPlan = nextPlan;
       renderAll();
       el("resultModal").classList.add("is-open");
+      if (state.mpMode === "host" && MJ.MP) {
+        MJ.MP.sendToAllGuests({
+          type: "round_result",
+          payload: {
+            kind: "nagashi",
+            title: el("resultTitle").textContent,
+            sub: el("resultSub").textContent,
+            discardTiles: firstWinner.discards.map(function (d) { return d.tile; }),
+            yakuHtml: el("resultYakuList").innerHTML,
+            pointsHtml: el("resultPointsBanner").innerHTML,
+            scoreRows: buildScoreRowsData(deltas),
+            matchOver: Boolean(nextPlan.matchOver)
+          }
+        });
+      }
       return;
     }
 
@@ -1168,6 +1426,21 @@
     state._nextPlan = nextPlan;
     renderAll();
     el("resultModal").classList.add("is-open");
+
+    if (state.mpMode === "host" && MJ.MP) {
+      MJ.MP.sendToAllGuests({
+        type: "round_result",
+        payload: {
+          kind: "draw",
+          title: el("resultTitle").textContent,
+          sub: el("resultSub").textContent,
+          handRowHtml: el("resultHandRow").innerHTML,
+          pointsHtml: el("resultPointsBanner").innerHTML,
+          scoreRows: buildScoreRowsData(deltas),
+          matchOver: Boolean(nextPlan.matchOver)
+        }
+      });
+    }
   }
 
   function computeNextRoundPlan(dealerContinues, isDraw) {
@@ -1210,10 +1483,18 @@
 
   function applyNextButtonLabel(plan) {
     const btn = el("btnNextRound");
+    btn.disabled = false;
     btn.textContent = plan.matchOver ? "🏆 最終順位を見る" : "次の局へ進む →";
   }
 
   function proceedNextRound() {
+    if (state.mpMode === "guest") {
+      if (state.matchOver) {
+        el("resultModal").classList.remove("is-open");
+        if (MJ.MP) MJ.MP.openLobby();
+      }
+      return;
+    }
     const plan = state._nextPlan;
     if (!plan) {
       el("resultModal").classList.remove("is-open");
@@ -1225,6 +1506,12 @@
     }
     if (state.matchOver) {
       el("resultModal").classList.remove("is-open");
+      if (state.mpMode === "host" && MJ.MP) {
+        MJ.MP.setInGame(false);
+        MJ.MP.sendToAllGuests({ type: "match_end_lobby" });
+        MJ.MP.openLobby();
+        return;
+      }
       syncAccessModeUI();
       el("setupModal").classList.add("is-open");
       return;
@@ -1255,7 +1542,7 @@
     el("resultScoreBody").innerHTML = sorted.map(function (p, rank) {
       const diff = p.score - 25000;
       const cls = diff >= 0 ? "score-delta-pos" : "score-delta-neg";
-      const lv = p.isHuman ? "プレイヤー" : MJ.AI_LEVELS[p.aiLevel].badge;
+      const lv = p.isHuman ? (p.isHost ? "ホスト" : "プレイヤー") : MJ.AI_LEVELS[p.aiLevel].badge;
       return (
         `<tr>` +
         `<td><strong>${medals[rank]}</strong> ${escapeHtml(p.name)} <span style="font-size:11px;color:#94a3b8;">(${lv})</span></td>` +
@@ -1265,8 +1552,29 @@
       );
     }).join("");
 
-    el("btnNextRound").textContent = "⚙ 新しい対局を設定する";
+    el("btnNextRound").disabled = false;
+    el("btnNextRound").textContent = state.mpMode === "host" ? "👥 ルームロビーに戻る" : "⚙ 新しい対局を設定する";
     el("resultModal").classList.add("is-open");
+
+    if (state.mpMode === "host" && MJ.MP) {
+      for (let gSeat = 1; gSeat <= 3; gSeat++) {
+        const gRank = sorted.findIndex(function (p) { return p.idx === gSeat; }) + 1;
+        const gPl = state.players[gSeat];
+        MJ.MP.sendToGuest(gSeat, {
+          type: "round_result",
+          payload: {
+            kind: "final",
+            title: "🏆 終局 — 最終順位",
+            sub: "あなたの最終成績：" + gRank + "位（" + gPl.score.toLocaleString() + "点）",
+            pointsHtml:
+              `<div style="font-size:13px;color:#fde68a;font-weight:800;">対局お疲れさまでした！</div>` +
+              `<div class="result-points-big">${medals[gRank - 1]} — ${gPl.score.toLocaleString()} 点</div>`,
+            scoreBodyHtml: el("resultScoreBody").innerHTML,
+            matchOver: true
+          }
+        });
+      }
+    }
   }
 
   function renderScoreTable(deltas) {
@@ -1310,6 +1618,17 @@
     // すでに選択中の同じ牌を再クリック → 打牌確定！
     if (state.selectedTileId === tile.id) {
       clearSelectCommentTimer();
+      if (state.mpMode === "guest") {
+        const declRiichi = state.riichiSelecting;
+        state.selectedTileId = null;
+        state.riichiSelecting = false;
+        state.phase = "ai_turn";
+        if (MJ.MP) {
+          MJ.MP.sendGuestAction({ type: "action_discard", tileId: tile.id, declareRiichi: declRiichi });
+        }
+        renderAll();
+        return;
+      }
       performDiscard(0, tile, state.riichiSelecting);
       return;
     }
@@ -1379,6 +1698,9 @@
     renderPlayerHand();
     renderActionBar();
     renderAssistantPanel();
+    if (state.mpMode === "host") {
+      broadcastStateToGuests();
+    }
   }
 
   function renderHudAndCompass() {
@@ -1435,7 +1757,8 @@
       if (rSt) rSt.classList.toggle("is-active", pl.isRiichi);
 
       if (p === 0) {
-        el("playerNameLabel").textContent = "プレイヤー（" + wCh + "家）";
+        const myDispName = state.mpMode !== "offline" && pl.name ? pl.name : "プレイヤー";
+        el("playerNameLabel").textContent = myDispName + "（" + wCh + "家）";
         el("playerScore0").textContent = pl.score.toLocaleString();
         const myRank = 1 + state.players.filter(function (x) { return x.score > pl.score; }).length;
         el("playerRankBadge").textContent = myRank + "位";
@@ -1443,7 +1766,8 @@
       } else {
         el("oppScore" + p).textContent = pl.score.toLocaleString() + "点";
         const seatEl = el("oppSeat" + p);
-        seatEl.classList.toggle("is-turn", state.turn === p && state.phase === "ai_turn");
+        const oppActive = state.turn === p && (state.phase === "ai_turn" || state.phase === "remote_draw" || state.phase === "remote_discard");
+        seatEl.classList.toggle("is-turn", oppActive);
         seatEl.classList.toggle("is-riichi", pl.isRiichi);
       }
     }
@@ -1472,8 +1796,14 @@
     } else if (state.phase === "call_prompt") {
       hint.textContent = "⚡ 鳴き／ロンが可能です！ボタンを選んでください";
       hint.classList.add("is-highlight");
-    } else if (state.phase === "ai_turn") {
-      hint.textContent = state.players[state.turn].name + " が思考中…";
+    } else if (state.phase === "waiting_calls" || (state.waitingCallNames && state.waitingCallNames.length > 0)) {
+      const who = state.pendingCalls && state.pendingCalls.humanPending
+        ? Object.keys(state.pendingCalls.humanPending).map(function (k) { return state.players[Number(k)].name; }).join("・")
+        : (state.waitingCallNames || []).join("・");
+      hint.textContent = "⚡ " + (who || "他家") + " の鳴き／ロン判断を待っています…";
+    } else if (state.phase === "ai_turn" || state.phase === "remote_draw" || state.phase === "remote_discard") {
+      const curPl = state.players[state.turn];
+      hint.textContent = (curPl && curPl.isHuman ? "👤 " : "") + (curPl ? curPl.name : "相手") + " が思考中…";
     } else {
       hint.textContent = "局終了";
     }
@@ -1624,8 +1954,14 @@
         });
         if (res) {
           addActionBtn("🀄 ツモ和了！", "act-win", function () {
+            if (state.mpMode === "guest") {
+              state.phase = "ai_turn";
+              if (MJ.MP) MJ.MP.sendGuestAction({ type: "action_tsumo" });
+              renderAll();
+              return;
+            }
             showCallBanner("ツモ！", 1100);
-            MJ.Sound.playWin();
+            playSoundSynced("playWin");
             schedule(function () {
               handleWin(0, 0, winTile, true, res);
             }, 650);
@@ -1655,6 +1991,19 @@
       const selfKans = MJ.getSelfKanOptions(pl);
       if (selfKans.length > 0 && state.kanCount < 4 && state.wall.length >= 1 && !state.riichiSelecting) {
         addActionBtn("カン（" + MJ.tileName(selfKans[0].type) + "）", "act-call", function () {
+          if (state.mpMode === "guest") {
+            state.phase = "ai_turn";
+            if (MJ.MP) {
+              MJ.MP.sendGuestAction({
+                type: "action_self_kan",
+                kind: selfKans[0].kind,
+                tileType: selfKans[0].type,
+                meldIdx: selfKans[0].meldIdx
+              });
+            }
+            renderAll();
+            return;
+          }
           performSelfKan(0, selfKans[0]);
         });
       }
@@ -1720,12 +2069,37 @@
   }
 
   // ========================================================================
-  // アシスタント機能（リアルタイム解析・UI描画・ON/OFF切替）
+  // アシスタント機能（リアルタイム解析・UI描画・ON/OFF切替・ガチ卓ロック）
   // ========================================================================
+  function isAssistantLockedOff() {
+    return state.mpMode !== "offline" && !state.allowAssistant;
+  }
+
+  function syncAssistantPolicy() {
+    const locked = isAssistantLockedOff();
+    const btn = el("btnToggleAssistant");
+    if (btn) {
+      btn.disabled = locked;
+      if (locked) {
+        btn.classList.remove("is-active");
+        btn.textContent = "🔒 アシスタント禁止";
+      }
+    }
+    if (locked) {
+      state.assistantEnabled = false;
+      if (el("assistantPanel")) el("assistantPanel").classList.add("is-hidden");
+    }
+  }
+
   function setAssistantEnabled(enabled) {
+    if (isAssistantLockedOff()) {
+      syncAssistantPolicy();
+      return;
+    }
     state.assistantEnabled = Boolean(enabled);
     el("assistantPanel").classList.toggle("is-hidden", !state.assistantEnabled);
     const btn = el("btnToggleAssistant");
+    btn.disabled = false;
     btn.classList.toggle("is-active", state.assistantEnabled);
     btn.textContent = state.assistantEnabled ? "✨ アシスタント ON" : "✨ アシスタント OFF";
     el("setupAssistantEnabled").checked = state.assistantEnabled;
@@ -2101,6 +2475,406 @@
       closePhoto();
     });
   }
+
+  // ========================================================================
+  // 👥 マルチプレイ（ホスト権威スナップショット送信 ＆ ゲスト受信／アクション処理）
+  // ========================================================================
+  function buildGuestSnapshot(guestSeat) {
+    function rel(absSeat) {
+      return (absSeat - guestSeat + 4) % 4;
+    }
+
+    const rotatedPlayers = [0, 1, 2, 3].map(function (r) {
+      const absIdx = (guestSeat + r) % 4;
+      const pl = state.players[absIdx];
+      const base = {
+        idx: r,
+        absIdx: absIdx,
+        name: pl.name,
+        isHuman: pl.isHuman,
+        isHost: Boolean(pl.isHost),
+        aiLevel: pl.aiLevel,
+        charSpec: pl.charSpec,
+        score: pl.score,
+        seatWind: pl.seatWind,
+        isDealer: pl.isDealer,
+        handCount: pl.hand.length,
+        melds: pl.melds,
+        discards: pl.discards,
+        isRiichi: pl.isRiichi,
+        isDoubleRiichi: pl.isDoubleRiichi,
+        ippatsuEligible: pl.ippatsuEligible,
+        tempFuriten: pl.tempFuriten,
+        riichiFuriten: pl.riichiFuriten,
+        justDrewRinshan: pl.justDrewRinshan,
+        safeTypes: Array.from(pl.safeTypes || [])
+      };
+      if (r === 0) {
+        // 本人（ゲスト）の手牌のみ送信（他家の手牌は一切送らない公正設計）
+        base.hand = pl.hand;
+        base.lastDrawn = pl.lastDrawn;
+      }
+      return base;
+    });
+
+    let guestPhase = "ai_turn";
+    let guestPendingCall = null;
+    let waitingNames = [];
+
+    if (state.phase === "dealing") {
+      guestPhase = "dealing";
+    } else if (state.phase === "round_end") {
+      guestPhase = "round_end";
+    } else if (state.pendingCalls && state.pendingCalls.humanPending) {
+      const hp = state.pendingCalls.humanPending;
+      if (hp[guestSeat]) {
+        guestPhase = "call_prompt";
+        guestPendingCall = {
+          options: hp[guestSeat],
+          tile: state.pendingCalls.tile,
+          fromIdx: rel(state.pendingCalls.fromIdx)
+        };
+      } else {
+        guestPhase = "waiting_calls";
+        waitingNames = Object.keys(hp).map(function (k) {
+          return state.players[Number(k)] ? state.players[Number(k)].name : "";
+        }).filter(Boolean);
+      }
+    } else if (state.phase === "remote_draw" && state.turn === guestSeat) {
+      guestPhase = "player_draw";
+    } else if (state.phase === "remote_discard" && state.turn === guestSeat) {
+      guestPhase = "player_discard";
+    }
+
+    const dealStepIdx = state.dealStepIdx || 0;
+    const guestDealNewCount = state.phase === "dealing" && !state.dealSorted
+      ? (dealStepIdx < 3 ? 4 : (guestSeat === state.dealerIdx ? 2 : 1))
+      : 0;
+
+    return {
+      gameType: state.gameType,
+      allowAssistant: state.allowAssistant,
+      roundWind: state.roundWind,
+      roundIndex: state.roundIndex,
+      dealerIdx: rel(state.dealerIdx),
+      honba: state.honba,
+      riichiSticks: state.riichiSticks,
+      wallCount: state.wall.length,
+      kanCount: state.kanCount,
+      doraIndicators: state.doraIndicators,
+      firstTurnUninterrupted: state.firstTurnUninterrupted,
+      turn: rel(state.turn),
+      phase: guestPhase,
+      dealSorted: state.dealSorted,
+      dealNewCount: guestDealNewCount,
+      rihaiAnimating: state.rihaiAnimating,
+      latestDiscard: state.latestDiscard
+        ? { playerIdx: rel(state.latestDiscard.playerIdx), tileId: state.latestDiscard.tileId }
+        : null,
+      pendingPlayerCall: guestPendingCall,
+      waitingCallNames: waitingNames,
+      players: rotatedPlayers
+    };
+  }
+
+  function broadcastStateToGuests() {
+    if (state.mpMode !== "host" || !MJ.MP || !state.players || state.players.length < 4) return;
+    for (let s = 1; s <= 3; s++) {
+      if (state.players[s] && state.players[s].isHuman) {
+        MJ.MP.sendToGuest(s, { type: "state_sync", snap: buildGuestSnapshot(s) });
+      }
+    }
+  }
+
+  function onHostReceiveGuestAction(seatIdx, msg) {
+    if (state.mpMode !== "host" || !state.players[seatIdx] || !state.players[seatIdx].isHuman) return;
+    const pl = state.players[seatIdx];
+
+    if (msg.type === "action_discard") {
+      if (state.phase !== "remote_discard" || state.turn !== seatIdx) return;
+      const tile = pl.hand.find(function (t) { return t.id === msg.tileId; });
+      if (!tile) return;
+      if (pl.isRiichi) {
+        const allowed = pl.lastDrawn || pl.hand[pl.hand.length - 1];
+        if (!allowed || tile.id !== allowed.id) return;
+      }
+      let declRiichi = Boolean(msg.declareRiichi);
+      if (declRiichi) {
+        const validIds = MJ.getRiichiDiscardIds(pl);
+        if (validIds.indexOf(tile.id) < 0 || state.wall.length < 4) declRiichi = false;
+      }
+      performDiscard(seatIdx, tile, declRiichi);
+      return;
+    }
+
+    if (msg.type === "action_tsumo") {
+      if (state.phase !== "remote_discard" || state.turn !== seatIdx) return;
+      if (MJ.calcShanten(MJ.countsFromTiles(pl.hand), pl.melds.length) !== -1) return;
+      const winTile = pl.lastDrawn || pl.hand[pl.hand.length - 1];
+      const res = MJ.evaluateWin({
+        handTiles: pl.hand,
+        melds: pl.melds,
+        winTile: winTile,
+        isTsumo: true,
+        isRiichi: pl.isRiichi,
+        isDoubleRiichi: pl.isDoubleRiichi,
+        isIppatsu: pl.ippatsuEligible,
+        isHaitei: state.wall.length === 0,
+        isRinshan: pl.justDrewRinshan,
+        isTenhou: state.firstTurnUninterrupted && pl.isDealer && pl.discards.length === 0,
+        isChiihou: state.firstTurnUninterrupted && !pl.isDealer && pl.discards.length === 0,
+        seatWind: pl.seatWind,
+        roundWind: state.roundWind,
+        doraIndicators: state.doraIndicators,
+        uraIndicators: state.uraIndicators,
+        isDealer: pl.isDealer
+      });
+      if (!res) return;
+      setStickPose(seatIdx, "sf-win");
+      showOppSpeech(seatIdx, "ツモ！", 2000);
+      showCallBanner("ツモ！", 1100);
+      playSoundSynced("playWin");
+      schedule(function () {
+        handleWin(seatIdx, seatIdx, winTile, true, res);
+      }, 750);
+      return;
+    }
+
+    if (msg.type === "action_self_kan") {
+      if (state.phase !== "remote_discard" || state.turn !== seatIdx) return;
+      if (state.kanCount >= 4 || state.wall.length < 1) return;
+      const kans = MJ.getSelfKanOptions(pl);
+      const found = kans.find(function (k) {
+        return k.kind === msg.kind && k.type === msg.tileType && (k.kind === "ankan" || k.meldIdx === msg.meldIdx);
+      });
+      if (found) performSelfKan(seatIdx, found);
+      return;
+    }
+
+    if (msg.type === "action_call") {
+      if (!state.pendingCalls || !state.pendingCalls.humanPending || !state.pendingCalls.humanPending[seatIdx]) return;
+      const opts = state.pendingCalls.humanPending[seatIdx];
+      let safeChoice = { action: "pass" };
+      if (msg.action === "ron" && opts.ron) {
+        safeChoice = { action: "ron", result: opts.ron };
+      } else if (msg.action === "pon" && opts.pon) {
+        safeChoice = { action: "pon", tiles: opts.pon };
+      } else if (msg.action === "kan" && opts.kan) {
+        safeChoice = { action: "kan", tiles: opts.kan };
+      } else if (msg.action === "chi" && opts.chi && opts.chi.length > 0) {
+        const matched = opts.chi.find(function (c) { return c.baseType === msg.chiBaseType; }) || opts.chi[0];
+        safeChoice = { action: "chi", chiOpt: matched };
+      }
+      submitHumanCallChoice(seatIdx, safeChoice);
+    }
+  }
+
+  function onHostGuestDisconnected(seatIdx, prevName, fillLevel) {
+    if (state.mpMode !== "host" || !state.players[seatIdx]) return;
+    const pl = state.players[seatIdx];
+    pl.isHuman = false;
+    pl.aiLevel = fillLevel || "friend";
+    renderOpponentVisualHeaders();
+    showCallBanner(prevName + " 切断 → AI代行", 1500);
+
+    // 鳴き応答待ち中ならAIで即決定
+    if (state.pendingCalls && state.pendingCalls.humanPending && state.pendingCalls.humanPending[seatIdx]) {
+      const opts = state.pendingCalls.humanPending[seatIdx];
+      const dec = MJ.chooseAiCall(pl, seatIdx, opts, state.pendingCalls.tile, state);
+      submitHumanCallChoice(seatIdx, dec);
+      return;
+    }
+
+    // 自分のターン中ならAIに即引き継ぎ
+    if (state.turn === seatIdx) {
+      if (state.phase === "remote_draw") {
+        state.phase = "ai_turn";
+        performDraw(seatIdx, false);
+      } else if (state.phase === "remote_discard") {
+        state.phase = "ai_turn";
+        renderAll();
+        schedule(function () {
+          executeAiTurn(seatIdx);
+        }, 450);
+      }
+    } else {
+      renderAll();
+    }
+  }
+
+  let lastGuestRosterSig = "";
+
+  function onGuestStateSync(snap) {
+    clearSelectCommentTimer();
+    state.mpMode = "guest";
+    state.matchStarted = true;
+    state.matchOver = false;
+    state.yakumanPractice = false;
+    state.gameType = snap.gameType || "tonpu";
+    state.allowAssistant = Boolean(snap.allowAssistant);
+    state.roundWind = snap.roundWind;
+    state.roundIndex = snap.roundIndex;
+    state.dealerIdx = snap.dealerIdx;
+    state.honba = snap.honba;
+    state.riichiSticks = snap.riichiSticks;
+    state.wall = new Array(Math.max(0, snap.wallCount || 0));
+    state.kanCount = snap.kanCount || 0;
+    state.doraIndicators = snap.doraIndicators || [];
+    state.uraIndicators = [];
+    state.firstTurnUninterrupted = Boolean(snap.firstTurnUninterrupted);
+    state.turn = snap.turn;
+    state.phase = snap.phase;
+    state.dealSorted = Boolean(snap.dealSorted);
+    state.dealNewCount = snap.dealNewCount || 0;
+    state.rihaiAnimating = Boolean(snap.rihaiAnimating);
+    state.latestDiscard = snap.latestDiscard || null;
+    state.pendingPlayerCall = snap.pendingPlayerCall || null;
+    state.pendingCalls = null;
+    state.waitingCallNames = snap.waitingCallNames || [];
+    if (state.phase !== "player_discard") {
+      state.selectedTileId = null;
+      state.riichiSelecting = false;
+    }
+
+    state.players = snap.players.map(function (sp, idx) {
+      const handArr = idx === 0
+        ? (sp.hand || [])
+        : new Array(Math.max(0, sp.handCount || 0)).fill(null);
+      return {
+        idx: idx,
+        name: sp.name,
+        isHuman: sp.isHuman,
+        isHost: sp.isHost,
+        aiLevel: sp.aiLevel,
+        charSpec: sp.charSpec,
+        score: sp.score,
+        seatWind: sp.seatWind,
+        isDealer: sp.isDealer,
+        hand: handArr,
+        melds: sp.melds || [],
+        discards: sp.discards || [],
+        lastDrawn: idx === 0 ? (sp.lastDrawn || null) : null,
+        isRiichi: sp.isRiichi,
+        isDoubleRiichi: sp.isDoubleRiichi,
+        ippatsuEligible: sp.ippatsuEligible,
+        tempFuriten: sp.tempFuriten,
+        riichiFuriten: sp.riichiFuriten,
+        justDrewRinshan: sp.justDrewRinshan,
+        safeTypes: new Set(sp.safeTypes || [])
+      };
+    });
+
+    const sig = state.players.map(function (p) { return p.name + ":" + p.isHuman + ":" + (p.charSpec ? p.charSpec.id : ""); }).join("|");
+    if (sig !== lastGuestRosterSig) {
+      lastGuestRosterSig = sig;
+      renderOpponentVisualHeaders();
+    }
+
+    syncAssistantPolicy();
+    if (state.allowAssistant && !isAssistantLockedOff()) {
+      const btn = el("btnToggleAssistant");
+      if (btn && btn.disabled) setAssistantEnabled(state.assistantEnabled);
+    }
+    if (state.phase !== "round_end") {
+      el("resultModal").classList.remove("is-open");
+    }
+    renderAll();
+  }
+
+  function onGuestFx(msg) {
+    if (state.mpMode !== "guest") return;
+    const mySeat = MJ.MP ? MJ.MP.getMySeat() : 0;
+    const relSeat = typeof msg.absSeat === "number" ? (msg.absSeat - mySeat + 4) % 4 : 0;
+    if (msg.kind === "banner") {
+      showCallBanner(msg.text, msg.ms, true);
+    } else if (msg.kind === "speech") {
+      showOppSpeech(relSeat, msg.text, msg.ms, true);
+    } else if (msg.kind === "pose") {
+      setStickPose(relSeat, msg.pose, msg.ms, true);
+    } else if (msg.kind === "sound" && MJ.Sound && typeof MJ.Sound[msg.sound] === "function") {
+      MJ.Sound[msg.sound]();
+    }
+  }
+
+  function onGuestRoundResult(payload) {
+    if (!payload) return;
+    state.phase = "round_end";
+    state.matchOver = payload.kind === "final";
+
+    el("resultTitle").textContent = payload.title || "";
+    el("resultSub").textContent = payload.sub || "";
+    const handRow = el("resultHandRow");
+    handRow.innerHTML = "";
+
+    if (payload.kind === "win") {
+      (payload.closedTiles || []).forEach(function (t) { handRow.appendChild(MJ.createTileEl(t)); });
+      if (payload.winTile) handRow.appendChild(MJ.createTileEl(payload.winTile, { className: "result-win-sep" }));
+      (payload.melds || []).forEach(function (m) {
+        const grp = document.createElement("div");
+        grp.className = "meld-group";
+        grp.style.marginLeft = "10px";
+        m.tiles.forEach(function (t) { grp.appendChild(MJ.createTileEl(t)); });
+        handRow.appendChild(grp);
+      });
+      el("resultYakuList").innerHTML = (payload.yaku || []).map(function (y) {
+        return `<div class="yaku-row"><span>${escapeHtml(y.name)}</span><span class="yaku-han">${y.han}翻</span></div>`;
+      }).join("");
+    } else if (payload.kind === "nagashi") {
+      (payload.discardTiles || []).forEach(function (t) { handRow.appendChild(MJ.createTileEl(t)); });
+      el("resultYakuList").innerHTML = payload.yakuHtml || "";
+    } else if (payload.kind === "draw") {
+      handRow.innerHTML = payload.handRowHtml || "";
+      el("resultYakuList").innerHTML = "";
+    } else {
+      el("resultYakuList").innerHTML = "";
+    }
+
+    el("resultPointsBanner").innerHTML = payload.pointsHtml || "";
+
+    if (payload.scoreBodyHtml) {
+      el("resultScoreBody").innerHTML = payload.scoreBodyHtml;
+    } else if (payload.scoreRows) {
+      el("resultScoreBody").innerHTML = payload.scoreRows.map(function (r) {
+        const d = r.delta;
+        const cls = d > 0 ? "score-delta-pos" : d < 0 ? "score-delta-neg" : "";
+        const dStr = d > 0 ? "+" + d.toLocaleString() : d < 0 ? d.toLocaleString() : "±0";
+        return `<tr><td><strong>${escapeHtml(r.wind)}</strong> ${escapeHtml(r.name)}</td><td>${r.score.toLocaleString()} 点</td><td class="${cls}">${dStr}</td></tr>`;
+      }).join("");
+    }
+
+    const btn = el("btnNextRound");
+    if (payload.kind === "final") {
+      btn.disabled = false;
+      btn.textContent = "👥 ルームロビーに戻る";
+    } else {
+      btn.disabled = true;
+      btn.textContent = "⏳ ホストが次の局へ進むのを待っています…";
+    }
+    el("resultModal").classList.add("is-open");
+  }
+
+  function onLeaveOrDisconnect() {
+    clearAllTimers();
+    state.mpMode = "offline";
+    state.allowAssistant = true;
+    state.pendingCalls = null;
+    state.pendingPlayerCall = null;
+    lastGuestRosterSig = "";
+    syncAssistantPolicy();
+    setAssistantEnabled(el("setupAssistantEnabled") ? el("setupAssistantEnabled").checked : true);
+  }
+
+  MJ.GameMP = {
+    startHostMatch: startMultiplayerHostMatch,
+    onHostReceiveGuestAction: onHostReceiveGuestAction,
+    onHostGuestDisconnected: onHostGuestDisconnected,
+    onGuestStateSync: onGuestStateSync,
+    onGuestFx: onGuestFx,
+    onGuestRoundResult: onGuestRoundResult,
+    onGuestDisconnectedFromHost: onLeaveOrDisconnect,
+    onLeaveMultiplayer: onLeaveOrDisconnect,
+    _getStateForTest: function () { return state; }
+  };
 
   // 初期化（開始前でも各レベル男女ロスターからランダム選出した3名が着席）
   window.addEventListener("DOMContentLoaded", function () {
