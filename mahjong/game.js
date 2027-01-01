@@ -1024,6 +1024,54 @@
     const tenpaiCount = tenpaiFlags.filter(Boolean).length;
     const deltas = [0, 0, 0, 0];
 
+    // 流し満貫チェック（自分の捨て牌がすべて1・9・字牌かつ他家に1枚も鳴かれていない）
+    const nagashiWinners = [];
+    for (let p = 0; p < 4; p++) {
+      const pl = state.players[p];
+      if (pl.discards.length > 0 && pl.discards.every(function (d) { return MJ.isYaochu(d.tile.type) && !d.calledAway; })) {
+        nagashiWinners.push(p);
+      }
+    }
+
+    if (nagashiWinners.length > 0) {
+      nagashiWinners.forEach(function (wIdx) {
+        const w = state.players[wIdx];
+        for (let p = 0; p < 4; p++) {
+          if (p === wIdx) continue;
+          const pay = w.isDealer || state.players[p].isDealer ? 4000 : 2000;
+          deltas[p] -= pay;
+          deltas[wIdx] += pay;
+        }
+      });
+      for (let p = 0; p < 4; p++) state.players[p].score += deltas[p];
+
+      const dealerContinues = tenpaiFlags[state.dealerIdx] || nagashiWinners.indexOf(state.dealerIdx) >= 0;
+      const nextPlan = computeNextRoundPlan(dealerContinues, true);
+      const firstWinner = state.players[nagashiWinners[0]];
+      const namesStr = nagashiWinners.map(function (i) { return state.players[i].name; }).join("・");
+
+      MJ.Sound.playWin();
+      el("resultTitle").textContent = "🌊 流し満貫達成！！ — " + namesStr;
+      el("resultSub").textContent = formatRoundName() + " — 捨て牌がすべて1・9・字牌（鳴かれなし）で流局！";
+
+      const handRow = el("resultHandRow");
+      handRow.innerHTML = "";
+      firstWinner.discards.forEach(function (d) {
+        handRow.appendChild(MJ.createTileEl(d.tile));
+      });
+      el("resultYakuList").innerHTML = `<div class="yaku-row"><span>流し満貫（特殊役）</span><span class="yaku-han">満貫</span></div>`;
+      el("resultPointsBanner").innerHTML =
+        `<div style="font-size:13px;color:#fde68a;font-weight:800;">満貫ツモ扱い</div>` +
+        `<div class="result-points-big">+${deltas[nagashiWinners[0]].toLocaleString()} 点</div>`;
+
+      renderScoreTable(deltas);
+      applyNextButtonLabel(nextPlan);
+      state._nextPlan = nextPlan;
+      renderAll();
+      el("resultModal").classList.add("is-open");
+      return;
+    }
+
     if (tenpaiCount > 0 && tenpaiCount < 4) {
       const gain = Math.round(3000 / tenpaiCount);
       const loss = Math.round(3000 / (4 - tenpaiCount));
