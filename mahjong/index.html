@@ -383,15 +383,24 @@
 
       <div class="setup-section">
         <div class="setup-options-grid">
-          <div class="option-box">
-            <div>
-              <div style="font-size:13px;font-weight:800;">対局ルール</div>
-              <div style="font-size:11px;color:#94a3b8;">25,000点持ち・赤ドラ各1枚あり</div>
+          <div class="option-box rule-preset-box">
+            <div style="min-width:0;flex:1;">
+              <div style="font-size:13px;font-weight:800;">ルールプリセット ＆ 対局長さ</div>
+              <div class="rule-summary-line" id="setupRuleSummary">25,000点持ち・30,000点返し ／ 赤あり ／ 一発裏あり</div>
             </div>
-            <select class="form-select" id="setupGameType" style="width:130px;">
-              <option value="tonpu" selected>東風戦（4局）</option>
-              <option value="hanchan">半荘戦（8局）</option>
-            </select>
+            <div class="rule-top-selects">
+              <select class="form-select" id="setupRulePreset" style="width:172px;" title="代表的なルールセットを一括切替">
+                <option value="general" selected>🀄 一般（雀荘・ネット）</option>
+                <option value="mleague">🏆 Mリーグルール</option>
+                <option value="kyogi">🎓 競技（赤・一発裏なし）</option>
+                <option value="custom">⚙ カスタム設定</option>
+              </select>
+              <select class="form-select" id="setupGameType" style="width:118px;">
+                <option value="tonpu" selected>東風戦（4局）</option>
+                <option value="hanchan">半荘戦（8局）</option>
+                <option value="ikkyoku">一局戦（1局）</option>
+              </select>
+            </div>
           </div>
 
           <div class="option-box">
@@ -402,6 +411,98 @@
             <button type="button" class="asst-photo-btn" id="btnSetupPhotoStudio">💬 キャラ・口調を選ぶ</button>
           </div>
         </div>
+
+        <!-- ⚙ 詳細ルール設定（初心者向けに初期は折りたたみ・上級者は全項目カスタマイズ可能） -->
+        <details class="rules-detail-drawer" id="setupRuleDetails">
+          <summary class="rules-detail-summary">⚙ 詳細ルール設定を開く（持ち点・赤ドラ・一発裏・喰いタン・後付け・喰い替え・トビ・ダブロン・切り上げ満貫・パオ 等）</summary>
+          <div class="rules-detail-grid">
+            <div class="rule-field">
+              <label for="rulePointsPair">持ち点・返し点</label>
+              <select class="form-select" id="rulePointsPair">
+                <option value="25000_30000" selected>25,000点持ち / 30,000点返し</option>
+                <option value="30000_30000">30,000点持ち / 30,000点返し</option>
+                <option value="25000_25000">25,000点持ち / 25,000点返し</option>
+              </select>
+            </div>
+            <div class="rule-field">
+              <label for="ruleRedDora">赤ドラ（各5に1枚・計3枚）</label>
+              <select class="form-select" id="ruleRedDora">
+                <option value="on" selected>あり（赤5萬・5筒・5索）</option>
+                <option value="off">なし（赤ドラなし）</option>
+              </select>
+            </div>
+            <div class="rule-field">
+              <label for="ruleIppatsuUra">一発・裏ドラ</label>
+              <select class="form-select" id="ruleIppatsuUra">
+                <option value="on" selected>あり</option>
+                <option value="off">なし（競技ルール向け）</option>
+              </select>
+            </div>
+            <div class="rule-field">
+              <label for="ruleKuitan">喰いタン（鳴いたタンヤオ）</label>
+              <select class="form-select" id="ruleKuitan">
+                <option value="on" selected>あり</option>
+                <option value="off">なし（門前タンヤオのみ）</option>
+              </select>
+            </div>
+            <div class="rule-field">
+              <label for="ruleAtozuke">後付け（鳴き後の役確定）</label>
+              <select class="form-select" id="ruleAtozuke">
+                <option value="on" selected>あり（アリアリ）</option>
+                <option value="off">なし（完全先付け）</option>
+              </select>
+            </div>
+            <div class="rule-field">
+              <label for="ruleKuikae">喰い替え（鳴き直後の同牌/筋切り）</label>
+              <select class="form-select" id="ruleKuikae">
+                <option value="off" selected>なし（Mリーグ・雀魂準拠）</option>
+                <option value="on">あり</option>
+              </select>
+            </div>
+            <div class="rule-field">
+              <label for="ruleTobi">トビ（箱割れ）終了</label>
+              <select class="form-select" id="ruleTobi">
+                <option value="on" selected>あり（0点未満で終了）</option>
+                <option value="off">なし（Mリーグ・競技準拠）</option>
+              </select>
+            </div>
+            <div class="rule-field">
+              <label for="ruleAgariYame">オーラス上がりやめ・テンパイやめ</label>
+              <select class="form-select" id="ruleAgariYame">
+                <option value="on" selected>あり（親トップで終了）</option>
+                <option value="off">なし（Mリーグ準拠・続行）</option>
+              </select>
+            </div>
+            <div class="rule-field">
+              <label for="ruleAbortiveDraws">途中流局（九種九牌・四風連打等）</label>
+              <select class="form-select" id="ruleAbortiveDraws">
+                <option value="on" selected>あり</option>
+                <option value="off">なし（Mリーグ準拠）</option>
+              </select>
+            </div>
+            <div class="rule-field">
+              <label for="ruleDoubleRon">ダブロン・トリロン</label>
+              <select class="form-select" id="ruleDoubleRon">
+                <option value="on" selected>あり（複数人同時ロン）</option>
+                <option value="off">頭ハネのみ（1人のみ和了）</option>
+              </select>
+            </div>
+            <div class="rule-field">
+              <label for="ruleKiriageMangan">切り上げ満貫（30符4翻・60符3翻）</label>
+              <select class="form-select" id="ruleKiriageMangan">
+                <option value="off" selected>なし（通常計算）</option>
+                <option value="on">あり（Mリーグ準拠）</option>
+              </select>
+            </div>
+            <div class="rule-field">
+              <label for="rulePao">責任払い（パオ：大三元・大四喜）</label>
+              <select class="form-select" id="rulePao">
+                <option value="on" selected>あり</option>
+                <option value="off">なし</option>
+              </select>
+            </div>
+          </div>
+        </details>
 
         <div class="option-box" style="margin-top:10px;">
           <div>
@@ -834,6 +935,7 @@
               <select class="form-select" id="mpGameType">
                 <option value="tonpu" selected>東風戦（4局）</option>
                 <option value="hanchan">半荘戦（8局）</option>
+                <option value="ikkyoku">一局戦（1局）</option>
               </select>
             </div>
             <div class="mp-field">

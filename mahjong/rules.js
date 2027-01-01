@@ -8,6 +8,125 @@
   const YAOCHU_TYPES = [0, 8, 9, 17, 18, 26, 27, 28, 29, 30, 31, 32, 33];
   const GREEN_TYPES = new Set([19, 20, 21, 23, 25, 32]); // 2s,3s,4s,6s,8s,發
 
+  // ========================================================================
+  // ルール設定プリセット ＆ デフォルト定義（一般／Mリーグ／競技／カスタム）
+  // ========================================================================
+  MJ.RULE_PRESETS = {
+    general: {
+      id: "general",
+      label: "一般ルール（雀荘・ネット麻雀）",
+      summary: "25,000点持ち30,000点返し・赤ドラあり・一発裏あり・喰いタン後付けあり・喰い替えなし・トビあり・ダブロンあり",
+      rules: {
+        preset: "general",
+        gameType: "tonpu",
+        startPoints: 25000,
+        returnPoints: 30000,
+        redDora: true,
+        ippatsuUra: true,
+        kuitan: true,
+        atozuke: true,
+        kuikae: false,
+        tobi: true,
+        agariYame: true,
+        abortiveDraws: true,
+        doubleRon: true,
+        kiriageMangan: false,
+        pao: true
+      }
+    },
+    mleague: {
+      id: "mleague",
+      label: "Mリーグルール",
+      summary: "25,000点持ち30,000点返し・赤あり・一発裏あり・頭ハネ・トビなし・上がりやめなし・途中流局なし・切り上げ満貫あり",
+      rules: {
+        preset: "mleague",
+        gameType: "hanchan",
+        startPoints: 25000,
+        returnPoints: 30000,
+        redDora: true,
+        ippatsuUra: true,
+        kuitan: true,
+        atozuke: true,
+        kuikae: false,
+        tobi: false,
+        agariYame: false,
+        abortiveDraws: false,
+        doubleRon: false,
+        kiriageMangan: true,
+        pao: true
+      }
+    },
+    kyogi: {
+      id: "kyogi",
+      label: "競技ルール（赤・一発裏なし）",
+      summary: "30,000点持ち30,000点返し・赤ドラなし・一発裏ドラなし・頭ハネ・トビなし・上がりやめなし",
+      rules: {
+        preset: "kyogi",
+        gameType: "hanchan",
+        startPoints: 30000,
+        returnPoints: 30000,
+        redDora: false,
+        ippatsuUra: false,
+        kuitan: true,
+        atozuke: true,
+        kuikae: false,
+        tobi: false,
+        agariYame: false,
+        abortiveDraws: true,
+        doubleRon: false,
+        kiriageMangan: false,
+        pao: true
+      }
+    }
+  };
+
+  MJ.getDefaultRules = function (presetId) {
+    const p = MJ.RULE_PRESETS[presetId] || MJ.RULE_PRESETS.general;
+    return Object.assign({}, p.rules);
+  };
+
+  MJ.detectRulePreset = function (rules) {
+    if (!rules) return "general";
+    const keys = ["startPoints", "returnPoints", "redDora", "ippatsuUra", "kuitan", "atozuke", "kuikae", "tobi", "agariYame", "abortiveDraws", "doubleRon", "kiriageMangan", "pao"];
+    const order = ["general", "mleague", "kyogi"];
+    for (let i = 0; i < order.length; i++) {
+      const pr = MJ.RULE_PRESETS[order[i]].rules;
+      let match = true;
+      for (let k = 0; k < keys.length; k++) {
+        if (rules[keys[k]] !== pr[keys[k]]) { match = false; break; }
+      }
+      if (match) return order[i];
+    }
+    return "custom";
+  };
+
+  // 喰い替え禁止牌の算出（鳴き直後の1打目に切れない牌種セット）
+  MJ.getKuikaeForbiddenTypes = function (meldKind, calledType, meldBaseType) {
+    const forbidden = new Set();
+    forbidden.add(calledType); // 現物喰い替え禁止
+    if (meldKind === "chi" && calledType < 27) {
+      const suitStart = Math.floor(calledType / 9) * 9;
+      const suitEnd = suitStart + 8;
+      // スジ喰い替え禁止（例：45で3をチーして6を切る、56で7をチーして4を切る）
+      if (calledType === meldBaseType && meldBaseType + 3 <= suitEnd) {
+        forbidden.add(meldBaseType + 3);
+      } else if (calledType === meldBaseType + 2 && meldBaseType - 1 >= suitStart) {
+        forbidden.add(meldBaseType - 1);
+      }
+    }
+    return forbidden;
+  };
+
+  // 九種九牌チェック（第1ツモ時14枚に么九牌が9種類以上）
+  MJ.canDeclareKyushuKyuhai = function (handTiles) {
+    if (!handTiles || handTiles.length < 14) return false;
+    const kinds = new Set();
+    for (let i = 0; i < handTiles.length; i++) {
+      if (MJ.isYaochu(handTiles[i].type)) kinds.add(handTiles[i].type);
+    }
+    return kinds.size >= 9;
+  };
+
   MJ.countsFromTiles = function (tiles) {
     const c = new Array(34).fill(0);
     for (let i = 0; i < tiles.length; i++) {
@@ -310,7 +429,7 @@
     return Math.ceil(n / 100) * 100;
   }
 
-  function calcLimitPoints(han, fu, isYakuman, yakumanCount) {
+  function calcLimitPoints(han, fu, isYakuman, yakumanCount, rules) {
     if (isYakuman) {
       return { base: 8000 * (yakumanCount || 1), label: yakumanCount > 1 ? "ダブル役満" : "役満" };
     }
@@ -321,11 +440,20 @@
     if (han >= 5) return { base: 2000, label: "満貫" };
     const rawBase = fu * Math.pow(2, han + 2);
     if (rawBase >= 2000) return { base: 2000, label: "満貫" };
+    // 切り上げ満貫（30符4翻・60符3翻＝基本点1920を満貫扱い）
+    if (rules && rules.kiriageMangan && rawBase >= 1920) {
+      return { base: 2000, label: "満貫（切り上げ）" };
+    }
     return { base: rawBase, label: "" };
   }
 
-  // ctx: { handTiles (13 or 14? pass full closed tiles INCLUDING winTile), melds, winTile, isTsumo, isRiichi, isDoubleRiichi, isIppatsu, isHaitei, isRinshan, seatWind(27..30), roundWind(27..30), doraIndicators, uraIndicators, isDealer, honba, riichiSticks }
+  // ctx: { handTiles, melds, winTile, isTsumo, isRiichi, isDoubleRiichi, isIppatsu, isHaitei, isRinshan, isChankan, isTenhou, isChiihou, seatWind, roundWind, doraIndicators, uraIndicators, isDealer, rules }
   MJ.evaluateWin = function (ctx) {
+    const rules = ctx.rules || {};
+    const allowIppatsuUra = rules.ippatsuUra !== false;
+    const allowKuitan = rules.kuitan !== false;
+    const allowAtozuke = rules.atozuke !== false;
+
     const openMelds = ctx.melds || [];
     const isMenzen = openMelds.every(function (m) { return m.kind === "ankan"; });
     const closedCounts = MJ.countsFromTiles(ctx.handTiles);
@@ -336,13 +464,18 @@
       }
     }
     const allCounts = MJ.countsFromTiles(allTiles);
-    const dora = countDora(allTiles, ctx.doraIndicators || [], ctx.uraIndicators || [], ctx.isRiichi);
+    const dora = countDora(
+      allTiles,
+      ctx.doraIndicators || [],
+      allowIppatsuUra ? (ctx.uraIndicators || []) : [],
+      ctx.isRiichi && allowIppatsuUra
+    );
 
     // 共通役（状況役）
     function addSituationalYaku(list) {
       if (ctx.isDoubleRiichi) list.push({ name: "ダブル立直", han: 2 });
       else if (ctx.isRiichi) list.push({ name: "立直（リーチ）", han: 1 });
-      if (ctx.isIppatsu) list.push({ name: "一発", han: 1 });
+      if (ctx.isIppatsu && allowIppatsuUra) list.push({ name: "一発", han: 1 });
       if (ctx.isTsumo && isMenzen) list.push({ name: "門前清自摸和", han: 1 });
       if (ctx.isHaitei) list.push({ name: ctx.isTsumo ? "海底撈月" : "河底撈魚", han: 1 });
       if (ctx.isRinshan) list.push({ name: "嶺上開花", han: 1 });
@@ -350,12 +483,14 @@
     }
 
     function addSuitAndSimpleYaku(list) {
-      // 断么九
-      let allSimple = true;
-      for (let i = 0; i < 34; i++) {
-        if (allCounts[i] > 0 && MJ.isYaochu(i)) { allSimple = false; break; }
+      // 断么九（喰いタン設定を反映）
+      if (isMenzen || allowKuitan) {
+        let allSimple = true;
+        for (let i = 0; i < 34; i++) {
+          if (allCounts[i] > 0 && MJ.isYaochu(i)) { allSimple = false; break; }
+        }
+        if (allSimple) list.push({ name: "断么九（タンヤオ）", han: 1 });
       }
-      if (allSimple) list.push({ name: "断么九（タンヤオ）", han: 1 });
 
       // 混一色・清一色
       const suitsUsed = new Set();
@@ -384,7 +519,7 @@
         if (dora.uraDora > 0) finalYaku.push({ name: "裏ドラ", han: dora.uraDora });
       }
       const totalHan = isYakuman ? 13 * yakumanCount : finalYaku.reduce(function (acc, y) { return acc + y.han; }, 0);
-      const lim = calcLimitPoints(totalHan, fu, isYakuman, yakumanCount);
+      const lim = calcLimitPoints(totalHan, fu, isYakuman, yakumanCount, rules);
 
       let totalPoints = 0;
       let dealerPay = 0;
@@ -692,6 +827,34 @@
       consider(finalizeResult(yaku, fu, false, 0));
     }
 
+    // 完全先付けチェック（後付けなしルール時：副露手で「別の待ち牌だと役なしになる形」は和了不可）
+    if (bestRes && !isMenzen && !allowAtozuke && !ctx._skipAtozukeCheck) {
+      const handNoWin = ctx.handTiles.slice();
+      const wIdx = handNoWin.findIndex(function (t) { return ctx.winTile && t.id === ctx.winTile.id; });
+      if (wIdx >= 0) handNoWin.splice(wIdx, 1);
+      else {
+        const wTypeIdx = handNoWin.findIndex(function (t) { return ctx.winTile && t.type === ctx.winTile.type; });
+        if (wTypeIdx >= 0) handNoWin.splice(wTypeIdx, 1);
+      }
+      const allWaits = MJ.getWinningWaits(handNoWin, openMelds.length);
+      for (let wi = 0; wi < allWaits.length; wi++) {
+        const wt = allWaits[wi];
+        if (ctx.winTile && wt === ctx.winTile.type) continue;
+        const fakeTile = { id: -9999 - wi, type: wt, isRed: false };
+        const altRes = MJ.evaluateWin(Object.assign({}, ctx, {
+          handTiles: handNoWin.concat([fakeTile]),
+          winTile: fakeTile,
+          isHaitei: false,
+          isRinshan: false,
+          isChankan: false,
+          _skipAtozukeCheck: true
+        }));
+        if (!altRes) {
+          return null; // 別待ちで役なし＝後付け和了のため不成立
+        }
+      }
+    }
+
     return bestRes;
   };
 
@@ -766,7 +929,8 @@
           roundWind: state.roundWind,
           doraIndicators: state.doraIndicators,
           uraIndicators: state.uraIndicators,
-          isDealer: player.isDealer
+          isDealer: player.isDealer,
+          rules: state.rules
         });
         if (res) opts.ron = res;
       }

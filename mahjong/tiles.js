@@ -70,13 +70,14 @@
     return 31 + ((indicatorType - 31 + 1) % 3);
   };
 
-  // 全136枚の完全公正な山を生成（Fisher-Yates シャッフル）
-  MJ.createDeck = function () {
+  // 全136枚の完全公正な山を生成（withRedDora=false なら赤ドラなし）
+  MJ.createDeck = function (withRedDora) {
+    const useRed = withRedDora !== false;
     const deck = [];
     let uid = 0;
     for (let type = 0; type < 34; type++) {
       for (let copy = 0; copy < 4; copy++) {
-        const isRed = copy === 0 && (type === 4 || type === 13 || type === 22);
+        const isRed = useRed && copy === 0 && (type === 4 || type === 13 || type === 22);
         deck.push({ id: uid++, type, isRed });
       }
     }

@@ -16,6 +16,7 @@
   // ========================================================================
   const FREE_PASS_KEY = "mj_inaba_freepass_v1";
   const DORA_DISPLAY_KEY = "mj_dora_display_v1";
+  const RULE_STORAGE_KEY = "mj_rule_config_v1";
   const FREE_PASS_HASH = "5524a1ee"; // salted FNV-1a
 
   function hashFreePass(raw) {
@@ -104,7 +105,8 @@
   const state = {
     mpMode: "offline", // "offline" | "host" | "guest"
     allowAssistant: true,
-    gameType: "tonpu", // "tonpu" | "hanchan"
+    rules: MJ.getDefaultRules ? MJ.getDefaultRules("general") : { gameType: "tonpu", startPoints: 25000, returnPoints: 30000, redDora: true, ippatsuUra: true, kuitan: true, atozuke: true, kuikae: false, tobi: true, agariYame: true, abortiveDraws: true, doubleRon: true, kiriageMangan: false, pao: true },
+    gameType: "tonpu", // "tonpu" | "hanchan" | "ikkyoku"
     doraDisplayMode: "actual", // "actual" | "indicator"
     assistantEnabled: true,
     yakumanPractice: false,
@@ -127,6 +129,7 @@
     doraIndicators: [],
     uraIndicators: [],
     kanCount: 0,
+    kanPlayers: new Set(),
     firstTurnUninterrupted: true,
     turn: 0,
     phase: "idle", // "idle"|"dealing"|"player_draw"|"player_discard"|"remote_draw"|"remote_discard"|"ai_turn"|"call_prompt"|"waiting_calls"|"round_end"
@@ -255,6 +258,7 @@
       (el("setupName3").value || "").trim() || setupChars[3].name
     ];
 
+    const startPts = (state.rules && state.rules.startPoints) || 25000;
     state.players = [0, 1, 2, 3].map(function (idx) {
       return {
         idx,
@@ -262,7 +266,7 @@
         isHuman: idx === 0,
         aiLevel: levels[idx],
         charSpec: setupChars[idx],
-        score: 25000,
+        score: startPts,
         seatWind: 27 + idx,
         isDealer: idx === 0,
         hand: [],
@@ -275,6 +279,8 @@
         tempFuriten: false,
         riichiFuriten: false,
         justDrewRinshan: false,
+        kuikaeForbiddenTypes: new Set(),
+        pao: null,
         safeTypes: new Set()
       };
     });
@@ -315,7 +321,9 @@
     state.mpMode = "offline";
     state.allowAssistant = true;
     state.roundToken++;
-    state.gameType = el("setupGameType").value;
+    state.rules = readRulesFromSetupUI();
+    saveRulesToStorage(state.rules);
+    state.gameType = state.rules.gameType || el("setupGameType").value;
     state.yakumanPractice = Boolean(el("setupYakumanMode") && el("setupYakumanMode").checked);
     state.yakumanChoice = el("setupYakumanTarget") ? el("setupYakumanTarget").value : "random";
     state.yakumanQueue = [];
@@ -343,13 +351,16 @@
     state.mpMode = "host";
     state.allowAssistant = Boolean(lobbyData.allowAssistant);
     state.roundToken++;
-    state.gameType = lobbyData.gameType || "tonpu";
+    const baseRules = readRulesFromSetupUI();
+    state.rules = Object.assign({}, baseRules, lobbyData.rules || {}, { gameType: lobbyData.gameType || baseRules.gameType || "tonpu" });
+    state.gameType = state.rules.gameType;
     state.yakumanPractice = false;
     state.yakumanChoice = "random";
     state.yakumanQueue = [];
     state.yakumanTarget = null;
     state.yakumanNeededTypes = [];
 
+    const startPts = state.rules.startPoints || 25000;
     state.players = [0, 1, 2, 3].map(function (idx) {
       const s = lobbyData.seats[idx] || {};
       return {
@@ -359,7 +370,7 @@
         isHost: Boolean(s.isHost),
         aiLevel: s.isHuman ? null : (s.aiLevel || lobbyData.aiFillLevel || "friend"),
         charSpec: s.charSpec || (MJ.pickRandomOpponent ? MJ.pickRandomOpponent(s.aiLevel || "friend", []) : null),
-        score: 25000,
+        score: startPts,
         seatWind: 27 + idx,
         isDealer: idx === 0,
         hand: [],
@@ -372,6 +383,8 @@
         tempFuriten: false,
         riichiFuriten: false,
         justDrewRinshan: false,
+        kuikaeForbiddenTypes: new Set(),
+        pao: null,
         safeTypes: new Set()
       };
     });
@@ -559,10 +572,11 @@
     state.waitingCallNames = [];
     clearEvidenceHighlights();
     state.kanCount = 0;
+    state.kanPlayers = new Set();
     state.firstTurnUninterrupted = true;
 
-    // 136枚の完全ランダムな山を生成（通常モードは配牌操作一切なし）
-    const deck = MJ.shuffleFair(MJ.createDeck());
+    // 136枚の完全ランダムな山を生成（通常モードは配牌操作一切なし・赤ドラ設定を反映）
+    const deck = MJ.shuffleFair(MJ.createDeck(state.rules ? state.rules.redDora : true));
     let deadWall;
     let dealtHands;
     let liveWall;
@@ -613,6 +627,9 @@
       pl.tempFuriten = false;
       pl.riichiFuriten = false;
       pl.justDrewRinshan = false;
+      pl.kuikaeForbiddenTypes = new Set();
+      pl.pao = null;
+      pl.justMelded = false;
       pl.safeTypes = new Set();
       setStickPose(p, "sf-idle");
     }
@@ -786,6 +803,16 @@
       return;
     }
 
+    if (decision.action === "kyushu") {
+      showOppSpeech(playerIdx, "九種九牌！", 1800);
+      showCallBanner("九種九牌！", 1100);
+      playSoundSynced("playCall");
+      schedule(function () {
+        handleAbortiveDraw("🌊 途中流局（九種九牌）", pl.name + " が第1ツモで么九牌9種以上を宣言しました。");
+      }, 750);
+      return;
+    }
+
     if (decision.action === "ankan") {
       performSelfKan(playerIdx, decision.kanOpt);
       return;
@@ -846,7 +873,8 @@
             roundWind: state.roundWind,
             doraIndicators: state.doraIndicators,
             uraIndicators: state.uraIndicators,
-            isDealer: opp.isDealer
+            isDealer: opp.isDealer,
+            rules: state.rules
           });
           if (chankanRes) {
             if (opp.isHuman) {
@@ -897,6 +925,8 @@
   function finishSelfKanDraw(playerIdx) {
     const pl = state.players[playerIdx];
     state.kanCount++;
+    if (!state.kanPlayers) state.kanPlayers = new Set();
+    state.kanPlayers.add(playerIdx);
     if (state.doraIndicators.length < 5) {
       state.doraIndicators.push(state.deadWall[state.kanCount]);
       state.uraIndicators.push(state.deadWall[5 + state.kanCount]);
@@ -911,6 +941,14 @@
     }
     pl.hand = MJ.sortHand(pl.hand);
     renderAll();
+
+    // 途中流局：四槓散了（2名以上による合計4回目のカン）
+    if (state.rules && state.rules.abortiveDraws && state.kanCount >= 4 && state.kanPlayers.size >= 2) {
+      schedule(function () {
+        handleAbortiveDraw("🌊 途中流局（四槓散了）", "2名以上のプレイヤーによる4回目のカンが行われたため流局となります。");
+      }, 650);
+      return;
+    }
 
     schedule(function () {
       performDraw(playerIdx, true);
@@ -930,6 +968,7 @@
     const isTsumogiri = Boolean(pl.lastDrawn && pl.lastDrawn.id === tile.id);
     const wasAfterMeld = Boolean(pl.justMelded);
     pl.justMelded = false;
+    pl.kuikaeForbiddenTypes = new Set();
     pl.hand.splice(tileIdx, 1);
     pl.lastDrawn = null;
     pl.justDrewRinshan = false;
@@ -1105,10 +1144,23 @@
   function resolveCallDecisions(fromIdx, tile, discardEntry, humanDecList, aiDecisions, isChankan, chankanKanPlayer) {
     const all = (aiDecisions || []).concat(humanDecList || []);
 
-    // 優先順位：1) ロン（頭ハネ＝放銃者から近い順） 2) ポン／大明槓 3) チー
+    // 優先順位：1) ロン（ダブロン・トリロンあり／頭ハネのみ） 2) ポン／大明槓 3) チー
     const rons = all.filter(function (x) { return x.decision.action === "ron"; });
     if (rons.length > 0) {
       rons.sort(function (a, b) { return a.step - b.step; });
+      if (rons.length >= 2 && state.rules && state.rules.doubleRon !== false) {
+        rons.forEach(function (entry) {
+          setStickPose(entry.playerIdx, "sf-win");
+          showOppSpeech(entry.playerIdx, "ロン！", 2000);
+        });
+        setStickPose(fromIdx, "sf-shock", 1400);
+        showCallBanner(rons.length >= 3 ? "トリロン！！" : "ダブロン！！", 1300);
+        playSoundSynced("playWin");
+        schedule(function () {
+          handleMultiRon(rons, fromIdx, tile);
+        }, 900);
+        return;
+      }
       const winEntry = rons[0];
       const wIdx = winEntry.playerIdx;
       setStickPose(wIdx, "sf-win");
@@ -1128,6 +1180,14 @@
       return;
     }
 
+    // 途中流局①：四家立直（4人全員がリーチ宣言しロンなし）
+    if (state.rules && state.rules.abortiveDraws && state.players.every(function (p) { return p.isRiichi; })) {
+      schedule(function () {
+        handleAbortiveDraw("🌊 途中流局（四家立直）", "4人全員がリーチを宣言したため途中流局となります。");
+      }, 450);
+      return;
+    }
+
     const ponKans = all.filter(function (x) { return x.decision.action === "pon" || x.decision.action === "kan"; });
     if (ponKans.length > 0) {
       executeOpenMeld(ponKans[0].playerIdx, fromIdx, tile, discardEntry, ponKans[0].decision);
@@ -1138,6 +1198,19 @@
     if (chis.length > 0) {
       executeOpenMeld(chis[0].playerIdx, fromIdx, tile, discardEntry, chis[0].decision);
       return;
+    }
+
+    // 途中流局②：四風連打（第1巡に鳴きなしで4人全員が同じ風牌を捨てた）
+    if (state.rules && state.rules.abortiveDraws && state.firstTurnUninterrupted &&
+        state.players.every(function (p) { return p.discards.length === 1; })) {
+      const firstType = state.players[0].discards[0].tile.type;
+      if (firstType >= 27 && firstType <= 30 &&
+          state.players.every(function (p) { return p.discards[0].tile.type === firstType; })) {
+        schedule(function () {
+          handleAbortiveDraw("🌊 途中流局（四風連打）", "第1巡に4人全員が同じ風牌「" + MJ.tileName(firstType) + "」を捨てたため流局となります。");
+        }, 450);
+        return;
+      }
     }
 
     // 誰も鳴かない → 次のプレイヤーのツモ番へ
@@ -1182,6 +1255,34 @@
     });
     pl.justMelded = true;
 
+    // 責任払い（パオ）の確定チェック：大三元の3つ目／大四喜の4つ目を鳴かせた相手を記録
+    if (meldKind === "pon" || meldKind === "daiminkan") {
+      if (baseType >= 31 && baseType <= 33) {
+        const dragonMelds = pl.melds.filter(function (m) {
+          return (m.kind === "pon" || m.kind === "daiminkan" || m.kind === "kakan" || m.kind === "ankan") && m.baseType >= 31 && m.baseType <= 33;
+        }).length;
+        if (dragonMelds === 3 && !pl.pao) {
+          pl.pao = { yaku: "大三元", fromIdx: fromIdx };
+        }
+      } else if (baseType >= 27 && baseType <= 30) {
+        const windMelds = pl.melds.filter(function (m) {
+          return (m.kind === "pon" || m.kind === "daiminkan" || m.kind === "kakan" || m.kind === "ankan") && m.baseType >= 27 && m.baseType <= 30;
+        }).length;
+        if (windMelds === 4 && !pl.pao) {
+          pl.pao = { yaku: "大四喜", fromIdx: fromIdx };
+        }
+      }
+    }
+
+    // 喰い替え禁止ルール時：直後の打牌で禁止される牌種をセット（他に切れる牌がある場合）
+    if (state.rules && !state.rules.kuikae && (meldKind === "pon" || meldKind === "chi") && MJ.getKuikaeForbiddenTypes) {
+      const forb = MJ.getKuikaeForbiddenTypes(meldKind, tile.type, baseType);
+      const hasOther = pl.hand.some(function (t) { return !forb.has(t.type); });
+      pl.kuikaeForbiddenTypes = hasOther ? forb : new Set();
+    } else {
+      pl.kuikaeForbiddenTypes = new Set();
+    }
+
     const label = meldKind === "pon" ? "ポン！" : meldKind === "chi" ? "チー！" : "カン！";
     playSoundSynced("playCall");
     showCallBanner(label, 850);
@@ -1194,12 +1295,20 @@
 
     if (meldKind === "daiminkan") {
       state.kanCount++;
+      if (!state.kanPlayers) state.kanPlayers = new Set();
+      state.kanPlayers.add(callerIdx);
       if (state.doraIndicators.length < 5) {
         state.doraIndicators.push(state.deadWall[state.kanCount]);
         state.uraIndicators.push(state.deadWall[5 + state.kanCount]);
       }
       if (state.wall.length > 0) state.wall.pop();
       renderAll();
+      if (state.rules && state.rules.abortiveDraws && state.kanCount >= 4 && state.kanPlayers.size >= 2) {
+        schedule(function () {
+          handleAbortiveDraw("🌊 途中流局（四槓散了）", "2名以上のプレイヤーによる4回目のカンが行われたため流局となります。");
+        }, 650);
+        return;
+      }
       schedule(function () {
         performDraw(callerIdx, true);
       }, 480);
@@ -1237,7 +1346,35 @@
     const riichiBonus = state.riichiSticks * 1000;
     const honbaBonus = state.honba * 300;
 
-    if (isTsumo) {
+    // 責任払い（パオ）判定：大三元・大四喜を確定させた他家への責任払い
+    const paoActive =
+      state.rules &&
+      state.rules.pao !== false &&
+      winner.pao &&
+      res.isYakuman &&
+      res.yaku.some(function (y) { return y.name === winner.pao.yaku; }) &&
+      winner.pao.fromIdx !== winnerIdx;
+    const paoIdx = paoActive ? winner.pao.fromIdx : -1;
+
+    if (paoActive) {
+      if (isTsumo) {
+        // パオ成立時のツモ和了：責任払い者が全額負担
+        const pay = res.totalPoints + honbaBonus;
+        deltas[paoIdx] -= pay;
+        deltas[winnerIdx] += pay;
+      } else if (loserIdx === paoIdx) {
+        const pay = res.totalPoints + honbaBonus;
+        deltas[loserIdx] -= pay;
+        deltas[winnerIdx] += pay;
+      } else {
+        // 他家からのロン：放銃者と責任払い者で折半（本場は放銃者負担）
+        const half = Math.ceil((res.totalPoints / 2) / 100) * 100;
+        const otherHalf = res.totalPoints - half;
+        deltas[paoIdx] -= half;
+        deltas[loserIdx] -= (otherHalf + honbaBonus);
+        deltas[winnerIdx] += (res.totalPoints + honbaBonus);
+      }
+    } else if (isTsumo) {
       for (let p = 0; p < 4; p++) {
         if (p === winnerIdx) continue;
         const pay = winner.isDealer
@@ -1264,6 +1401,7 @@
     el("resultSub").textContent =
       formatRoundName() +
       (isTsumo ? " / 自摸和了" : " / 放銃：" + state.players[loserIdx].name) +
+      (paoActive ? " / ⚖ 責任払い（パオ：" + state.players[paoIdx].name + "）" : "") +
       (riichiBonus > 0 ? "（供託 +" + riichiBonus + "点）" : "");
 
     const handRow = el("resultHandRow");
@@ -1456,11 +1594,133 @@
     }
   }
 
+  function handleMultiRon(rons, loserIdx, winTile) {
+    clearAllTimers();
+    state.phase = "round_end";
+
+    const deltas = [0, 0, 0, 0];
+    const riichiBonus = state.riichiSticks * 1000;
+    const honbaBonus = state.honba * 300;
+    let dealerContinues = false;
+
+    rons.forEach(function (entry, idx) {
+      const wIdx = entry.playerIdx;
+      const res = entry.decision.result;
+      if (wIdx === state.dealerIdx) dealerContinues = true;
+      const pay = res.totalPoints + (idx === 0 ? honbaBonus : 0);
+      deltas[loserIdx] -= pay;
+      deltas[wIdx] += pay + (idx === 0 ? riichiBonus : 0);
+    });
+
+    for (let p = 0; p < 4; p++) state.players[p].score += deltas[p];
+    state.riichiSticks = 0;
+
+    const nextPlan = computeNextRoundPlan(dealerContinues, false);
+    const label = rons.length >= 3 ? "🀄 トリロン和了！！" : "🀄 ダブロン和了！！";
+    const names = rons.map(function (r) { return state.players[r.playerIdx].name; }).join("・");
+
+    el("resultTitle").textContent = label + " — " + names;
+    el("resultSub").textContent =
+      formatRoundName() + " / 放銃：" + state.players[loserIdx].name +
+      (riichiBonus > 0 ? "（供託・本場は頭ハネ優先：" + state.players[rons[0].playerIdx].name + "）" : "");
+
+    const handRow = el("resultHandRow");
+    handRow.innerHTML = "";
+    const firstW = state.players[rons[0].playerIdx];
+    MJ.sortHand(firstW.hand.slice()).forEach(function (t) { handRow.appendChild(MJ.createTileEl(t)); });
+    handRow.appendChild(MJ.createTileEl(winTile, { className: "result-win-sep" }));
+
+    el("resultYakuList").innerHTML = rons.map(function (entry) {
+      const w = state.players[entry.playerIdx];
+      const r = entry.decision.result;
+      const yStr = r.yaku.map(function (y) { return y.name; }).join("・");
+      return `<div class="yaku-row" style="grid-column:1 / -1;"><span><strong>${escapeHtml(w.name)}</strong>：${escapeHtml(yStr)}</span><span class="yaku-han">+${deltas[entry.playerIdx].toLocaleString()}点</span></div>`;
+    }).join("");
+
+    el("resultPointsBanner").innerHTML =
+      `<div style="font-size:13px;color:#fde68a;font-weight:800;">${rons.length}人同時ロン成立！</div>` +
+      `<div class="result-points-big">放銃 ${deltas[loserIdx].toLocaleString()} 点</div>`;
+
+    renderScoreTable(deltas);
+    applyNextButtonLabel(nextPlan);
+    state._nextPlan = nextPlan;
+    renderAll();
+    el("resultModal").classList.add("is-open");
+
+    if (state.mpMode === "host" && MJ.MP) {
+      MJ.MP.sendToAllGuests({
+        type: "round_result",
+        payload: {
+          kind: "draw",
+          title: el("resultTitle").textContent,
+          sub: el("resultSub").textContent,
+          handRowHtml: el("resultHandRow").innerHTML,
+          pointsHtml: el("resultPointsBanner").innerHTML,
+          scoreRows: buildScoreRowsData(deltas),
+          matchOver: Boolean(nextPlan.matchOver)
+        }
+      });
+    }
+  }
+
+  function handleAbortiveDraw(title, reason) {
+    clearAllTimers();
+    state.phase = "round_end";
+    const deltas = [0, 0, 0, 0];
+    const nextPlan = {
+      matchOver: state.gameType === "ikkyoku",
+      roundWind: state.roundWind,
+      roundIndex: state.roundIndex,
+      dealerIdx: state.dealerIdx,
+      honba: state.honba + 1
+    };
+
+    el("resultTitle").textContent = title;
+    el("resultSub").textContent = formatRoundName() + " — " + reason;
+    el("resultHandRow").innerHTML = `<div style="padding:8px 14px;border-radius:10px;background:rgba(15,23,42,0.8);font-size:13px;color:#bae6fd;font-weight:800;">${escapeHtml(reason)}</div>`;
+    el("resultYakuList").innerHTML = "";
+    el("resultPointsBanner").innerHTML =
+      `<div style="font-size:14px;font-weight:800;color:#fde68a;">途中流局のため親はそのまま連荘（次局 ${state.honba + 1}本場・供託持ち越し）</div>`;
+
+    renderScoreTable(deltas);
+    applyNextButtonLabel(nextPlan);
+    state._nextPlan = nextPlan;
+    renderAll();
+    el("resultModal").classList.add("is-open");
+
+    if (state.mpMode === "host" && MJ.MP) {
+      MJ.MP.sendToAllGuests({
+        type: "round_result",
+        payload: {
+          kind: "draw",
+          title: el("resultTitle").textContent,
+          sub: el("resultSub").textContent,
+          handRowHtml: el("resultHandRow").innerHTML,
+          pointsHtml: el("resultPointsBanner").innerHTML,
+          scoreRows: buildScoreRowsData(deltas),
+          matchOver: Boolean(nextPlan.matchOver)
+        }
+      });
+    }
+  }
+
   function computeNextRoundPlan(dealerContinues, isDraw) {
-    const bust = state.players.some(function (p) { return p.score < 0; });
+    if (state.gameType === "ikkyoku") return { matchOver: true };
+    const allowTobi = !state.rules || state.rules.tobi !== false;
+    const bust = allowTobi && state.players.some(function (p) { return p.score < 0; });
     if (bust) return { matchOver: true };
 
+    const maxWind = state.gameType === "hanchan" ? 28 : 27;
+    const isAllLast = state.roundWind >= maxWind && state.roundIndex >= 3;
+
     if (dealerContinues) {
+      // オーラスの上がりやめ・テンパイやめ（親が単独トップでルールONなら終了）
+      const allowAgariYame = !state.rules || state.rules.agariYame !== false;
+      if (isAllLast && allowAgariYame) {
+        const dealerScore = state.players[state.dealerIdx].score;
+        const isSoleTop = state.players.every(function (p, i) { return i === state.dealerIdx || dealerScore > p.score; });
+        if (isSoleTop) return { matchOver: true, agariYame: true };
+      }
       return {
         matchOver: false,
         roundWind: state.roundWind,
@@ -1471,7 +1731,6 @@
     }
 
     const nextRoundIndex = state.roundIndex + 1;
-    const maxWind = state.gameType === "hanchan" ? 28 : 27;
     if (nextRoundIndex >= 4) {
       if (state.roundWind >= maxWind) {
         return { matchOver: true };
@@ -1552,15 +1811,16 @@
       `<div style="font-size:13px;color:#fde68a;font-weight:800;">対局お疲れさまでした！</div>` +
       `<div class="result-points-big">${medals[myRank - 1]} — ${state.players[0].score.toLocaleString()} 点</div>`;
 
+    const retPts = (state.rules && state.rules.returnPoints) || 30000;
     el("resultScoreBody").innerHTML = sorted.map(function (p, rank) {
-      const diff = p.score - 25000;
+      const diff = p.score - retPts;
       const cls = diff >= 0 ? "score-delta-pos" : "score-delta-neg";
       const lv = p.isHuman ? (p.isHost ? "ホスト" : "プレイヤー") : MJ.AI_LEVELS[p.aiLevel].badge;
       return (
         `<tr>` +
         `<td><strong>${medals[rank]}</strong> ${escapeHtml(p.name)} <span style="font-size:11px;color:#94a3b8;">(${lv})</span></td>` +
         `<td><strong>${p.score.toLocaleString()}</strong> 点</td>` +
-        `<td class="${cls}">${diff >= 0 ? "+" : ""}${diff.toLocaleString()}</td>` +
+        `<td class="${cls}">${diff >= 0 ? "+" : ""}${diff.toLocaleString()} <small style="opacity:0.7;">(${retPts / 1000}千返)</small></td>` +
         `</tr>`
       );
     }).join("");
@@ -1620,6 +1880,11 @@
     if (pl.isRiichi) {
       const allowed = pl.lastDrawn || pl.hand[pl.hand.length - 1];
       if (tile.id !== allowed.id) return;
+    }
+
+    // 喰い替え禁止ルール時：鳴き直後の禁止牌は選べない
+    if (pl.kuikaeForbiddenTypes && pl.kuikaeForbiddenTypes.has(tile.type) && !(state.rules && state.rules.kuikae)) {
+      return;
     }
 
     // リーチ宣言モード中はテンパイ維持牌のみ選択可
@@ -1954,6 +2219,9 @@
       if (state.phase === "player_discard" && state.turn === 0) {
         if (pl.isRiichi && drawnId !== null && tile.id !== drawnId) {
           tileEl.classList.add("is-disabled");
+        } else if (pl.kuikaeForbiddenTypes && pl.kuikaeForbiddenTypes.has(tile.type) && !(state.rules && state.rules.kuikae)) {
+          tileEl.classList.add("is-disabled");
+          tileEl.title = MJ.tileName(tile.type, tile.isRed) + "（喰い替え禁止）";
         } else if (riichiCands) {
           if (riichiCands.has(tile.id)) tileEl.classList.add("is-riichi-cand");
           else tileEl.classList.add("is-disabled");
@@ -2001,7 +2269,8 @@
           roundWind: state.roundWind,
           doraIndicators: state.doraIndicators,
           uraIndicators: state.uraIndicators,
-          isDealer: pl.isDealer
+          isDealer: pl.isDealer,
+          rules: state.rules
         });
         if (res) {
           addActionBtn("🀄 ツモ和了！", "act-win", function () {
@@ -2036,6 +2305,24 @@
             renderAll();
           });
         }
+      }
+
+      // 九種九牌（途中流局あり＆第1ツモ時14枚で么九牌9種以上）
+      if (state.rules && state.rules.abortiveDraws && state.firstTurnUninterrupted && pl.discards.length === 0 &&
+          MJ.canDeclareKyushuKyuhai && MJ.canDeclareKyushuKyuhai(pl.hand) && !state.riichiSelecting) {
+        addActionBtn("🌊 九種九牌（流局）", "act-pass", function () {
+          if (state.mpMode === "guest") {
+            state.phase = "ai_turn";
+            if (MJ.MP) MJ.MP.sendGuestAction({ type: "action_kyushu" });
+            renderAll();
+            return;
+          }
+          showCallBanner("九種九牌！", 1100);
+          playSoundSynced("playCall");
+          schedule(function () {
+            handleAbortiveDraw("🌊 途中流局（九種九牌）", pl.name + " が第1ツモで么九牌9種以上を宣言しました。");
+          }, 650);
+        });
       }
 
       // 暗槓・加槓ボタン
@@ -2318,6 +2605,141 @@
   }
 
   // ========================================================================
+  // ルールプリセット ＆ 詳細設定（折りたたみUI・localStorage保存）
+  // ========================================================================
+  function loadSavedRules() {
+    const def = MJ.getDefaultRules ? MJ.getDefaultRules("general") : state.rules;
+    try {
+      const raw = localStorage.getItem(RULE_STORAGE_KEY);
+      if (!raw) return def;
+      const parsed = JSON.parse(raw);
+      return Object.assign({}, def, parsed);
+    } catch (_) {
+      return def;
+    }
+  }
+
+  function saveRulesToStorage(r) {
+    try {
+      localStorage.setItem(RULE_STORAGE_KEY, JSON.stringify(r));
+    } catch (_) {}
+  }
+
+  function formatRuleShortSummary(r) {
+    const pts = (r.startPoints || 25000).toLocaleString() + "点持ち・" + (r.returnPoints || 30000).toLocaleString() + "点返し";
+    const tags = [
+      pts,
+      r.redDora ? "赤あり" : "赤なし",
+      r.ippatsuUra ? "一発裏あり" : "一発裏なし",
+      r.kuitan ? "喰いタンあり" : "喰いタンなし",
+      r.doubleRon ? "ダブロンあり" : "頭ハネ",
+      r.tobi ? "トビあり" : "トビなし"
+    ];
+    if (r.kiriageMangan) tags.push("切り上げ満貫");
+    if (!r.atozuke) tags.push("完全先付け");
+    if (r.kuikae) tags.push("喰い替えあり");
+    if (!r.abortiveDraws) tags.push("途中流局なし");
+    if (!r.pao) tags.push("パオなし");
+    return tags.join(" ／ ");
+  }
+
+  function syncRulesSetupUI(r) {
+    if (!r) return;
+    const presetId = MJ.detectRulePreset ? MJ.detectRulePreset(r) : (r.preset || "general");
+    if (el("setupRulePreset")) el("setupRulePreset").value = presetId;
+    if (el("setupGameType")) el("setupGameType").value = r.gameType || "tonpu";
+    if (el("rulePointsPair")) {
+      el("rulePointsPair").value = (r.startPoints || 25000) + "_" + (r.returnPoints || 30000);
+    }
+    const boolMap = {
+      ruleRedDora: "redDora",
+      ruleIppatsuUra: "ippatsuUra",
+      ruleKuitan: "kuitan",
+      ruleAtozuke: "atozuke",
+      ruleKuikae: "kuikae",
+      ruleTobi: "tobi",
+      ruleAgariYame: "agariYame",
+      ruleAbortiveDraws: "abortiveDraws",
+      ruleDoubleRon: "doubleRon",
+      ruleKiriageMangan: "kiriageMangan",
+      rulePao: "pao"
+    };
+    Object.keys(boolMap).forEach(function (id) {
+      const node = el(id);
+      if (node) node.value = r[boolMap[id]] ? "on" : "off";
+    });
+    if (el("setupRuleSummary")) {
+      el("setupRuleSummary").textContent = formatRuleShortSummary(r);
+    }
+  }
+
+  function readRulesFromSetupUI() {
+    const base = Object.assign({}, state.rules || (MJ.getDefaultRules ? MJ.getDefaultRules("general") : {}));
+    if (el("setupGameType")) base.gameType = el("setupGameType").value || "tonpu";
+    if (el("rulePointsPair")) {
+      const parts = String(el("rulePointsPair").value || "25000_30000").split("_");
+      base.startPoints = parseInt(parts[0], 10) || 25000;
+      base.returnPoints = parseInt(parts[1], 10) || 30000;
+    }
+    const boolMap = {
+      ruleRedDora: "redDora",
+      ruleIppatsuUra: "ippatsuUra",
+      ruleKuitan: "kuitan",
+      ruleAtozuke: "atozuke",
+      ruleKuikae: "kuikae",
+      ruleTobi: "tobi",
+      ruleAgariYame: "agariYame",
+      ruleAbortiveDraws: "abortiveDraws",
+      ruleDoubleRon: "doubleRon",
+      ruleKiriageMangan: "kiriageMangan",
+      rulePao: "pao"
+    };
+    Object.keys(boolMap).forEach(function (id) {
+      const node = el(id);
+      if (node) base[boolMap[id]] = node.value === "on";
+    });
+    base.preset = MJ.detectRulePreset ? MJ.detectRulePreset(base) : "custom";
+    return base;
+  }
+
+  function bindRuleConfigEvents() {
+    state.rules = loadSavedRules();
+    syncRulesSetupUI(state.rules);
+
+    if (el("setupRulePreset")) {
+      el("setupRulePreset").addEventListener("change", function (e) {
+        const val = e.target.value;
+        if (val === "custom") {
+          const det = el("setupRuleDetails");
+          if (det) det.open = true;
+          return;
+        }
+        if (MJ.RULE_PRESETS && MJ.RULE_PRESETS[val]) {
+          const next = Object.assign({}, MJ.RULE_PRESETS[val].rules);
+          state.rules = next;
+          saveRulesToStorage(next);
+          syncRulesSetupUI(next);
+        }
+      });
+    }
+
+    const detailIds = [
+      "setupGameType", "rulePointsPair", "ruleRedDora", "ruleIppatsuUra",
+      "ruleKuitan", "ruleAtozuke", "ruleKuikae", "ruleTobi",
+      "ruleAgariYame", "ruleAbortiveDraws", "ruleDoubleRon", "ruleKiriageMangan", "rulePao"
+    ];
+    detailIds.forEach(function (id) {
+      const node = el(id);
+      if (!node) return;
+      node.addEventListener("change", function () {
+        state.rules = readRulesFromSetupUI();
+        saveRulesToStorage(state.rules);
+        syncRulesSetupUI(state.rules);
+      });
+    });
+  }
+
+  // ========================================================================
   // セットアップ画面＆イベント配線（各レベル男女5人ずつ＝計40人からランダム選出）
   // ========================================================================
   function pickAndRenderSetupSeat(seatNum, forceReroll) {
@@ -2471,6 +2893,7 @@
 
     checkUrlFreePass();
     syncAccessModeUI();
+    bindRuleConfigEvents();
 
     el("btnStartGame").addEventListener("click", startNewMatch);
     el("btnNextRound").addEventListener("click", proceedNextRound);
@@ -2565,6 +2988,7 @@
         // 本人（ゲスト）の手牌のみ送信（他家の手牌は一切送らない公正設計）
         base.hand = pl.hand;
         base.lastDrawn = pl.lastDrawn;
+        base.kuikaeForbiddenTypes = Array.from(pl.kuikaeForbiddenTypes || []);
       }
       return base;
     });
@@ -2604,6 +3028,7 @@
       : 0;
 
     return {
+      rules: state.rules,
       gameType: state.gameType,
       allowAssistant: state.allowAssistant,
       roundWind: state.roundWind,
@@ -2650,6 +3075,9 @@
         const allowed = pl.lastDrawn || pl.hand[pl.hand.length - 1];
         if (!allowed || tile.id !== allowed.id) return;
       }
+      if (pl.kuikaeForbiddenTypes && pl.kuikaeForbiddenTypes.has(tile.type) && !(state.rules && state.rules.kuikae)) {
+        return;
+      }
       let declRiichi = Boolean(msg.declareRiichi);
       if (declRiichi) {
         const validIds = MJ.getRiichiDiscardIds(pl);
@@ -2679,7 +3107,8 @@
         roundWind: state.roundWind,
         doraIndicators: state.doraIndicators,
         uraIndicators: state.uraIndicators,
-        isDealer: pl.isDealer
+        isDealer: pl.isDealer,
+        rules: state.rules
       });
       if (!res) return;
       setStickPose(seatIdx, "sf-win");
@@ -2689,6 +3118,19 @@
       schedule(function () {
         handleWin(seatIdx, seatIdx, winTile, true, res);
       }, 750);
+      return;
+    }
+
+    if (msg.type === "action_kyushu") {
+      if (state.phase !== "remote_discard" || state.turn !== seatIdx) return;
+      if (!(state.rules && state.rules.abortiveDraws && state.firstTurnUninterrupted && pl.discards.length === 0)) return;
+      if (!MJ.canDeclareKyushuKyuhai || !MJ.canDeclareKyushuKyuhai(pl.hand)) return;
+      showOppSpeech(seatIdx, "九種九牌！", 1800);
+      showCallBanner("九種九牌！", 1100);
+      playSoundSynced("playCall");
+      schedule(function () {
+        handleAbortiveDraw("🌊 途中流局（九種九牌）", pl.name + " が第1ツモで么九牌9種以上を宣言しました。");
+      }, 650);
       return;
     }
 
@@ -2762,6 +3204,7 @@
     state.matchStarted = true;
     state.matchOver = false;
     state.yakumanPractice = false;
+    if (snap.rules) state.rules = snap.rules;
     state.gameType = snap.gameType || "tonpu";
     state.allowAssistant = Boolean(snap.allowAssistant);
     state.roundWind = snap.roundWind;
@@ -2813,6 +3256,7 @@
         tempFuriten: sp.tempFuriten,
         riichiFuriten: sp.riichiFuriten,
         justDrewRinshan: sp.justDrewRinshan,
+        kuikaeForbiddenTypes: new Set(idx === 0 ? (sp.kuikaeForbiddenTypes || []) : []),
         safeTypes: new Set(sp.safeTypes || [])
       };
     });

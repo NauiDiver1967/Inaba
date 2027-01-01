@@ -53,6 +53,7 @@
     const gapToBelow = rank === 1 ? Math.max(0, myScore - secondScore) : 0;
     const isSouth = state.roundWind >= 28;
     const isAllLast =
+      state.gameType === "ikkyoku" ||
       (state.gameType === "hanchan" && state.roundWind >= 28 && state.roundIndex >= 3) ||
       (state.gameType !== "hanchan" && state.roundIndex >= 3);
     const isTopLead = rank === 1 && (gapToBelow >= 4000 || isAllLast);
@@ -254,7 +255,12 @@
   MJ.scoreDiscardCandidates = function (player, playerIdx, state, levelId) {
     const visibleCounts = MJ.getVisibleCounts(state, playerIdx);
     const doraSet = getDoraTypeSet(state);
-    const options = MJ.evaluateDiscardOptions(player.hand, player.melds.length, visibleCounts);
+    let options = MJ.evaluateDiscardOptions(player.hand, player.melds.length, visibleCounts);
+    // 喰い替えなしルール時：禁止牌を打牌候補から除外（他に切れる牌がある場合）
+    if (player.kuikaeForbiddenTypes && player.kuikaeForbiddenTypes.size > 0 && !(state.rules && state.rules.kuikae)) {
+      const legal = options.filter(function (o) { return !player.kuikaeForbiddenTypes.has(o.type); });
+      if (legal.length > 0) options = legal;
+    }
     const bestShanten = options.length > 0 ? options[0].shanten : 8;
     const anyRiichi = state.players.some(function (p, idx) { return idx !== playerIdx && p.isRiichi; });
 
@@ -638,9 +644,20 @@
         roundWind: state.roundWind,
         doraIndicators: state.doraIndicators,
         uraIndicators: state.uraIndicators,
-        isDealer: player.isDealer
+        isDealer: player.isDealer,
+        rules: state.rules
       });
       if (res) return { action: "tsumo", result: res };
+    }
+
+    // 1.5 九種九牌（途中流局あり＆第1ツモ時：3向聴以上で国士狙いでなければ流局宣言）
+    if (state.rules && state.rules.abortiveDraws && state.firstTurnUninterrupted && player.discards.length === 0 &&
+        MJ.canDeclareKyushuKyuhai && MJ.canDeclareKyushuKyuhai(player.hand)) {
+      const sh = MJ.calcShanten(MJ.countsFromTiles(player.hand), 0);
+      const yaoKinds = new Set(player.hand.filter(function (t) { return MJ.isYaochu(t.type); }).map(function (t) { return t.type; })).size;
+      if (sh >= 3 && yaoKinds <= 10 && levelId !== "beginner") {
+        return { action: "kyushu" };
+      }
     }
 
     // 2. リーチ中ならツモ切り固定
@@ -674,7 +691,8 @@
           roundWind: state.roundWind,
           doraIndicators: state.doraIndicators,
           uraIndicators: [],
-          isDealer: player.isDealer
+          isDealer: player.isDealer,
+          rules: state.rules
         }) : null;
         const hasDamaYaku = Boolean(damaWinRes);
         const damaHan = damaWinRes ? damaWinRes.han : 0;
@@ -752,8 +770,8 @@
     for (let i = 0; i < yh.length; i++) {
       if (cnt[yh[i]] >= 3) return true;
     }
-    // タンヤオ（副露がすべて中張牌かつ手牌の么九牌が2枚以下）
-    if (allMeldSimple) {
+    // タンヤオ（喰いタンありルールのみ！副露がすべて中張牌かつ手牌の么九牌が2枚以下）
+    if (allMeldSimple && !(state.rules && state.rules.kuitan === false)) {
       let yaoInHand = 0;
       for (let i = 0; i < afterHand.length; i++) if (MJ.isYaochu(afterHand[i].type)) yaoInHand++;
       if (yaoInHand <= 2) return true;
@@ -1743,7 +1761,8 @@
           roundWind: state.roundWind,
           doraIndicators: state.doraIndicators,
           uraIndicators: state.uraIndicators,
-          isDealer: player.isDealer
+          isDealer: player.isDealer,
+          rules: state.rules
         });
         if (res) {
           return {

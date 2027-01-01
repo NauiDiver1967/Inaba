@@ -668,7 +668,8 @@
     if (!inRoom) return;
 
     if (el("mpRoomCodeBadge")) el("mpRoomCodeBadge").textContent = roomCode;
-    const ruleTag = (lobby.gameType === "hanchan" ? "半荘戦（8局）" : "東風戦（4局）") +
+    const gLabel = lobby.gameType === "hanchan" ? "半荘戦（8局）" : lobby.gameType === "ikkyoku" ? "一局戦（1局）" : "東風戦（4局）";
+    const ruleTag = gLabel +
       "　｜　" + (lobby.allowAssistant ? "✨ アシスタント許可（練習卓）" : "🔒 アシスタント禁止（ガチ卓）");
     if (el("mpRoomRuleSummary")) el("mpRoomRuleSummary").textContent = ruleTag;
 
