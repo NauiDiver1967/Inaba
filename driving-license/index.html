@@ -2047,6 +2047,18 @@
         el.qIdLabel.textContent = `#${q.id}`;
         el.qText.textContent = q.q;
 
+        if (window.StudyAssistant && window.StudyAssistant.setHintProvider) {
+          window.StudyAssistant.setHintProvider(function () {
+            const trapNote = q.trap ? "🚨 ひっかけ問題に注意！" : "";
+            const keyHint = /必ず|常に|どんな場合|すべて|いかなる/.test(q.q)
+              ? "「必ず・常に・すべて」などの強い言い切りに例外がないかチェック！"
+              : /徐行|一時停止|30|40|50|60|100/.test(q.q)
+              ? "速度や距離・徐行／一時停止の正確なルールを思い出してみよう！"
+              : "標識の意味や、安全確認・優先ルールの基本に照らして考えてみよう！";
+            return trapNote + "【" + q.cat + "】" + keyHint;
+          });
+        }
+
         const svg = renderIconSvg(q.icon);
         if (svg) {
           el.qVisual.innerHTML = svg;
@@ -2319,5 +2331,6 @@
       renderHome();
     })();
   </script>
+  <script src="../shared/study-assistant.js" defer></script>
 </body>
 </html>
