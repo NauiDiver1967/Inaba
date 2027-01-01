@@ -366,9 +366,9 @@
         transition: opacity 0.2s ease;
         filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.45));
       }
-      .isa-fx-sparkle { top: 44%; right: 2%; }
-      .isa-fx-warn { top: 44%; left: 2%; }
-      .isa-fx-think { top: 44%; left: 2%; }
+      .isa-fx-sparkle { top: 3%; left: 4%; }
+      .isa-fx-warn { top: 24%; left: 4%; }
+      .isa-fx-think { top: 3%; left: 4%; }
       .isa-fx-flip { display: inline-block; transform: scaleX(-1); }
 
       .isa-avatar-box.mood-celebrate .isa-body-anim { animation: isaJump 0.65s ease-in-out infinite; }
@@ -598,7 +598,7 @@
               `<div class="isa-body-anim"><img class="isa-avatar-img" id="isaAvatarImg" alt="学習アシスタント" draggable="false"></div>` +
               `<span class="isa-fx isa-fx-sparkle" aria-hidden="true">✨</span>` +
               `<span class="isa-fx isa-fx-warn" aria-hidden="true"><span class="isa-fx-flip">💦</span></span>` +
-              `<span class="isa-fx isa-fx-think" aria-hidden="true">💭</span>` +
+              `<span class="isa-fx isa-fx-think" aria-hidden="true"><span class="isa-fx-flip">💭</span></span>` +
             `</div>` +
             `<div class="isa-ctrl-bar">` +
               `<button type="button" class="isa-ctrl-btn isa-btn-hint" id="isaBtnHint">💡 ヒント</button>` +

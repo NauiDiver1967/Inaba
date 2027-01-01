@@ -927,6 +927,9 @@
     const pl = state.players[playerIdx];
     const tileIdx = pl.hand.findIndex(function (t) { return t.id === tile.id; });
     if (tileIdx < 0) return;
+    const isTsumogiri = Boolean(pl.lastDrawn && pl.lastDrawn.id === tile.id);
+    const wasAfterMeld = Boolean(pl.justMelded);
+    pl.justMelded = false;
     pl.hand.splice(tileIdx, 1);
     pl.lastDrawn = null;
     pl.justDrewRinshan = false;
@@ -963,7 +966,9 @@
     const discardEntry = {
       tile,
       isRiichiTile: Boolean(declareRiichi),
-      calledAway: false
+      calledAway: false,
+      isTsumogiri: isTsumogiri,
+      afterMeld: wasAfterMeld
     };
     pl.discards.push(discardEntry);
     state.latestDiscard = { playerIdx, tileId: tile.id };
@@ -1175,6 +1180,7 @@
       calledTileId: tile.id,
       fromIdx
     });
+    pl.justMelded = true;
 
     const label = meldKind === "pon" ? "ポン！" : meldKind === "chi" ? "チー！" : "カン！";
     playSoundSynced("playCall");
@@ -1285,9 +1291,11 @@
 
     const limText = res.limitLabel ? res.limitLabel + " " : "";
     const fuHanText = res.isYakuman ? "役満" : (res.han + "翻 " + res.fu + "符");
+    const reviewTip = MJ.buildRoundReviewTip ? MJ.buildRoundReviewTip(state, winnerIdx, loserIdx, isTsumo, res) : "";
     el("resultPointsBanner").innerHTML =
       `<div style="font-size:13px;color:#fde68a;font-weight:800;">${limText}${fuHanText}</div>` +
-      `<div class="result-points-big">+${deltas[winnerIdx].toLocaleString()} 点</div>`;
+      `<div class="result-points-big">+${deltas[winnerIdx].toLocaleString()} 点</div>` +
+      (reviewTip ? `<div class="result-review-tip">📝 振り返り：${escapeHtml(reviewTip)}</div>` : "");
 
     renderScoreTable(deltas);
     applyNextButtonLabel(nextPlan);
@@ -1423,7 +1431,8 @@
     }).join("");
     el("resultYakuList").innerHTML = "";
     el("resultPointsBanner").innerHTML =
-      `<div style="font-size:14px;font-weight:800;color:#cbd5e1;">${dealerContinues ? "親テンパイのため連荘（次局 " + (state.honba + 1) + "本場）" : "親流れ（次の親へ移ります）"}</div>`;
+      `<div style="font-size:14px;font-weight:800;color:#cbd5e1;">${dealerContinues ? "親テンパイのため連荘（次局 " + (state.honba + 1) + "本場）" : "親流れ（次の親へ移ります）"}</div>` +
+      `<div class="result-review-tip">📝 振り返り：${tenpaiFlags[0] ? "流局時にしっかりテンパイをキープできました！" : "終盤はアガリだけでなく「安全牌でオリる」か「形式テンパイを取る」かの判断も大切です。"}</div>`;
 
     renderScoreTable(deltas);
     applyNextButtonLabel(nextPlan);
@@ -1885,6 +1894,8 @@
       pl.discards.forEach(function (d) {
         const tileEl = MJ.createTileEl(d.tile, { rotated: d.isRiichiTile });
         if (d.calledAway) tileEl.classList.add("is-called-away");
+        if (d.isTsumogiri) tileEl.classList.add("is-tsumogiri");
+        tileEl.title = MJ.tileName(d.tile.type, d.tile.isRed) + (d.isTsumogiri ? "（ツモ切り）" : "（手出し）");
         if (state.latestDiscard && state.latestDiscard.playerIdx === p && state.latestDiscard.tileId === d.tile.id) {
           tileEl.classList.add("is-latest-discard");
         }

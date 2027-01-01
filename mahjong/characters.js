@@ -200,7 +200,7 @@
       `</div>` +
       `<div class="asst-fx-badge asst-fx-sparkle" aria-hidden="true">✨</div>` +
       `<div class="asst-fx-badge asst-fx-warn" aria-hidden="true"><span class="asst-fx-flip">💦</span></div>` +
-      `<div class="asst-fx-badge asst-fx-think" aria-hidden="true">💭</div>` +
+      `<div class="asst-fx-badge asst-fx-think" aria-hidden="true"><span class="asst-fx-flip">💭</span></div>` +
       `</div>`
     );
   };
