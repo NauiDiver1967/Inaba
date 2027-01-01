@@ -570,6 +570,57 @@
       white-space: nowrap;
       box-shadow: 0 3px 12px rgba(15, 41, 87, 0.24);
       letter-spacing: 0.04em;
+      pointer-events: auto;
+      cursor: grab;
+      user-select: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, opacity 0.14s ease, background-color 0.14s ease;
+    }
+
+    .group-center-badge:hover {
+      transform: translate(-50%, -50%) scale(1.07);
+      box-shadow: 0 6px 18px rgba(15, 41, 87, 0.3);
+    }
+
+    .group-center-badge.is-locked-badge {
+      cursor: default;
+      pointer-events: none;
+    }
+
+    .group-center-badge.is-dragging {
+      opacity: 0.45;
+      cursor: grabbing;
+    }
+
+    .group-center-badge.is-group-selected {
+      transform: translate(-50%, -50%) scale(1.12);
+      background: #eff6ff;
+      box-shadow: 0 0 0 5px rgba(29, 99, 220, 0.32), 0 8px 20px rgba(15, 41, 87, 0.32);
+    }
+
+    .group-center-badge.is-drop-target {
+      transform: translate(-50%, -50%) scale(1.14);
+      background: #fef08a;
+      box-shadow: 0 0 0 6px rgba(245, 158, 11, 0.45);
+    }
+
+    .group-badge-grip {
+      font-size: 0.78em;
+      opacity: 0.6;
+      letter-spacing: -0.05em;
+    }
+
+    .seat.is-group-drag-src {
+      opacity: 0.52;
+    }
+
+    .seat.is-group-drag-target {
+      outline: 3.5px dashed #1d63dc;
+      outline-offset: -3px;
+      background: #dbeafe !important;
+      transform: scale(1.02);
     }
 
     .group-list {
@@ -2158,6 +2209,10 @@
         print-color-adjust: exact;
       }
 
+      .group-badge-grip {
+        display: none !important;
+      }
+
       .class-info-box {
         background: #f8fafc !important;
         border-color: #334155 !important;
@@ -2557,6 +2612,13 @@
               <p class="panel-help">
                 ①グループ数を決め、②下のリストからグループを選び、③座席をタップ／クリックしてメンバーを決めます。グループ名・番号も自由に変更できます。
               </p>
+              <p class="panel-help" style="color:var(--primary-dark);font-weight:700;">
+                💡 座席表のグループ名（例：1班）をドラッグ＆ドロップ（またはタップ→移動先タップ）すると、隣接NGを考慮してグループごと移動・入れ替えできます。
+              </p>
+              <label style="display:flex;align-items:flex-start;gap:6px;font-size:0.79rem;font-weight:700;color:var(--text-main);cursor:pointer;">
+                <input type="checkbox" id="group-odd-orient-checkbox" checked style="margin-top:2px;">
+                <span>奇数人数の前後自動調整（前は後ろが1人／後ろへ移動時は前方が1人）</span>
+              </label>
               <div class="form-row" style="justify-content:space-between;">
                 <span style="font-size:0.84rem;font-weight:800;color:var(--primary-dark);">グループ数（1〜12）</span>
                 <div class="group-stepper">
@@ -2678,6 +2740,7 @@
       const printBtn = document.getElementById("print-btn");
 
       const showGroupsCheckbox = document.getElementById("show-groups-checkbox");
+      const groupOddOrientCheckbox = document.getElementById("group-odd-orient-checkbox");
       const groupCountDecBtn = document.getElementById("group-count-dec");
       const groupCountInput = document.getElementById("group-count-input");
       const groupCountIncBtn = document.getElementById("group-count-inc");
@@ -2792,6 +2855,7 @@
         groupNames: createDefaultGroupNames(12),
         seatGroupMap: {}, // { "r,c": groupIdx }
         showGroups: true,
+        groupAutoOddOrient: true,
         blackboardBottom: false,
         windowOnLeft: true, // 黒板が上のときの左右（黒板が下なら反転表示）
         hideMarks: false,
@@ -2813,7 +2877,9 @@
       let mode = "swap"; // "swap" | "empty" | "fix" | "group"
       let activeGroupIdx = 0;
       let selectedSeatKey = null;
+      let selectedGroupIdx = null;
       let dragSourceKey = null;
+      let dragGroupIdx = null;
       let isAnimating = false;
       let animTimers = [];
       let animRafId = null;
@@ -3012,6 +3078,7 @@
             groupNames: state.groupNames,
             seatGroupMap: state.seatGroupMap,
             showGroups: state.showGroups,
+            groupAutoOddOrient: state.groupAutoOddOrient,
             blackboardBottom: state.blackboardBottom,
             windowOnLeft: state.windowOnLeft,
             hideMarks: state.hideMarks,
@@ -3064,6 +3131,7 @@
             state.seatGroupMap = saved.seatGroupMap;
           }
           if (typeof saved.showGroups === "boolean") state.showGroups = saved.showGroups;
+          if (typeof saved.groupAutoOddOrient === "boolean") state.groupAutoOddOrient = saved.groupAutoOddOrient;
           if (typeof saved.blackboardBottom === "boolean") state.blackboardBottom = saved.blackboardBottom;
           if (typeof saved.windowOnLeft === "boolean") state.windowOnLeft = saved.windowOnLeft;
           if (typeof saved.hideMarks === "boolean") state.hideMarks = saved.hideMarks;
@@ -3932,11 +4000,27 @@
 
           const badge = document.createElement("div");
           badge.className = "group-center-badge";
+          badge.dataset.groupIdx = String(gIdx);
           badge.style.left = `${cx.toFixed(1)}px`;
           badge.style.top = `${cy.toFixed(1)}px`;
           badge.style.borderColor = color;
           badge.style.color = color;
-          badge.textContent = getGroupDisplayName(gIdx);
+
+          const canMoveGroup = !state.locked && !isAnimating && amida.phase === "idle" && mode !== "group" && mode !== "empty" && mode !== "fix";
+          if (canMoveGroup) {
+            badge.draggable = true;
+            badge.title = `「${getGroupDisplayName(gIdx)}」をドラッグ（またはクリック）して移動・入れ替え（隣接NG・奇数配置を自動考慮）`;
+            if (selectedGroupIdx === gIdx) badge.classList.add("is-group-selected");
+            const grip = document.createElement("span");
+            grip.className = "group-badge-grip";
+            grip.textContent = "⠿";
+            badge.appendChild(grip);
+          } else {
+            badge.classList.add("is-locked-badge");
+          }
+          const lbl = document.createElement("span");
+          lbl.textContent = getGroupDisplayName(gIdx);
+          badge.appendChild(lbl);
           labelFrag.appendChild(badge);
         }
 
@@ -4158,6 +4242,7 @@
 
         // グループ一覧描画
         if (showGroupsCheckbox) showGroupsCheckbox.checked = state.showGroups;
+        if (groupOddOrientCheckbox) groupOddOrientCheckbox.checked = state.groupAutoOddOrient;
         if (groupCountInput) groupCountInput.value = String(state.groupCount);
         const totalGroupedSeats = Object.keys(state.seatGroupMap || {}).length;
         if (groupAssignedSummary) groupAssignedSummary.textContent = `${totalGroupedSeats}席設定済`;
@@ -5463,6 +5548,687 @@
         } else {
           statusPill.textContent = "席を入れ替えました";
           statusPill.className = "status-pill is-done";
+        }
+      }
+
+      // ------------------------------------------------------------
+      // グループ単位のドラッグ＆ドロップ移動・入れ替え（隣接NG＆奇数前後配置考慮）
+      // ------------------------------------------------------------
+      function pushUndoSnapshot() {
+        state.undoStack.push({
+          __snapshot: true,
+          assignments: { ...state.assignments },
+          seatGroupMap: { ...state.seatGroupMap },
+          fixedMap: { ...state.fixedMap }
+        });
+        if (state.undoStack.length > 20) state.undoStack.shift();
+      }
+
+      function getGroupSeatKeys(gIdx) {
+        const disabledSet = new Set(state.disabledSeats);
+        const list = [];
+        for (const [k, idx] of Object.entries(state.seatGroupMap || {})) {
+          if (idx === gIdx && !disabledSet.has(k)) {
+            const { r, c } = parseSeatKey(k);
+            if (r >= 0 && r < state.rows && c >= 0 && c < state.cols) list.push(k);
+          }
+        }
+        list.sort((a, b) => {
+          const pa = parseSeatKey(a);
+          const pb = parseSeatKey(b);
+          return pa.r - pb.r || pa.c - pb.c;
+        });
+        return list;
+      }
+
+      function getBoundingFreeExpansion(seatKeys, ownGroupIdx) {
+        const disabledSet = new Set(state.disabledSeats);
+        const coords = seatKeys.map(parseSeatKey);
+        const minR = Math.min(...coords.map((p) => p.r));
+        const maxR = Math.max(...coords.map((p) => p.r));
+        const minC = Math.min(...coords.map((p) => p.c));
+        const maxC = Math.max(...coords.map((p) => p.c));
+        const ownSet = new Set(seatKeys);
+        const pool = [...seatKeys];
+        for (let r = minR; r <= maxR; r++) {
+          for (let c = minC; c <= maxC; c++) {
+            const k = seatKey(r, c);
+            if (ownSet.has(k) || disabledSet.has(k)) continue;
+            const gOwner = state.seatGroupMap[k];
+            if (gOwner !== undefined && gOwner !== ownGroupIdx) continue;
+            // 未所属かつ空席（または配置なし）の角席のみ拡張候補に含める
+            if (!state.assignments[k]) {
+              pool.push(k);
+            }
+          }
+        }
+        pool.sort((a, b) => {
+          const pa = parseSeatKey(a);
+          const pb = parseSeatKey(b);
+          return pa.r - pb.r || pa.c - pb.c;
+        });
+        return pool;
+      }
+
+      function getOddOrientationScore(seatKeys) {
+        if (!state.groupAutoOddOrient || seatKeys.length % 2 === 0 || seatKeys.length < 3) return 0;
+        const coords = seatKeys.map(parseSeatKey);
+        const minR = Math.min(...coords.map((p) => p.r));
+        const maxR = Math.max(...coords.map((p) => p.r));
+        if (maxR - minR < 1) return 0;
+        const topCnt = coords.filter((p) => p.r === minR).length;
+        const botCnt = coords.filter((p) => p.r === maxR).length;
+        if (topCnt === botCnt) return 0;
+        const centerR = (minR + maxR) / 2;
+        const midR = (state.rows - 1) / 2;
+        // 後方グループは前方(minR)が1人（少ない）、前方グループは後方(maxR)が1人（少ない）が理想
+        if (centerR > midR) return topCnt < botCnt ? 0 : 1;
+        if (centerR < midR) return botCnt < topCnt ? 0 : 1;
+        return 0;
+      }
+
+      function selectSubSeatsWithOddOrientation(poolKeys, count) {
+        if (poolKeys.length < count) return [];
+        if (poolKeys.length === count) return [poolKeys];
+        const coords = poolKeys.map((k) => ({ k, ...parseSeatKey(k) }));
+        const minR = Math.min(...coords.map((p) => p.r));
+        const maxR = Math.max(...coords.map((p) => p.r));
+        const centerR = (minR + maxR) / 2;
+        const midR = (state.rows - 1) / 2;
+        const trimFromFront = state.groupAutoOddOrient && centerR > midR;
+
+        const diff = poolKeys.length - count;
+        if (diff === 1) {
+          const edgeRow = trimFromFront ? minR : maxR;
+          const edgeItems = coords.filter((p) => p.r === edgeRow).sort((a, b) => a.c - b.c);
+          if (edgeItems.length >= 2) {
+            // 端の列の左端または右端を外した両パターンを候補に（NG回避のため両方試す）
+            const cands = [];
+            for (const dropItem of [edgeItems[0], edgeItems[edgeItems.length - 1]]) {
+              const sub = poolKeys.filter((k) => k !== dropItem.k);
+              if (!cands.some((c) => c.join("|") === sub.join("|"))) cands.push(sub);
+            }
+            return cands;
+          }
+        }
+
+        // 一般的なサイズ差：後方なら前行から、前方なら後行から詰めて選択
+        const ordered = [...coords].sort((a, b) =>
+          trimFromFront ? (b.r - a.r || a.c - b.c) : (a.r - b.r || a.c - b.c)
+        );
+        const chosen = ordered.slice(0, count).map((p) => p.k).sort((a, b) => {
+          const pa = parseSeatKey(a);
+          const pb = parseSeatKey(b);
+          return pa.r - pb.r || pa.c - pb.c;
+        });
+        return [chosen];
+      }
+
+      function shouldFlipOddGroupVertically(srcKeys, targetCenterR) {
+        if (!state.groupAutoOddOrient || srcKeys.length % 2 === 0 || srcKeys.length < 3) return false;
+        const coords = srcKeys.map(parseSeatKey);
+        const minR = Math.min(...coords.map((p) => p.r));
+        const maxR = Math.max(...coords.map((p) => p.r));
+        if (maxR - minR < 1) return false;
+        const topCnt = coords.filter((p) => p.r === minR).length;
+        const botCnt = coords.filter((p) => p.r === maxR).length;
+        if (topCnt === botCnt) return false;
+        const midR = (state.rows - 1) / 2;
+        if (targetCenterR > midR && botCnt < topCnt) return true;
+        if (targetCenterR < midR && topCnt < botCnt) return true;
+        return false;
+      }
+
+      function buildFreeMoveCandidates(srcKeys, gA, dropKey) {
+        const disabledSet = new Set(state.disabledSeats);
+        const srcCoords = srcKeys.map(parseSeatKey);
+        const minSrcR = Math.min(...srcCoords.map((p) => p.r));
+        const maxSrcR = Math.max(...srcCoords.map((p) => p.r));
+        const minSrcC = Math.min(...srcCoords.map((p) => p.c));
+        const maxSrcC = Math.max(...srcCoords.map((p) => p.c));
+        const H = maxSrcR - minSrcR + 1;
+        const W = maxSrcC - minSrcC + 1;
+
+        const dropPos = parseSeatKey(dropKey);
+        let baseR = Math.max(0, Math.min(state.rows - H, dropPos.r - Math.floor((H - 1) / 2)));
+        let baseC = Math.max(0, Math.min(state.cols - W, dropPos.c - Math.floor((W - 1) / 2)));
+        const targetCenterR = baseR + (H - 1) / 2;
+        const flipV = shouldFlipOddGroupVertically(srcKeys, targetCenterR);
+
+        const makeFootprint = (doFlipV, doFlipH) => {
+          const out = [];
+          for (const p of srcCoords) {
+            const dr = p.r - minSrcR;
+            const dc = p.c - minSrcC;
+            const nr = baseR + (doFlipV ? (H - 1 - dr) : dr);
+            const nc = baseC + (doFlipH ? (W - 1 - dc) : dc);
+            if (nr < 0 || nr >= state.rows || nc < 0 || nc >= state.cols) return null;
+            const k = seatKey(nr, nc);
+            if (disabledSet.has(k)) return null;
+            const gOwner = state.seatGroupMap[k];
+            if (gOwner !== undefined && gOwner !== gA) return null;
+            out.push(k);
+          }
+          out.sort((a, b) => {
+            const pa = parseSeatKey(a);
+            const pb = parseSeatKey(b);
+            return pa.r - pb.r || pa.c - pb.c;
+          });
+          return out;
+        };
+
+        const cands = [];
+        const addCand = (arr, flipped) => {
+          if (!arr || arr.length !== srcKeys.length) return;
+          const sig = arr.join("|");
+          if (!cands.some((c) => c.keys.join("|") === sig)) {
+            cands.push({ keys: arr, flipped });
+          }
+        };
+
+        addCand(makeFootprint(flipV, false), flipV);
+        if (state.groupAutoOddOrient && srcKeys.length % 2 === 1 && W >= 2) {
+          addCand(makeFootprint(flipV, true), flipV);
+        }
+        // 反転で障害物に当たる場合は元の向きも試す
+        if (cands.length === 0 && flipV) {
+          addCand(makeFootprint(false, false), false);
+        }
+        return cands;
+      }
+
+      function solveSingleGroupOnSeats(memberItems, targetKeys, baseBoard, ngMap, frontSet) {
+        // memberItems: [{ sid, relR, relC }] (relR, relC in 0..1)
+        const m = memberItems.length;
+        const tLen = targetKeys.length;
+        if (m === 0) return { assign: {}, ngPairs: 0, frontPen: 0, distPen: 0 };
+
+        const targetCoords = targetKeys.map((k) => ({ k, ...parseSeatKey(k) }));
+        const minR = Math.min(...targetCoords.map((p) => p.r));
+        const maxR = Math.max(...targetCoords.map((p) => p.r));
+        const minC = Math.min(...targetCoords.map((p) => p.c));
+        const maxC = Math.max(...targetCoords.map((p) => p.c));
+        const spanR = Math.max(1, maxR - minR);
+        const spanC = Math.max(1, maxC - minC);
+        const targetMeta = targetCoords.map((p) => ({
+          k: p.k,
+          r: p.r,
+          c: p.c,
+          relR: maxR === minR ? 0.5 : (p.r - minR) / spanR,
+          relC: maxC === minC ? 0.5 : (p.c - minC) / spanC
+        }));
+
+        const targetKeyToIdx = new Map();
+        targetMeta.forEach((tm, idx) => targetKeyToIdx.set(tm.k, idx));
+
+        // 各ターゲット席の外部隣接生徒と内部隣接インデックスを事前計算
+        const extNeighbors = targetMeta.map((tm) => {
+          const sids = [];
+          for (const [dr, dc] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
+            const nk = seatKey(tm.r + dr, tm.c + dc);
+            if (!targetKeyToIdx.has(nk) && baseBoard[nk]) {
+              sids.push(baseBoard[nk]);
+            }
+          }
+          return sids;
+        });
+        const intNeighbors = targetMeta.map((tm) => {
+          const idxs = [];
+          for (const [dr, dc] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
+            const nk = seatKey(tm.r + dr, tm.c + dc);
+            if (targetKeyToIdx.has(nk)) idxs.push(targetKeyToIdx.get(nk));
+          }
+          return idxs;
+        });
+
+        // ペアごとに席割り当て時のスコアを計算（slots: 長さtLen、値はmemberItemsのidxまたは-1）
+        const scoreSlots = (slots) => {
+          let ngPairs = 0;
+          let frontPen = 0;
+          let distPen = 0;
+          for (let i = 0; i < tLen; i++) {
+            const mi = slots[i];
+            if (mi < 0) continue;
+            const item = memberItems[mi];
+            const forb = ngMap.get(item.sid);
+            if (forb && forb.size > 0) {
+              for (const esid of extNeighbors[i]) {
+                if (forb.has(esid)) ngPairs++;
+              }
+              for (const ni of intNeighbors[i]) {
+                if (ni > i && slots[ni] >= 0) {
+                  if (forb.has(memberItems[slots[ni]].sid)) ngPairs++;
+                }
+              }
+            }
+            if (frontSet.has(item.sid) && targetMeta[i].r >= state.frontRows) {
+              frontPen += targetMeta[i].r - state.frontRows + 1;
+            }
+            distPen += Math.hypot(item.relR - targetMeta[i].relR, item.relC - targetMeta[i].relC);
+          }
+          return { ngPairs, frontPen, distPen };
+        };
+
+        const isBetter = (a, b) => {
+          if (!b) return true;
+          if (a.ngPairs !== b.ngPairs) return a.ngPairs < b.ngPairs;
+          if (a.frontPen !== b.frontPen) return a.frontPen < b.frontPen;
+          return a.distPen < b.distPen - 1e-6;
+        };
+
+        let bestSlots = null;
+        let bestScore = null;
+
+        if (tLen <= 6) {
+          // 6席以下なら全順列（最大720通り）を厳密探索
+          const pool = [];
+          for (let i = 0; i < m; i++) pool.push(i);
+          while (pool.length < tLen) pool.push(-1);
+
+          const used = new Array(tLen).fill(false);
+          const cur = new Array(tLen).fill(-1);
+          const dfs = (pos) => {
+            if (pos === tLen) {
+              const sc = scoreSlots(cur);
+              if (isBetter(sc, bestScore)) {
+                bestScore = sc;
+                bestSlots = [...cur];
+              }
+              return;
+            }
+            let usedEmptyHere = false;
+            for (let i = 0; i < tLen; i++) {
+              if (used[i]) continue;
+              if (pool[i] === -1) {
+                if (usedEmptyHere) continue;
+                usedEmptyHere = true;
+              }
+              used[i] = true;
+              cur[pos] = pool[i];
+              dfs(pos + 1);
+              used[i] = false;
+            }
+          };
+          dfs(0);
+        } else {
+          // 7席以上の大グループはランダム初期解＋2-opt局所改善で高速探索
+          const base = [];
+          for (let i = 0; i < m; i++) base.push(i);
+          while (base.length < tLen) base.push(-1);
+
+          for (let trial = 0; trial < 120; trial++) {
+            const cur = trial === 0 ? [...base] : shuffleArray([...base]);
+            let curSc = scoreSlots(cur);
+            let improved = true;
+            while (improved) {
+              improved = false;
+              for (let i = 0; i < tLen; i++) {
+                for (let j = i + 1; j < tLen; j++) {
+                  if (cur[i] === cur[j]) continue;
+                  [cur[i], cur[j]] = [cur[j], cur[i]];
+                  const sc = scoreSlots(cur);
+                  if (isBetter(sc, curSc)) {
+                    curSc = sc;
+                    improved = true;
+                  } else {
+                    [cur[i], cur[j]] = [cur[j], cur[i]];
+                  }
+                }
+              }
+            }
+            if (isBetter(curSc, bestScore)) {
+              bestScore = curSc;
+              bestSlots = [...cur];
+            }
+            if (bestScore.ngPairs === 0 && bestScore.frontPen === 0 && trial >= 20) break;
+          }
+        }
+
+        const assign = {};
+        if (bestSlots) {
+          for (let i = 0; i < tLen; i++) {
+            if (bestSlots[i] >= 0) {
+              assign[targetMeta[i].k] = memberItems[bestSlots[i]].sid;
+            }
+          }
+        }
+        return { assign, ...(bestScore || { ngPairs: 0, frontPen: 0, distPen: 0 }) };
+      }
+
+      function extractMemberItems(seatKeys) {
+        const coords = seatKeys.map((k) => ({ k, ...parseSeatKey(k) }));
+        const minR = Math.min(...coords.map((p) => p.r));
+        const maxR = Math.max(...coords.map((p) => p.r));
+        const minC = Math.min(...coords.map((p) => p.c));
+        const maxC = Math.max(...coords.map((p) => p.c));
+        const spanR = Math.max(1, maxR - minR);
+        const spanC = Math.max(1, maxC - minC);
+        const items = [];
+        for (const p of coords) {
+          const sid = state.assignments[p.k];
+          if (sid) {
+            items.push({
+              sid,
+              relR: maxR === minR ? 0.5 : (p.r - minR) / spanR,
+              relC: maxC === minC ? 0.5 : (p.c - minC) / spanC
+            });
+          }
+        }
+        return items;
+      }
+
+      function solveTwoGroupsJointly(membersA, targetA, membersB, targetB, baseBoard, ngMap, frontSet) {
+        const runOrder = (firstFirst) => {
+          let assignA = {};
+          let assignB = {};
+          if (firstFirst) {
+            assignA = solveSingleGroupOnSeats(membersA, targetA, baseBoard, ngMap, frontSet).assign;
+            assignB = solveSingleGroupOnSeats(membersB, targetB, { ...baseBoard, ...assignA }, ngMap, frontSet).assign;
+            // 2周目の交互最適化（隣接グループ同士の境界NGを解消）
+            assignA = solveSingleGroupOnSeats(membersA, targetA, { ...baseBoard, ...assignB }, ngMap, frontSet).assign;
+            assignB = solveSingleGroupOnSeats(membersB, targetB, { ...baseBoard, ...assignA }, ngMap, frontSet).assign;
+          } else {
+            assignB = solveSingleGroupOnSeats(membersB, targetB, baseBoard, ngMap, frontSet).assign;
+            assignA = solveSingleGroupOnSeats(membersA, targetA, { ...baseBoard, ...assignB }, ngMap, frontSet).assign;
+            assignB = solveSingleGroupOnSeats(membersB, targetB, { ...baseBoard, ...assignA }, ngMap, frontSet).assign;
+            assignA = solveSingleGroupOnSeats(membersA, targetA, { ...baseBoard, ...assignB }, ngMap, frontSet).assign;
+          }
+          const fullBoard = { ...baseBoard, ...assignA, ...assignB };
+          const viol = getNgViolations(fullBoard).pairCount;
+          let frontPen = 0;
+          for (const [k, sid] of Object.entries({ ...assignA, ...assignB })) {
+            if (frontSet.has(sid)) {
+              const r = parseSeatKey(k).r;
+              if (r >= state.frontRows) frontPen += r - state.frontRows + 1;
+            }
+          }
+          return { assignA, assignB, fullBoard, viol, frontPen };
+        };
+
+        const r1 = runOrder(true);
+        const r2 = runOrder(false);
+        if (r2.viol < r1.viol || (r2.viol === r1.viol && r2.frontPen < r1.frontPen)) return r2;
+        return r1;
+      }
+
+      function moveOrSwapGroup(gA, dropTarget) {
+        // dropTarget: { type: "group", groupIdx: gB } | { type: "seat", key: seatKey }
+        if (state.locked || isAnimating || amida.phase !== "idle") return false;
+        const seatsA = getGroupSeatKeys(gA);
+        if (seatsA.length === 0) return false;
+
+        let targetGroupIdx = null;
+        if (dropTarget.type === "group") {
+          targetGroupIdx = dropTarget.groupIdx;
+        } else if (dropTarget.type === "seat") {
+          const owner = state.seatGroupMap[dropTarget.key];
+          if (owner !== undefined && owner !== gA) targetGroupIdx = owner;
+        }
+
+        const ngMap = buildNgMap();
+        const frontSet = new Set(state.frontStudentIds);
+
+        if (targetGroupIdx !== null && targetGroupIdx !== gA) {
+          // グループ同士の入れ替え移動
+          const gB = targetGroupIdx;
+          const seatsB = getGroupSeatKeys(gB);
+          if (seatsB.length === 0) return false;
+
+          const membersA = extractMemberItems(seatsA);
+          const membersB = extractMemberItems(seatsB);
+
+          const poolB = getBoundingFreeExpansion(seatsB, gB);
+          const poolA = getBoundingFreeExpansion(seatsA, gA);
+
+          // 必要に応じて隣接する空き未所属席も拡張候補に
+          const expandPool = (pool, needed, forbiddenSet) => {
+            if (pool.length >= needed) return pool;
+            const disabledSet = new Set(state.disabledSeats);
+            const cur = new Set(pool);
+            const extra = [];
+            for (const k of pool) {
+              const { r, c } = parseSeatKey(k);
+              for (const [dr, dc] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
+                const nr = r + dr;
+                const nc = c + dc;
+                if (nr < 0 || nr >= state.rows || nc < 0 || nc >= state.cols) continue;
+                const nk = seatKey(nr, nc);
+                if (cur.has(nk) || forbiddenSet.has(nk) || disabledSet.has(nk)) continue;
+                if (state.seatGroupMap[nk] !== undefined || state.assignments[nk]) continue;
+                extra.push(nk);
+                cur.add(nk);
+              }
+            }
+            return [...pool, ...extra];
+          };
+
+          const needSeatsForA = Math.max(membersA.length, Math.min(seatsA.length, poolB.length));
+          const needSeatsForB = Math.max(membersB.length, Math.min(seatsB.length, poolA.length));
+          const fullPoolB = expandPool(poolB, Math.max(seatsA.length, membersA.length), new Set(seatsA));
+          const fullPoolA = expandPool(poolA, Math.max(seatsB.length, membersB.length), new Set(seatsB));
+
+          const targetSizeA = fullPoolB.length >= seatsA.length ? seatsA.length : fullPoolB.length;
+          const targetSizeB = fullPoolA.length >= seatsB.length ? seatsB.length : fullPoolA.length;
+
+          if (targetSizeA < membersA.length || targetSizeB < membersB.length) {
+            showToast(
+              `人数差のため「${getGroupDisplayName(gA)}」（${membersA.length}人）と「${getGroupDisplayName(gB)}」（${membersB.length}人）を入れ替えられませんでした`
+            );
+            return false;
+          }
+
+          const candsA = [];
+          const pushUniq = (arr, list) => {
+            if (!list || list.length === 0) return;
+            const sig = list.join("|");
+            if (!arr.some((x) => x.join("|") === sig)) arr.push(list);
+          };
+          if (seatsB.length === targetSizeA) pushUniq(candsA, seatsB);
+          for (const sub of selectSubSeatsWithOddOrientation(fullPoolB, targetSizeA)) pushUniq(candsA, sub);
+          if (candsA.length === 0 && fullPoolB.length >= targetSizeA) {
+            pushUniq(candsA, fullPoolB.slice(0, targetSizeA));
+          }
+
+          const candsB = [];
+          if (seatsA.length === targetSizeB) pushUniq(candsB, seatsA);
+          for (const sub of selectSubSeatsWithOddOrientation(fullPoolA, targetSizeB)) pushUniq(candsB, sub);
+          if (candsB.length === 0 && fullPoolA.length >= targetSizeB) {
+            pushUniq(candsB, fullPoolA.slice(0, targetSizeB));
+          }
+
+          const removedKeys = new Set([...seatsA, ...seatsB]);
+          const baseBoard = {};
+          for (const [k, sid] of Object.entries(state.assignments)) {
+            if (!removedKeys.has(k)) baseBoard[k] = sid;
+          }
+
+          let bestPlan = null;
+          for (const tA of candsA) {
+            const setA = new Set(tA);
+            for (const tB of candsB) {
+              if (tB.some((k) => setA.has(k))) continue;
+              const solved = solveTwoGroupsJointly(membersA, tA, membersB, tB, baseBoard, ngMap, frontSet);
+              const oddPen = getOddOrientationScore(tA) + getOddOrientationScore(tB);
+              if (
+                !bestPlan ||
+                solved.viol < bestPlan.viol ||
+                (solved.viol === bestPlan.viol && oddPen < bestPlan.oddPen) ||
+                (solved.viol === bestPlan.viol && oddPen === bestPlan.oddPen && solved.frontPen < bestPlan.frontPen)
+              ) {
+                bestPlan = { ...solved, tA, tB, oddPen };
+              }
+            }
+          }
+
+          if (!bestPlan) {
+            showToast("グループを入れ替える有効な配置が見つかりませんでした");
+            return false;
+          }
+
+          pushUndoSnapshot();
+
+          // 固定席も移動先の生徒位置に追従
+          const fixedIdsMoved = new Set();
+          for (const k of [...seatsA, ...seatsB]) {
+            if (state.fixedMap[k]) {
+              fixedIdsMoved.add(state.fixedMap[k]);
+              delete state.fixedMap[k];
+            }
+          }
+
+          state.assignments = bestPlan.fullBoard;
+          for (const [k, sid] of Object.entries({ ...bestPlan.assignA, ...bestPlan.assignB })) {
+            if (fixedIdsMoved.has(sid)) state.fixedMap[k] = sid;
+          }
+
+          for (const k of [...seatsA, ...seatsB]) {
+            if (state.seatGroupMap[k] === gA || state.seatGroupMap[k] === gB) {
+              delete state.seatGroupMap[k];
+            }
+          }
+          for (const k of bestPlan.tA) state.seatGroupMap[k] = gA;
+          for (const k of bestPlan.tB) state.seatGroupMap[k] = gB;
+
+          selectedGroupIdx = null;
+          selectedSeatKey = null;
+          saveState();
+          renderAll();
+
+          const oddAdjusted =
+            state.groupAutoOddOrient &&
+            ((bestPlan.tA.length % 2 === 1 && bestPlan.tA.join("|") !== seatsB.join("|")) ||
+              (bestPlan.tB.length % 2 === 1 && bestPlan.tB.join("|") !== seatsA.join("|")));
+          const oddNote = oddAdjusted ? "・奇数配置を自動調整" : "";
+          if (bestPlan.viol > 0) {
+            statusPill.textContent = `「${getGroupDisplayName(gA)}」と「${getGroupDisplayName(gB)}」を入れ替えました（隣接NG ${bestPlan.viol}件${oddNote}）`;
+            statusPill.className = "status-pill is-warn";
+          } else {
+            statusPill.textContent = `「${getGroupDisplayName(gA)}」と「${getGroupDisplayName(gB)}」を入れ替えました（隣接NG考慮済${oddNote}）`;
+            statusPill.className = "status-pill is-done";
+          }
+          showToast(`「${getGroupDisplayName(gA)}」と「${getGroupDisplayName(gB)}」を入れ替えました`);
+          return true;
+        }
+
+        // 未所属の座席エリアへグループごと移動
+        if (dropTarget.type !== "seat") return false;
+        const dropKey = dropTarget.key;
+        if (state.disabledSeats.includes(dropKey)) return false;
+
+        const cands = buildFreeMoveCandidates(seatsA, gA, dropKey);
+        if (cands.length === 0) {
+          showToast("移動先に空き席や別グループが重なるため移動できませんでした");
+          return false;
+        }
+
+        const membersA = extractMemberItems(seatsA);
+        const srcSet = new Set(seatsA);
+        let bestPlan = null;
+
+        for (const cand of cands) {
+          const targetA = cand.keys;
+          if (targetA.join("|") === seatsA.join("|")) continue;
+          const tgtSet = new Set(targetA);
+          const displacedKeys = targetA.filter((k) => !srcSet.has(k));
+          const vacatedKeys = seatsA.filter((k) => !tgtSet.has(k));
+          const displacedMembers = extractMemberItems(displacedKeys);
+
+          const removedKeys = new Set([...seatsA, ...targetA]);
+          const baseBoard = {};
+          for (const [k, sid] of Object.entries(state.assignments)) {
+            if (!removedKeys.has(k)) baseBoard[k] = sid;
+          }
+
+          const solved = solveTwoGroupsJointly(membersA, targetA, displacedMembers, vacatedKeys, baseBoard, ngMap, frontSet);
+          const oddPen = getOddOrientationScore(targetA);
+          if (
+            !bestPlan ||
+            solved.viol < bestPlan.viol ||
+            (solved.viol === bestPlan.viol && oddPen < bestPlan.oddPen) ||
+            (solved.viol === bestPlan.viol && oddPen === bestPlan.oddPen && solved.frontPen < bestPlan.frontPen)
+          ) {
+            bestPlan = { ...solved, targetA, flipped: cand.flipped, oddPen };
+          }
+        }
+
+        if (!bestPlan) return false;
+
+        pushUndoSnapshot();
+
+        const fixedIdsMoved = new Set();
+        for (const k of new Set([...seatsA, ...bestPlan.targetA])) {
+          if (state.fixedMap[k]) {
+            fixedIdsMoved.add(state.fixedMap[k]);
+            delete state.fixedMap[k];
+          }
+        }
+
+        state.assignments = bestPlan.fullBoard;
+        for (const [k, sid] of Object.entries({ ...bestPlan.assignA, ...bestPlan.assignB })) {
+          if (fixedIdsMoved.has(sid)) state.fixedMap[k] = sid;
+        }
+
+        for (const k of seatsA) {
+          if (state.seatGroupMap[k] === gA) delete state.seatGroupMap[k];
+        }
+        for (const k of bestPlan.targetA) state.seatGroupMap[k] = gA;
+
+        selectedGroupIdx = null;
+        selectedSeatKey = null;
+        saveState();
+        renderAll();
+
+        const flipNote = bestPlan.flipped ? "・奇数配置を前後反転" : "";
+        if (bestPlan.viol > 0) {
+          statusPill.textContent = `「${getGroupDisplayName(gA)}」を移動しました（隣接NG ${bestPlan.viol}件${flipNote}）`;
+          statusPill.className = "status-pill is-warn";
+        } else {
+          statusPill.textContent = `「${getGroupDisplayName(gA)}」を移動しました（隣接NG考慮済${flipNote}）`;
+          statusPill.className = "status-pill is-done";
+        }
+        showToast(`「${getGroupDisplayName(gA)}」を移動しました${flipNote}`);
+        return true;
+      }
+
+      function clearGroupDragPreview() {
+        seatGrid.querySelectorAll(".is-group-drag-src, .is-group-drag-target").forEach((el) => {
+          el.classList.remove("is-group-drag-src", "is-group-drag-target");
+        });
+        groupLabelsLayer.querySelectorAll(".is-dragging, .is-drop-target").forEach((el) => {
+          el.classList.remove("is-dragging", "is-drop-target");
+        });
+      }
+
+      function showGroupDragPreview(gA, dropTarget) {
+        seatGrid.querySelectorAll(".is-group-drag-target").forEach((el) => el.classList.remove("is-group-drag-target"));
+        groupLabelsLayer.querySelectorAll(".is-drop-target").forEach((el) => el.classList.remove("is-drop-target"));
+
+        const seatsA = getGroupSeatKeys(gA);
+        if (seatsA.length === 0) return;
+
+        let targetGroupIdx = null;
+        if (dropTarget.type === "group") targetGroupIdx = dropTarget.groupIdx;
+        else if (dropTarget.type === "seat") {
+          const owner = state.seatGroupMap[dropTarget.key];
+          if (owner !== undefined && owner !== gA) targetGroupIdx = owner;
+        }
+
+        let previewKeys = [];
+        if (targetGroupIdx !== null && targetGroupIdx !== gA) {
+          const seatsB = getGroupSeatKeys(targetGroupIdx);
+          const poolB = getBoundingFreeExpansion(seatsB, targetGroupIdx);
+          const cands = selectSubSeatsWithOddOrientation(poolB, Math.min(seatsA.length, poolB.length));
+          previewKeys = cands[0] || seatsB;
+          const tgtBadge = groupLabelsLayer.querySelector(`.group-center-badge[data-group-idx="${targetGroupIdx}"]`);
+          if (tgtBadge) tgtBadge.classList.add("is-drop-target");
+        } else if (dropTarget.type === "seat") {
+          const cands = buildFreeMoveCandidates(seatsA, gA, dropTarget.key);
+          if (cands.length > 0) previewKeys = cands[0].keys;
+        }
+
+        for (const k of previewKeys) {
+          const cell = seatGrid.querySelector(`.seat[data-key="${k}"]`);
+          if (cell) cell.classList.add("is-group-drag-target");
         }
       }
 
@@ -6922,6 +7688,13 @@
         renderGroupOverlay();
       });
 
+      if (groupOddOrientCheckbox) {
+        groupOddOrientCheckbox.addEventListener("change", () => {
+          state.groupAutoOddOrient = groupOddOrientCheckbox.checked;
+          saveState();
+        });
+      }
+
       clearAllGroupsBtn.addEventListener("click", () => {
         if (Object.keys(state.seatGroupMap || {}).length === 0) return;
         state.seatGroupMap = {};
@@ -6947,8 +7720,16 @@
 
       undoBtn.addEventListener("click", () => {
         if (isAnimating || state.locked || state.undoStack.length === 0) return;
-        state.assignments = state.undoStack.pop();
+        const entry = state.undoStack.pop();
+        if (entry && entry.__snapshot) {
+          state.assignments = entry.assignments || {};
+          state.seatGroupMap = entry.seatGroupMap || {};
+          state.fixedMap = entry.fixedMap || {};
+        } else {
+          state.assignments = entry;
+        }
         selectedSeatKey = null;
+        selectedGroupIdx = null;
         saveState();
         renderAll();
         showToast("1つ前の配置に戻しました");
@@ -6972,10 +7753,96 @@
       printBtn.addEventListener("click", doPrint);
       drawerPrintBtn.addEventListener("click", doPrint);
 
+      // グループ中央バッジのドラッグ＆ドロップ／クリック移動
+      groupLabelsLayer.addEventListener("click", (e) => {
+        const badge = e.target.closest(".group-center-badge");
+        if (!badge || badge.classList.contains("is-locked-badge")) return;
+        e.stopPropagation();
+        const gIdx = Number(badge.dataset.groupIdx);
+        if (!Number.isInteger(gIdx)) return;
+
+        if (selectedGroupIdx === null) {
+          selectedGroupIdx = gIdx;
+          selectedSeatKey = null;
+          renderAll();
+          setBanner(infoBanner, `「${getGroupDisplayName(gIdx)}」を選択中：移動先のグループ名または座席をクリックしてください（同じグループ名で解除）。`);
+        } else if (selectedGroupIdx === gIdx) {
+          selectedGroupIdx = null;
+          setBanner(infoBanner, "");
+          renderAll();
+        } else {
+          const fromG = selectedGroupIdx;
+          selectedGroupIdx = null;
+          setBanner(infoBanner, "");
+          moveOrSwapGroup(fromG, { type: "group", groupIdx: gIdx });
+        }
+      });
+
+      groupLabelsLayer.addEventListener("dragstart", (e) => {
+        const badge = e.target.closest(".group-center-badge");
+        if (!badge || !badge.draggable) {
+          e.preventDefault();
+          return;
+        }
+        const gIdx = Number(badge.dataset.groupIdx);
+        if (!Number.isInteger(gIdx)) {
+          e.preventDefault();
+          return;
+        }
+        dragGroupIdx = gIdx;
+        dragSourceKey = null;
+        selectedGroupIdx = null;
+        badge.classList.add("is-dragging");
+        for (const k of getGroupSeatKeys(gIdx)) {
+          const cell = seatGrid.querySelector(`.seat[data-key="${k}"]`);
+          if (cell) cell.classList.add("is-group-drag-src");
+        }
+        e.dataTransfer.effectAllowed = "move";
+        e.dataTransfer.setData("text/plain", `group:${gIdx}`);
+      });
+
+      groupLabelsLayer.addEventListener("dragover", (e) => {
+        if (dragGroupIdx === null) return;
+        const badge = e.target.closest(".group-center-badge");
+        if (!badge) return;
+        const gIdx = Number(badge.dataset.groupIdx);
+        if (!Number.isInteger(gIdx) || gIdx === dragGroupIdx) return;
+        e.preventDefault();
+        e.dataTransfer.dropEffect = "move";
+        showGroupDragPreview(dragGroupIdx, { type: "group", groupIdx: gIdx });
+      });
+
+      groupLabelsLayer.addEventListener("drop", (e) => {
+        if (dragGroupIdx === null) return;
+        const badge = e.target.closest(".group-center-badge");
+        if (!badge) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const fromG = dragGroupIdx;
+        const toG = Number(badge.dataset.groupIdx);
+        dragGroupIdx = null;
+        clearGroupDragPreview();
+        if (Number.isInteger(toG) && toG !== fromG) {
+          moveOrSwapGroup(fromG, { type: "group", groupIdx: toG });
+        }
+      });
+
+      groupLabelsLayer.addEventListener("dragend", () => {
+        dragGroupIdx = null;
+        clearGroupDragPreview();
+      });
+
       // 座席のクリック・ドラッグ＆ドロップ
       seatGrid.addEventListener("click", (e) => {
         const cell = e.target.closest(".seat");
         if (!cell) return;
+        if (selectedGroupIdx !== null && mode === "swap") {
+          const fromG = selectedGroupIdx;
+          selectedGroupIdx = null;
+          setBanner(infoBanner, "");
+          moveOrSwapGroup(fromG, { type: "seat", key: cell.dataset.key });
+          return;
+        }
         handleSeatClick(cell.dataset.key);
       });
 
@@ -6986,13 +7853,21 @@
           return;
         }
         dragSourceKey = cell.dataset.key;
+        dragGroupIdx = null;
         e.dataTransfer.effectAllowed = "move";
         e.dataTransfer.setData("text/plain", dragSourceKey);
       });
 
       seatGrid.addEventListener("dragover", (e) => {
         const cell = e.target.closest(".seat");
-        if (!cell || !dragSourceKey || cell.dataset.key === dragSourceKey || cell.classList.contains("is-disabled")) return;
+        if (!cell || cell.classList.contains("is-disabled")) return;
+        if (dragGroupIdx !== null) {
+          e.preventDefault();
+          e.dataTransfer.dropEffect = "move";
+          showGroupDragPreview(dragGroupIdx, { type: "seat", key: cell.dataset.key });
+          return;
+        }
+        if (!dragSourceKey || cell.dataset.key === dragSourceKey) return;
         e.preventDefault();
         cell.classList.add("is-drag-over");
       });
@@ -7007,9 +7882,16 @@
         if (!cell) return;
         e.preventDefault();
         cell.classList.remove("is-drag-over");
+        if (dragGroupIdx !== null) {
+          const fromG = dragGroupIdx;
+          dragGroupIdx = null;
+          clearGroupDragPreview();
+          moveOrSwapGroup(fromG, { type: "seat", key: cell.dataset.key });
+          return;
+        }
         const from = dragSourceKey || e.dataTransfer.getData("text/plain");
         dragSourceKey = null;
-        if (from && from !== cell.dataset.key) {
+        if (from && !from.startsWith("group:") && from !== cell.dataset.key) {
           selectedSeatKey = null;
           swapSeats(from, cell.dataset.key);
         }
@@ -7017,6 +7899,8 @@
 
       seatGrid.addEventListener("dragend", () => {
         dragSourceKey = null;
+        dragGroupIdx = null;
+        clearGroupDragPreview();
         seatGrid.querySelectorAll(".is-drag-over").forEach((el) => el.classList.remove("is-drag-over"));
       });
 
