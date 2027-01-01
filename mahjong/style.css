@@ -1613,6 +1613,7 @@ select {
 .asst-fx-sparkle { top: 4%; right: 4%; }
 .asst-fx-warn { top: 6%; left: 4%; }
 .asst-fx-think { top: 4%; left: 4%; }
+.asst-fx-flip { display: inline-block; transform: scaleX(-1); }
 
 .mood-think .asst-body-anim { animation: asstTiltThink 2s ease-in-out infinite; }
 .mood-think .asst-fx-think { opacity: 1; animation: sfFloatFx 1.2s ease-in-out infinite; }

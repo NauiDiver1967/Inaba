@@ -278,22 +278,17 @@
       ? `<circle cx="49" cy="12" r="3.4" fill="#dc2626" stroke="#fff" stroke-width="0.9"/>`
       : "";
 
+    // 注意：display:none 内の重複 <linearGradient id="..."> 参照による透明化を防ぐため、
+    // ID依存の url(#...) は使わず純粋な不透明ベクター＋ハイライト層で象牙光沢を描画する
     const svg =
       `<svg class="mj-tile-svg" viewBox="0 0 60 82" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">` +
-      `<defs>` +
-      `<linearGradient id="tf_${key}" x1="0" y1="0" x2="0.18" y2="1">` +
-      `<stop offset="0%" stop-color="#ffffff"/><stop offset="45%" stop-color="#fbf7ec"/><stop offset="88%" stop-color="#efe6d2"/><stop offset="100%" stop-color="#dfd2b4"/>` +
-      `</linearGradient>` +
-      `<linearGradient id="tg_${key}" x1="0" y1="0" x2="0.8" y2="0.9">` +
-      `<stop offset="0%" stop-color="rgba(255,255,255,0.72)"/><stop offset="35%" stop-color="rgba(255,255,255,0.12)"/><stop offset="100%" stop-color="rgba(255,255,255,0)"/>` +
-      `</linearGradient>` +
-      `</defs>` +
-      `<rect x="1" y="1" width="58" height="80" rx="7.5" fill="url(#tf_${key})" stroke="#b8a888" stroke-width="1.5"/>` +
-      `<rect x="3.5" y="3.5" width="53" height="75" rx="5.5" fill="none" stroke="rgba(255,255,255,0.9)" stroke-width="1.1"/>` +
-      `<rect x="5" y="5" width="50" height="72" rx="4.5" fill="none" stroke="rgba(160,142,110,0.22)" stroke-width="0.8"/>` +
+      `<rect x="1" y="1" width="58" height="80" rx="7.5" fill="#fbf7ec" stroke="#b8a888" stroke-width="1.5"/>` +
+      `<path d="M2.2 54 L57.8 54 L57.8 73.5 Q57.8 79.8 51.5 79.8 L8.5 79.8 Q2.2 79.8 2.2 73.5 Z" fill="#e7dac0" opacity="0.55"/>` +
+      `<rect x="3.5" y="3.5" width="53" height="75" rx="5.5" fill="none" stroke="rgba(255,255,255,0.92)" stroke-width="1.15"/>` +
+      `<rect x="5" y="5" width="50" height="72" rx="4.5" fill="none" stroke="rgba(160,142,110,0.24)" stroke-width="0.8"/>` +
       `<g filter="drop-shadow(0px 0.6px 0.4px rgba(0,0,0,0.18))">${art}</g>` +
       redMark +
-      `<path d="M4 10 Q4 4 10 4 L50 4 Q56 4 56 10 L56 26 Q30 34 4 24 Z" fill="url(#tg_${key})" pointer-events="none"/>` +
+      `<path d="M4 10 Q4 4 10 4 L50 4 Q56 4 56 10 L56 24 Q30 31 4 22 Z" fill="rgba(255,255,255,0.46)" pointer-events="none"/>` +
       `</svg>`;
 
     svgCache.set(key, svg);
