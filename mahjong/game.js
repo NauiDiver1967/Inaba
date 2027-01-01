@@ -109,6 +109,7 @@
     yakumanSuit: 0,
     yakumanNeededTypes: [],
     yakumanQueue: [],
+    practiceDrawCount: 0,
     matchStarted: false,
     matchOver: false,
     roundWind: 27, // 27=東, 28=南
@@ -312,50 +313,51 @@
     const otherSuit = ((suit + 1) % 3) * 9;
     const thirdSuit = ((suit + 2) % 3) * 9;
 
+    // 各役満「3〜4向聴（種牌7〜8枚＋不要牌5〜6枚）」からスタートし、10巡以上ツモって育てる手応えある難易度
     if (yId === "kokushi") {
       const yao = MJ.shuffleFair([0, 8, 9, 17, 18, 26, 27, 28, 29, 30, 31, 32, 33]);
-      const start = yao.slice(0, 11).concat([4, 13]); // 11種の么九牌＋不要な中張牌2枚
-      const needed = [yao[11], yao[12], yao[0], yao[11], yao[12], yao[1]];
+      const start = yao.slice(0, 7).concat([2, 4, 11, 14, 21, 24]); // 7種の么九牌＋不要牌6枚
+      const needed = [yao[7], yao[8], yao[9], yao[10], yao[11], yao[12], yao[0], yao[1]];
       return { suit: 0, start, needed };
     }
     if (yId === "daisangen") {
-      const start = [31, 31, 32, 32, 33, 33, 11, 12, 13, 5, 5, 25, 0];
-      const needed = [31, 32, 33, 31, 32, 33];
+      const start = [31, 31, 32, 33, 33, 5, 5, 11, 11, 0, 16, 20, 29]; // 三元5枚＋2対子＋不要4枚
+      const needed = [31, 32, 32, 33, 5, 11, 31, 33];
       return { suit: 0, start, needed };
     }
     if (yId === "suuankou") {
-      const start = [1, 1, 1, 15, 15, 15, 21, 21, 7, 7, 12, 12, 29];
-      const needed = [21, 7, 12, 21, 7, 12];
+      const start = [1, 1, 15, 15, 21, 21, 7, 7, 12, 12, 0, 25, 29]; // 5対子（暗刻0組）＋不要3枚
+      const needed = [1, 15, 21, 7, 12, 1, 15, 21];
       return { suit: 0, start, needed };
     }
     if (yId === "shousuushii") {
-      const start = [27, 27, 28, 28, 29, 29, 30, 30, 3, 4, 5, 17, 20];
-      const needed = [27, 28, 29, 30, 27, 28, 29];
+      const start = [27, 27, 28, 28, 29, 30, 5, 5, 0, 12, 16, 21, 25]; // 風牌6枚＋6萬対子＋不要5枚
+      const needed = [27, 28, 29, 29, 30, 5, 29, 30];
       return { suit: 0, start, needed };
     }
     if (yId === "daisuushii") {
-      const start = [27, 27, 27, 28, 28, 29, 29, 30, 30, 22, 22, 0, 14];
-      const needed = [28, 29, 30, 28, 29, 30];
+      const start = [27, 27, 28, 28, 29, 30, 22, 22, 0, 4, 11, 15, 33]; // 風牌6枚＋5索対子＋不要5枚
+      const needed = [27, 28, 29, 29, 30, 30, 27, 28];
       return { suit: 0, start, needed };
     }
     if (yId === "tsuuiisou") {
-      const start = [27, 27, 27, 28, 28, 31, 31, 32, 32, 33, 33, 4, 15];
-      const needed = [28, 31, 32, 33, 28, 31, 32, 33];
+      const start = [27, 27, 28, 31, 31, 32, 33, 33, 1, 4, 12, 15, 22]; // 字牌8枚＋不要数牌5枚
+      const needed = [27, 28, 28, 31, 32, 32, 33, 28];
       return { suit: 0, start, needed };
     }
     if (yId === "ryuuiisou") {
-      const start = [19, 20, 21, 19, 20, 21, 23, 23, 25, 25, 32, 3, 12];
-      const needed = [23, 25, 32, 32, 23, 25];
+      const start = [19, 20, 21, 23, 23, 25, 32, 32, 0, 4, 11, 15, 27]; // 緑牌8枚＋不要牌5枚
+      const needed = [19, 20, 21, 23, 25, 25, 32, 23];
       return { suit: 2, start, needed };
     }
     if (yId === "chinroutou") {
-      const start = [0, 0, 0, 8, 8, 9, 9, 17, 17, 18, 18, 4, 13];
-      const needed = [8, 9, 17, 18, 8, 9, 17, 18];
+      const start = [0, 0, 8, 9, 9, 17, 18, 18, 3, 5, 12, 21, 28]; // 1・9牌8枚＋不要牌5枚
+      const needed = [0, 8, 8, 9, 17, 17, 18, 9];
       return { suit: 0, start, needed };
     }
     // chuuren（九蓮宝燈）
-    const start = [b, b, b, b + 1, b + 2, b + 3, b + 4, b + 5, b + 6, b + 8, b + 8, otherSuit + 4, thirdSuit + 5];
-    const needed = [b + 7, b + 8, b + 4, b + 7, b + 8, b + 2];
+    const start = [b, b, b + 1, b + 3, b + 4, b + 6, b + 8, b + 8, otherSuit + 2, otherSuit + 5, thirdSuit + 3, thirdSuit + 7, 29];
+    const needed = [b, b + 2, b + 5, b + 7, b + 8, b + 4, b + 2, b + 5];
     return { suit, start, needed };
   }
 
@@ -365,6 +367,7 @@
     state.yakumanTarget = yId;
     state.yakumanSuit = tpl.suit;
     state.yakumanNeededTypes = tpl.needed.slice();
+    state.practiceDrawCount = 0;
 
     function pullType(pool, type) {
       const idx = pool.findIndex(function (t) { return t.type === type; });
@@ -391,28 +394,44 @@
     const deadWall = deck.splice(0, 14);
     const oppHands = [null, deck.splice(0, 13), deck.splice(0, 13), deck.splice(0, 13)];
 
-    // 4. 確保しておいた仕上げ牌をライブ山に戻してシャッフル（ツモ時に引き寄せ）
+    // 4. 確保しておいた仕上げ牌をライブ山に戻してシャッフル（ツモ時に段階的に引き寄せ）
     const liveWall = MJ.shuffleFair(deck.concat(reservedForWall));
     return { deadWall, hands: [p0Hand, oppHands[1], oppHands[2], oppHands[3]], liveWall };
   }
 
   function maybeBoostPracticeDraw(pl) {
     if (!state.yakumanPractice || !state.yakumanTarget || state.wall.length === 0) return;
-    // すでにテンパイしていれば和了牌を高確率でツモ山先頭へ
+    state.practiceDrawCount = (state.practiceDrawCount || 0) + 1;
+    const dc = state.practiceDrawCount;
+
+    // すでにテンパイしている場合：10巡未満での早期ツモ和了を抑え、10巡目以降に引き寄せる
     const curSh = MJ.calcShanten(MJ.countsFromTiles(pl.hand), pl.melds.length);
     if (curSh === 0) {
       const waits = MJ.getWinningWaits(pl.hand, pl.melds.length);
-      if (waits.length > 0 && (Math.random() < 0.72 || state.wall.length <= 54)) {
-        const wIdx = state.wall.findIndex(function (t) { return waits.indexOf(t.type) >= 0; });
-        if (wIdx > 0) {
-          const picked = state.wall.splice(wIdx, 1)[0];
-          state.wall.unshift(picked);
+      if (waits.length > 0) {
+        if (dc < 10) {
+          // 10巡未満で山先頭がたまたま和了牌なら中盤以降へ回す
+          if (waits.indexOf(state.wall[0].type) >= 0 && state.wall.length > 8) {
+            const delayTile = state.wall.shift();
+            state.wall.splice(Math.min(12, state.wall.length), 0, delayTile);
+          }
+          return;
+        }
+        const winChance = dc <= 11 ? 0.45 : dc <= 13 ? 0.72 : 1.0;
+        if (Math.random() < winChance) {
+          const wIdx = state.wall.findIndex(function (t) { return waits.indexOf(t.type) >= 0; });
+          if (wIdx > 0) {
+            const picked = state.wall.splice(wIdx, 1)[0];
+            state.wall.unshift(picked);
+          }
         }
         return;
       }
     }
-    // テンパイ前は目標役満の必要牌を引き寄せ（約75%・中盤以降は100%）
-    if (state.yakumanNeededTypes && state.yakumanNeededTypes.length > 0 && (Math.random() < 0.75 || state.wall.length <= 58)) {
+
+    // テンパイ前：10巡以上かけてじっくり手を作るペース配分で必要牌を引き寄せ
+    const pullChance = dc <= 4 ? 0.46 : dc <= 8 ? 0.56 : dc <= 11 ? 0.78 : 1.0;
+    if (state.yakumanNeededTypes && state.yakumanNeededTypes.length > 0 && Math.random() < pullChance) {
       for (let i = 0; i < state.yakumanNeededTypes.length; i++) {
         const wantType = state.yakumanNeededTypes[i];
         const wIdx = state.wall.findIndex(function (t) { return t.type === wantType; });
