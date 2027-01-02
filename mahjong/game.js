@@ -17,6 +17,76 @@
   const FREE_PASS_KEY = "mj_inaba_freepass_v1";
   const DORA_DISPLAY_KEY = "mj_dora_display_v1";
   const RULE_STORAGE_KEY = "mj_rule_config_v1";
+  const JANKI_RECORD_KEY = "mj_janki_record_v1";
+
+  function loadJankiRecord() {
+    try {
+      const raw = localStorage.getItem(JANKI_RECORD_KEY);
+      if (raw) {
+        const p = JSON.parse(raw);
+        if (p && typeof p.wins === "number" && typeof p.games === "number") return p;
+      }
+    } catch (_) {}
+    return { wins: 0, games: 0 };
+  }
+
+  function saveJankiRecord(rec) {
+    try { localStorage.setItem(JANKI_RECORD_KEY, JSON.stringify(rec)); } catch (_) {}
+  }
+
+  function renderJankiRecordUI() {
+    const valEl = el("jankiRecordVal");
+    if (!valEl) return;
+    const rec = loadJankiRecord();
+    valEl.textContent = rec.wins + "勝（対戦 " + rec.games + "回）";
+  }
+
+  function isJankiPlayer(pl) {
+    return Boolean(pl && pl.aiLevel === "janki");
+  }
+
+  const JANKI_DAMA_RON_LINES = [
+    "……逃がしませんよ。その牌、ずっと待っていたんです……ロンだ！！",
+    "ふふ……気づきませんでしたか？もう、とっくに詰んでいましたよ……ロン！！",
+    "甘いですねぇ……その一打、命取りですよ。……ロンだ！！"
+  ];
+  const JANKI_RON_LINES = [
+    "逃がしませんよ……その牌で、終わりです。ロンだ！！",
+    "覚悟はいいですか？……その首、いただきますよ。ロン！！"
+  ];
+
+  function pickJankiLine(arr) {
+    return arr[Math.floor(Math.random() * arr.length)];
+  }
+
+  function awakenJanki(seatIdx, active, durationMs) {
+    if (seatIdx <= 0) return;
+    if (MJ.setJankiAwaken) {
+      MJ.setJankiAwaken(el("sfHolder" + seatIdx), active, durationMs || 0);
+    }
+  }
+
+  let jankiCutinTimer = null;
+  function showJankiCutin(kicker, quote, durationMs) {
+    const ov = el("jankiCutinOverlay");
+    const shell = document.querySelector(".app-shell");
+    if (!ov) return;
+    if (jankiCutinTimer) clearTimeout(jankiCutinTimer);
+    if (el("jankiCutinKicker")) el("jankiCutinKicker").textContent = kicker;
+    if (el("jankiCutinQuote")) el("jankiCutinQuote").textContent = "「" + quote + "」";
+    ov.classList.add("is-visible");
+    if (shell) {
+      shell.classList.remove("is-janki-quake");
+      void shell.offsetWidth;
+      shell.classList.add("is-janki-quake");
+      setTimeout(function () { shell.classList.remove("is-janki-quake"); }, 520);
+    }
+    playSoundSynced("playJankiRoar");
+    jankiCutinTimer = setTimeout(function () {
+      ov.classList.remove("is-visible");
+      jankiCutinTimer = null;
+    }, durationMs || 1500);
+  }
   const FREE_PASS_HASH = "5524a1ee"; // salted FNV-1a
 
   function hashFreePass(raw) {
@@ -628,6 +698,14 @@
       pl.riichiFuriten = false;
       pl.justDrewRinshan = false;
       pl.kuikaeForbiddenTypes = new Set();
+      if (p > 0 && isJankiPlayer(pl)) {
+        awakenJanki(p, false);
+        if (state.roundIndex === 0 && state.roundWind === 27 && state.honba === 0) {
+          schedule(function () {
+            showOppSpeech(p, "ふふ、お手柔らかに頼みますよ。楽しく打ちましょうね。", 2600);
+          }, 900);
+        }
+      }
       pl.pao = null;
       pl.justMelded = false;
       pl.safeTypes = new Set();
@@ -794,8 +872,13 @@
 
     if (decision.action === "tsumo") {
       setStickPose(playerIdx, "sf-win");
-      showOppSpeech(playerIdx, "ツモ！", 2000);
-      showCallBanner("ツモ！", 1200);
+      if (isJankiPlayer(pl)) {
+        showOppSpeech(playerIdx, "あらら、引いちゃいましたよ。ツモです！", 2400);
+        showCallBanner("ツモ！", 1200);
+      } else {
+        showOppSpeech(playerIdx, "ツモ！", 2000);
+        showCallBanner("ツモ！", 1200);
+      }
       playSoundSynced("playWin");
       schedule(function () {
         handleWin(playerIdx, playerIdx, pl.lastDrawn || pl.hand[pl.hand.length - 1], true, decision.result);
@@ -981,15 +1064,29 @@
       pl.score -= 1000;
       state.riichiSticks++;
       pl.safeTypes = new Set(pl.discards.map(function (d) { return d.tile.type; }));
-      playSoundSynced("playRiichi");
-      showCallBanner(pl.isDoubleRiichi ? "ダブルリーチ！" : "リーチ！", 1050);
-      if (playerIdx !== 0) {
+      if (isJankiPlayer(pl)) {
+        const rLine = "……もう逃げられませんよ。覚悟はいいですか？ リーチだ！！";
+        awakenJanki(playerIdx, true, 0);
+        playSoundSynced("playJankiRoar");
+        showCallBanner(pl.isDoubleRiichi ? "👹 雀鬼覚醒 — ダブルリーチ！！" : "👹 雀鬼覚醒 — リーチ！！", 1550);
         setStickPose(playerIdx, "sf-call", 700);
-        showOppSpeech(playerIdx, "リーチ！", 1600);
+        showOppSpeech(playerIdx, rLine, 2900);
+      } else {
+        playSoundSynced("playRiichi");
+        showCallBanner(pl.isDoubleRiichi ? "ダブルリーチ！" : "リーチ！", 1050);
+        if (playerIdx !== 0) {
+          setStickPose(playerIdx, "sf-call", 700);
+          showOppSpeech(playerIdx, "リーチ！", 1600);
+        }
       }
-      // リーチ発生で他家が少し緊張ポーズ
+      // リーチ発生で他家が少し緊張ポーズ（AI雀鬼やまちゃんは余裕の一言）
       for (let o = 1; o <= 3; o++) {
-        if (o !== playerIdx) setStickPose(o, "sf-shock", 650);
+        if (o === playerIdx) continue;
+        if (playerIdx === 0 && isJankiPlayer(state.players[o]) && !state.players[o].isRiichi) {
+          showOppSpeech(o, "ほう、いい目をしてますね……さて、どうかわそうかな。", 2200);
+        } else {
+          setStickPose(o, "sf-shock", 650);
+        }
       }
     } else {
       // リーチ後の次巡打牌で一発権利消滅
@@ -1163,14 +1260,37 @@
       }
       const winEntry = rons[0];
       const wIdx = winEntry.playerIdx;
+      const winnerPl = state.players[wIdx];
+      const loserPl = state.players[fromIdx];
       setStickPose(wIdx, "sf-win");
       setStickPose(fromIdx, "sf-shock", 1200);
-      showOppSpeech(wIdx, isChankan ? "ロン（槍槓）！" : "ロン！", 2000);
-      showCallBanner(isChankan ? "槍槓ロン！" : "ロン！", 1200);
-      playSoundSynced("playWin");
+      let winDelayMs = 850;
+      if (isJankiPlayer(winnerPl)) {
+        const isDamaRon = !winnerPl.isRiichi;
+        if (isDamaRon) {
+          // 黙ロンのみ：鬼表情へ覚醒＋恐怖セリフ＋全画面カットイン！
+          const ronLine = pickJankiLine(JANKI_DAMA_RON_LINES);
+          awakenJanki(wIdx, true, 5400);
+          showOppSpeech(wIdx, ronLine, 3200);
+          showJankiCutin("👹 闇聴一閃 — ロン！！", ronLine, 1550);
+          winDelayMs = 1550;
+        } else {
+          // リーチ後ロンは通常演出＋穏やかなセリフ
+          showOppSpeech(wIdx, "おっと、いただきましたよ。ロンです！", 2400);
+          showCallBanner(isChankan ? "槍槓ロン！" : "ロン！", 1200);
+          playSoundSynced("playWin");
+        }
+      } else {
+        showOppSpeech(wIdx, isChankan ? "ロン（槍槓）！" : "ロン！", 2000);
+        showCallBanner(isChankan ? "槍槓ロン！" : "ロン！", 1200);
+        playSoundSynced("playWin");
+      }
+      if (wIdx === 0 && isJankiPlayer(loserPl)) {
+        showOppSpeech(fromIdx, "いやぁ、お見事！一本取られましたなぁ！", 2600);
+      }
       schedule(function () {
         handleWin(wIdx, fromIdx, tile, false, winEntry.decision.result);
-      }, 850);
+      }, winDelayMs);
       return;
     }
 
@@ -1288,7 +1408,11 @@
     showCallBanner(label, 850);
     if (callerIdx !== 0) {
       setStickPose(callerIdx, "sf-call", 650);
-      showOppSpeech(callerIdx, label, 1300);
+      if (isJankiPlayer(caller)) {
+        showOppSpeech(callerIdx, "おっと、そいつはいただこうかな。" + label, 1900);
+      } else {
+        showOppSpeech(callerIdx, label, 1300);
+      }
     }
 
     state.turn = callerIdx;
@@ -1807,9 +1931,26 @@
     el("resultSub").textContent = "あなたの最終成績：" + myRank + "位（" + state.players[0].score.toLocaleString() + "点）";
     el("resultHandRow").innerHTML = "";
     el("resultYakuList").innerHTML = "";
+    // 👹 AI雀鬼やまちゃんとの対局結果を記録＆特別バナー表示
+    const jankiInMatch = state.players.filter(function (p) { return isJankiPlayer(p); });
+    let jankiResultBanner = "";
+    if (jankiInMatch.length > 0 && state.mpMode === "offline") {
+      const topJankiScore = Math.max.apply(null, jankiInMatch.map(function (p) { return p.score; }));
+      const beatJanki = state.players[0].score > topJankiScore;
+      const rec = loadJankiRecord();
+      rec.games += 1;
+      if (beatJanki) rec.wins += 1;
+      saveJankiRecord(rec);
+      renderJankiRecordUI();
+      jankiResultBanner = beatJanki
+        ? `<div style="margin-top:6px;padding:6px 10px;border-radius:8px;background:rgba(217,119,6,0.28);border:1px solid #fde047;color:#fef08a;font-size:12.5px;font-weight:900;">🏆 伝説の『AI雀鬼やまちゃん』を撃破！！（通算 ${rec.wins}勝 / ${rec.games}戦）</div>`
+        : `<div style="margin-top:6px;padding:6px 10px;border-radius:8px;background:rgba(153,27,27,0.38);border:1px solid #f87171;color:#fecaca;font-size:12px;font-weight:800;">👹 AI雀鬼やまちゃんに一歩及ばず…！（通算 ${rec.wins}勝 / ${rec.games}戦）リベンジに挑戦しよう！</div>`;
+    }
+
     el("resultPointsBanner").innerHTML =
       `<div style="font-size:13px;color:#fde68a;font-weight:800;">対局お疲れさまでした！</div>` +
-      `<div class="result-points-big">${medals[myRank - 1]} — ${state.players[0].score.toLocaleString()} 点</div>`;
+      `<div class="result-points-big">${medals[myRank - 1]} — ${state.players[0].score.toLocaleString()} 点</div>` +
+      jankiResultBanner;
 
     const retPts = (state.rules && state.rules.returnPoints) || 30000;
     el("resultScoreBody").innerHTML = sorted.map(function (p, rank) {
@@ -2080,6 +2221,10 @@
         const oppActive = state.turn === p && (state.phase === "ai_turn" || state.phase === "remote_draw" || state.phase === "remote_discard");
         seatEl.classList.toggle("is-turn", oppActive);
         seatEl.classList.toggle("is-riichi", pl.isRiichi);
+        seatEl.classList.toggle("is-janki", isJankiPlayer(pl));
+        if (isJankiPlayer(pl) && pl.isRiichi) {
+          awakenJanki(p, true, 0);
+        }
       }
     }
 
@@ -3145,13 +3290,17 @@
     document.querySelectorAll(".preset-chip").forEach(function (btn) {
       btn.addEventListener("click", function () {
         const p = btn.dataset.preset;
-        const map = p === "mix" ? ["beginner", "veteran", "pro"] : [p, p, p];
+        const map =
+          p === "janki_boss" ? ["veteran", "janki", "pro"] :
+          p === "mix" ? ["beginner", "veteran", "pro"] :
+          [p, p, p];
         [1, 2, 3].forEach(function (n, i) {
           el("setupLevel" + n).value = map[i];
           updateSetupLevelUI(n, true);
         });
       });
     });
+    renderJankiRecordUI();
 
     // 🔑 パスワード専用アクセスゲート＆役満練習モードUIイベント配線
     function tryUnlockFromGate() {

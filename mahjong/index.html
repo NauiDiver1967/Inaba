@@ -200,6 +200,20 @@
       <!-- 発声カットイン -->
       <div class="call-banner" id="callBanner">リーチ！</div>
 
+      <!-- 👹 AI雀鬼やまちゃん専用：ダマロン／ロン／覚醒 恐怖カットイン -->
+      <div class="janki-cutin-overlay" id="jankiCutinOverlay" aria-hidden="true">
+        <div class="janki-cutin-band">
+          <div class="janki-cutin-portrait-wrap">
+            <div class="janki-cutin-aura"></div>
+            <img class="janki-cutin-img" src="assets/opponents/janki_yamachan_oni.png" alt="AI雀鬼やまちゃん 鬼覚醒" draggable="false">
+          </div>
+          <div class="janki-cutin-text">
+            <div class="janki-cutin-kicker" id="jankiCutinKicker">👹 闇聴一閃 — ロン！！</div>
+            <div class="janki-cutin-quote" id="jankiCutinQuote">「……逃がしませんよ。その牌、ずっと待っていたんです……ロンだ！！」</div>
+          </div>
+        </div>
+      </div>
+
       <!-- アクションボタン（リーチ・ロン・ツモ・鳴きが可能な時のみ手牌上に横並び表示） -->
       <div class="hand-action-row">
         <div class="action-bar" id="actionBar">
@@ -319,7 +333,12 @@
             <button type="button" class="preset-chip" data-preset="veteran">全員 10年経験者</button>
             <button type="button" class="preset-chip" data-preset="pro">全員 プロ</button>
             <button type="button" class="preset-chip" data-preset="mix">ミックス卓</button>
+            <button type="button" class="preset-chip is-janki-boss-chip" data-preset="janki_boss">👹 AI雀鬼やまちゃんに挑戦</button>
           </div>
+        </div>
+        <div class="janki-record-bar" id="jankiRecordBar">
+          <span>👹 <strong>最強ボス記録：</strong>AI雀鬼やまちゃん撃破</span>
+          <strong class="janki-record-val" id="jankiRecordVal">0勝（対戦 0回）</strong>
         </div>
 
         <div class="opp-setup-grid">
@@ -336,6 +355,7 @@
                   <option value="friend">🎓 大学の友達</option>
                   <option value="veteran">🔥 10年経験者</option>
                   <option value="pro">👑 プロ</option>
+                  <option value="janki">👹 AI雀鬼やまちゃん（最強）</option>
                 </select>
                 <div class="setup-name-reroll">
                   <input type="text" class="form-input" id="setupName1" maxlength="10" value="ゆい" placeholder="対戦相手の名前">
@@ -359,6 +379,7 @@
                   <option value="friend">🎓 大学の友達</option>
                   <option value="veteran">🔥 10年経験者</option>
                   <option value="pro" selected>👑 プロ</option>
+                  <option value="janki">👹 AI雀鬼やまちゃん（最強）</option>
                 </select>
                 <div class="setup-name-reroll">
                   <input type="text" class="form-input" id="setupName2" maxlength="10" value="鳳凰 誠" placeholder="対戦相手の名前">
@@ -382,6 +403,7 @@
                   <option value="friend" selected>🎓 大学の友達</option>
                   <option value="veteran">🔥 10年経験者</option>
                   <option value="pro">👑 プロ</option>
+                  <option value="janki">👹 AI雀鬼やまちゃん（最強）</option>
                 </select>
                 <div class="setup-name-reroll">
                   <input type="text" class="form-input" id="setupName3" maxlength="10" value="カズキ" placeholder="対戦相手の名前">

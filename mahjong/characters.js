@@ -57,6 +57,16 @@
       { id: "pro_f3", name: "九条 凛", gender: "female", img: "assets/opponents/pro_f3.png" },
       { id: "pro_f4", name: "紫苑 麗華", gender: "female", img: "assets/opponents/pro_f4.png" },
       { id: "pro_f5", name: "天宮 翠", gender: "female", img: "assets/opponents/pro_f5.png" }
+    ],
+    janki: [
+      {
+        id: "janki_yamachan",
+        name: "AI雀鬼やまちゃん",
+        gender: "male",
+        img: "assets/opponents/janki_yamachan_calm.png",
+        oniImg: "assets/opponents/janki_yamachan_oni.png",
+        isJanki: true
+      }
     ]
   };
 
@@ -90,8 +100,29 @@
   MJ.renderStickFigureSvg = function (levelId, seatPos, charSpec) {
     const pos = seatPos || "top";
     const lv = levelId || "friend";
-    const c = charSpec || MJ.OPPONENT_ROSTER[lv][0];
+    const c = charSpec || (MJ.OPPONENT_ROSTER[lv] && MJ.OPPONENT_ROSTER[lv][0]) || MJ.OPPONENT_ROSTER.friend[0];
     const isPro = lv === "pro";
+    const isJanki = lv === "janki" || Boolean(c && c.isJanki);
+
+    if (isJanki) {
+      const oniSrc = (c && c.oniImg) || "assets/opponents/janki_yamachan_oni.png";
+      return (
+        `<div class="opp-sprite-stage opp-pos-${pos} is-janki-boss">` +
+        `<div class="opp-chair-back" aria-hidden="true"></div>` +
+        `<div class="opp-janki-rays" aria-hidden="true"></div>` +
+        `<div class="opp-janki-aura" aria-hidden="true"></div>` +
+        `<div class="opp-sprite-body">` +
+        `<img class="opp-sprite-img opp-sprite-img-calm" src="${c.img}" alt="${c.name}" draggable="false">` +
+        `<img class="opp-sprite-img opp-sprite-img-oni" src="${oniSrc}" alt="${c.name}（鬼覚醒）" draggable="false">` +
+        `<span class="opp-eye-glint opp-eye-glint-l" aria-hidden="true"></span>` +
+        `<span class="opp-eye-glint opp-eye-glint-r" aria-hidden="true"></span>` +
+        `</div>` +
+        `<div class="opp-fx opp-fx-think" aria-hidden="true"><span></span><span></span><span></span></div>` +
+        `<div class="opp-fx opp-fx-shock" aria-hidden="true">💧</div>` +
+        `<div class="opp-fx opp-fx-win" aria-hidden="true">👹</div>` +
+        `</div>`
+      );
+    }
 
     return (
       `<div class="opp-sprite-stage opp-pos-${pos}${isPro ? " is-pro-aura" : ""}">` +
@@ -105,6 +136,33 @@
       `<div class="opp-fx opp-fx-win" aria-hidden="true">✨</div>` +
       `</div>`
     );
+  };
+
+  MJ.setJankiAwaken = function (containerEl, active, durationMs) {
+    if (!containerEl) return;
+    const stage = containerEl.querySelector(".opp-sprite-stage.is-janki-boss");
+    if (!stage) return;
+    if (stage._oniTimer) {
+      clearTimeout(stage._oniTimer);
+      stage._oniTimer = null;
+    }
+    if (!active) {
+      stage.classList.remove("is-oni-awakened", "is-oni-glint", "is-oni-shaking");
+      return;
+    }
+    // 眼光フラッシュ＆気迫シェイクを再トリガーしつつ鬼顔へモーフィング
+    stage.classList.remove("is-oni-glint", "is-oni-shaking");
+    void stage.offsetWidth;
+    stage.classList.add("is-oni-awakened", "is-oni-glint", "is-oni-shaking");
+    setTimeout(function () {
+      stage.classList.remove("is-oni-shaking");
+    }, 560);
+    if (durationMs && durationMs > 0) {
+      stage._oniTimer = setTimeout(function () {
+        stage.classList.remove("is-oni-awakened", "is-oni-glint", "is-oni-shaking");
+        stage._oniTimer = null;
+      }, durationMs);
+    }
   };
 
   MJ.setStickFigurePose = function (containerEl, pose, durationMs) {

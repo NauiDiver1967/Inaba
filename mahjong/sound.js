@@ -143,6 +143,42 @@
         osc.start(t);
         osc.stop(t + 0.45);
       });
+    },
+    playJankiRoar: function () {
+      const c = ensureCtx();
+      if (!c) return;
+      const now = c.currentTime;
+      // 1. 腹に響く重低音インパクト（雷鳴・和太鼓風の恐怖演出）
+      const sub = c.createOscillator();
+      const subG = c.createGain();
+      sub.type = "sawtooth";
+      sub.frequency.setValueAtTime(118, now);
+      sub.frequency.exponentialRampToValueAtTime(34, now + 0.65);
+      const lp = c.createBiquadFilter();
+      lp.type = "lowpass";
+      lp.frequency.setValueAtTime(260, now);
+      subG.gain.setValueAtTime(0.28, now);
+      subG.gain.exponentialRampToValueAtTime(0.001, now + 0.72);
+      sub.connect(lp);
+      lp.connect(subG);
+      subG.connect(c.destination);
+      sub.start(now);
+      sub.stop(now + 0.75);
+      // 2. 不穏な金属不協和音（背筋がゾクッとするゴング残響）
+      [277.18, 293.66, 415.3].forEach(function (f, i) {
+        const osc = c.createOscillator();
+        const g = c.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(f, now + i * 0.02);
+        osc.frequency.exponentialRampToValueAtTime(f * 0.96, now + 0.85);
+        g.gain.setValueAtTime(0.075, now + i * 0.02);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.9);
+        osc.connect(g);
+        g.connect(c.destination);
+        osc.start(now + i * 0.02);
+        osc.stop(now + 0.92);
+      });
+      noiseBurst(c, 0.22, 900, 1.1, 0.22, 0);
     }
   };
 })();

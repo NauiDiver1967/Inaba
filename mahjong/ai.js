@@ -35,9 +35,17 @@
       id: "pro",
       label: "プロ",
       badge: "👑 プロ",
-      desc: "5ブロック・安牌抱え・役牌絞り＆先切り・ダマ判断・手出し読み・オーラス順位条件まで徹底する最強思考。",
+      desc: "5ブロック・安牌抱え・役牌絞り＆先切り・ダマ判断・手出し読み・オーラス順位条件まで徹底するプロ思考。",
       defaultNames: ["鳳凰 誠", "雀聖 玲奈", "玄人 源三"],
       thinkMs: [580, 960]
+    },
+    janki: {
+      id: "janki",
+      label: "AI雀鬼やまちゃん",
+      badge: "👹 雀鬼（最強）",
+      desc: "配牌操作ゼロの完全公正ルールで2手先読み・壁/ワンチャンス鉄壁守備・悪魔のダマテン・徹底した絞りを駆使する最強ボス。",
+      defaultNames: ["AI雀鬼やまちゃん", "AI雀鬼やまちゃん", "AI雀鬼やまちゃん"],
+      thinkMs: [620, 1020]
     }
   };
 
@@ -318,9 +326,10 @@
       if (suitCounts[s] + honorTotal >= 10 && suitCounts[s] >= 7) dominantSuit = s;
     }
 
-    // プロ／10年経験者の字牌理論用コンテキスト（①安牌抱え ②役牌の絞り／先切り ③高打点ルート）
-    const proStrength = levelId === "pro" ? 1.0 : levelId === "veteran" ? 0.55 : 0;
-    const turnNum = (player.discards || []).length;
+    // プロ／雀鬼／10年経験者の字牌理論用コンテキスト（①安牌抱え ②役牌の絞り／先切り ③高打点ルート）
+    const isJanki = levelId === "janki";
+    const proStrength = isJanki ? 1.35 : levelId === "pro" ? 1.0 : levelId === "veteran" ? 0.55 : 0;
+    const oppTargetSuits = new Set();
     const oppSeatWinds = new Set();
     const dealerDiscTypes = new Set();
     let oppOpenThreat = false;
@@ -335,13 +344,15 @@
         }
       }
       if ((opp.melds || []).length >= 1) oppOpenThreat = true;
-      else if (MJ.readOpponentTendency) {
+      if (MJ.readOpponentTendency) {
         const rd = MJ.readOpponentTendency(opp, state);
         if (rd && (rd.yakuKey === "honitsu" || rd.yakuKey === "chinitsu" || rd.yakuKey === "toitoi")) {
           oppOpenThreat = true;
+          if (rd.targetSuit >= 0) oppTargetSuits.add(rd.targetSuit);
         }
       }
     }
+    const turnNum = (player.discards || []).length;
     let dragonKindsInHand = 0;
     for (let dt = 31; dt <= 33; dt++) {
       if (allCounts[dt] > 0) dragonKindsInHand++;
@@ -400,6 +411,49 @@
         if (anyDealerRiichi) defenseWeight *= 1.35;
         if (scoreSit.protectLead) defenseWeight *= 1.35;
         if (scoreSit.needBigHand) defenseWeight *= 0.72;
+        if (isJanki) defenseWeight *= 1.22;
+      }
+    }
+
+    // 雀鬼専用：2手先読み（2-ply）で「次の有効牌ツモ後に好形＆高打点へ伸びる力」を先読み評価
+    const twoPlyBonusMap = new Map();
+    if (isJanki && bestShanten >= 1 && bestShanten <= 2 && !anyRiichi) {
+      const topProbe = options.filter(function (o) { return o.shanten === bestShanten; }).slice(0, 5);
+      for (let pi = 0; pi < topProbe.length; pi++) {
+        const cand = topProbe[pi];
+        const restBase = player.hand.filter(function (t) { return t.id !== cand.tile.id; });
+        const topWaits = (cand.waits || []).slice(0, 5);
+        let weightedNext = 0;
+        let weightSum = 0;
+        for (let wi = 0; wi < topWaits.length; wi++) {
+          const wt = topWaits[wi];
+          const wRem = Math.max(1, wt.rem || 1);
+          const simHand = restBase.concat([{ id: -500 - wi, type: wt.type, isRed: false }]);
+          const simCounts = MJ.countsFromTiles(simHand);
+          // 1枚引いたあと最も受け入れが広い打牌の好形度・打点ポテンシャルを評価
+          let bestNextVal = 0;
+          const tried = new Set();
+          for (let si = 0; si < simHand.length; si++) {
+            const st = simHand[si].type;
+            if (tried.has(st)) continue;
+            tried.add(st);
+            simCounts[st]--;
+            const nSh = MJ.calcShanten(simCounts, player.melds.length);
+            if (nSh < cand.shanten) {
+              const nextRest = simHand.filter(function (x, idx) { return idx !== si; });
+              const nUk = MJ.calcUkeire(nextRest, player.melds.length, visibleCounts);
+              const nPot = calcHandPotential(nextRest, player.melds, player, state, doraSet);
+              const val = nUk.totalRem * 3.2 + (nUk.totalRem >= 6 ? 18 : 0) + nPot * 0.45;
+              if (val > bestNextVal) bestNextVal = val;
+            }
+            simCounts[st]++;
+          }
+          weightedNext += bestNextVal * wRem;
+          weightSum += wRem;
+        }
+        if (weightSum > 0) {
+          twoPlyBonusMap.set(cand.type, Math.min(44, (weightedNext / weightSum) * 0.38));
+        }
       }
     }
 
@@ -585,11 +639,26 @@
       const keitenBonus =
         proStrength > 0 && isLateWall && !anyRiichi && opt.shanten === 0 ? Math.round(28 * proStrength) : 0;
 
+      // 雀鬼専用：徹底した「絞り（他家の染め色・副露危険色切りを抑制）」＋2手先読みボーナス＋ワンチャンス/壁の回し打ち
+      let jankiBonus = 0;
+      if (isJanki) {
+        jankiBonus += (twoPlyBonusMap.get(opt.type) || 0);
+        if (opt.type < 27 && oppTargetSuits.has(MJ.tileSuit(opt.type)) && opt.shanten >= 1) {
+          jankiBonus -= 28; // 相手の染め色への切り出しを徹底絞り
+        }
+        if (anyRiichi && dangerInfo.danger === 0 && opt.shanten <= bestShanten + 1) {
+          jankiBonus += 24; // 放銃ゼロで手牌を維持する回し打ちボーナス
+        }
+        if (player.isDealer && !anyRiichi && opt.shanten <= 1) {
+          jankiBonus += opt.ukeire * 0.65; // 親番連荘の超スピード加圧
+        }
+      }
+
       // ベタオリ時は中途半端に打たず安全度を徹底優先
-      let total = shantenScore + ukeireScore + valueScore + discardPreference + keitenBonus - doraPenalty - structurePenalty;
+      let total = shantenScore + ukeireScore + valueScore + discardPreference + keitenBonus + jankiBonus - doraPenalty - structurePenalty;
       if (anyRiichi && defenseWeight >= 2.0) {
-        // しっかりオリるモード（現物＞字牌2〜3枚見え＞スジ＞壁を徹底）
-        total = (100 - dangerInfo.danger) * 5.2 + (8 - opt.shanten) * 14 + opt.ukeire * 0.4 - doraPenalty * 0.3;
+        // しっかりオリるモード（現物＞字牌2〜3枚見え＞スジ＞壁を徹底、雀鬼は回し打ち精度も最大化）
+        total = (100 - dangerInfo.danger) * (isJanki ? 5.8 : 5.2) + (8 - opt.shanten) * (isJanki ? 18 : 14) + opt.ukeire * 0.45 - doraPenalty * 0.3;
       } else {
         total -= dangerInfo.danger * defenseWeight;
       }
@@ -708,17 +777,21 @@
           if (hasDamaYaku && (damaHan >= 4 || (sit.isAllLast && sit.rank === 1))) shouldRiichi = false;
           // 親の先制リーチは相手を降ろす圧力が大きいため積極リーチ
           if (player.isDealer && isFirstRiichi && !sit.isAllLast && bestRiichi.ukeire >= 3) shouldRiichi = true;
-        } else if (levelId === "pro") {
-          if (bestRiichi.isFolding && bestRiichi.danger >= 50) {
+        } else if (levelId === "pro" || levelId === "janki") {
+          const isJk = levelId === "janki";
+          if (bestRiichi.isFolding && bestRiichi.danger >= (isJk ? 42 : 50)) {
             shouldRiichi = false;
-          } else if (hasDamaYaku && damaHan >= 4 && !sit.needBigHand) {
-            // ダマ条件①：ダマでも満貫クラス（4翻以上）
+          } else if (hasDamaYaku && damaHan >= (isJk ? 3 : 4) && !sit.needBigHand) {
+            // 雀鬼は3翻以上の好打点から積極的にダマテンで一撃必殺！プロは4翻以上
             shouldRiichi = false;
-          } else if (hasDamaYaku && sit.isAllLast && sit.rank === 1) {
-            // ダマ条件③：オーラス・トップ目でアガるだけで逃げ切り確定
+          } else if (hasDamaYaku && sit.rank === 1 && (sit.isAllLast || (isJk && sit.isSouth))) {
+            // トップ目逃げ切りダマ
             shouldRiichi = false;
-          } else if (hasDamaYaku && !isGoodWait && state.wall.length >= 32 && !player.isDealer && !sit.needBigHand) {
-            // ダマ条件②：待ちが狭く序中盤で好形手変わりを待てる
+          } else if (isJk && hasDamaYaku && anyOppRiichi) {
+            // 雀鬼：他家リーチにダマで静かにカウンター待ち伏せ
+            shouldRiichi = false;
+          } else if (hasDamaYaku && !isGoodWait && state.wall.length >= (isJk ? 22 : 32) && !player.isDealer && !sit.needBigHand) {
+            // 待ちが狭い序中盤はダマで好形変化待ち
             shouldRiichi = false;
           } else if (player.isDealer && isFirstRiichi && bestRiichi.ukeire >= 3) {
             // 親の先制リーチは圧力絶大
@@ -1933,6 +2006,10 @@
       const waitNames = best.waits.slice(0, 4).map(function (w) { return MJ.tileName(w.type); }).join("・");
       const moreWaits = best.waits.length > 4 ? " など" : "";
       const mySit = MJ.getScoreSituation(player, playerIdx, state);
+      const jankiOpp = state.players.find(function (p, idx) { return idx !== playerIdx && p.aiLevel === "janki"; });
+      const jankiAlert = jankiOpp && player.discards.length === 0
+        ? " 【⚠最強ボス警告】相手は伝説の『" + jankiOpp.name + "』！ダマテンと絞りに要注意です！"
+        : "";
       const sitPrefix = mySit.isAllLast
         ? (mySit.rank === 1 ? "【オーラス・1位】放銃厳禁！" : "【オーラス・" + mySit.rank + "位】逆転のチャンス！") + " "
         : (mySit.protectLead ? "【トップ目】無理せず安全重視。" + " " : mySit.needBigHand ? "【ラス目】ドラ・高打点を意識！" + " " : "");
@@ -1978,7 +2055,7 @@
             proNote = "（重なれば役が確定する " + MJ.tileName(keptVal.type) + " を残し、端牌の " + bName + " から処理するのが有利！）";
           }
         }
-        msg = sitPrefix + consistentPlan.planText + " まずは " + bName + " 切り（有効" + best.ukeire + "枚" + dangerTxt + "）がベスト" + persona.toneEnd + (proNote ? " " + proNote : "");
+        msg = sitPrefix + consistentPlan.planText + " まずは " + bName + " 切り（有効" + best.ukeire + "枚" + dangerTxt + "）がベスト" + persona.toneEnd + (proNote ? " " + proNote : "") + jankiAlert;
       }
 
       return {

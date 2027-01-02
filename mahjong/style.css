@@ -513,19 +513,27 @@ select {
 
 .opp-speech {
   position: absolute;
-  top: -16px;
-  right: -8px;
-  padding: 3px 11px;
+  bottom: calc(100% + 8px);
+  right: -6px;
+  z-index: 36;
+  padding: 4px 12px;
   border-radius: 999px;
   background: linear-gradient(135deg, #ef4444, #b91c1c);
   color: #fff;
   font-size: 13px;
   font-weight: 900;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.6);
+  border: 1.5px solid rgba(254, 240, 138, 0.72);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.72);
   opacity: 0;
   transform: scale(0.75) translateY(6px);
   transition: opacity 0.18s ease, transform 0.2s ease;
   white-space: nowrap;
+}
+.opp-seat.is-janki .opp-speech {
+  background: linear-gradient(135deg, #3b070c, #7f1d1d);
+  color: #fef08a;
+  border-color: #f87171;
+  box-shadow: 0 0 18px rgba(220, 38, 38, 0.75), 0 6px 18px rgba(0, 0, 0, 0.8);
 }
 
 .opp-speech.is-visible {
@@ -566,6 +574,251 @@ select {
   filter: blur(8px);
   z-index: 2;
   animation: proAuraPulse 2.2s ease-in-out infinite;
+}
+
+/* 👹 AI雀鬼やまちゃん専用：通常（穏やかな笑顔）→ 鬼覚醒（怒り顔＋紅蓮・金紫オーラ＋眼光フラッシュ） */
+.opp-janki-aura {
+  position: absolute;
+  inset: -4% -8% -2%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 54%, rgba(254, 240, 138, 0.36) 0%, rgba(220, 38, 38, 0.18) 46%, transparent 74%);
+  filter: blur(10px);
+  z-index: 2;
+  opacity: 0.55;
+  transition: opacity 0.55s ease, transform 0.55s ease, background 0.55s ease;
+  animation: proAuraPulse 2.5s ease-in-out infinite;
+}
+.opp-janki-rays {
+  position: absolute;
+  inset: -14% -16% -6%;
+  border-radius: 50%;
+  z-index: 1;
+  opacity: 0;
+  pointer-events: none;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(239, 68, 68, 0.36) 0deg 6deg,
+    transparent 6deg 14deg,
+    rgba(250, 204, 21, 0.26) 14deg 18deg,
+    transparent 18deg 26deg
+  );
+  -webkit-mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.95) 18%, transparent 72%);
+  mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.95) 18%, transparent 72%);
+  transition: opacity 0.45s ease;
+}
+.opp-sprite-stage.is-janki-boss.is-oni-awakened .opp-janki-aura {
+  opacity: 1;
+  background: radial-gradient(circle at 50% 52%, rgba(253, 224, 71, 0.72) 0%, rgba(220, 38, 38, 0.76) 40%, rgba(126, 34, 206, 0.52) 68%, transparent 82%);
+  animation: jankiAuraRoar 1.15s ease-in-out infinite;
+}
+.opp-sprite-stage.is-janki-boss.is-oni-awakened .opp-janki-rays {
+  opacity: 1;
+  animation: jankiRaysSpin 9s linear infinite;
+}
+.opp-sprite-stage.is-janki-boss .opp-sprite-img-calm,
+.opp-sprite-stage.is-janki-boss .opp-sprite-img-oni {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 96%;
+  height: 96%;
+  transform: translateX(-50%);
+  transition: opacity 0.68s cubic-bezier(0.22, 1, 0.36, 1), filter 0.55s ease;
+}
+.opp-sprite-stage.is-janki-boss .opp-sprite-img-calm { opacity: 1; }
+.opp-sprite-stage.is-janki-boss .opp-sprite-img-oni {
+  opacity: 0;
+  filter: drop-shadow(0 0 16px rgba(239, 68, 68, 0.9)) contrast(1.06) saturate(1.14);
+}
+.opp-sprite-stage.is-janki-boss.is-oni-awakened .opp-sprite-img-calm { opacity: 0; }
+.opp-sprite-stage.is-janki-boss.is-oni-awakened .opp-sprite-img-oni {
+  opacity: 1;
+  filter:
+    drop-shadow(0 0 12px rgba(253, 224, 71, 0.8))
+    drop-shadow(0 0 24px rgba(220, 38, 38, 0.96))
+    contrast(1.08) saturate(1.18);
+}
+.opp-sprite-stage.is-janki-boss.is-oni-shaking .opp-sprite-body {
+  animation: jankiSurgeShake 0.52s cubic-bezier(0.36, 0.07, 0.19, 0.97) both !important;
+}
+.opp-sprite-stage.is-janki-boss.is-oni-awakened:not(.is-oni-shaking) .opp-sprite-body {
+  animation: jankiOniBreathe 1.4s ease-in-out infinite;
+}
+
+.opp-eye-glint {
+  position: absolute;
+  top: 46.2%;
+  width: 28px;
+  height: 28px;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 6;
+  transform: translate(-50%, -50%) scale(0.2);
+}
+.opp-eye-glint-l { left: 42.0%; }
+.opp-eye-glint-r { left: 56.2%; }
+.opp-eye-glint::before,
+.opp-eye-glint::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 999px;
+  background: radial-gradient(circle, #ffffff 0%, #fde047 38%, rgba(239, 68, 68, 0.8) 68%, transparent 100%);
+}
+.opp-eye-glint::before { width: 34px; height: 4px; }
+.opp-eye-glint::after  { width: 4px; height: 28px; }
+.opp-sprite-stage.is-janki-boss.is-oni-glint .opp-eye-glint {
+  animation: jankiEyeFlash 0.68s ease-out forwards;
+}
+
+.opp-seat.is-janki .opp-plate {
+  border-color: rgba(248, 113, 113, 0.82);
+  background: linear-gradient(135deg, rgba(69, 10, 10, 0.94), rgba(127, 29, 29, 0.88));
+  box-shadow: 0 0 18px rgba(220, 38, 38, 0.48), 0 8px 22px rgba(0, 0, 0, 0.65);
+}
+.opp-seat.is-janki .opp-level-tag {
+  color: #fef08a;
+  font-weight: 900;
+}
+.setup-char-thumb .opp-sprite-stage.is-janki-boss .opp-sprite-img-oni,
+.setup-char-thumb .opp-sprite-stage.is-janki-boss .opp-janki-rays,
+.setup-char-thumb .opp-sprite-stage.is-janki-boss .opp-eye-glint {
+  display: none;
+}
+
+@keyframes jankiAuraRoar {
+  0%, 100% { transform: scale(1) translateY(0); opacity: 0.88; }
+  50% { transform: scale(1.1) translateY(-5px); opacity: 1; }
+}
+@keyframes jankiRaysSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes jankiOniBreathe {
+  0%, 100% { transform: scale(1.02) translateY(0); }
+  50% { transform: scale(1.055) translateY(-3px); }
+}
+@keyframes jankiSurgeShake {
+  0%   { transform: scale(1); }
+  15%  { transform: translateX(-5px) translateY(2px) scale(1.03); }
+  30%  { transform: translateX(6px) translateY(-2px) scale(1.06); }
+  48%  { transform: translateX(-5px) translateY(1px) scale(1.07); }
+  66%  { transform: translateX(4px) translateY(-2px) scale(1.05); }
+  100% { transform: scale(1.02); }
+}
+@keyframes jankiEyeFlash {
+  0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.2) rotate(0deg); }
+  28%  { opacity: 1; transform: translate(-50%, -50%) scale(1.45) rotate(12deg); }
+  70%  { opacity: 0.92; transform: translate(-50%, -50%) scale(1.05) rotate(22deg); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(0.45) rotate(32deg); }
+}
+
+/* 👹 AI雀鬼やまちゃん 恐怖カットイン（ダマロン・ロン・ツモ時の全画面演出） */
+.app-shell.is-janki-quake {
+  animation: jankiTableQuake 0.48s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+@keyframes jankiTableQuake {
+  0%, 100% { transform: translate(0, 0); }
+  15% { transform: translate(-7px, 4px); }
+  30% { transform: translate(8px, -5px); }
+  45% { transform: translate(-6px, -3px); }
+  65% { transform: translate(5px, 4px); }
+  82% { transform: translate(-3px, -2px); }
+}
+
+.janki-cutin-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 62;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle at 50% 48%, rgba(127, 29, 29, 0.32) 0%, rgba(10, 2, 4, 0.86) 100%);
+  transition: opacity 0.2s ease;
+}
+.janki-cutin-overlay.is-visible {
+  opacity: 1;
+}
+.janki-cutin-band {
+  position: relative;
+  width: 100%;
+  min-height: 186px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding: 12px 36px;
+  background:
+    repeating-linear-gradient(-18deg, rgba(220, 38, 38, 0.14) 0 8px, transparent 8px 22px),
+    linear-gradient(90deg, rgba(12, 2, 5, 0.96) 0%, rgba(110, 11, 20, 0.96) 35%, rgba(153, 27, 27, 0.95) 55%, rgba(12, 2, 5, 0.96) 100%);
+  border-top: 3px solid #f87171;
+  border-bottom: 3px solid #fde047;
+  box-shadow: 0 0 60px rgba(220, 38, 38, 0.85), inset 0 0 36px rgba(0, 0, 0, 0.72);
+  transform: scaleY(0.15);
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  overflow: visible;
+}
+.janki-cutin-overlay.is-visible .janki-cutin-band {
+  transform: scaleY(1);
+}
+.janki-cutin-portrait-wrap {
+  position: relative;
+  width: 240px;
+  height: 220px;
+  margin: -38px 0 -22px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  transform: translateX(-60px) scale(0.9);
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.janki-cutin-overlay.is-visible .janki-cutin-portrait-wrap {
+  transform: translateX(0) scale(1.06);
+}
+.janki-cutin-aura {
+  position: absolute;
+  inset: -10%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(253, 224, 71, 0.78) 0%, rgba(220, 38, 38, 0.82) 44%, rgba(126, 34, 206, 0.5) 70%, transparent 82%);
+  filter: blur(12px);
+  animation: jankiAuraRoar 0.9s ease-in-out infinite;
+}
+.janki-cutin-img {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  filter: drop-shadow(0 0 18px rgba(253, 224, 71, 0.8)) drop-shadow(0 0 32px rgba(220, 38, 38, 0.98)) contrast(1.12) saturate(1.22);
+}
+.janki-cutin-text {
+  max-width: 680px;
+  text-align: left;
+  transform: translateX(48px);
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.janki-cutin-overlay.is-visible .janki-cutin-text {
+  transform: translateX(0);
+}
+.janki-cutin-kicker {
+  font-size: clamp(22px, 3vw, 34px);
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  color: #fef08a;
+  text-shadow: 0 0 20px rgba(239, 68, 68, 0.95), 0 4px 12px rgba(0, 0, 0, 0.95);
+  margin-bottom: 8px;
+}
+.janki-cutin-quote {
+  font-size: clamp(16px, 2vw, 22px);
+  font-weight: 900;
+  color: #ffffff;
+  line-height: 1.45;
+  text-shadow: 0 3px 10px rgba(0, 0, 0, 0.95), 0 0 12px rgba(185, 28, 28, 0.85);
 }
 
 .opp-sprite-body {
@@ -2150,6 +2403,35 @@ select {
 .preset-row { display: flex; gap: 7px; flex-wrap: wrap; }
 .preset-chip { padding: 5px 11px; border-radius: 999px; border: 1px solid rgba(148, 163, 184, 0.32); background: rgba(30, 41, 59, 0.85); color: #e2e8f0; font-size: 12px; font-weight: 700; cursor: pointer; }
 .preset-chip:hover { border-color: var(--gold); color: var(--gold-soft); }
+.preset-chip.is-janki-boss-chip {
+  background: linear-gradient(135deg, #991b1b, #dc2626);
+  border-color: #fde047;
+  color: #fef08a;
+  font-weight: 900;
+  box-shadow: 0 0 14px rgba(220, 38, 38, 0.45);
+}
+.preset-chip.is-janki-boss-chip:hover {
+  filter: brightness(1.12);
+  color: #ffffff;
+}
+.janki-record-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 12px;
+  margin-bottom: 8px;
+  border-radius: 10px;
+  background: linear-gradient(90deg, rgba(127, 29, 29, 0.38), rgba(30, 41, 59, 0.72));
+  border: 1px solid rgba(248, 113, 113, 0.42);
+  font-size: 11.8px;
+  color: #fecaca;
+}
+.janki-record-val {
+  color: #fde047;
+  font-size: 12.5px;
+  font-weight: 900;
+}
 
 .opp-setup-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
 .opp-setup-box { padding: 11px; border-radius: 14px; background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(148, 163, 184, 0.22); display: flex; flex-direction: column; gap: 7px; }
