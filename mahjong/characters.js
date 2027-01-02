@@ -192,25 +192,41 @@
       id: "f_blazer",
       defaultName: "ナビちゃん",
       role: "丁寧・優等生コーチ",
-      fullImg: "assets/assistant/full_f_blazer.png"
+      fullImg: "assets/assistant/full_f_blazer.png",
+      exprs: {
+        happy: "assets/assistant/full_f_blazer_happy.png",
+        warn: "assets/assistant/full_f_blazer_warn.png",
+        think: "assets/assistant/full_f_blazer_think.png"
+      }
     },
     f_knit: {
       id: "f_knit",
       defaultName: "ほのか",
       role: "おっとり優しいお姉さん",
-      fullImg: "assets/assistant/full_f_knit.png"
+      fullImg: "assets/assistant/full_f_knit.png",
+      exprs: {
+        happy: "assets/assistant/full_f_knit_happy.png",
+        warn: "assets/assistant/full_f_knit_think.png",
+        think: "assets/assistant/full_f_knit_think.png"
+      }
     },
     m_casual: {
       id: "m_casual",
       defaultName: "ハルト",
       role: "熱血フレンドリー兄貴系",
-      fullImg: "assets/assistant/full_m_casual.png"
+      fullImg: "assets/assistant/full_m_casual.png",
+      exprs: {
+        happy: "assets/assistant/full_m_casual_happy.png",
+        warn: "assets/assistant/full_m_casual_warn.png",
+        think: "assets/assistant/full_m_casual_think.png"
+      }
     },
     m_suit: {
       id: "m_suit",
       defaultName: "レイジ",
       role: "理論派・クール参謀",
-      fullImg: "assets/assistant/full_m_suit.png"
+      fullImg: "assets/assistant/full_m_suit.png",
+      exprs: {}
     }
   };
 
@@ -250,11 +266,19 @@
   MJ.renderAssistantSvg = function (customProfile) {
     const p = Object.assign({}, DEFAULT_PROFILE, customProfile || profile);
     const body = MJ.ASSISTANT_BODIES[p.bodyId] || MJ.ASSISTANT_BODIES.f_blazer;
+    const exprs = body.exprs || {};
+    const flags =
+      (exprs.happy ? " has-expr-happy" : "") +
+      (exprs.warn ? " has-expr-warn" : "") +
+      (exprs.think ? " has-expr-think" : "");
 
     return (
-      `<div class="asst-stage-figure">` +
+      `<div class="asst-stage-figure${flags}">` +
       `<div class="asst-body-anim">` +
-      `<img class="asst-full-img" src="${body.fullImg}" alt="${p.name}" draggable="false">` +
+      `<img class="asst-full-img asst-expr-calm" src="${body.fullImg}" alt="${p.name}" draggable="false">` +
+      (exprs.happy ? `<img class="asst-full-img asst-expr-happy" src="${exprs.happy}" alt="" aria-hidden="true" draggable="false">` : "") +
+      (exprs.warn ? `<img class="asst-full-img asst-expr-warn" src="${exprs.warn}" alt="" aria-hidden="true" draggable="false">` : "") +
+      (exprs.think ? `<img class="asst-full-img asst-expr-think" src="${exprs.think}" alt="" aria-hidden="true" draggable="false">` : "") +
       `</div>` +
       `<div class="asst-fx-badge asst-fx-sparkle" aria-hidden="true">✨</div>` +
       `<div class="asst-fx-badge asst-fx-warn" aria-hidden="true"><span class="asst-fx-flip">💦</span></div>` +

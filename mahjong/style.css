@@ -647,7 +647,7 @@ select {
 
 .opp-eye-glint {
   position: absolute;
-  top: 23.0%;
+  top: 19.2%;
   width: 26px;
   height: 26px;
   pointer-events: none;
@@ -655,8 +655,8 @@ select {
   z-index: 6;
   transform: translate(-50%, -50%) scale(0.2);
 }
-.opp-eye-glint-l { left: 43.8%; }
-.opp-eye-glint-r { left: 54.6%; }
+.opp-eye-glint-l { left: 44.3%; }
+.opp-eye-glint-r { left: 53.8%; }
 .opp-eye-glint::before,
 .opp-eye-glint::after {
   content: "";
@@ -2113,6 +2113,23 @@ select {
   object-position: center bottom;
   display: block;
 }
+
+.asst-full-img {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease;
+}
+.asst-expr-calm { opacity: 1; z-index: 1; }
+.asst-expr-happy,
+.asst-expr-warn,
+.asst-expr-think { opacity: 0; z-index: 2; }
+
+.mood-push .has-expr-happy .asst-expr-happy,
+.mood-riichi .has-expr-happy .asst-expr-happy,
+.mood-celebrate .has-expr-happy .asst-expr-happy { opacity: 1; z-index: 3; }
+.mood-warn .has-expr-warn .asst-expr-warn { opacity: 1; z-index: 3; }
+.mood-think .has-expr-think .asst-expr-think { opacity: 1; z-index: 3; }
 
 .asst-photo-head-img {
   position: absolute;

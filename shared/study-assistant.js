@@ -47,6 +47,11 @@
       defaultName: "ナビちゃん",
       role: "丁寧・優等生コーチ",
       img: "assistant/full_f_blazer.png",
+      exprs: {
+        happy: "assistant/full_f_blazer_happy.png",
+        warn: "assistant/full_f_blazer_warn.png",
+        think: "assistant/full_f_blazer_think.png"
+      },
       sample: "「わからない時はいつでもヒントボタンを押してくださいね！一緒に頑張りましょう！」",
       greet: function (subj) { return subj + "のトレーニングですね！つまずいたら下の「💡ヒント」を押してくださいね♪"; },
       enGreetExtra: "本文や選択肢の英単語・英文をドラッグ（なぞって選択）すると、和訳と発音が出ますよ♪",
@@ -79,6 +84,11 @@
       defaultName: "ほのか",
       role: "おっとり優しいお姉さん",
       img: "assistant/full_f_knit.png",
+      exprs: {
+        happy: "assistant/full_f_knit_happy.png",
+        warn: "assistant/full_f_knit_think.png",
+        think: "assistant/full_f_knit_think.png"
+      },
       sample: "「焦らなくて大丈夫よ♪ 迷ったらいつでもヒントを聞いてね♪」",
       greet: function (subj) { return subj + "のお勉強ね♪ 自分のペースでゆっくり進めていきましょうね♪"; },
       enGreetExtra: "本文や選択肢の英単語・英文をなぞって選択すると、和訳と発音をそっと教えてあげるわね♪",
@@ -111,6 +121,11 @@
       defaultName: "ハルト",
       role: "熱血フレンドリー兄貴系",
       img: "assistant/full_m_casual.png",
+      exprs: {
+        happy: "assistant/full_m_casual_happy.png",
+        warn: "assistant/full_m_casual_warn.png",
+        think: "assistant/full_m_casual_think.png"
+      },
       sample: "「よしっ、気合入れていくぜ！詰まったら遠慮なくヒント押せよ！」",
       greet: function (subj) { return "おう！" + subj + "の特訓だな！詰まったら下の「💡ヒント」押せよ、すぐ助けるぜ！"; },
       enGreetExtra: "本文や選択肢の英単語・英文をドラッグ選択すりゃ、すぐ和訳と発音を出してやるぜ！",
@@ -143,6 +158,7 @@
       defaultName: "レイジ",
       role: "理論派・クール参謀",
       img: "assistant/full_m_suit.png",
+      exprs: {},
       sample: "「要点さえ押さえれば難しくない。詰まったらヒントを活用してくれ。」",
       greet: function (subj) { return subj + "の演習を開始しよう。判断に迷ったら「💡ヒント」で要点を整理するといい。"; },
       enGreetExtra: "本文や選択肢の英単語・英文をドラッグ選択すれば、文脈に合わせた和訳と発音を表示しよう。",
@@ -456,12 +472,15 @@
         filter: drop-shadow(0 8px 14px rgba(15, 23, 42, 0.32));
       }
       .isa-body-anim {
+        position: relative;
         width: 100%;
         height: 100%;
         transform-origin: center bottom;
         animation: isaBreathe 3.2s ease-in-out infinite;
       }
       .isa-avatar-img {
+        position: absolute;
+        inset: 0;
         width: 100%;
         height: 100%;
         object-fit: contain;
@@ -469,7 +488,16 @@
         display: block;
         user-select: none;
         -webkit-user-drag: none;
+        pointer-events: none;
+        transition: opacity 0.24s ease;
       }
+      .isa-expr-calm { opacity: 1; z-index: 1; }
+      .isa-expr-happy,
+      .isa-expr-warn,
+      .isa-expr-think { opacity: 0; z-index: 2; }
+      .isa-avatar-box.mood-celebrate.has-expr-happy .isa-expr-happy { opacity: 1; z-index: 3; }
+      .isa-avatar-box.mood-warn.has-expr-warn .isa-expr-warn { opacity: 1; z-index: 3; }
+      .isa-avatar-box.mood-think.has-expr-think .isa-expr-think { opacity: 1; z-index: 3; }
       .isa-fx {
         position: absolute;
         font-size: 20px;
@@ -707,7 +735,12 @@
           `</div>` +
           `<div class="isa-char-stage">` +
             `<div class="isa-avatar-box mood-calm" id="isaAvatarBox" title="クリックでヒント／セリフ表示">` +
-              `<div class="isa-body-anim"><img class="isa-avatar-img" id="isaAvatarImg" alt="学習アシスタント" draggable="false"></div>` +
+              `<div class="isa-body-anim">` +
+                `<img class="isa-avatar-img isa-expr-calm" id="isaAvatarImg" alt="学習アシスタント" draggable="false">` +
+                `<img class="isa-avatar-img isa-expr-happy" id="isaAvatarHappy" alt="" aria-hidden="true" draggable="false">` +
+                `<img class="isa-avatar-img isa-expr-warn" id="isaAvatarWarn" alt="" aria-hidden="true" draggable="false">` +
+                `<img class="isa-avatar-img isa-expr-think" id="isaAvatarThink" alt="" aria-hidden="true" draggable="false">` +
+              `</div>` +
               `<span class="isa-fx isa-fx-sparkle" aria-hidden="true">✨</span>` +
               `<span class="isa-fx isa-fx-warn" aria-hidden="true"><span class="isa-fx-flip">💦</span></span>` +
               `<span class="isa-fx isa-fx-think" aria-hidden="true"><span class="isa-fx-flip">💭</span></span>` +
@@ -755,6 +788,9 @@
       bubClose: document.getElementById("isaBubClose"),
       avatarBox: document.getElementById("isaAvatarBox"),
       avatarImg: document.getElementById("isaAvatarImg"),
+      avatarHappy: document.getElementById("isaAvatarHappy"),
+      avatarWarn: document.getElementById("isaAvatarWarn"),
+      avatarThink: document.getElementById("isaAvatarThink"),
       btnHint: document.getElementById("isaBtnHint"),
       btnChar: document.getElementById("isaBtnChar"),
       btnMin: document.getElementById("isaBtnMin"),
@@ -851,7 +887,25 @@
   function renderCharacterVisuals() {
     const p = getPersona();
     const imgUrl = BASE_DIR + p.img;
+    const exprs = p.exprs || {};
     if (ui.avatarImg) ui.avatarImg.src = imgUrl;
+    if (ui.avatarHappy) {
+      ui.avatarHappy.src = exprs.happy ? (BASE_DIR + exprs.happy) : imgUrl;
+      ui.avatarHappy.style.display = exprs.happy ? "" : "none";
+    }
+    if (ui.avatarWarn) {
+      ui.avatarWarn.src = exprs.warn ? (BASE_DIR + exprs.warn) : imgUrl;
+      ui.avatarWarn.style.display = exprs.warn ? "" : "none";
+    }
+    if (ui.avatarThink) {
+      ui.avatarThink.src = exprs.think ? (BASE_DIR + exprs.think) : imgUrl;
+      ui.avatarThink.style.display = exprs.think ? "" : "none";
+    }
+    if (ui.avatarBox) {
+      ui.avatarBox.classList.toggle("has-expr-happy", Boolean(exprs.happy));
+      ui.avatarBox.classList.toggle("has-expr-warn", Boolean(exprs.warn));
+      ui.avatarBox.classList.toggle("has-expr-think", Boolean(exprs.think));
+    }
     if (ui.miniThumb) ui.miniThumb.src = imgUrl;
     if (ui.btnChar) ui.btnChar.textContent = "💬 " + profile.name;
     if (ui.miniLabel) ui.miniLabel.textContent = "✨ " + profile.name;
