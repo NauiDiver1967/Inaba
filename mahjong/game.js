@@ -2128,15 +2128,10 @@
     for (let p = 0; p < 4; p++) {
       const pl = state.players[p];
 
-      // 他家の裏向き手牌
+      // 他家の垂直起立手牌は2点透視SVGで一括描画（renderStandingOpponentHands3D）
       if (p > 0) {
         const hEl = el("oppHand" + p);
-        hEl.innerHTML = "";
-        for (let i = 0; i < pl.hand.length; i++) {
-          const b = document.createElement("div");
-          b.className = "opp-back-tile";
-          hEl.appendChild(b);
-        }
+        if (hEl) hEl.innerHTML = "";
       }
 
       // 副露
@@ -2170,7 +2165,264 @@
     if (state.evidenceHighlights && state.evidenceHighlights.length > 0) {
       applyEvidenceHighlights(state.evidenceHighlights);
     }
+    renderStandingOpponentHands3D();
   }
+
+  // ---------------- 2点透視（縦線90度垂直）他家3D起立手牌SVGレンダラ ----------------
+  function renderStandingOpponentHands3D() {
+    const svg = el("oppHands3dSvg");
+    const stage = document.querySelector(".parlor-stage");
+    const cTL = el("feltCornerTL");
+    const cTR = el("feltCornerTR");
+    const cBL = el("feltCornerBL");
+    const cBR = el("feltCornerBR");
+    if (!svg || !stage || !cTL || !cTR || !cBL || !cBR) return;
+
+    const st = stage.getBoundingClientRect();
+    if (st.width < 100 || st.height < 100) return;
+
+    const rTL = cTL.getBoundingClientRect();
+    const rTR = cTR.getBoundingClientRect();
+    const rBL = cBL.getBoundingClientRect();
+    const rBR = cBR.getBoundingClientRect();
+
+    const xTL = rTL.left - st.left, yTL = rTL.top - st.top;
+    const xTR = rTR.left - st.left, yTR = rTR.top - st.top;
+    const xBL = rBL.left - st.left, yBL = rBL.top - st.top;
+    const xBR = rBR.left - st.left, yBR = rBR.top - st.top;
+
+    const wT = xTR - xTL;
+    const wB = xBR - xBL;
+    const yT = (yTL + yTR) * 0.5;
+    const yB = (yBL + yBR) * 0.5;
+    const cx = (xTL + xTR + xBL + xBR) * 0.25;
+    if (wT < 60 || wB < 100 || yB - yT < 60) return;
+
+    const k = Math.max(1.12, wB / wT);
+    const H_BASE = Math.max(44, Math.min(68, wB * 0.044));
+
+    // フェルト上の正規化座標 (u:0..1, v:0..1) → 画面座標 (x, y) と奥行きスケール
+    function proj(u, v) {
+      const denom = k - (k - 1) * v;
+      const ty = v / denom;
+      const sy = yT + (yB - yT) * ty;
+      const halfW = (wT * 0.5) + ((wB - wT) * 0.5) * ty;
+      const sx = cx + (2 * u - 1) * halfW;
+      const scale = halfW / (wB * 0.5);
+      return { x: sx, y: sy, s: scale };
+    }
+    // 縦線（高さ方向）は常に画面に対して90度垂直（Δx = 0）！
+    function lift(pt, hMul) {
+      return { x: pt.x, y: pt.y - H_BASE * pt.s * (hMul || 1) };
+    }
+    function poly(pts, fill, stroke, sw) {
+      const pStr = pts.map(function (p) { return p.x.toFixed(1) + "," + p.y.toFixed(1); }).join(" ");
+      return '<polygon points="' + pStr + '" fill="' + fill + '"' +
+        (stroke ? ' stroke="' + stroke + '" stroke-width="' + (sw || 0.9) + '" stroke-linejoin="round"' : '') + '/>';
+    }
+    // 任意の透視四角形の4隅を滑らかな二次ベジェ曲線で角丸化（各頂点ごとの半径指定に対応）
+    function rpoly(pts, radii, fill, stroke, sw) {
+      const n = pts.length;
+      let d = "";
+      for (let i = 0; i < n; i++) {
+        const prev = pts[(i + n - 1) % n];
+        const curr = pts[i];
+        const next = pts[(i + 1) % n];
+        const rWanted = Array.isArray(radii) ? (radii[i] || 0) : (radii || 0);
+        const v1x = prev.x - curr.x, v1y = prev.y - curr.y;
+        const v2x = next.x - curr.x, v2y = next.y - curr.y;
+        const l1 = Math.hypot(v1x, v1y) || 1;
+        const l2 = Math.hypot(v2x, v2y) || 1;
+        const r = Math.min(rWanted, l1 * 0.42, l2 * 0.42);
+        if (r <= 0.15) {
+          d += (i === 0 ? "M" : "L") + curr.x.toFixed(1) + "," + curr.y.toFixed(1);
+        } else {
+          const ax = curr.x + (v1x / l1) * r, ay = curr.y + (v1y / l1) * r;
+          const bx = curr.x + (v2x / l2) * r, by = curr.y + (v2y / l2) * r;
+          d += (i === 0 ? "M" : "L") + ax.toFixed(1) + "," + ay.toFixed(1) +
+               "Q" + curr.x.toFixed(1) + "," + curr.y.toFixed(1) + " " + bx.toFixed(1) + "," + by.toFixed(1);
+        }
+      }
+      d += "Z";
+      return '<path d="' + d + '" fill="' + fill + '"' +
+        (stroke ? ' stroke="' + stroke + '" stroke-width="' + (sw || 0.85) + '" stroke-linejoin="round"' : '') + '/>';
+    }
+
+    const parts = [];
+    parts.push(
+      '<defs>' +
+        '<linearGradient id="obtGBackV" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0%" stop-color="#30cf6f"/>' +
+          '<stop offset="22%" stop-color="#22ad58"/>' +
+          '<stop offset="72%" stop-color="#157f3d"/>' +
+          '<stop offset="100%" stop-color="#0d572a"/>' +
+        '</linearGradient>' +
+        '<linearGradient id="obtGBackSide" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0%" stop-color="#2cc669"/>' +
+          '<stop offset="25%" stop-color="#1ea050"/>' +
+          '<stop offset="75%" stop-color="#137539"/>' +
+          '<stop offset="100%" stop-color="#0b4c24"/>' +
+        '</linearGradient>' +
+        '<linearGradient id="obtIvoryTop" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0%" stop-color="#ffffff"/>' +
+          '<stop offset="55%" stop-color="#f8f2e2"/>' +
+          '<stop offset="100%" stop-color="#e8dcc2"/>' +
+        '</linearGradient>' +
+        '<linearGradient id="obtIvorySide" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0%" stop-color="#f7f0de"/>' +
+          '<stop offset="55%" stop-color="#e6dac0"/>' +
+          '<stop offset="100%" stop-color="#c9ba99"/>' +
+        '</linearGradient>' +
+        '<linearGradient id="obtGreenTop" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0%" stop-color="#2ec96b"/>' +
+          '<stop offset="100%" stop-color="#178541"/>' +
+        '</linearGradient>' +
+      '</defs>'
+    );
+
+    // 1. 対面（seat 2：奥の中央、角丸仕上げ・緑背面が卓中央向き・上側に白い厚み・縦線90度垂直）
+    const nTop = state.players && state.players[2] ? state.players[2].hand.length : 0;
+    if (nTop > 0) {
+      const du = 0.0362;
+      const gu = 0.0022;
+      const totalU = nTop * du + (nTop - 1) * gu;
+      const uStart = 0.5 - totalU * 0.5;
+      const vBack = 0.016;
+      const vFront = 0.056;
+      const vSplit = vBack + (vFront - vBack) * 0.68;
+
+      const shTL = proj(uStart - 0.004, vBack + 0.012);
+      const shTR = proj(uStart + totalU + 0.004, vBack + 0.012);
+      const shBR = proj(uStart + totalU + 0.008, vFront + 0.022);
+      const shBL = proj(uStart - 0.008, vFront + 0.022);
+      parts.push(rpoly([shTL, shTR, shBR, shBL], 4, "rgba(0,0,0,0.36)"));
+
+      const mid = Math.floor(nTop / 2);
+      const order = [];
+      for (let i = 0; i < mid; i++) order.push(i);
+      for (let i = nTop - 1; i >= mid; i--) order.push(i);
+
+      order.forEach(function (i) {
+        const u0 = uStart + i * (du + gu);
+        const u1 = u0 + du;
+        const pTL = proj(u0, vBack),  pTR = proj(u1, vBack);
+        const pML = proj(u0, vSplit), pMR = proj(u1, vSplit);
+        const pBL = proj(u0, vFront), pBR = proj(u1, vFront);
+        const tTL = lift(pTL, 0.96), tTR = lift(pTR, 0.96);
+        const tML = lift(pML, 0.96), tMR = lift(pMR, 0.96);
+        const tBL = lift(pBL, 0.96), tBR = lift(pBR, 0.96);
+
+        const rTop = 4.2 * pBL.s;
+        const rBack = 5.2 * pBL.s;
+
+        if (i < mid) {
+          parts.push(rpoly([tTR, tMR, pMR, pTR], [rTop * 0.7, 0, 0, rTop * 0.7], "url(#obtIvorySide)", "rgba(0,0,0,0.16)", 0.55));
+          parts.push(rpoly([tMR, tBR, pBR, pMR], [0, rTop * 0.7, rTop * 0.7, 0], "#116934", "rgba(0,0,0,0.16)", 0.55));
+        } else if (i > mid) {
+          parts.push(rpoly([tTL, tML, pML, pTL], [rTop * 0.7, 0, 0, rTop * 0.7], "url(#obtIvorySide)", "rgba(0,0,0,0.16)", 0.55));
+          parts.push(rpoly([tML, tBL, pBL, pML], [0, rTop * 0.7, rTop * 0.7, 0], "#116934", "rgba(0,0,0,0.16)", 0.55));
+        }
+        // 緑色の背面（4隅すべて角丸）＋上縁の艶ハイライト
+        parts.push(rpoly([tBL, tBR, pBR, pBL], [rBack, rBack, rBack * 0.85, rBack * 0.85], "url(#obtGBackV)", "rgba(8,52,25,0.68)", 0.85));
+        // 上側の白い厚み（天面：白＋緑背面縁を一体角丸化）
+        parts.push(rpoly([tTL, tTR, tMR, tML], [rTop, rTop, 0, 0], "url(#obtIvoryTop)"));
+        parts.push(rpoly([tML, tMR, tBR, tBL], [0, 0, rTop, rTop], "url(#obtGreenTop)"));
+        parts.push(rpoly([tTL, tTR, tBR, tBL], rTop, "none", "rgba(255,255,255,0.52)", 0.75));
+      });
+    }
+
+    // 2. 上家（seat 3：左席、角丸仕上げ・ハの字配置・縦線90度垂直）
+    const nLeft = state.players && state.players[3] ? state.players[3].hand.length : 0;
+    if (nLeft > 0) {
+      const dv = 0.0435;
+      const gv = 0.0026;
+      const totalV = nLeft * dv + (nLeft - 1) * gv;
+      const vStart = 0.46 - totalV * 0.5;
+      const uOuter = 0.036;
+      const uInner = 0.068;
+      const uSplit = uOuter + (uInner - uOuter) * 0.66;
+
+      const shTL = proj(uOuter + 0.006, vStart);
+      const shTR = proj(uInner + 0.018, vStart);
+      const shBR = proj(uInner + 0.022, vStart + totalV + 0.014);
+      const shBL = proj(uOuter + 0.006, vStart + totalV + 0.014);
+      parts.push(rpoly([shTL, shTR, shBR, shBL], 5, "rgba(0,0,0,0.38)"));
+
+      for (let i = 0; i < nLeft; i++) {
+        const v0 = vStart + i * (dv + gv);
+        const v1 = v0 + dv;
+        const pTL = proj(uOuter, v0), pTM = proj(uSplit, v0), pTR = proj(uInner, v0);
+        const pBL = proj(uOuter, v1), pBM = proj(uSplit, v1), pBR = proj(uInner, v1);
+        const tTL = lift(pTL), tTM = lift(pTM), tTR = lift(pTR);
+        const tBL = lift(pBL), tBM = lift(pBM), tBR = lift(pBR);
+
+        const rTop = 4.6 * pBR.s;
+        const rVert = 5.4 * pBR.s;
+
+        // 卓中央向きの緑背面（4隅角丸・縦辺は90度垂直）
+        parts.push(rpoly([tTR, tBR, pBR, pTR], [rVert, rVert, rVert * 0.85, rVert * 0.85], "url(#obtGBackSide)", "rgba(8,52,25,0.68)", 0.85));
+        // 手前側の側面（外側白＋内側緑を一体角丸化・縦辺は90度垂直）
+        parts.push(rpoly([tBL, tBM, pBM, pBL], [rVert * 0.9, 0, 0, rVert * 0.85], "url(#obtIvorySide)"));
+        parts.push(rpoly([tBM, tBR, pBR, pBM], [0, rVert * 0.9, rVert * 0.85, 0], "#13753a"));
+        parts.push(rpoly([tBL, tBR, pBR, pBL], [rVert * 0.9, rVert * 0.9, rVert * 0.85, rVert * 0.85], "none", "rgba(95,84,65,0.52)", 0.75));
+        // 上側の白い厚み（天面：左側白＋右側緑背面縁を一体角丸化）
+        parts.push(rpoly([tTL, tTM, tBM, tBL], [rTop, 0, 0, rTop], "url(#obtIvoryTop)"));
+        parts.push(rpoly([tTM, tTR, tBR, tBM], [0, rTop, rTop, 0], "url(#obtGreenTop)"));
+        parts.push(rpoly([tTL, tTR, tBR, tBL], rTop, "none", "rgba(255,255,255,0.55)", 0.75));
+      }
+    }
+
+    // 3. 下家（seat 1：右席、角丸仕上げ・ハの字配置・縦線90度垂直）
+    const nRight = state.players && state.players[1] ? state.players[1].hand.length : 0;
+    if (nRight > 0) {
+      const dv = 0.0435;
+      const gv = 0.0026;
+      const totalV = nRight * dv + (nRight - 1) * gv;
+      const vStart = 0.46 - totalV * 0.5;
+      const uInner = 0.932;
+      const uOuter = 0.964;
+      const uSplit = uInner + (uOuter - uInner) * 0.34;
+
+      const shTL = proj(uInner - 0.018, vStart);
+      const shTR = proj(uOuter - 0.006, vStart);
+      const shBR = proj(uOuter - 0.006, vStart + totalV + 0.014);
+      const shBL = proj(uInner - 0.022, vStart + totalV + 0.014);
+      parts.push(rpoly([shTL, shTR, shBR, shBL], 5, "rgba(0,0,0,0.38)"));
+
+      for (let i = 0; i < nRight; i++) {
+        const v0 = vStart + i * (dv + gv);
+        const v1 = v0 + dv;
+        const pTL = proj(uInner, v0), pTM = proj(uSplit, v0), pTR = proj(uOuter, v0);
+        const pBL = proj(uInner, v1), pBM = proj(uSplit, v1), pBR = proj(uOuter, v1);
+        const tTL = lift(pTL), tTM = lift(pTM), tTR = lift(pTR);
+        const tBL = lift(pBL), tBM = lift(pBM), tBR = lift(pBR);
+
+        const rTop = 4.6 * pBL.s;
+        const rVert = 5.4 * pBL.s;
+
+        // 卓中央向きの緑背面（4隅角丸・縦辺は90度垂直）
+        parts.push(rpoly([tTL, tBL, pBL, pTL], [rVert, rVert, rVert * 0.85, rVert * 0.85], "url(#obtGBackSide)", "rgba(8,52,25,0.68)", 0.85));
+        // 手前側の側面（内側緑＋外側白を一体角丸化・縦辺は90度垂直）
+        parts.push(rpoly([tBL, tBM, pBM, pBL], [rVert * 0.9, 0, 0, rVert * 0.85], "#13753a"));
+        parts.push(rpoly([tBM, tBR, pBR, pBM], [0, rVert * 0.9, rVert * 0.85, 0], "url(#obtIvorySide)"));
+        parts.push(rpoly([tBL, tBR, pBR, pBL], [rVert * 0.9, rVert * 0.9, rVert * 0.85, rVert * 0.85], "none", "rgba(95,84,65,0.52)", 0.75));
+        // 上側の白い厚み（天面：左側緑背面縁＋右側白を一体角丸化）
+        parts.push(rpoly([tTL, tTM, tBM, tBL], [rTop, 0, 0, rTop], "url(#obtGreenTop)"));
+        parts.push(rpoly([tTM, tTR, tBR, tBM], [0, rTop, rTop, 0], "url(#obtIvoryTop)"));
+        parts.push(rpoly([tTL, tTR, tBR, tBL], rTop, "none", "rgba(255,255,255,0.55)", 0.75));
+      }
+    }
+
+    svg.setAttribute("viewBox", "0 0 " + st.width.toFixed(1) + " " + st.height.toFixed(1));
+    svg.innerHTML = parts.join("");
+  }
+
+  window.addEventListener("resize", function () {
+    requestAnimationFrame(renderStandingOpponentHands3D);
+  });
+  window.addEventListener("orientationchange", function () {
+    setTimeout(renderStandingOpponentHands3D, 180);
+  });
 
   function renderPlayerHand() {
     const pl = state.players[0];

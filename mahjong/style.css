@@ -347,7 +347,7 @@ select {
 
 /* 対面（正面中央の席） */
 .opp-seat-top {
-  top: 5vh;
+  top: 7vh;
   left: 50%;
   transform: translateX(-50%);
   flex-direction: row;
@@ -355,15 +355,15 @@ select {
 
 /* 上家（左席） */
 .opp-seat-left {
-  top: 14vh;
-  left: 1vw;
+  top: 16vh;
+  left: 1.2vw;
   flex-direction: row;
 }
 
 /* 下家（右席） */
 .opp-seat-right {
-  top: 14vh;
-  right: 1vw;
+  top: 16vh;
+  right: 1.2vw;
   flex-direction: row-reverse;
 }
 
@@ -664,18 +664,18 @@ select {
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  /* 見やすさと3D立体感を両立するパース（奥の対面の捨て牌まで大きくくっきり表示） */
-  perspective: 1240px;
-  perspective-origin: 50% 24%;
+  /* 参考画像準拠のローアングル＆深い奥行きパース（台形の遠近感と垂直起立牌の立体感を両立） */
+  perspective: 760px;
+  perspective-origin: 50% 29%;
   pointer-events: none;
 }
 
 .table-3d-surface {
   position: relative;
-  width: min(1200px, 86vw);
-  height: min(715px, 81vh);
+  width: min(1360px, 95vw);
+  height: min(860px, 98vh);
   transform-origin: center bottom;
-  transform: rotateX(32deg) translateY(20px);
+  transform: rotateX(48deg) translateY(28px);
   transform-style: preserve-3d;
   border-radius: 24px 24px 10px 10px;
   padding: 20px 24px 22px;
@@ -758,43 +758,216 @@ select {
   z-index: 2;
 }
 
-/* 他家の立体起立手牌（参考画像のように奥・左・右の縁にズラリと並ぶ） */
-.opp-hand-strip {
+/* 2点透視オーバーレイ用：フェルト四隅のスクリーン座標計測アンカー */
+.felt-corner-anchor {
   position: absolute;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  z-index: 8;
-  transform-style: preserve-3d;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+  opacity: 0;
+}
+#feltCornerTL { top: 0; left: 0; }
+#feltCornerTR { top: 0; right: 0; }
+#feltCornerBL { bottom: 0; left: 0; }
+#feltCornerBR { bottom: 0; right: 0; }
+
+/* 2点透視（縦線90度垂直）他家3D起立手牌SVGレイヤー */
+.opp-hands-3d-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 16;
+  pointer-events: none;
+  overflow: visible;
 }
 
-.opp-hand-top { top: 6px; left: 50%; transform: translateX(-50%) translateZ(14px); }
-.opp-hand-left { left: 22px; top: 47%; transform: translateY(-50%) translateZ(14px); flex-direction: column; }
-.opp-hand-right { right: 22px; top: 47%; transform: translateY(-50%) translateZ(14px); flex-direction: column; }
+/* 旧CSS3D他家手牌コンテナは非表示（SVG 2点透視描画へ統一） */
+.opp-hand-strip {
+  display: none;
+}
 
+.opp-hand-top {
+  top: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateZ(1px);
+}
+.opp-hand-left {
+  left: 42px;
+  top: 47%;
+  transform: translateY(-50%) translateZ(1px);
+  flex-direction: column;
+}
+.opp-hand-right {
+  right: 42px;
+  top: 47%;
+  transform: translateY(-50%) translateZ(1px);
+  flex-direction: column;
+}
+
+/* 共通3D牌ベース（卓フェルト上の底面＆接地影） */
 .opp-back-tile {
-  width: 30px;
-  height: 32px;
-  border-radius: 4px;
-  background: linear-gradient(180deg, #25b45d 0%, #168240 58%, #0d5428 100%);
-  border: 1px solid rgba(255, 255, 255, 0.32);
-  box-shadow:
-    inset 0 2px 2px rgba(255, 255, 255, 0.38),
-    0 6px 0 #f6eed9,
-    0 9px 0 #bfb293,
-    0 18px 14px rgba(0, 0, 0, 0.72);
+  position: relative;
+  transform-style: preserve-3d;
+  border-radius: 2px;
+  background: rgba(0, 0, 0, 0.48);
 }
 
-.opp-hand-left .opp-back-tile,
-.opp-hand-right .opp-back-tile {
-  width: 44px;
-  height: 25px;
+.opp-back-tile > span {
+  position: absolute;
+  display: block;
+  box-sizing: border-box;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* ---- 対面（奥）：緑色の背面が卓中央（手前）向き・上側に白い厚み（天面） ---- */
+.opp-hand-top .opp-back-tile {
+  width: 32px;
+  height: 22px;
+  box-shadow: 0 7px 14px rgba(0, 0, 0, 0.62);
+}
+.opp-hand-top .obt-top {
+  inset: 0;
+  transform: translateZ(56px);
+  border-radius: 3px;
+  background: linear-gradient(180deg, #fffef9 0%, #f5eedd 64%, #d4c8aa 69%, #22a855 73%, #178340 100%);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.88);
+}
+.opp-hand-top .obt-back {
+  left: 0;
+  bottom: 0;
+  width: 32px;
+  height: 56px;
+  transform-origin: bottom center;
+  transform: rotateX(-90deg);
+  border-radius: 3px;
+  background: linear-gradient(180deg, #27be63 0%, #198d46 54%, #0f5d2d 100%);
+  border: 1px solid rgba(255, 255, 255, 0.28);
   box-shadow:
-    inset 0 2px 2px rgba(255, 255, 255, 0.35),
-    0 5px 0 #f6eed9,
-    0 8px 0 #bfb293,
-    0 14px 12px rgba(0, 0, 0, 0.7);
+    inset 0 2px 3px rgba(255, 255, 255, 0.34),
+    inset 0 -5px 8px rgba(0, 0, 0, 0.36);
+}
+.opp-hand-top .obt-side-a {
+  left: 0;
+  top: 0;
+  width: 56px;
+  height: 22px;
+  transform-origin: left center;
+  transform: rotateY(-90deg);
+  background: linear-gradient(180deg, #efe7d3 0%, #dfd4b7 66%, #188542 72%, #10602e 100%);
+  border: 1px solid rgba(0, 0, 0, 0.16);
+}
+.opp-hand-top .obt-side-b {
+  right: 0;
+  top: 0;
+  width: 56px;
+  height: 22px;
+  transform-origin: right center;
+  transform: rotateY(90deg);
+  background: linear-gradient(180deg, #efe7d3 0%, #dfd4b7 66%, #188542 72%, #10602e 100%);
+  border: 1px solid rgba(0, 0, 0, 0.16);
+}
+
+/* ---- 上家（左席）：緑背面は卓中央（右）向き・白い天面＆手前側面が立体的に見える ---- */
+.opp-hand-left .opp-back-tile {
+  width: 22px;
+  height: 31px;
+  box-shadow: 7px 7px 14px rgba(0, 0, 0, 0.62);
+}
+.opp-hand-left .obt-top {
+  inset: 0;
+  transform: translateZ(56px);
+  border-radius: 3px;
+  background: linear-gradient(90deg, #fffef9 0%, #f5eedd 64%, #d4c8aa 69%, #22a855 73%, #178340 100%);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  box-shadow: inset 1px 1px 1px rgba(255, 255, 255, 0.88);
+}
+.opp-hand-left .obt-back {
+  top: 0;
+  right: 0;
+  width: 56px;
+  height: 31px;
+  transform-origin: right center;
+  transform: rotateY(90deg);
+  border-radius: 3px;
+  background: linear-gradient(90deg, #27be63 0%, #198d46 54%, #0f5d2d 100%);
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  box-shadow:
+    inset 2px 0 3px rgba(255, 255, 255, 0.32),
+    inset -5px 0 8px rgba(0, 0, 0, 0.36);
+}
+.opp-hand-left .obt-side-a {
+  left: 0;
+  bottom: 0;
+  width: 22px;
+  height: 56px;
+  transform-origin: bottom center;
+  transform: rotateX(-90deg);
+  border-radius: 2px;
+  background: linear-gradient(90deg, #f3ecda 0%, #e4dac1 64%, #c6b89a 69%, #1f9a4d 73%, #116230 100%);
+  border: 1px solid rgba(0, 0, 0, 0.2);
+}
+.opp-hand-left .obt-side-b {
+  top: 0;
+  left: 0;
+  width: 56px;
+  height: 31px;
+  transform-origin: left center;
+  transform: rotateY(-90deg);
+  background: linear-gradient(270deg, #f7f1e1 0%, #e2d8be 100%);
+  border: 1px solid rgba(0, 0, 0, 0.16);
+}
+
+/* ---- 下家（右席）：緑背面は卓中央（左）向き・白い天面＆手前側面が立体的に見える ---- */
+.opp-hand-right .opp-back-tile {
+  width: 22px;
+  height: 31px;
+  box-shadow: -7px 7px 14px rgba(0, 0, 0, 0.62);
+}
+.opp-hand-right .obt-top {
+  inset: 0;
+  transform: translateZ(56px);
+  border-radius: 3px;
+  background: linear-gradient(90deg, #178340 0%, #22a855 27%, #d4c8aa 31%, #f5eedd 36%, #fffef9 100%);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  box-shadow: inset -1px 1px 1px rgba(255, 255, 255, 0.88);
+}
+.opp-hand-right .obt-back {
+  top: 0;
+  left: 0;
+  width: 56px;
+  height: 31px;
+  transform-origin: left center;
+  transform: rotateY(-90deg);
+  border-radius: 3px;
+  background: linear-gradient(270deg, #27be63 0%, #198d46 54%, #0f5d2d 100%);
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  box-shadow:
+    inset -2px 0 3px rgba(255, 255, 255, 0.32),
+    inset 5px 0 8px rgba(0, 0, 0, 0.36);
+}
+.opp-hand-right .obt-side-a {
+  left: 0;
+  bottom: 0;
+  width: 22px;
+  height: 56px;
+  transform-origin: bottom center;
+  transform: rotateX(-90deg);
+  border-radius: 2px;
+  background: linear-gradient(90deg, #116230 0%, #1f9a4d 27%, #c6b89a 31%, #e4dac1 36%, #f3ecda 100%);
+  border: 1px solid rgba(0, 0, 0, 0.2);
+}
+.opp-hand-right .obt-side-b {
+  top: 0;
+  right: 0;
+  width: 56px;
+  height: 31px;
+  transform-origin: right center;
+  transform: rotateY(90deg);
+  background: linear-gradient(90deg, #f7f1e1 0%, #e2d8be 100%);
+  border: 1px solid rgba(0, 0, 0, 0.16);
 }
 
 /* 他家副露（牌山がないため四隅にすっきり配置） */
@@ -983,7 +1156,7 @@ select {
   top: calc(46% - 78px);
   left: 50%;
   transform-origin: 50% 0%;
-  transform: translateX(-50%) rotate(180deg) translateZ(8px) scale(1.06);
+  transform: translateX(-50%) rotate(180deg) translateZ(8px) scale(1.16);
 }
 
 .river-left {
@@ -2359,7 +2532,7 @@ select {
 
 /* ノートPCサイズ自動最適化 */
 @media (max-width: 1360px) {
-  .table-3d-surface { width: 88vw; height: 80vh; }
+  .table-3d-surface { width: 96vw; height: 96vh; }
   .sf-holder { width: 170px; height: 168px; }
   .opp-seat-left .sf-holder, .opp-seat-right .sf-holder { width: 185px; height: 185px; }
   .player-hand-tiles .mj-tile { width: 50px; height: 70px; }
@@ -2377,7 +2550,7 @@ select {
 @media (max-width: 1220px) {
   .floating-hud { padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left)); }
   .hud-btn { padding: 6px 10px; font-size: 11.5px; }
-  .table-3d-surface { width: 90vw; height: 78vh; transform: rotateX(30deg) translateY(18px); }
+  .table-3d-surface { width: 96vw; height: 94vh; transform: rotateX(46deg) translateY(24px); }
   .sf-holder { width: 146px; height: 146px; }
   .opp-seat-left .sf-holder, .opp-seat-right .sf-holder { width: 158px; height: 158px; }
   .opp-plate { padding: 4px 10px 4px 7px; }

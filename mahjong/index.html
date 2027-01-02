@@ -127,7 +127,12 @@
           <span class="corner-brass cb-bl"></span>
           <span class="corner-brass cb-br"></span>
 
-          <div class="table-felt">
+          <div class="table-felt" id="tableFelt">
+            <!-- 2点透視・垂直起立手牌の座標同期用四隅アンカー -->
+            <span class="felt-corner-anchor" id="feltCornerTL" aria-hidden="true"></span>
+            <span class="felt-corner-anchor" id="feltCornerTR" aria-hidden="true"></span>
+            <span class="felt-corner-anchor" id="feltCornerBL" aria-hidden="true"></span>
+            <span class="felt-corner-anchor" id="feltCornerBR" aria-hidden="true"></span>
             <!-- 高級卓の幾何学インレイ線＆スポットライト -->
             <svg class="felt-inlay-lines" viewBox="0 0 1000 660" preserveAspectRatio="none" aria-hidden="true">
               <line x1="28" y1="22" x2="360" y2="235" stroke="rgba(0,0,0,0.22)" stroke-width="2.5"/>
@@ -188,6 +193,9 @@
           </div>
         </div>
       </div>
+
+      <!-- 2点透視（縦線90度垂直）他家3D起立手牌オーバーレイSVG -->
+      <svg class="opp-hands-3d-svg" id="oppHands3dSvg" aria-hidden="true"></svg>
 
       <!-- 発声カットイン -->
       <div class="call-banner" id="callBanner">リーチ！</div>
