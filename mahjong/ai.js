@@ -1181,6 +1181,9 @@
       wrapPlan: function (isEarly, core) {
         return (isEarly ? "配牌チェックです！この状態だと" : "状況が変わりました。この状態だと") + core + "を狙うといいですよ。";
       },
+      wrapSubYaku: function (names) {
+        return "場合によっては『" + names.join("』や『") + "』も狙えますよ♪";
+      },
       lookPrefix: "見てください。",
       maybeWaitEnd: "を待っている可能性がありますよ。",
       toneEnd: "ですよ。",
@@ -1214,6 +1217,9 @@
       selOk: "👍 うん、悪くないと思うわ♪",
       wrapPlan: function (isEarly, core) {
         return (isEarly ? "あら、面白い配牌ね♪ この状態だと" : "手が変わってきたわね。今なら") + core + "を狙ってみるといいわよ♪";
+      },
+      wrapSubYaku: function (names) {
+        return "場合によっては『" + names.join("』や『") + "』も狙えそうよ♪";
       },
       lookPrefix: "見てみて♪ ",
       maybeWaitEnd: "を待っている可能性があるわよ♪",
@@ -1249,6 +1255,9 @@
       wrapPlan: function (isEarly, core) {
         return (isEarly ? "おっ、配牌見せてみろ！これなら" : "おお、手が変わったな！今なら") + core + "を狙うのが熱いぜ！";
       },
+      wrapSubYaku: function (names) {
+        return "場合によっては『" + names.join("』や『") + "』も狙えるぜ！";
+      },
       lookPrefix: "おい、見てみろ！",
       maybeWaitEnd: "を待ってる可能性があるぜ！",
       toneEnd: "だぜ！",
@@ -1282,6 +1291,9 @@
       selOk: "👍 十分に許容範囲の選択だ。",
       wrapPlan: function (isEarly, core) {
         return (isEarly ? "配牌分析完了。この構成なら" : "盤面更新。現在の手牌では") + core + "を狙うのが最も合理的だ。";
+      },
+      wrapSubYaku: function (names) {
+        return "場合によっては『" + names.join("』や『") + "』への変化も狙える。";
       },
       lookPrefix: "よく見てくれ。",
       maybeWaitEnd: "を待っている可能性が高い。",
@@ -1341,25 +1353,53 @@
       }
     }
 
-    // 1. 染め手（混一色／清一色）の読み
-    if (discards.length >= 5) {
-      for (let s = 0; s < 3; s++) {
-        const otherDisc = discSuits[(s + 1) % 3] + discSuits[(s + 2) % 3];
-        const meldsMatchSuit = melds.length === 0 || (meldSuits.size <= 1 && (meldSuits.size === 0 || meldSuits.has(s)));
-        if (discSuits[s] <= 1 && otherDisc >= 4 && meldsMatchSuit) {
-          const isChinitsu = discHonors >= 3 && !meldHasHonor;
-          const yKey = isChinitsu ? "chinitsu" : "honitsu";
-          const yName = isChinitsu ? "清一色（チンイツ）" : "混一色（ホンイツ）";
-          const otherNames = suitNames[(s + 1) % 3] + "・" + suitNames[(s + 2) % 3];
-          return {
-            yakuKey: yKey,
-            yakuName: yName,
-            targetSuit: s,
-            reason: opp.name + "さんの捨て牌は" + otherNames + "ばかりで" + suitNames[s] + "がほとんど切られていないため、" + suitNames[s] + "の『" + yName + "』を狙っていると推測できます。",
-            riichiTile
-          };
+    // 1. 染め手（混一色／清一色）の読み（門前序盤の誤爆を防ぎ、他2色の切り具合・副露・巡目を厳密評価）
+    let bestDye = null;
+    for (let s = 0; s < 3; s++) {
+      const s1 = (s + 1) % 3;
+      const s2 = (s + 2) % 3;
+      const dTarget = discSuits[s];
+      const d1 = discSuits[s1];
+      const d2 = discSuits[s2];
+      const otherDisc = d1 + d2;
+      const meldsMatchSuit = melds.length === 0 || (meldSuits.size <= 1 && (meldSuits.size === 0 || meldSuits.has(s)));
+      if (!meldsMatchSuit) continue;
+
+      let conf = null;
+      if (melds.length >= 2 && dTarget <= 1 && otherDisc >= 2) {
+        conf = "high";
+      } else if (melds.length === 1 && discards.length >= 4 && dTarget <= 1 &&
+                 ((meldSuits.has(s) && otherDisc >= 3) || (d1 >= 1 && d2 >= 1 && otherDisc >= 4))) {
+        conf = "mid";
+      } else if (melds.length === 0 && opp.isRiichi && discards.length >= 6 &&
+                 dTarget === 0 && d1 >= 2 && d2 >= 2 && otherDisc >= 5) {
+        conf = "mid";
+      } else if (melds.length === 0 && !opp.isRiichi && discards.length >= 9 &&
+                 dTarget === 0 && d1 >= 2 && d2 >= 2 && otherDisc >= 6) {
+        conf = "low";
+      }
+
+      if (conf) {
+        const rankScore = (conf === "high" ? 300 : conf === "mid" ? 200 : 100) + otherDisc * 10 - dTarget * 25 + (meldSuits.has(s) ? 40 : 0);
+        if (!bestDye || rankScore > bestDye.rankScore) {
+          bestDye = { s, conf, rankScore, otherDisc };
         }
       }
+    }
+    if (bestDye) {
+      const s = bestDye.s;
+      const isChinitsu = discHonors >= 3 && !meldHasHonor;
+      const yKey = isChinitsu ? "chinitsu" : "honitsu";
+      const yName = isChinitsu ? "清一色（チンイツ）" : "混一色（ホンイツ）";
+      const otherNames = suitNames[(s + 1) % 3] + "・" + suitNames[(s + 2) % 3];
+      return {
+        yakuKey: yKey,
+        yakuName: yName,
+        targetSuit: s,
+        confidence: bestDye.conf,
+        reason: opp.name + "さんの捨て牌は" + otherNames + "の両方が多く切られており" + suitNames[s] + "がほとんど見えないため、" + suitNames[s] + "の『" + yName + "』を狙っていると推測できます。",
+        riichiTile
+      };
     }
 
     // 2. 対々和（トイトイ）の読み（ポン・カン2回以上）
@@ -1515,100 +1555,179 @@
     if (suitCounts[2] > suitCounts[bestSuit]) bestSuit = 2;
     const maxSuitCnt = suitCounts[bestSuit];
     const doraSuffix = doraCount >= 2 ? "（ドラ" + doraCount + "枚で満貫クラス！）" : doraCount === 1 ? "（ドラ1枚付き）" : "";
+    const hasChiMeld = player.melds.some(function (m) { return m.kind === "chi"; });
+    const hasYaochuMeld = player.melds.some(function (m) { return m.tiles.some(function (x) { return MJ.isYaochu(x.type); }); });
+    const hasMidMeld = player.melds.some(function (m) {
+      return m.tiles.every(function (x) { return x.type < 27 && ((x.type % 9) + 1) >= 4 && ((x.type % 9) + 1) <= 6; });
+    });
+
+    // ---- 補助役・変化役スキャナ（三色同順・一気通貫・一盃口・チャンタ・七対子・対々和・三暗刻・小三元など） ----
+    let bestSanshoku = null; // { k, total, label }
+    for (let k = 0; k <= 6; k++) {
+      let h0 = 0, h1 = 0, h2 = 0;
+      for (let d = 0; d < 3; d++) {
+        if (counts[k + d] > 0) h0++;
+        if (counts[9 + k + d] > 0) h1++;
+        if (counts[18 + k + d] > 0) h2++;
+      }
+      const tot = h0 + h1 + h2;
+      if (h0 >= 1 && h1 >= 1 && h2 >= 1 && tot >= 6 && player.melds.length <= 2) {
+        if (!bestSanshoku || tot > bestSanshoku.total) {
+          bestSanshoku = { k, total: tot, label: "三色同順（" + (k + 1) + "・" + (k + 2) + "・" + (k + 3) + "）" };
+        }
+      }
+    }
+
+    let bestIttsu = null; // { s, kinds, label }
+    for (let s = 0; s < 3; s++) {
+      let kinds = 0, low = 0, mid = 0, high = 0;
+      for (let n = 0; n < 9; n++) {
+        if (counts[s * 9 + n] > 0) {
+          kinds++;
+          if (n <= 2) low++; else if (n <= 5) mid++; else high++;
+        }
+      }
+      if (kinds >= 6 && low >= 1 && mid >= 1 && high >= 1) {
+        if (!bestIttsu || kinds > bestIttsu.kinds) {
+          bestIttsu = { s, kinds, label: "一気通貫（" + suitNames[s] + "）" };
+        }
+      }
+    }
+
+    let hasIipeikouChance = false;
+    if (isMenzen) {
+      for (let s = 0; s < 3 && !hasIipeikouChance; s++) {
+        for (let k = 0; k <= 6; k++) {
+          const dupSum = Math.min(2, counts[s * 9 + k]) + Math.min(2, counts[s * 9 + k + 1]) + Math.min(2, counts[s * 9 + k + 2]);
+          if (dupSum >= 5) { hasIipeikouChance = true; break; }
+        }
+      }
+    }
+
+    let mid456Count = 0;
+    for (let s = 0; s < 3; s++) {
+      mid456Count += counts[s * 9 + 3] + counts[s * 9 + 4] + counts[s * 9 + 5];
+    }
+
+    const dragonPairs = (counts[31] >= 2 ? 1 : 0) + (counts[32] >= 2 ? 1 : 0) + (counts[33] >= 2 ? 1 : 0);
+    const dragonTotal = counts[31] + counts[32] + counts[33];
+
+    let bestDoukou = null;
+    for (let n = 0; n < 9; n++) {
+      const c0 = counts[n], c1 = counts[9 + n], c2 = counts[18 + n];
+      const ge2 = (c0 >= 2 ? 1 : 0) + (c1 >= 2 ? 1 : 0) + (c2 >= 2 ? 1 : 0);
+      if (ge2 >= 2 && c0 >= 1 && c1 >= 1 && c2 >= 1) {
+        bestDoukou = { n, label: "三色同刻（" + (n + 1) + "）" };
+        break;
+      }
+    }
+
+    let shuntsuLike = 0;
+    for (let s = 0; s < 3; s++) {
+      for (let n = 0; n < 8; n++) {
+        if (counts[s * 9 + n] > 0 && counts[s * 9 + n + 1] > 0) {
+          shuntsuLike++;
+          n++;
+        }
+      }
+    }
+
+    function buildSubYaku(primaryKey) {
+      const list = [];
+      const used = new Set([primaryKey]);
+      function addSub(key, label) {
+        if (used.has(key) || list.length >= 2) return;
+        used.add(key);
+        list.push({ key, label });
+      }
+      // 初心者が覚えたい高打点・手役ルートを優先的に提示
+      if (bestSanshoku) addSub("sanshoku", bestSanshoku.label);
+      if (bestIttsu) addSub("ittsu", bestIttsu.label);
+      if (hasIipeikouChance) addSub("iipeikou", "一盃口");
+      if (dragonPairs >= 2 && dragonTotal >= 5) addSub("shousangen", "小三元");
+      if (bestDoukou) addSub("sanshoku_doukou", bestDoukou.label);
+      if (!hasMidMeld && mid456Count <= 2 && yaochuCount >= 6) {
+        if (honors === 0) addSub("junchan", "純全帯么九（ジュンチャン）");
+        else addSub("chanta", "混全帯么九（チャンタ）");
+      }
+      if (isMenzen && tripletCount >= 2) addSub("sanankou", "三暗刻");
+      if (isMenzen && pairCount >= 3) addSub("chiitoi", "七対子");
+      if (!hasChiMeld && (tripletCount >= 2 || (tripletCount >= 1 && pairCount >= 3) || pairCount >= 4)) addSub("toitoi", "対々和");
+      if (maxSuitCnt + honors >= 8 && maxSuitCnt >= 5 && primaryKey !== "chinitsu") addSub("honitsu", "混一色（" + suitNames[bestSuit] + "）");
+      if (!hasYaochuMeld && yaochuCount <= 3) addSub("tanyao", "断么九（タンヤオ）");
+      if (yakuPairs.length > 0 && primaryKey !== "yakuhai") addSub("yakuhai", "役牌（" + yakuPairs[0] + "）");
+      if (isMenzen && yakuTriplets.length === 0 && tripletCount === 0 && honors <= 2 && shuntsuLike >= 2 && primaryKey !== "riichi") {
+        addSub("pinfu", "平和（ピンフ）");
+      }
+      return list;
+    }
+
+    function finalizePlan(yakuKey, planTag, coreText) {
+      const subYaku = buildSubYaku(yakuKey);
+      const subNote = subYaku.length > 0
+        ? " " + persona.wrapSubYaku(subYaku.map(function (x) { return x.label; }))
+        : "";
+      return {
+        yakuKey: yakuKey,
+        planTag: planTag,
+        planText: persona.wrapPlan(isEarly, coreText) + doraSuffix + subNote,
+        subYaku: subYaku
+      };
+    }
 
     if (isMenzen && isEarly && yaochuKinds >= 9) {
       return {
         yakuKey: "kokushi",
         planTag: "👑 狙い：国士無双",
-        planText: persona.wrapPlan(isEarly, "么九牌" + yaochuKinds + "種の『国士無双（役満）』")
+        planText: persona.wrapPlan(isEarly, "么九牌" + yaochuKinds + "種の『国士無双（役満）』"),
+        subYaku: []
       };
     }
 
     if (maxSuitCnt >= 10 && honors === 0) {
-      return {
-        yakuKey: "chinitsu",
-        planTag: "🎯 狙い：清一色（" + suitNames[bestSuit] + "）",
-        planText: persona.wrapPlan(isEarly, suitNames[bestSuit] + "の『清一色（チンイツ）』") + doraSuffix
-      };
+      return finalizePlan("chinitsu", "🎯 狙い：清一色（" + suitNames[bestSuit] + "）", suitNames[bestSuit] + "の『清一色（チンイツ）』");
     }
     if (maxSuitCnt + honors >= 10 && maxSuitCnt >= 7) {
-      return {
-        yakuKey: "honitsu",
-        planTag: "🎯 狙い：混一色（" + suitNames[bestSuit] + "）",
-        planText: persona.wrapPlan(isEarly, suitNames[bestSuit] + "と字牌の『混一色（ホンイツ）』") + doraSuffix
-      };
+      return finalizePlan("honitsu", "🎯 狙い：混一色（" + suitNames[bestSuit] + "）", suitNames[bestSuit] + "と字牌の『混一色（ホンイツ）』");
     }
 
     if (isMenzen && pairCount >= 4 && tripletCount <= 1) {
-      return {
-        yakuKey: "chiitoi",
-        planTag: "🎯 狙い：七対子（チートイツ）",
-        planText: persona.wrapPlan(isEarly, "対子" + pairCount + "組を活かした『七対子（チートイツ）』") + doraSuffix
-      };
+      return finalizePlan("chiitoi", "🎯 狙い：七対子（チートイツ）", "対子" + pairCount + "組を活かした『七対子（チートイツ）』");
     }
 
-    const hasChiMeld = player.melds.some(function (m) { return m.kind === "chi"; });
     if (!hasChiMeld && tripletCount >= 2 && pairCount >= 4) {
-      return {
-        yakuKey: "toitoi",
-        planTag: "🎯 狙い：対々和（トイトイ）",
-        planText: persona.wrapPlan(isEarly, "ポンを活用した『対々和（トイトイ）』") + doraSuffix
-      };
+      return finalizePlan("toitoi", "🎯 狙い：対々和（トイトイ）", "ポンを活用した『対々和（トイトイ）』");
     }
 
     if (yakuTriplets.length > 0) {
       const yName = yakuTriplets.join("・");
-      return {
-        yakuKey: "yakuhai",
-        planTag: "🎯 狙い：役牌（" + yName + "）",
-        planText: persona.wrapPlan(isEarly, "『役牌（" + yName + "）』でのスピード和了") + doraSuffix
-      };
+      return finalizePlan("yakuhai", "🎯 狙い：役牌（" + yName + "）", "『役牌（" + yName + "）』でのスピード和了");
     }
     if (yakuPairs.length > 0 && (!isMenzen || yaochuCount >= 3 || pairCount === 1)) {
       const yName = yakuPairs[0];
-      return {
-        yakuKey: "yakuhai",
-        planTag: "🎯 狙い：役牌（" + yName + "）ポン",
-        planText: persona.wrapPlan(isEarly, "『" + yName + "』ポンからの『役牌』和了") + doraSuffix
-      };
+      return finalizePlan("yakuhai", "🎯 狙い：役牌（" + yName + "）ポン", "『" + yName + "』ポンからの『役牌』和了");
     }
 
-    if (yaochuCount <= 2) {
-      return {
-        yakuKey: "tanyao",
-        planTag: "🎯 狙い：断么九（タンヤオ）" + (doraCount > 0 ? "・ドラ" + doraCount : ""),
-        planText: persona.wrapPlan(isEarly, "2〜8だけで揃える『断么九（タンヤオ）』") + doraSuffix
-      };
+    if (bestSanshoku && bestSanshoku.total >= 7) {
+      return finalizePlan("sanshoku", "🎯 狙い：" + bestSanshoku.label, "3色揃う『" + bestSanshoku.label + "』");
     }
 
-    for (let s = 0; s < 3; s++) {
-      let kinds = 0;
-      for (let n = 0; n < 9; n++) if (counts[s * 9 + n] > 0) kinds++;
-      if (kinds >= 7) {
-        return {
-          yakuKey: "ittsu",
-          planTag: "🎯 狙い：一気通貫（" + suitNames[s] + "）",
-          planText: persona.wrapPlan(isEarly, suitNames[s] + "1〜9の『一気通貫（イッツー）』") + doraSuffix
-        };
-      }
+    if (bestIttsu && bestIttsu.kinds >= 7) {
+      return finalizePlan("ittsu", "🎯 狙い：" + bestIttsu.label, suitNames[bestIttsu.s] + "1〜9の『一気通貫（イッツー）』");
+    }
+
+    if (yaochuCount <= 2 && !hasYaochuMeld) {
+      return finalizePlan("tanyao", "🎯 狙い：断么九（タンヤオ）" + (doraCount > 0 ? "・ドラ" + doraCount : ""), "2〜8だけで揃える『断么九（タンヤオ）』");
     }
 
     if (isMenzen) {
       const hasYakuHead = yakuPairs.length > 0;
       const yKey = doraCount >= 2 ? "dora_speed" : hasYakuHead ? "riichi" : "pinfu";
       const goalName = doraCount >= 2 ? "リーチ・ドラ" + doraCount + "（満貫）" : hasYakuHead ? "立直（リーチ）" : "立直・平和（ピンフ）";
-      return {
-        yakuKey: yKey,
-        planTag: "🎯 狙い：" + goalName,
-        planText: persona.wrapPlan(isEarly, "門前での『" + goalName + "』") + doraSuffix
-      };
+      return finalizePlan(yKey, "🎯 狙い：" + goalName, "門前での『" + goalName + "』");
     }
 
-    return {
-      yakuKey: "dora_speed",
-      planTag: "🎯 狙い：スピード和了",
-      planText: persona.wrapPlan(isEarly, "鳴きを活かした『スピード和了』") + doraSuffix
-    };
+    return finalizePlan("dora_speed", "🎯 狙い：スピード和了", "鳴きを活かした『スピード和了』");
   };
 
   // ---------------- アシスタント専用：最適打牌＆状況アドバイス解析（4キャラ別口調） ----------------
@@ -1871,6 +1990,7 @@
         topCandidates: top3,
         planTag: consistentPlan.planTag,
         planText: consistentPlan.planText,
+        subYaku: consistentPlan.subYaku || [],
         yakuInfo: activeYaku,
         headline,
         message: msg
@@ -1889,6 +2009,7 @@
       topCandidates: [],
       planTag: plan.planTag,
       planText: plan.planText,
+      subYaku: plan.subYaku || [],
       yakuInfo: oppRead && MJ.YAKU_GUIDE[oppRead.yakuKey] ? MJ.YAKU_GUIDE[oppRead.yakuKey] : yakuInfo,
       headline: persona.thinkWaitHead(turnOpp ? turnOpp.name : "相手"),
       message: oppRead ? oppRead.reason : plan.planText
@@ -1899,7 +2020,12 @@
   function describePredictedWaits(tile, opp, read) {
     const tName = MJ.tileName(tile.type, tile.isRed);
     const suitNames = ["萬子", "筒子", "索子"];
-    const safeSet = opp.safeTypes || new Set();
+    // フリテン（相手本人の捨て牌）も必ず除外して矛盾を防ぐ
+    const safeSet = new Set(opp.safeTypes || []);
+    const oppDiscs = opp.discards || [];
+    for (let i = 0; i < oppDiscs.length; i++) {
+      safeSet.add(oppDiscs[i].tile.type);
+    }
 
     // 染め手（混一色・清一色）
     if (read && (read.yakuKey === "honitsu" || read.yakuKey === "chinitsu") && read.targetSuit >= 0) {
@@ -2083,6 +2209,10 @@
       if (p === playerIdx) continue;
       const opp = state.players[p];
       const read = MJ.readOpponentTendency(opp, state);
+      const oppDiscSet = new Set();
+      for (let k = 0; k < (opp.discards || []).length; k++) {
+        oppDiscSet.add(opp.discards[k].tile.type);
+      }
       let d = 0;
 
       if (opp.isRiichi) {
@@ -2099,13 +2229,26 @@
             Math.abs((tile.type % 9) - (read.riichiTile.type % 9)) <= 2 && d > 0) {
           d = Math.min(96, d + 10);
         }
+      } else if (oppDiscSet.has(tile.type)) {
+        // 相手本人の捨て牌（現物・フリテン）はロンされない
+        d = 0;
       } else if (read && read.targetSuit >= 0 && tile.type < 27 && MJ.tileSuit(tile.type) === read.targetSuit) {
-        // 染め手（混一色／清一色）のターゲット色！
-        d = opp.melds.length >= 1 ? 66 : 44;
+        // 染め手（混一色／清一色）のターゲット色：副露数と巡目に応じて現実的に校正
+        const dCnt = (opp.discards || []).length;
+        if (opp.melds.length >= 2) {
+          d = Math.min(76, 54 + Math.min(20, dCnt * 2));
+        } else if (opp.melds.length === 1) {
+          d = Math.min(58, 30 + Math.min(24, dCnt * 2));
+        } else {
+          // 門前・ノーリーチ（終盤9巡目以降の明確な染め河のみ）は控えめに表示
+          d = Math.min(38, 22 + Math.max(0, (dCnt - 8) * 3));
+        }
       } else if (read && read.yakuKey === "honitsu" && tile.type >= 27 && visibleCounts[tile.type] <= 2) {
-        d = opp.melds.length >= 1 ? 56 : 36;
+        if (opp.melds.length >= 2) d = 54;
+        else if (opp.melds.length === 1) d = 38;
+        else d = 24;
       } else if (read && read.yakuKey === "kokushi" && MJ.isYaochu(tile.type) && visibleCounts[tile.type] <= 2) {
-        d = 68;
+        d = (opp.discards || []).length >= 10 ? 64 : 42;
       } else if (opp.melds.length >= 2) {
         d = Math.round(MJ.calcTileDangerAgainst(tile.type, opp, visibleCounts) * 0.65);
       } else if (read && read.yakuKey === "tanyao" && opp.melds.length >= 1 && MJ.isSimple(tile.type)) {

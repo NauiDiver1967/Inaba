@@ -1500,6 +1500,41 @@ select {
   font-weight: 600;
 }
 
+.asst-subyaku-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-top: 6px;
+  padding-top: 5px;
+  border-top: 1px dashed rgba(217, 119, 6, 0.35);
+}
+
+.asst-subyaku-lbl {
+  font-size: 9.5px;
+  font-weight: 900;
+  color: #92400e;
+}
+
+.asst-subyaku-chip {
+  border: 1px solid #d97706;
+  background: #ffffff;
+  color: #92400e;
+  border-radius: 999px;
+  padding: 1px 7px;
+  font-size: 9.8px;
+  font-weight: 800;
+  cursor: pointer;
+  line-height: 1.4;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.asst-subyaku-chip:hover,
+.asst-subyaku-chip.is-active {
+  background: #d97706;
+  color: #ffffff;
+}
+
 @keyframes yakuPop {
   0% { transform: scale(0.95) translateX(-6px); opacity: 0.85; }
   60% { transform: scale(1.02) translateX(1px); opacity: 1; }

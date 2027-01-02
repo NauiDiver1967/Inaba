@@ -1963,7 +1963,7 @@
     el("asstHeadline").textContent = react.headline;
     if (react.planTag) el("asstPlanPill").textContent = react.planTag;
     el("asstMessage").textContent = react.message;
-    renderYakuBubble(react.yakuInfo, react.mood === "warn");
+    renderYakuBubble(react.yakuInfo, react.mood === "warn", react.mood === "warn" ? [] : (state.lastAdvice && state.lastAdvice.subYaku ? state.lastAdvice.subYaku : []));
 
     // 根拠牌がある場合は自分の画面だけフラッシュ強調！
     if (react.evidenceTiles && react.evidenceTiles.length > 0) {
@@ -2476,7 +2476,7 @@
     state.lastAdvice = MJ.analyzeForAssistant(state, 0);
   }
 
-  function renderYakuBubble(yakuInfo, isDanger) {
+  function renderYakuBubble(yakuInfo, isDanger, subYakuList) {
     const box = el("asstYakuBubble");
     if (!box) return;
     if (!yakuInfo || !yakuInfo.name) {
@@ -2493,6 +2493,54 @@
       box.classList.remove("is-updated");
       void box.offsetWidth;
       box.classList.add("is-updated");
+    }
+
+    // 補助役（場合によっては狙える役）のワンクリック解説チップ
+    const subBar = el("asstSubYakuBar");
+    if (subBar) {
+      const subs = Array.isArray(subYakuList) ? subYakuList.filter(function (s) { return s && MJ.YAKU_GUIDE[s.key]; }) : [];
+      if (subs.length === 0 || isDanger) {
+        subBar.style.display = "none";
+        subBar.innerHTML = "";
+      } else {
+        subBar.style.display = "flex";
+        subBar.innerHTML = "";
+        const lbl = document.createElement("span");
+        lbl.className = "asst-subyaku-lbl";
+        lbl.textContent = "他候補:";
+        subBar.appendChild(lbl);
+
+        const primaryInfo = yakuInfo;
+        const primaryBtn = document.createElement("button");
+        primaryBtn.type = "button";
+        primaryBtn.className = "asst-subyaku-chip is-active";
+        primaryBtn.textContent = primaryInfo.name.replace(/（.*）/, "");
+        primaryBtn.addEventListener("click", function () {
+          el("asstYakuName").textContent = primaryInfo.name;
+          el("asstYakuTag").textContent = primaryInfo.tag || "役解説";
+          el("asstYakuDesc").textContent = primaryInfo.desc || "";
+          subBar.querySelectorAll(".asst-subyaku-chip").forEach(function (b) { b.classList.remove("is-active"); });
+          primaryBtn.classList.add("is-active");
+        });
+        subBar.appendChild(primaryBtn);
+
+        subs.forEach(function (item) {
+          const info = MJ.YAKU_GUIDE[item.key];
+          const chip = document.createElement("button");
+          chip.type = "button";
+          chip.className = "asst-subyaku-chip";
+          chip.textContent = item.label.replace(/（[^）]*）/, "");
+          chip.title = item.label + " の役解説を表示";
+          chip.addEventListener("click", function () {
+            el("asstYakuName").textContent = info.name;
+            el("asstYakuTag").textContent = info.tag || "役解説";
+            el("asstYakuDesc").textContent = info.desc || "";
+            subBar.querySelectorAll(".asst-subyaku-chip").forEach(function (b) { b.classList.remove("is-active"); });
+            chip.classList.add("is-active");
+          });
+          subBar.appendChild(chip);
+        });
+      }
     }
   }
 
@@ -2514,7 +2562,7 @@
     el("asstHeadline").textContent = adv.headline;
     el("asstPlanPill").textContent = adv.planTag || "🎯 手牌に合わせて狙い役を診断中";
     el("asstMessage").textContent = adv.message;
-    renderYakuBubble(adv.yakuInfo, adv.mood === "warn");
+    renderYakuBubble(adv.yakuInfo, adv.mood === "warn", adv.subYaku || []);
 
     const bubble = el("asstSpeechBubble");
     if (bubble) {

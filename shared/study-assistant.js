@@ -49,7 +49,7 @@
       img: "assistant/full_f_blazer.png",
       sample: "「わからない時はいつでもヒントボタンを押してくださいね！一緒に頑張りましょう！」",
       greet: function (subj) { return subj + "のトレーニングですね！つまずいたら下の「💡ヒント」を押してくださいね♪"; },
-      enGreetExtra: "英文や単語・熟語をなぞって選択すると、一般的な和訳もすぐにお伝えしますよ♪",
+      enGreetExtra: "本文や選択肢の英単語・英文をドラッグ（なぞって選択）すると、和訳と発音が出ますよ♪",
       transHead: "📖 和訳をお届けします！",
       transLoading: "少しお待ちくださいね、自然な和訳を調べています…",
       transOfflineNote: "オフラインのため語句ごとの和訳を表示しています（ネット接続時は全文を自然訳します）。",
@@ -81,7 +81,7 @@
       img: "assistant/full_f_knit.png",
       sample: "「焦らなくて大丈夫よ♪ 迷ったらいつでもヒントを聞いてね♪」",
       greet: function (subj) { return subj + "のお勉強ね♪ 自分のペースでゆっくり進めていきましょうね♪"; },
-      enGreetExtra: "英文や単語・熟語を選択すると、和訳もそっと教えてあげるわね♪",
+      enGreetExtra: "本文や選択肢の英単語・英文をなぞって選択すると、和訳と発音をそっと教えてあげるわね♪",
       transHead: "📖 和訳はこちらよ♪",
       transLoading: "ちょっと待ってね、自然な和訳を調べているわよ…",
       transOfflineNote: "オフラインなので語句ごとの和訳よ♪（ネット接続時は全文を自然訳するわね）",
@@ -113,7 +113,7 @@
       img: "assistant/full_m_casual.png",
       sample: "「よしっ、気合入れていくぜ！詰まったら遠慮なくヒント押せよ！」",
       greet: function (subj) { return "おう！" + subj + "の特訓だな！詰まったら下の「💡ヒント」押せよ、すぐ助けるぜ！"; },
-      enGreetExtra: "英文や単語・熟語を選択すりゃ、すぐ和訳を出してやるぜ！",
+      enGreetExtra: "本文や選択肢の英単語・英文をドラッグ選択すりゃ、すぐ和訳と発音を出してやるぜ！",
       transHead: "📖 和訳だぜ！",
       transLoading: "ちょっと待ってろ、バッチリな和訳を調べてるぜ…",
       transOfflineNote: "オフラインだから語句ごとの和訳だぜ！（ネット接続時は全文を自然訳するぜ）",
@@ -145,7 +145,7 @@
       img: "assistant/full_m_suit.png",
       sample: "「要点さえ押さえれば難しくない。詰まったらヒントを活用してくれ。」",
       greet: function (subj) { return subj + "の演習を開始しよう。判断に迷ったら「💡ヒント」で要点を整理するといい。"; },
-      enGreetExtra: "英文・単語・熟語を選択すれば、一般的な和訳を即座に表示しよう。",
+      enGreetExtra: "本文や選択肢の英単語・英文をドラッグ選択すれば、文脈に合わせた和訳と発音を表示しよう。",
       transHead: "📖 一般的な和訳だ。",
       transLoading: "和訳を解析中だ。少し待ってくれ…",
       transOfflineNote: "オフライン環境のため語句単位の訳を表示している（オンライン時は全文訳に対応）。",
@@ -399,14 +399,33 @@
         color: #0f172a;
         line-height: 1.5;
         padding: 2px 2px 0;
+        white-space: pre-line;
       }
       .isa-tr-meta {
         font-size: 10.5px;
         color: #64748b;
         font-weight: 700;
-        line-height: 1.4;
+        line-height: 1.45;
         border-top: 1px dashed rgba(148, 163, 184, 0.45);
         padding-top: 4px;
+        white-space: pre-line;
+      }
+
+      /* 英語ページ：選択肢ボタン上のテキストも本文同様にドラッグ選択できるように許可 */
+      .isa-en-page #choicesGrid button,
+      .isa-en-page #choicesGrid button *,
+      .isa-en-page #choicesList button,
+      .isa-en-page #choicesList button *,
+      .isa-en-page #quizChoices button,
+      .isa-en-page #quizChoices button *,
+      .isa-en-page .choices-grid button,
+      .isa-en-page .choices-grid button *,
+      .isa-en-page .choices-list button,
+      .isa-en-page .choices-list button *,
+      .isa-en-page .quiz-choices button,
+      .isa-en-page .quiz-choices button * {
+        user-select: text !important;
+        -webkit-user-select: text !important;
       }
 
       /* キャラ本体＋エフェクト */
@@ -1317,12 +1336,540 @@
     return out;
   }
 
-  function lookupLocalWord(rawWord) {
+  // ========================================================================
+  // 多義語・同形異義語テーブル ＆ 文脈品詞判定（文内選択・空欄問題の選択肢選択に対応）
+  // ========================================================================
+  const AMBIGUOUS_WORDS = {
+    "leaves": [
+      { pos: "verb", posLabel: "動", ja: "去る・出発する・置いていく", base: "leave", note: "leave の三単現" },
+      { pos: "noun", posLabel: "名", ja: "葉・葉っぱ", base: "leaf", note: "leaf の複数形" }
+    ],
+    "lives": [
+      { pos: "verb", posLabel: "動", ja: "住む・生きる", base: "live", note: "live の三単現" },
+      { pos: "noun", posLabel: "名", ja: "命・生活・人生", base: "life", note: "life の複数形" }
+    ],
+    "left": [
+      { pos: "verb", posLabel: "動", ja: "去った・出発した・置いていった", base: "leave", note: "leave の過去・過去分詞" },
+      { pos: "adj",  posLabel: "形・副", ja: "左の・左へ・残っている", base: "left", note: "方向・残り" },
+      { pos: "noun", posLabel: "名", ja: "左・左側", base: "left", note: "名詞" }
+    ],
+    "saw": [
+      { pos: "verb", posLabel: "動", ja: "見た・会った・わかった", base: "see", note: "see の過去形" },
+      { pos: "noun", posLabel: "名", ja: "のこぎり", base: "saw", note: "名詞" }
+    ],
+    "flies": [
+      { pos: "verb", posLabel: "動", ja: "飛ぶ・飛行機で行く", base: "fly", note: "fly の三単現" },
+      { pos: "noun", posLabel: "名", ja: "ハエ", base: "fly", note: "fly の複数形" }
+    ],
+    "watches": [
+      { pos: "verb", posLabel: "動", ja: "（動いているものを）見る・見守る", base: "watch", note: "watch の三単現" },
+      { pos: "noun", posLabel: "名", ja: "腕時計", base: "watch", note: "watch の複数形" }
+    ],
+    "watch": [
+      { pos: "verb", posLabel: "動", ja: "（テレビや試合などを）見る", base: "watch", note: "動詞" },
+      { pos: "noun", posLabel: "名", ja: "腕時計", base: "watch", note: "名詞" }
+    ],
+    "works": [
+      { pos: "verb", posLabel: "動", ja: "働く・うまくいく・機能する", base: "work", note: "work の三単現" },
+      { pos: "noun", posLabel: "名", ja: "作品・著作", base: "work", note: "work の複数形" }
+    ],
+    "work": [
+      { pos: "verb", posLabel: "動", ja: "働く・うまくいく・機能する", base: "work", note: "動詞" },
+      { pos: "noun", posLabel: "名", ja: "仕事・作業・作品", base: "work", note: "名詞" }
+    ],
+    "studies": [
+      { pos: "verb", posLabel: "動", ja: "勉強する・研究する", base: "study", note: "study の三単現" },
+      { pos: "noun", posLabel: "名", ja: "研究・学習", base: "study", note: "study の複数形" }
+    ],
+    "lies": [
+      { pos: "verb", posLabel: "動", ja: "横たわる・位置する・うそをつく", base: "lie", note: "lie の三単現" },
+      { pos: "noun", posLabel: "名", ja: "うそ", base: "lie", note: "lie の複数形" }
+    ],
+    "rose": [
+      { pos: "verb", posLabel: "動", ja: "昇った・上がった・立ち上がった", base: "rise", note: "rise の過去形" },
+      { pos: "noun", posLabel: "名", ja: "バラ", base: "rose", note: "名詞" }
+    ],
+    "like": [
+      { pos: "verb", posLabel: "動", ja: "好きだ・好む", base: "like", note: "動詞" },
+      { pos: "prep", posLabel: "前", ja: "〜のような・〜のように", base: "like", note: "前置詞" }
+    ],
+    "book": [
+      { pos: "noun", posLabel: "名", ja: "本", base: "book", note: "名詞" },
+      { pos: "verb", posLabel: "動", ja: "予約する", base: "book", note: "動詞" }
+    ],
+    "books": [
+      { pos: "noun", posLabel: "名", ja: "本", base: "book", note: "book の複数形" },
+      { pos: "verb", posLabel: "動", ja: "予約する", base: "book", note: "book の三単現" }
+    ],
+    "can": [
+      { pos: "aux",  posLabel: "助", ja: "〜できる・〜してもよい", base: "can", note: "助動詞" },
+      { pos: "noun", posLabel: "名", ja: "缶", base: "can", note: "名詞" }
+    ],
+    "may": [
+      { pos: "aux",  posLabel: "助", ja: "〜かもしれない・〜してもよい", base: "may", note: "助動詞" },
+      { pos: "noun", posLabel: "名", ja: "5月", base: "May", note: "月名（大文字 May）" }
+    ],
+    "will": [
+      { pos: "aux",  posLabel: "助", ja: "〜するつもりだ・〜だろう（未来）", base: "will", note: "助動詞" },
+      { pos: "noun", posLabel: "名", ja: "意志・決意", base: "will", note: "名詞" }
+    ],
+    "kind": [
+      { pos: "adj",  posLabel: "形", ja: "親切な・優しい", base: "kind", note: "形容詞" },
+      { pos: "noun", posLabel: "名", ja: "種類", base: "kind", note: "名詞（a kind of 等）" }
+    ],
+    "play": [
+      { pos: "verb", posLabel: "動", ja: "遊ぶ・（スポーツを）する・（楽器を）演奏する", base: "play", note: "動詞" },
+      { pos: "noun", posLabel: "名", ja: "劇・芝居・遊び", base: "play", note: "名詞" }
+    ],
+    "plays": [
+      { pos: "verb", posLabel: "動", ja: "遊ぶ・する・演奏する", base: "play", note: "play の三単現" },
+      { pos: "noun", posLabel: "名", ja: "劇・芝居", base: "play", note: "play の複数形" }
+    ],
+    "fall": [
+      { pos: "verb", posLabel: "動", ja: "落ちる・倒れる・下がる", base: "fall", note: "動詞" },
+      { pos: "noun", posLabel: "名", ja: "秋・落下", base: "fall", note: "名詞" }
+    ],
+    "falls": [
+      { pos: "verb", posLabel: "動", ja: "落ちる・倒れる・下がる", base: "fall", note: "fall の三単現" },
+      { pos: "noun", posLabel: "名", ja: "滝", base: "falls", note: "名詞" }
+    ],
+    "spring": [
+      { pos: "noun", posLabel: "名", ja: "春・泉・バネ", base: "spring", note: "名詞" },
+      { pos: "verb", posLabel: "動", ja: "跳ねる・湧き出る", base: "spring", note: "動詞" }
+    ],
+    "right": [
+      { pos: "adj",  posLabel: "形", ja: "正しい・右の", base: "right", note: "形容詞" },
+      { pos: "adv",  posLabel: "副", ja: "ちょうど・右へ・まっすぐ", base: "right", note: "副詞" },
+      { pos: "noun", posLabel: "名", ja: "権利・右", base: "right", note: "名詞" }
+    ],
+    "close": [
+      { pos: "verb", posLabel: "動", ja: "閉める・閉じる", base: "close", note: "動詞" },
+      { pos: "adj",  posLabel: "形", ja: "近い・親しい", base: "close", note: "形容詞" }
+    ],
+    "well": [
+      { pos: "adv",  posLabel: "副", ja: "上手に・よく・十分に", base: "well", note: "副詞" },
+      { pos: "adj",  posLabel: "形", ja: "元気な・健康な", base: "well", note: "形容詞" },
+      { pos: "noun", posLabel: "名", ja: "井戸", base: "well", note: "名詞" }
+    ],
+    "fine": [
+      { pos: "adj",  posLabel: "形", ja: "元気な・晴れた・良い", base: "fine", note: "形容詞" },
+      { pos: "noun", posLabel: "名", ja: "罰金", base: "fine", note: "名詞" }
+    ],
+    "mean": [
+      { pos: "verb", posLabel: "動", ja: "意味する・〜するつもりだ", base: "mean", note: "動詞" },
+      { pos: "adj",  posLabel: "形", ja: "意地悪な・けちな", base: "mean", note: "形容詞" }
+    ],
+    "means": [
+      { pos: "verb", posLabel: "動", ja: "意味する", base: "mean", note: "mean の三単現" },
+      { pos: "noun", posLabel: "名", ja: "手段・方法", base: "means", note: "名詞" }
+    ],
+    "train": [
+      { pos: "noun", posLabel: "名", ja: "電車・列車", base: "train", note: "名詞" },
+      { pos: "verb", posLabel: "動", ja: "訓練する・練習する", base: "train", note: "動詞" }
+    ],
+    "trains": [
+      { pos: "noun", posLabel: "名", ja: "電車・列車", base: "train", note: "train の複数形" },
+      { pos: "verb", posLabel: "動", ja: "訓練する・練習する", base: "train", note: "train の三単現" }
+    ],
+    "park": [
+      { pos: "noun", posLabel: "名", ja: "公園", base: "park", note: "名詞" },
+      { pos: "verb", posLabel: "動", ja: "駐車する", base: "park", note: "動詞" }
+    ],
+    "light": [
+      { pos: "noun", posLabel: "名", ja: "光・明かり", base: "light", note: "名詞" },
+      { pos: "adj",  posLabel: "形", ja: "軽い・明るい・薄い", base: "light", note: "形容詞" },
+      { pos: "verb", posLabel: "動", ja: "火をつける・照らす", base: "light", note: "動詞" }
+    ],
+    "change": [
+      { pos: "verb", posLabel: "動", ja: "変える・変わる・乗り換える", base: "change", note: "動詞" },
+      { pos: "noun", posLabel: "名", ja: "変化・おつり", base: "change", note: "名詞" }
+    ],
+    "hard": [
+      { pos: "adv",  posLabel: "副", ja: "一生懸命に・激しく", base: "hard", note: "副詞" },
+      { pos: "adj",  posLabel: "形", ja: "難しい・硬い・つらい", base: "hard", note: "形容詞" }
+    ],
+    "last": [
+      { pos: "adj",  posLabel: "形", ja: "最後の・この前の", base: "last", note: "形容詞" },
+      { pos: "verb", posLabel: "動", ja: "続く・持ちこたえる", base: "last", note: "動詞" }
+    ],
+    "run": [
+      { pos: "verb", posLabel: "動", ja: "走る・経営する・（電車などが）運行する", base: "run", note: "動詞" },
+      { pos: "noun", posLabel: "名", ja: "走ること・ランニング", base: "run", note: "名詞" }
+    ],
+    "runs": [
+      { pos: "verb", posLabel: "動", ja: "走る・経営する・運行する", base: "run", note: "run の三単現" },
+      { pos: "noun", posLabel: "名", ja: "得点・ランニング", base: "run", note: "run の複数形" }
+    ],
+    "plant": [
+      { pos: "noun", posLabel: "名", ja: "植物・工場", base: "plant", note: "名詞" },
+      { pos: "verb", posLabel: "動", ja: "植える", base: "plant", note: "動詞" }
+    ],
+    "plants": [
+      { pos: "noun", posLabel: "名", ja: "植物・工場", base: "plant", note: "plant の複数形" },
+      { pos: "verb", posLabel: "動", ja: "植える", base: "plant", note: "plant の三単現" }
+    ],
+    "present": [
+      { pos: "noun", posLabel: "名", ja: "プレゼント・現在", base: "present", note: "名詞" },
+      { pos: "adj",  posLabel: "形", ja: "出席している・現在の", base: "present", note: "形容詞" },
+      { pos: "verb", posLabel: "動", ja: "贈る・発表する", base: "present", note: "動詞" }
+    ],
+    "rest": [
+      { pos: "noun", posLabel: "名", ja: "残り・休憩", base: "rest", note: "名詞" },
+      { pos: "verb", posLabel: "動", ja: "休む", base: "rest", note: "動詞" }
+    ],
+    "match": [
+      { pos: "noun", posLabel: "名", ja: "試合・マッチ", base: "match", note: "名詞" },
+      { pos: "verb", posLabel: "動", ja: "一致する・似合う", base: "match", note: "動詞" }
+    ],
+    "matches": [
+      { pos: "verb", posLabel: "動", ja: "一致する・似合う", base: "match", note: "match の三単現" },
+      { pos: "noun", posLabel: "名", ja: "試合・マッチ", base: "match", note: "match の複数形" }
+    ],
+    "water": [
+      { pos: "noun", posLabel: "名", ja: "水", base: "water", note: "名詞" },
+      { pos: "verb", posLabel: "動", ja: "水をやる", base: "water", note: "動詞" }
+    ],
+    "waters": [
+      { pos: "verb", posLabel: "動", ja: "水をやる", base: "water", note: "water の三単現" },
+      { pos: "noun", posLabel: "名", ja: "水域・海", base: "water", note: "名詞（複数）" }
+    ],
+    "face": [
+      { pos: "noun", posLabel: "名", ja: "顔・表面", base: "face", note: "名詞" },
+      { pos: "verb", posLabel: "動", ja: "直面する・〜の方を向く", base: "face", note: "動詞" }
+    ],
+    "faces": [
+      { pos: "verb", posLabel: "動", ja: "直面する・向く", base: "face", note: "face の三単現" },
+      { pos: "noun", posLabel: "名", ja: "顔", base: "face", note: "face の複数形" }
+    ],
+    "hand": [
+      { pos: "noun", posLabel: "名", ja: "手・（時計の）針", base: "hand", note: "名詞" },
+      { pos: "verb", posLabel: "動", ja: "手渡す", base: "hand", note: "動詞" }
+    ],
+    "hands": [
+      { pos: "noun", posLabel: "名", ja: "手", base: "hand", note: "hand の複数形" },
+      { pos: "verb", posLabel: "動", ja: "手渡す", base: "hand", note: "hand の三単現" }
+    ],
+    "tears": [
+      { pos: "noun", posLabel: "名", ja: "涙", base: "tear", note: "tear の複数形" },
+      { pos: "verb", posLabel: "動", ja: "破る・引き裂く", base: "tear", note: "tear の三単現" }
+    ],
+    "second": [
+      { pos: "adj",  posLabel: "形", ja: "2番目の", base: "second", note: "序数" },
+      { pos: "noun", posLabel: "名", ja: "秒・瞬間", base: "second", note: "名詞" }
+    ],
+    "glasses": [
+      { pos: "noun", posLabel: "名", ja: "眼鏡（メガネ）・コップ（複数）", base: "glass", note: "名詞（複数）" }
+    ]
+  };
+
+  // 文脈品詞推定用の語集合（軽量・オフライン完結）
+  const CTX_DET = { a:1, an:1, the:1, this:1, that:1, these:1, those:1, my:1, your:1, his:1, her:1, its:1, our:1, their:1, some:1, any:1, many:1, few:1, several:1, all:1, both:1, no:1, every:1, each:1, another:1, other:1, such:1, one:1, two:1, three:1, four:1, five:1, six:1, seven:1, eight:1, nine:1, ten:1, hundred:1, thousand:1 };
+  const CTX_SUBJ_PRON = { i:1, you:1, he:1, she:1, it:1, we:1, they:1, who:1, someone:1, somebody:1, everyone:1, everybody:1, nobody:1, anyone:1, anybody:1 };
+  const CTX_AUX_VERB_TRIG = { to:1, will:1, would:1, can:1, could:1, may:1, might:1, must:1, should:1, do:1, does:1, did:1, "don't":1, "doesn't":1, "didn't":1, "won't":1, "can't":1, "couldn't":1, "shouldn't":1, never:1, always:1, often:1, usually:1, sometimes:1, seldom:1, already:1, just:1, soon:1, still:1, also:1, please:1, "let's":1 };
+  const CTX_PREP = { in:1, on:1, at:1, of:1, with:1, without:1, from:1, for:1, under:1, over:1, into:1, about:1, between:1, among:1, through:1, during:1, by:1, near:1, behind:1, beside:1, across:1, along:1, toward:1, towards:1, above:1, below:1, inside:1, outside:1 };
+  const CTX_BE_LINK = { am:1, is:1, are:1, was:1, were:1, be:1, been:1, being:1, become:1, becomes:1, became:1, seem:1, seems:1, seemed:1, feel:1, feels:1, felt:1, look:1, looks:1, looked:1, sound:1, sounds:1, taste:1, tastes:1, smell:1, smells:1 };
+  const CTX_DEG_ADV = { very:1, so:1, too:1, quite:1, really:1, pretty:1, how:1, more:1, most:1, extremely:1, rather:1 };
+  const CTX_ADJ = { green:1, red:1, yellow:1, orange:1, brown:1, blue:1, white:1, black:1, pink:1, purple:1, gray:1, big:1, small:1, large:1, little:1, tall:1, short:1, long:1, old:1, new:1, young:1, good:1, bad:1, nice:1, fine:1, great:1, happy:1, sad:1, busy:1, free:1, full:1, empty:1, dead:1, dry:1, wet:1, fresh:1, fallen:1, autumn:1, spring:1, summer:1, winter:1, beautiful:1, pretty:1, cute:1, different:1, same:1, special:1, important:1, interesting:1, exciting:1, wonderful:1, famous:1, popular:1, main:1, local:1, real:1, whole:1, next:1, last:1, first:1, second:1, third:1, human:1, wild:1, daily:1, own:1, heavy:1, light:1, strong:1, weak:1, dark:1, bright:1, clean:1, dirty:1, quiet:1, noisy:1, rich:1, poor:1, hot:1, cold:1, warm:1, cool:1, sweet:1, soft:1, hard:1, fast:1, slow:1, early:1, late:1, high:1, low:1, deep:1, wide:1, safe:1, dangerous:1, easy:1, difficult:1, useful:1, helpful:1, careful:1, kind:1, friendly:1, favorite:1, modern:1, traditional:1, public:1, private:1, natural:1, common:1, colorful:1, golden:1, tiny:1, huge:1, healthy:1, delicious:1 };
+  const CTX_VERB_FOLLOW_AFTER = { at:1, for:1, from:1, in:1, on:1, into:1, out:1, up:1, down:1, away:1, off:1, with:1, near:1, to:1, home:1, early:1, late:1, soon:1, now:1, here:1, there:1, hard:1, well:1, fast:1, slowly:1, easily:1, quickly:1, carefully:1, tv:1, him:1, her:1, them:1, us:1, me:1, it:1, a:1, an:1, the:1, my:1, your:1, his:1, our:1, their:1, this:1, that:1, these:1, those:1, very:1, much:1, every:1 };
+  const CTX_FINITE_VERBS = { am:1, is:1, are:1, was:1, were:1, can:1, could:1, will:1, would:1, should:1, must:1, may:1, might:1, do:1, does:1, did:1, have:1, has:1, had:1, fall:1, falls:1, fell:1, turn:1, turns:1, turned:1, grow:1, grows:1, grew:1, become:1, becomes:1, became:1, look:1, looks:1, looked:1, seem:1, seems:1, make:1, makes:1, made:1, come:1, comes:1, came:1, go:1, goes:1, went:1, give:1, gives:1, gave:1, take:1, takes:1, took:1, help:1, helps:1, need:1, needs:1, start:1, starts:1, begin:1, begins:1, change:1, changes:1, drop:1, drops:1, cover:1, covers:1, blow:1, blows:1 };
+  const CTX_DIR_VERBS = { turn:1, turns:1, turned:1, go:1, goes:1, went:1, look:1, looks:1, looked:1, move:1, keep:1, walk:1, step:1 };
+  const CTX_ADV_PRE_VERBS = { study:1, studies:1, studied:1, work:1, works:1, worked:1, practice:1, practices:1, practiced:1, try:1, tries:1, tried:1, rain:1, rains:1, rained:1, snow:1, snows:1, blow:1, blows:1, speak:1, speaks:1, spoke:1, play:1, plays:1, played:1, sing:1, sings:1, sang:1, swim:1, swims:1, cook:1, cooks:1, dance:1, dances:1, read:1, write:1, know:1, knows:1, sleep:1, slept:1, do:1, does:1, did:1, run:1, runs:1, ran:1, drive:1, listen:1 };
+  const CTX_CLEAR_VERBS = { go:1, goes:1, went:1, come:1, comes:1, came:1, eat:1, eats:1, ate:1, drink:1, drinks:1, drank:1, speak:1, speaks:1, spoke:1, write:1, writes:1, wrote:1, read:1, reads:1, swim:1, swims:1, sing:1, sings:1, jump:1, jumps:1, walk:1, walks:1, sleep:1, sleeps:1, buy:1, buys:1, bought:1, sell:1, sells:1, make:1, makes:1, made:1, take:1, takes:1, took:1, give:1, gives:1, gave:1, get:1, gets:1, got:1, know:1, knows:1, knew:1, think:1, thinks:1, thought:1, tell:1, tells:1, told:1, say:1, says:1, said:1, ask:1, asks:1, help:1, helps:1, open:1, opens:1, start:1, starts:1, finish:1, finishes:1, arrive:1, arrives:1, return:1, returns:1, enjoy:1, enjoys:1, visit:1, visits:1, join:1, joins:1, learn:1, learns:1, teach:1, teaches:1, send:1, sends:1, spend:1, spends:1, meet:1, meets:1, pay:1, pays:1, stay:1, stays:1, wait:1, waits:1, listen:1, listens:1, hear:1, hears:1, feel:1, feels:1, find:1, finds:1, keep:1, keeps:1, bring:1, brings:1, carry:1, carries:1, build:1, builds:1, create:1, creates:1, explain:1, explains:1, decide:1, decides:1, improve:1, improves:1, protect:1, protects:1, solve:1, solves:1, want:1, wants:1, need:1, needs:1, use:1, uses:1, try:1, tries:1, live:1, study:1, studies:1, studied:1, leave:1, depart:1, departs:1, stop:1, stops:1, move:1, moves:1, grow:1, grows:1, happen:1, happens:1, begin:1, begins:1 };
+
+  function tokenizeEnWords(text) {
+    return normalizeEnChunk(text)
+      .replace(/[^A-Za-z'\-\s]/g, " ")
+      .split(/\s+/)
+      .filter(Boolean);
+  }
+
+  function extractSentenceSidesFromText(fullText, startIdx, endIdx) {
+    const beforeRaw = fullText.slice(0, startIdx);
+    const afterRaw = fullText.slice(endIdx);
+    const bClause = beforeRaw.split(/[.!?;:\r\n]/).pop() || "";
+    const aClause = afterRaw.split(/[.!?;:\r\n]/)[0] || "";
+    return {
+      beforeRawTokens: tokenizeEnWords(bClause),
+      afterRawTokens: tokenizeEnWords(aClause)
+    };
+  }
+
+  function findActiveBlankContext(selectedLower, anchorEl) {
+    const promptSelectors = [
+      "#qSentenceCard",
+      "#qPrompt",
+      "#fillSentenceDisplay",
+      "#sentenceDisplay",
+      "#questionContent",
+      ".turn-bubble",
+      ".q-sentence-card",
+      ".sentence-display",
+      "#questionArea"
+    ];
+    const SENTINEL = " __ISA_BLANK__ ";
+    let blankSides = null;
+
+    for (let i = 0; i < promptSelectors.length; i++) {
+      const nodes = document.querySelectorAll(promptSelectors[i]);
+      for (let j = 0; j < nodes.length; j++) {
+        const node = nodes[j];
+        if (!isVisibleEl(node) || node.getClientRects().length === 0) continue;
+        if (anchorEl && node.contains(anchorEl)) continue;
+
+        let textWithSentinel = "";
+        const blankChild = node.querySelector(".blank-slot, .blank-pill, .blank, [data-blank]");
+        if (blankChild) {
+          const clone = node.cloneNode(true);
+          const cb = clone.querySelector(".blank-slot, .blank-pill, .blank, [data-blank]");
+          if (cb) cb.textContent = SENTINEL;
+          textWithSentinel = clone.textContent || "";
+        } else {
+          const raw = node.textContent || "";
+          if (/\(\s*\)|（\s*）|\[[\s_]*\]|＿{2,}|_{2,}/.test(raw)) {
+            textWithSentinel = raw.replace(/\(\s*\)|（\s*）|\[[\s_]*\]|＿{2,}|_{2,}/, SENTINEL);
+          }
+        }
+
+        const idx = textWithSentinel.indexOf("__ISA_BLANK__");
+        if (idx >= 0) {
+          const sides = extractSentenceSidesFromText(textWithSentinel, idx, idx + "__ISA_BLANK__".length);
+          if (sides.beforeRawTokens.length > 0 || sides.afterRawTokens.length > 0) {
+            blankSides = sides;
+            break;
+          }
+        }
+      }
+      if (blankSides) break;
+    }
+
+    // 兄弟選択肢（例：ア leaves / イ studies / ウ goes）の品詞傾向も補助シグナルとして収集
+    let siblingPos = "";
+    const choiceContainer = anchorEl && anchorEl.closest
+      ? anchorEl.closest("#choicesGrid, #choicesList, #quizChoices, .choices-grid, .choices-list, .quiz-choices")
+      : null;
+    if (choiceContainer) {
+      const btns = choiceContainer.querySelectorAll("button, .choice-btn, .choice-card, .option-btn, li");
+      let verbVotes = 0;
+      let nounVotes = 0;
+      const dict = window.INABA_EN_JA_DICT;
+      for (let k = 0; k < btns.length; k++) {
+        let toks = tokenizeEnWords(btns[k].textContent || "");
+        if (toks.length === 2 && /^[A-Da-d]$/.test(toks[0])) toks = [toks[1]];
+        if (toks.length !== 1) continue;
+        const w = toks[0].toLowerCase();
+        if (w === selectedLower) continue;
+        if (CTX_CLEAR_VERBS[w]) {
+          verbVotes++;
+        } else if (dict && dict.words && dict.words[w]) {
+          const ja = dict.words[w];
+          if (/[するくぐすつぬぶむる]$/.test(ja.split("・")[0])) verbVotes++;
+          else if (!/[い的な]$/.test(ja.split("・")[0])) nounVotes++;
+        }
+      }
+      if (verbVotes >= 2 && verbVotes > nounVotes) siblingPos = "verb";
+      else if (nounVotes >= 2 && nounVotes > verbVotes) siblingPos = "noun";
+    }
+
+    if (!blankSides && !siblingPos) return null;
+    return {
+      source: blankSides ? "blank" : "choices",
+      beforeRawTokens: blankSides ? blankSides.beforeRawTokens : [],
+      afterRawTokens: blankSides ? blankSides.afterRawTokens : [],
+      siblingPos: siblingPos
+    };
+  }
+
+  function extractSelectionContext(sel, rawWord) {
+    if (!sel || !sel.rangeCount) return null;
+    const range = sel.getRangeAt(0);
+    const node = range.startContainer;
+    const anchorEl = node ? (node.nodeType === 1 ? node : node.parentElement) : null;
+    if (!anchorEl) return null;
+
+    // 選択が選択肢ボタン内にある場合は、直接「空欄のある問題文」＋兄弟選択肢を優先参照
+    const inChoiceBox = Boolean(
+      anchorEl.closest && anchorEl.closest("#choicesGrid, #choicesList, #quizChoices, .choices-grid, .choices-list, .quiz-choices")
+    );
+    const wLower = stripOuterPunct(rawWord).toLowerCase();
+
+    if (!inChoiceBox) {
+      const block = anchorEl.closest("p, li, td, th, blockquote, h1, h2, h3, h4, .q-sentence-card, .sentence-display, .turn-bubble, .passage-body, div") || anchorEl;
+      try {
+        const preRange = document.createRange();
+        preRange.selectNodeContents(block);
+        preRange.setEnd(range.startContainer, range.startOffset);
+        const beforeText = preRange.toString();
+
+        const postRange = document.createRange();
+        postRange.selectNodeContents(block);
+        postRange.setStart(range.endContainer, range.endOffset);
+        const afterText = postRange.toString();
+
+        const bClause = beforeText.split(/[.!?;:\r\n]/).pop() || "";
+        const aClause = afterText.split(/[.!?;:\r\n]/)[0] || "";
+        const bToks = tokenizeEnWords(bClause);
+        const aToks = tokenizeEnWords(aClause);
+        if (bToks.length > 0 || aToks.length > 0) {
+          return {
+            source: "sentence",
+            beforeRawTokens: bToks,
+            afterRawTokens: aToks,
+            siblingPos: ""
+          };
+        }
+      } catch (_) {}
+    }
+
+    // 文の外の単語（選択肢ボタン等）→ 画面内の空欄付き問題文＆兄弟選択肢から文脈を取得
+    return findActiveBlankContext(wLower, anchorEl);
+  }
+
+  function scoreCandidatePos(wordLower, rawWord, candidates, ctx) {
+    if (!ctx) return null;
+    const bRaw = ctx.beforeRawTokens || [];
+    const aRaw = ctx.afterRawTokens || [];
+    const b = bRaw.map(function (t) { return t.toLowerCase(); });
+    const a = aRaw.map(function (t) { return t.toLowerCase(); });
+    const prev1 = b.length >= 1 ? b[b.length - 1] : "";
+    const prev2 = b.length >= 2 ? b[b.length - 2] : "";
+    const prev1Raw = bRaw.length >= 1 ? bRaw[bRaw.length - 1] : "";
+    const next1 = a.length >= 1 ? a[0] : "";
+    const next2 = a.length >= 2 ? a[1] : "";
+
+    const scores = { verb: 0, noun: 0, adj: 0, adv: 0, prep: 0, aux: 0 };
+
+    // 1. 大文字 May（文頭以外）→ 5月
+    if (wordLower === "may" && /^[A-Z]/.test(rawWord) && b.length > 0) {
+      scores.noun += 6;
+    }
+
+    // 2. 助動詞 can / may / will
+    if (wordLower === "can" || wordLower === "may" || wordLower === "will") {
+      if (CTX_SUBJ_PRON[prev1] || (prev2 && CTX_DET[prev2] && !CTX_ADJ[prev1])) scores.aux += 4;
+      if (b.length === 0 && (CTX_SUBJ_PRON[next1] || CTX_DET[next1])) scores.aux += 5; // Can you ...? / Will the ...?
+      if (next1 && (CTX_CLEAR_VERBS[next1] || next1 === "be" || next1 === "have" || next1 === "not" || next1 === "also" || next1 === "soon" || next1 === "always" || next1 === "never")) scores.aux += 5;
+      if (CTX_DET[prev1] || CTX_PREP[prev1] || next1 === "of") scores.noun += 5;
+    }
+
+    // 3. like（動詞 vs 前置詞）
+    if (wordLower === "like") {
+      if (CTX_BE_LINK[prev1] || prev1 === "something" || prev1 === "anything" || prev1 === "nothing" || prev1 === "just" || prev1 === "act" || prev1 === "acts") scores.prep += 5;
+      if (CTX_SUBJ_PRON[prev1] || CTX_AUX_VERB_TRIG[prev1] || next1 === "to") scores.verb += 5;
+    }
+
+    // 4. left（動詞 leave 過去 vs 左）
+    if (wordLower === "left") {
+      if (CTX_DIR_VERBS[prev1]) scores.adj += 6;
+      if ((prev1 === "the" || prev1 === "my" || prev1 === "your" || prev1 === "his" || prev1 === "her") && (prev2 === "on" || prev2 === "to" || prev2 === "at")) scores.noun += 6;
+      if ((prev1 === "my" || prev1 === "your" || prev1 === "his" || prev1 === "her" || prev1 === "the") && next1 && !CTX_PREP[next1] && !CTX_FINITE_VERBS[next1]) scores.adj += 5;
+      if (prev1 === "nothing" || prev1 === "time" || prev1 === "money" || prev1 === "water" || prev1 === "food" || prev1 === "minutes" || prev1 === "days") scores.adj += 4;
+    }
+
+    // 5. 副詞（hard / well / right）
+    if (wordLower === "hard" || wordLower === "well" || wordLower === "right") {
+      if (CTX_ADV_PRE_VERBS[prev1] || (prev2 && CTX_ADV_PRE_VERBS[prev2])) scores.adv += 4.5;
+      if (wordLower === "right" && (CTX_DIR_VERBS[prev1] || next1 === "now" || next1 === "here" || next1 === "there" || next1 === "away")) scores.adv += 5;
+    }
+
+    // 6. 汎用：直前の語からの品詞シグナル
+    if (CTX_AUX_VERB_TRIG[prev1]) scores.verb += 5;
+    if (CTX_SUBJ_PRON[prev1]) scores.verb += 5;
+
+    if (CTX_BE_LINK[prev1] || CTX_DEG_ADV[prev1]) {
+      scores.adj += 4.5;
+      if (wordLower === "well") scores.adj += 1.5;
+    }
+
+    if (CTX_DET[prev1]) {
+      // 直前が冠詞・所有格・数量詞（例: the leaves, their lives, a kind teacher, my watch）
+      if (next1 && !CTX_PREP[next1] && !CTX_FINITE_VERBS[next1] && !CTX_DET[next1] && next1 !== "and" && next1 !== "or" && next1 !== "of" && wordLower !== "leaves" && wordLower !== "lives") {
+        scores.adj += 3;
+      }
+      scores.noun += 4.5;
+    } else if (CTX_ADJ[prev1]) {
+      // 直前が形容詞（例: green leaves, busy lives, old books）
+      scores.noun += 4.5;
+    } else if (CTX_PREP[prev1]) {
+      // 直前が前置詞（例: with leaves, in spring, by train, on the left）
+      scores.noun += 4.5;
+    } else if (prev1 && ((prev2 && CTX_DET[prev2]) || (/^[A-Z]/.test(prev1Raw) && !CTX_DET[prev1] && !CTX_DIR_VERBS[prev1] && !CTX_CLEAR_VERBS[prev1] && !CTX_BE_LINK[prev1] && !CTX_ADV_PRE_VERBS[prev1]))) {
+      // 主語名詞句「The train ___」「My father ___」「Ken ___」→ 後ろは動詞！
+      scores.verb += 4.5;
+    }
+
+    // 7. 汎用：直後の語からの品詞シグナル
+    if (next1 && CTX_FINITE_VERBS[next1]) {
+      // 直後が動詞（例: Leaves fall..., Leaves are green., Lives were saved.）→ 自身が主語名詞！
+      scores.noun += 5;
+    } else if (next1 && CTX_VERB_FOLLOW_AFTER[next1]) {
+      scores.verb += 2.5;
+      if (wordLower === "kind" && next1 === "of") scores.noun += 6;
+    }
+    if (next1 === "of" && (wordLower === "kind" || wordLower === "can" || wordLower === "rest" || wordLower === "means")) {
+      scores.noun += 6;
+    }
+    if (prev1 === "by" && (wordLower === "train" || wordLower === "means")) {
+      scores.noun += 5;
+    }
+
+    // 8. 兄弟選択肢からの補助投票（空欄選択問題で特に強力）
+    if (ctx.siblingPos && scores[ctx.siblingPos] !== undefined) {
+      scores[ctx.siblingPos] += 3.5;
+    }
+
+    // 候補の中で最高スコアを判定
+    const ranked = candidates.map(function (c) {
+      return { cand: c, score: scores[c.pos] || 0 };
+    }).sort(function (x, y) { return y.score - x.score; });
+
+    if (ranked.length >= 2 && ranked[0].score >= 2.5 && (ranked[0].score - ranked[1].score) >= 1.5) {
+      return { best: ranked[0].cand, others: ranked.slice(1).map(function (r) { return r.cand; }), source: ctx.source };
+    }
+    return null;
+  }
+
+  function lookupLocalWord(rawWord, ctx) {
     const dict = window.INABA_EN_JA_DICT;
     if (!dict || !dict.words) return null;
-    const w = stripOuterPunct(rawWord).toLowerCase();
+    const strippedRaw = stripOuterPunct(rawWord);
+    const w = strippedRaw.toLowerCase();
     if (!w) return null;
 
+    // 1. 多義語・同形異義語テーブルに該当する場合（文脈判定＋別義メモ）
+    if (AMBIGUOUS_WORDS[w]) {
+      const cands = AMBIGUOUS_WORDS[w];
+      if (cands.length === 1) {
+        return { ja: "【" + cands[0].posLabel + "】" + cands[0].ja, base: cands[0].base !== w ? cands[0].base : null, kind: "単語" };
+      }
+      const picked = scoreCandidatePos(w, strippedRaw, cands, ctx);
+      if (picked) {
+        const b = picked.best;
+        const srcTag = picked.source === "blank" ? "空欄の文脈から判定" : picked.source === "choices" ? "選択肢の品詞から判定" : "文脈から判定";
+        const otherLine = picked.others.map(function (o) {
+          return "【" + o.posLabel + "】" + o.ja + (o.base && o.base !== w ? "（" + o.base + "）" : "");
+        }).join(" ／ ");
+        return {
+          ja: "【" + b.posLabel + "】" + b.ja,
+          base: b.base !== w ? b.base : null,
+          kind: "単語",
+          headline: "📖 単語の和訳（文脈判定）",
+          meta: srcTag + "（" + b.note + "）\n別の意味：" + otherLine
+        };
+      }
+      // 文脈がない（または判定が拮抗する）場合は複数候補を並べて誤学習を防止
+      const multiLines = cands.slice(0, 3).map(function (c) {
+        return "【" + c.posLabel + "】" + c.ja + (c.note ? "（" + c.note + "）" : "");
+      }).join("\n");
+      return {
+        ja: multiLines,
+        base: null,
+        kind: "単語",
+        headline: "📖 単語の和訳（複数の意味）",
+        meta: "文脈によって品詞・意味が変わる単語です"
+      };
+    }
+
+    // 2. 通常単語の直接参照
     if (dict.words[w]) {
       return { ja: dict.words[w], base: null, kind: "単語" };
     }
@@ -1332,12 +1879,29 @@
         return { ja: dict.words[stem] + "の", base: stem, kind: "単語" };
       }
     }
+
+    // 3. 活用・複数形の原形還元（複数候補がある場合は全て拾って併記）
     const lemmas = candidateLemmas(w);
+    const hits = [];
+    const seenJa = {};
     for (let i = 0; i < lemmas.length; i++) {
       const lm = lemmas[i];
-      if (dict.words[lm]) {
-        return { ja: dict.words[lm], base: lm, kind: "単語" };
+      if (dict.words[lm] && !seenJa[dict.words[lm]]) {
+        seenJa[dict.words[lm]] = true;
+        hits.push({ ja: dict.words[lm], base: lm });
       }
+    }
+    if (hits.length === 1) {
+      return { ja: hits[0].ja, base: hits[0].base, kind: "単語" };
+    }
+    if (hits.length > 1) {
+      return {
+        ja: hits.slice(0, 2).map(function (h) { return h.ja + "（原形：" + h.base + "）"; }).join("\n"),
+        base: null,
+        kind: "単語",
+        headline: "📖 単語の和訳（複数候補）",
+        meta: "文脈に合わせて当てはまる意味を確認しましょう"
+      };
     }
     return null;
   }
@@ -1487,7 +2051,7 @@
       });
   }
 
-  function translateSelectionText(rawText) {
+  function translateSelectionText(rawText, ctx) {
     const cleaned = normalizeEnChunk(rawText);
     if (!isTranslatableEnglish(cleaned)) return;
 
@@ -1516,14 +2080,16 @@
         }
       }
 
-      // Tier 1B: 単語の即座オフライン和訳（活用・複数形・比較級の原形還元つき）
+      // Tier 1B: 単語の即座オフライン和訳（文脈品詞判定・複数意味表示・原形還元つき）
       if (isSingleWord) {
-        const wordHit = lookupLocalWord(stripped);
+        const wordHit = lookupLocalWord(stripped, ctx);
         if (wordHit) {
-          const meta = wordHit.base ? ("単語の和訳（原形：" + wordHit.base + "）") : "単語の一般的な和訳";
+          const meta = wordHit.meta !== undefined
+            ? wordHit.meta
+            : (wordHit.base ? ("単語の和訳（原形：" + wordHit.base + "）") : "単語の一般的な和訳");
           showTranslationCard({
             mood: "calm",
-            headline: "📖 単語の和訳",
+            headline: wordHit.headline || "📖 単語の和訳",
             src: stripped,
             ja: wordHit.ja,
             meta: meta
@@ -1617,14 +2183,135 @@
       return;
     }
     if (!isTranslatableEnglish(text)) return;
-    if (text === lastSelectedKey) return;
-    lastSelectedKey = text;
-    translateSelectionText(text);
+    const ctx = extractSelectionContext(sel, text);
+    const ctxSig = ctx ? (ctx.source + "|" + (ctx.beforeRawTokens || []).slice(-2).join("_") + "|" + (ctx.afterRawTokens || []).slice(0, 2).join("_")) : "";
+    const dedupKey = text + "::" + ctxSig;
+    if (dedupKey === lastSelectedKey) return;
+    lastSelectedKey = dedupKey;
+    translateSelectionText(text, ctx);
   }
 
   function setupEnglishSelectionTranslator() {
     if (!IS_ENGLISH_PAGE) return;
+    if (document.documentElement) document.documentElement.classList.add("isa-en-page");
     ensureEnJaDictLoaded();
+
+    const CHOICE_BTN_SEL =
+      "#choicesGrid button, #choicesList button, #quizChoices button, " +
+      ".choices-grid button, .choices-list button, .quiz-choices button, " +
+      ".choice-btn, .option-btn";
+
+    let choiceDrag = null;
+    let suppressChoiceClickUntil = 0;
+
+    function findChoiceButton(target) {
+      if (!target || !target.closest) return null;
+      const btn = target.closest(CHOICE_BTN_SEL);
+      if (!btn || (btn.closest && btn.closest("#isaRoot"))) return null;
+      return btn;
+    }
+
+    function extractChoiceEnglishNodeAndText(btn) {
+      if (!btn) return null;
+      // 番号バッジ（.choice-num 等）を除いたテキスト要素を優先取得
+      const spans = btn.querySelectorAll("span, div, p");
+      for (let i = 0; i < spans.length; i++) {
+        const sp = spans[i];
+        if (sp.classList && /num|badge|index|key/i.test(sp.className)) continue;
+        const txt = normalizeEnChunk(sp.textContent || "");
+        if (isTranslatableEnglish(txt)) return { node: sp, text: txt };
+      }
+      let raw = normalizeEnChunk(btn.textContent || "");
+      raw = raw.replace(/^(?:[1-9①-⑨アイウエオ]|[A-Da-d][\.\):：]?)\s+/, "").trim();
+      if (isTranslatableEnglish(raw)) return { node: btn, text: raw };
+      return null;
+    }
+
+    function findChoiceButtonAtPoint(target, x, y) {
+      let btn = findChoiceButton(target);
+      if (btn) return btn;
+      // 解答後の disabled ボタン上でもドラッグで他選択肢を復習できるよう座標から検出
+      if (typeof document.elementsFromPoint === "function" && typeof x === "number" && typeof y === "number") {
+        const stack = document.elementsFromPoint(x, y);
+        for (let i = 0; i < stack.length; i++) {
+          btn = findChoiceButton(stack[i]);
+          if (btn) return btn;
+        }
+      }
+      return null;
+    }
+
+    document.addEventListener("pointerdown", function (ev) {
+      if (ev.button !== undefined && ev.button !== 0) return;
+      const btn = findChoiceButtonAtPoint(ev.target, ev.clientX, ev.clientY);
+      if (!btn) {
+        choiceDrag = null;
+        return;
+      }
+      // 前の選択が残ったまま解答クリックした場合に誤ブロックしないよう事前解除
+      const sel = window.getSelection ? window.getSelection() : null;
+      if (sel && !sel.isCollapsed && btn.contains(sel.anchorNode)) {
+        try { sel.removeAllRanges(); } catch (_) {}
+      }
+      choiceDrag = { btn: btn, x: ev.clientX, y: ev.clientY, dragged: false };
+    }, true);
+
+    document.addEventListener("pointermove", function (ev) {
+      if (!choiceDrag) return;
+      if (!choiceDrag.dragged && Math.hypot(ev.clientX - choiceDrag.x, ev.clientY - choiceDrag.y) >= 6) {
+        choiceDrag.dragged = true;
+      }
+    }, true);
+
+    document.addEventListener("pointerup", function () {
+      if (!choiceDrag) return;
+      const info = choiceDrag;
+      choiceDrag = null;
+
+      const sel = window.getSelection ? window.getSelection() : null;
+      const selTxt = sel && !sel.isCollapsed ? normalizeEnChunk(sel.toString()) : "";
+
+      if (info.dragged || (selTxt && isTranslatableEnglish(selTxt))) {
+        suppressChoiceClickUntil = Date.now() + 400;
+        if (selTxt && isTranslatableEnglish(selTxt)) {
+          if (mouseSelTimer) clearTimeout(mouseSelTimer);
+          mouseSelTimer = setTimeout(handleCurrentSelection, 20);
+        } else {
+          // ブラウザが <button> 上のネイティブ文字選択を抑止した場合でも、ドラッグした選択肢の英語を自動ハイライト＆和訳！
+          const extracted = extractChoiceEnglishNodeAndText(info.btn);
+          if (extracted) {
+            try {
+              const r = document.createRange();
+              r.selectNodeContents(extracted.node);
+              if (sel) {
+                sel.removeAllRanges();
+                sel.addRange(r);
+              }
+            } catch (_) {}
+            const ctx = findActiveBlankContext(stripOuterPunct(extracted.text).toLowerCase(), info.btn);
+            lastSelectedKey = extracted.text + "::choice_drag";
+            translateSelectionText(extracted.text, ctx);
+          }
+        }
+      }
+    }, true);
+
+    // 選択肢上でドラッグ選択した直後の「誤解答クリック」をキャプチャ段階で確実にキャンセル
+    document.addEventListener("click", function (ev) {
+      const btn = findChoiceButton(ev.target);
+      if (!btn) return;
+      const sel = window.getSelection ? window.getSelection() : null;
+      const hasSelInBtn = Boolean(
+        sel && !sel.isCollapsed &&
+        sel.toString().trim().length >= 2 &&
+        (btn.contains(sel.anchorNode) || btn.contains(sel.focusNode))
+      );
+      if (Date.now() < suppressChoiceClickUntil || hasSelInBtn) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        ev.stopImmediatePropagation();
+      }
+    }, true);
 
     document.addEventListener("mouseup", function (ev) {
       if (ev.target && ev.target.closest && ev.target.closest("#isaRoot")) return;
