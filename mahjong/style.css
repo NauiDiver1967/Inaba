@@ -620,8 +620,8 @@ select {
   position: absolute;
   left: 50%;
   bottom: 0;
-  width: 96%;
-  height: 96%;
+  width: 100%;
+  height: 100%;
   transform: translateX(-50%);
   transition: opacity 0.68s cubic-bezier(0.22, 1, 0.36, 1), filter 0.55s ease;
 }
@@ -647,16 +647,16 @@ select {
 
 .opp-eye-glint {
   position: absolute;
-  top: 29.5%;
-  width: 24px;
-  height: 24px;
+  top: 23.0%;
+  width: 26px;
+  height: 26px;
   pointer-events: none;
   opacity: 0;
   z-index: 6;
   transform: translate(-50%, -50%) scale(0.2);
 }
-.opp-eye-glint-l { left: 45.4%; }
-.opp-eye-glint-r { left: 54.4%; }
+.opp-eye-glint-l { left: 43.8%; }
+.opp-eye-glint-r { left: 54.6%; }
 .opp-eye-glint::before,
 .opp-eye-glint::after {
   content: "";
@@ -673,6 +673,13 @@ select {
   animation: jankiEyeFlash 0.68s ease-out forwards;
 }
 
+.opp-seat.is-janki .sf-holder {
+  width: 256px;
+  height: 274px;
+}
+.opp-seat-top.is-janki {
+  top: 4.5vh;
+}
 .opp-seat.is-janki .opp-plate {
   border-color: rgba(248, 113, 113, 0.82);
   background: linear-gradient(135deg, rgba(69, 10, 10, 0.94), rgba(127, 29, 29, 0.88));
