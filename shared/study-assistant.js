@@ -401,6 +401,17 @@
         padding: 2px 2px 0;
         white-space: pre-line;
       }
+      .isa-tr-idiom {
+        margin-top: 2px;
+        padding: 5px 7px;
+        border-radius: 8px;
+        background: rgba(245, 158, 11, 0.14);
+        border: 1px solid rgba(217, 119, 6, 0.38);
+        color: #78350f;
+        font-size: 11.4px;
+        font-weight: 800;
+        line-height: 1.45;
+      }
       .isa-tr-meta {
         font-size: 10.5px;
         color: #64748b;
@@ -1242,6 +1253,13 @@
     jaDiv.textContent = opts.ja || "";
     box.appendChild(jaDiv);
 
+    if (opts.idiomLine) {
+      const idDiv = document.createElement("div");
+      idDiv.className = "isa-tr-idiom";
+      idDiv.textContent = opts.idiomLine;
+      box.appendChild(idDiv);
+    }
+
     if (opts.meta) {
       const metaDiv = document.createElement("div");
       metaDiv.className = "isa-tr-meta";
@@ -1293,6 +1311,8 @@
     if (w === "am" || w === "is" || w === "are" || w === "was" || w === "were" || w === "been" || w === "being") {
       push("be");
     }
+    if (w === "has" || w === "had" || w === "having") push("have");
+    if (w === "does" || w === "did" || w === "done" || w === "doing") push("do");
     if (w.endsWith("'s") && w.length > 3) push(w.slice(0, -2));
     if (w.endsWith("ies") && w.length > 4) push(w.slice(0, -3) + "y");
     if (w.endsWith("ves") && w.length > 4) {
@@ -1936,6 +1956,50 @@
     return null;
   }
 
+  // 選択単語の前後（文内または空欄の前後）と組み合わせて成立する熟語を検出
+  // 例: take (   ) + place → "take place"（開催される・行われる）
+  function findContextualIdiom(rawWord, ctx) {
+    if (!ctx) return null;
+    const w = stripOuterPunct(rawWord);
+    if (!w || w.indexOf(" ") >= 0) return null;
+    const before = (ctx.beforeRawTokens || []).slice(-3);
+    const after = (ctx.afterRawTokens || []).slice(0, 3);
+    if (before.length === 0 && after.length === 0) return null;
+
+    const dict = window.INABA_EN_JA_DICT;
+    if (!dict || !dict.idioms) return null;
+
+    function exactOrLeadLemmaIdiom(phrase) {
+      const norm = phrase.toLowerCase().replace(/\s+/g, " ").trim();
+      if (dict.idioms[norm]) return { key: norm, ja: dict.idioms[norm] };
+      const parts = norm.split(" ");
+      if (parts.length < 2) return null;
+      const firstLemmas = candidateLemmas(parts[0]);
+      const rest = parts.slice(1).join(" ");
+      for (let i = 0; i < firstLemmas.length; i++) {
+        const probe = firstLemmas[i] + " " + rest;
+        if (dict.idioms[probe]) return { key: probe, ja: dict.idioms[probe] };
+      }
+      return null;
+    }
+
+    // 長い熟語（4語→3語→2語）を優先して照合（例: take care of > take care）
+    for (let len = 4; len >= 2; len--) {
+      const maxLeft = Math.min(before.length, len - 1);
+      for (let leftCnt = maxLeft; leftCnt >= 0; leftCnt--) {
+        const rightCnt = len - 1 - leftCnt;
+        if (rightCnt > after.length) continue;
+        const seq = before.slice(before.length - leftCnt).concat([w], after.slice(0, rightCnt));
+        const phrase = seq.join(" ");
+        const hit = exactOrLeadLemmaIdiom(phrase);
+        if (hit) {
+          return { key: hit.key, surface: phrase, ja: hit.ja, source: ctx.source };
+        }
+      }
+    }
+    return null;
+  }
+
   function extractIdiomsInSentence(sentence) {
     const dict = window.INABA_EN_JA_DICT;
     if (!dict || !dict.idioms) return [];
@@ -2080,19 +2144,30 @@
         }
       }
 
-      // Tier 1B: 単語の即座オフライン和訳（文脈品詞判定・複数意味表示・原形還元つき）
+      // Tier 1B: 単語の即座オフライン和訳（文脈品詞判定・複数意味表示・原形還元・前後語との熟語連携つき）
       if (isSingleWord) {
         const wordHit = lookupLocalWord(stripped, ctx);
-        if (wordHit) {
-          const meta = wordHit.meta !== undefined
-            ? wordHit.meta
-            : (wordHit.base ? ("単語の和訳（原形：" + wordHit.base + "）") : "単語の一般的な和訳");
+        const ctxIdiom = findContextualIdiom(stripped, ctx);
+        if (wordHit || ctxIdiom) {
+          const baseMeta = wordHit
+            ? (wordHit.meta !== undefined
+                ? wordHit.meta
+                : (wordHit.base ? ("単語の和訳（原形：" + wordHit.base + "）") : "単語の一般的な和訳"))
+            : "";
+          const idiomLine = ctxIdiom
+            ? ("💡 熟語：" + ctxIdiom.key + " ＝ " + ctxIdiom.ja)
+            : "";
+          const idiomSourceNote = ctxIdiom
+            ? (ctxIdiom.source === "blank" ? "空欄の前後と組み合わせて成立する熟語です" : "前後の語とつなげた熟語表現です")
+            : "";
+          const combinedMeta = [baseMeta, idiomSourceNote].filter(Boolean).join("\n");
           showTranslationCard({
             mood: "calm",
-            headline: wordHit.headline || "📖 単語の和訳",
+            headline: ctxIdiom ? "📖 単語＋熟語の和訳" : (wordHit.headline || "📖 単語の和訳"),
             src: stripped,
-            ja: wordHit.ja,
-            meta: meta
+            ja: wordHit ? wordHit.ja : (ctxIdiom.key + " の一部"),
+            idiomLine: idiomLine,
+            meta: combinedMeta
           });
           return;
         }
