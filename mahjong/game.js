@@ -328,6 +328,7 @@
   // 対局・局の初期化（完全公正シャッフル）
   // ========================================================================
   const setupChars = [null, null, null, null];
+  const lastNonJankiLevel = [null, "veteran", "pro", "friend"];
   const SEAT_POS_MAP = { 1: "right", 2: "top", 3: "left" };
 
   function createPlayersFromSetup() {
@@ -337,9 +338,23 @@
       el("setupLevel2").value,
       el("setupLevel3").value
     ];
+    // 👹 AI雀鬼やまちゃんは唯一無二のため、複数席に重複しないよう安全保証
+    let jankiSeen = false;
+    for (let p = 1; p <= 3; p++) {
+      if (levels[p] === "janki") {
+        if (jankiSeen) {
+          const altLv = lastNonJankiLevel[p] && lastNonJankiLevel[p] !== "janki" ? lastNonJankiLevel[p] : "pro";
+          levels[p] = altLv;
+          if (el("setupLevel" + p)) el("setupLevel" + p).value = altLv;
+          setupChars[p] = null;
+        } else {
+          jankiSeen = true;
+        }
+      }
+    }
     const usedIds = [];
     for (let p = 1; p <= 3; p++) {
-      if (!setupChars[p]) {
+      if (!setupChars[p] || usedIds.indexOf(setupChars[p].id) >= 0) {
         setupChars[p] = MJ.pickRandomOpponent(levels[p], usedIds);
       }
       usedIds.push(setupChars[p].id);
@@ -3259,10 +3274,32 @@
     if (thumb) {
       thumb.innerHTML = MJ.renderStickFigureSvg(lvId, "top", picked);
     }
+    if (lvId !== "janki") {
+      lastNonJankiLevel[seatNum] = lvId;
+    }
     if (!state.matchStarted) {
       el("sfHolder" + seatNum).innerHTML = MJ.renderStickFigureSvg(lvId, SEAT_POS_MAP[seatNum], picked);
       el("oppName" + seatNum).textContent = picked.name;
       el("oppLevel" + seatNum).textContent = info.badge;
+      const seatEl = el("oppSeat" + seatNum);
+      if (seatEl) seatEl.classList.toggle("is-janki", lvId === "janki");
+    }
+  }
+
+  function enforceUniqueJankiSeat(preferredSeat) {
+    const lv = el("setupLevel" + preferredSeat).value;
+    if (lv !== "janki") return;
+    // 他の席にすでにAI雀鬼やまちゃんがいれば別キャラ（元の強さ or プロ）へ自動入れ替え
+    const swapLv = (lastNonJankiLevel[preferredSeat] && lastNonJankiLevel[preferredSeat] !== "janki")
+      ? lastNonJankiLevel[preferredSeat]
+      : "pro";
+    for (let k = 1; k <= 3; k++) {
+      if (k === preferredSeat) continue;
+      if (el("setupLevel" + k).value === "janki") {
+        const nextLv = swapLv !== "janki" ? swapLv : (lastNonJankiLevel[k] || "pro");
+        el("setupLevel" + k).value = nextLv;
+        pickAndRenderSetupSeat(k, true);
+      }
     }
   }
 
@@ -3326,6 +3363,7 @@
     [1, 2, 3].forEach(function (n) {
       pickAndRenderSetupSeat(n, false);
       el("setupLevel" + n).addEventListener("change", function () {
+        enforceUniqueJankiSeat(n);
         pickAndRenderSetupSeat(n, true);
       });
       el("btnReroll" + n).addEventListener("click", function () {

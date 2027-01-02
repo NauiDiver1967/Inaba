@@ -955,8 +955,18 @@
       <!-- 未入室：作成／参加フォーム -->
       <div id="mpEntryArea">
         <div class="mp-name-row">
-          <label for="mpPlayerName">あなたの名前（卓に表示されます）</label>
-          <input type="text" class="form-input" id="mpPlayerName" maxlength="10" placeholder="例：ゆうた">
+          <div class="mp-name-field">
+            <label for="mpPlayerName">あなたの名前（卓に表示されます）</label>
+            <input type="text" class="form-input" id="mpPlayerName" maxlength="10" placeholder="例：ゆうた">
+          </div>
+          <div class="mp-char-preview" id="mpMyCharBar">
+            <img class="mp-char-thumb" id="mpMyCharThumb" src="assets/opponents/fri_m1.png" alt="自分のキャラ">
+            <div class="mp-char-meta">
+              <span class="mp-char-label">あなたのキャラ</span>
+              <span class="mp-char-name" id="mpMyCharName">カズキ</span>
+            </div>
+            <button type="button" class="secondary-btn mp-char-btn" id="btnMpPickCharEntry">🎭 キャラを選ぶ</button>
+          </div>
         </div>
 
         <div class="dojo-mode-tabs" id="mpModeTabs">
@@ -1046,6 +1056,23 @@
         <div class="modal-footer" style="justify-content:flex-start;">
           <button type="button" class="secondary-btn" id="btnMpLeaveRoom">🚪 ルームから退室する</button>
         </div>
+      </div>
+
+      <!-- 🎭 友達対戦用：初期キャラクター選択パネル（入室前・ロビー待機中どちらも利用可能） -->
+      <div class="mp-char-picker" id="mpCharPickerBox" style="display:none;">
+        <div class="mp-char-picker-head">
+          <div class="mp-char-picker-title">🎭 対戦キャラクターを選ぶ（初期キャラ全41名）</div>
+          <button type="button" class="secondary-btn mp-char-close-btn" id="btnMpCloseCharPicker">完了 ✓</button>
+        </div>
+        <div class="mp-char-tabs" id="mpCharTabs">
+          <button type="button" class="mp-char-tab is-active" data-cat="all">すべて</button>
+          <button type="button" class="mp-char-tab" data-cat="beginner">🔰 初心者</button>
+          <button type="button" class="mp-char-tab" data-cat="friend">🎓 大学の友達</button>
+          <button type="button" class="mp-char-tab" data-cat="veteran">🔥 10年経験者</button>
+          <button type="button" class="mp-char-tab" data-cat="pro">👑 プロ</button>
+          <button type="button" class="mp-char-tab" data-cat="janki">👹 雀鬼</button>
+        </div>
+        <div class="mp-char-grid" id="mpCharGrid"></div>
       </div>
     </div>
   </div>

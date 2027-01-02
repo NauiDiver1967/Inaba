@@ -12,6 +12,7 @@
 
   const PEER_PREFIX = "inaba-mj-room-v1-";
   const NAME_STORAGE_KEY = "mj_mp_player_name_v1";
+  const CHAR_STORAGE_KEY = "mj_mp_player_char_v1";
   const PEER_CDN_URLS = [
     "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js",
     "https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"
@@ -75,6 +76,8 @@
   let roomCode = "";
   let mySeat = 0;
   let myName = "プレイヤー";
+  let myCharId = "fri_m1";
+  let pickerCat = "all";
   let peer = null;
   let hostConn = null; // guest -> host connection
   let guestConns = {}; // seatIdx (1..3) -> conn wrapper
@@ -115,6 +118,48 @@
     } catch (_) {}
   }
 
+  function loadSavedCharId() {
+    try {
+      const s = localStorage.getItem(CHAR_STORAGE_KEY);
+      if (s && MJ.getOpponentById) {
+        const found = findExactOpponentById(s);
+        if (found) return found.id;
+      }
+    } catch (_) {}
+    return "fri_m1";
+  }
+
+  function savePlayerCharId(cid) {
+    try {
+      if (cid) localStorage.setItem(CHAR_STORAGE_KEY, cid);
+    } catch (_) {}
+  }
+
+  function findExactOpponentById(charId) {
+    if (!charId || !MJ.OPPONENT_ROSTER) return null;
+    const keys = Object.keys(MJ.OPPONENT_ROSTER);
+    for (let i = 0; i < keys.length; i++) {
+      const arr = MJ.OPPONENT_ROSTER[keys[i]] || [];
+      for (let j = 0; j < arr.length; j++) {
+        if (arr[j].id === charId) return arr[j];
+      }
+    }
+    return null;
+  }
+
+  function getAllRosterChars() {
+    if (!MJ.OPPONENT_ROSTER) return [];
+    const order = ["beginner", "friend", "veteran", "pro", "janki"];
+    const out = [];
+    order.forEach(function (cat) {
+      const arr = MJ.OPPONENT_ROSTER[cat] || [];
+      arr.forEach(function (c) {
+        out.push(Object.assign({ category: cat }, c));
+      });
+    });
+    return out;
+  }
+
   function setStatusText(msg, tone) {
     const box = el("mpStatusMsg");
     if (!box) return;
@@ -125,10 +170,10 @@
   // ========================================================================
   // ロビー席管理（ホスト側）
   // ========================================================================
-  function initHostLobby(code, hostName, gameType, allowAssistant, aiFillLevel) {
+  function initHostLobby(code, hostName, gameType, allowAssistant, aiFillLevel, hostCharId) {
     const usedIds = [];
     const seats = [];
-    const hostChar = MJ.pickRandomOpponent ? MJ.pickRandomOpponent("friend", usedIds) : null;
+    const hostChar = findExactOpponentById(hostCharId) || (MJ.pickRandomOpponent ? MJ.pickRandomOpponent("friend", usedIds) : null);
     if (hostChar) usedIds.push(hostChar.id);
 
     seats.push({
@@ -165,6 +210,36 @@
     };
   }
 
+  function applyCharacterChangeOnHost(seatIdx, requestedCharId) {
+    if (role !== "host" || lobby.inGame || !lobby.seats[seatIdx] || !lobby.seats[seatIdx].isHuman) return false;
+    const spec = findExactOpponentById(requestedCharId);
+    if (!spec) return false;
+
+    // 他の人間プレイヤーがすでに使っているキャラは重複不可
+    for (let i = 0; i < 4; i++) {
+      if (i !== seatIdx && lobby.seats[i] && lobby.seats[i].isHuman && lobby.seats[i].charSpec && lobby.seats[i].charSpec.id === spec.id) {
+        return false;
+      }
+    }
+
+    // 空き席AIがたまたま同じキャラを使っていたら、AI側を自動で別キャラに変更
+    lobby.seats[seatIdx].charSpec = spec;
+    const usedIds = lobby.seats.filter(function (x) { return x && x.charSpec; }).map(function (x) { return x.charSpec.id; });
+    for (let i = 1; i <= 3; i++) {
+      if (i !== seatIdx && lobby.seats[i] && !lobby.seats[i].isHuman && lobby.seats[i].charSpec && lobby.seats[i].charSpec.id === spec.id) {
+        const alt = MJ.pickRandomOpponent ? MJ.pickRandomOpponent(lobby.seats[i].aiLevel || lobby.aiFillLevel || "friend", usedIds) : null;
+        if (alt) {
+          usedIds.push(alt.id);
+          lobby.seats[i].charSpec = alt;
+          lobby.seats[i].name = alt.name;
+        }
+      }
+    }
+    broadcastLobbyState();
+    renderLobbyUI();
+    return true;
+  }
+
   function refreshAiFillSeats() {
     if (role !== "host") return;
     const usedIds = lobby.seats
@@ -183,7 +258,7 @@
     renderLobbyUI();
   }
 
-  function allocateSeatForGuest(connWrap, guestName) {
+  function allocateSeatForGuest(connWrap, guestName, guestCharId) {
     if (lobby.inGame) {
       connWrap.send({ type: "join_error", message: "このルームはすでに対局中です。" });
       return -1;
@@ -200,8 +275,15 @@
       return -1;
     }
 
-    const usedIds = lobby.seats.filter(function (x) { return x.charSpec; }).map(function (x) { return x.charSpec.id; });
-    const gChar = MJ.pickRandomOpponent ? MJ.pickRandomOpponent("friend", usedIds) : null;
+    const humanUsedIds = lobby.seats
+      .filter(function (x) { return x && x.isHuman && x.charSpec; })
+      .map(function (x) { return x.charSpec.id; });
+    const wanted = findExactOpponentById(guestCharId);
+    let gChar = (wanted && humanUsedIds.indexOf(wanted.id) < 0) ? wanted : null;
+    const allUsedIds = lobby.seats.filter(function (x) { return x && x.charSpec; }).map(function (x) { return x.charSpec.id; });
+    if (!gChar) {
+      gChar = MJ.pickRandomOpponent ? MJ.pickRandomOpponent("friend", allUsedIds) : null;
+    }
     const cleanName = String(guestName || "").trim().slice(0, 10) || ("友達" + freeSeat);
 
     lobby.seats[freeSeat] = {
@@ -213,6 +295,20 @@
       charSpec: gChar,
       connected: true
     };
+    // 選んだキャラが空席AIと被っていたらAI側を別キャラに変更
+    if (gChar) {
+      const nextUsed = lobby.seats.filter(function (x) { return x && x.charSpec; }).map(function (x) { return x.charSpec.id; });
+      for (let i = 1; i <= 3; i++) {
+        if (i !== freeSeat && lobby.seats[i] && !lobby.seats[i].isHuman && lobby.seats[i].charSpec && lobby.seats[i].charSpec.id === gChar.id) {
+          const alt = MJ.pickRandomOpponent ? MJ.pickRandomOpponent(lobby.seats[i].aiLevel || lobby.aiFillLevel || "friend", nextUsed) : null;
+          if (alt) {
+            nextUsed.push(alt.id);
+            lobby.seats[i].charSpec = alt;
+            lobby.seats[i].name = alt.name;
+          }
+        }
+      }
+    }
     guestConns[freeSeat] = connWrap;
 
     connWrap.send({
@@ -325,7 +421,10 @@
     roomCode = code;
     mySeat = 0;
     myName = hostName;
-    initHostLobby(code, hostName, opts.gameType, opts.allowAssistant, opts.aiFillLevel);
+    const hostCharId = opts.charId || myCharId;
+    savePlayerCharId(hostCharId);
+    initHostLobby(code, hostName, opts.gameType, opts.allowAssistant, opts.aiFillLevel, hostCharId);
+    closeCharPicker();
     renderLobbyUI();
     setStatusText("ルームを開設中…（合言葉：" + code + "）", "info");
 
@@ -357,7 +456,7 @@
         conn.on("data", function (msg) {
           if (!msg || typeof msg !== "object") return;
           if (msg.type === "join") {
-            assignedSeat = allocateSeatForGuest(wrap, msg.name);
+            assignedSeat = allocateSeatForGuest(wrap, msg.name, msg.charId);
             return;
           }
           if (assignedSeat >= 1 && assignedSeat <= 3) {
@@ -396,16 +495,20 @@
     const guestName = String(opts.name || "").trim().slice(0, 10) || "ゲスト";
     savePlayerName(guestName);
 
+    const guestCharId = opts.charId || myCharId;
+    savePlayerCharId(guestCharId);
+
     role = "guest";
     roomCode = code;
     mySeat = -1;
     myName = guestName;
     lobby = { roomCode: code, gameType: "tonpu", allowAssistant: true, aiFillLevel: "friend", inGame: false, seats: [] };
+    closeCharPicker();
     renderLobbyUI();
     setStatusText("🔄 ルーム「" + code + "」に接続中…", "info");
 
     if (isSimMode) {
-      openSimGuest(code, guestName);
+      openSimGuest(code, guestName, guestCharId);
       return;
     }
 
@@ -424,7 +527,7 @@
         };
 
         conn.on("open", function () {
-          conn.send({ type: "join", name: guestName });
+          conn.send({ type: "join", name: guestName, charId: guestCharId });
         });
 
         conn.on("data", function (msg) {
@@ -471,7 +574,7 @@
           isOpen: function () { return Boolean(simChannel); },
           close: function () {}
         };
-        const seat = allocateSeatForGuest(wrap, m.name);
+        const seat = allocateSeatForGuest(wrap, m.name, m.charId);
         if (seat >= 1) clientSeats[cid] = seat;
         return;
       }
@@ -490,7 +593,7 @@
     renderLobbyUI();
   }
 
-  function openSimGuest(code, guestName) {
+  function openSimGuest(code, guestName, guestCharId) {
     simChannel = new BroadcastChannel("inaba-mj-sim-" + code);
     hostConn = {
       send: function (data) {
@@ -509,7 +612,7 @@
       }
       handleHostMessageOnGuest(m);
     };
-    hostConn.send({ type: "join", name: guestName });
+    hostConn.send({ type: "join", name: guestName, charId: guestCharId || myCharId });
   }
 
   // ========================================================================
@@ -517,6 +620,10 @@
   // ========================================================================
   function handleGuestMessageOnHost(seatIdx, msg) {
     if (!msg || typeof msg !== "object") return;
+    if (msg.type === "change_char") {
+      applyCharacterChangeOnHost(seatIdx, msg.charId);
+      return;
+    }
     if (MJ.GameMP && MJ.GameMP.onHostReceiveGuestAction) {
       MJ.GameMP.onHostReceiveGuestAction(seatIdx, msg);
     }
@@ -534,6 +641,10 @@
     if (msg.type === "join_ok") {
       mySeat = msg.seat;
       lobby = msg.lobby || lobby;
+      if (lobby.seats && lobby.seats[mySeat] && lobby.seats[mySeat].charSpec) {
+        myCharId = lobby.seats[mySeat].charSpec.id;
+        savePlayerCharId(myCharId);
+      }
       setStatusText("✅ ルーム「" + roomCode + "」に入室しました！ホストの開始を待っています…", "ok");
       renderLobbyUI();
       if (MJ.Sound) MJ.Sound.playSelect();
@@ -541,6 +652,9 @@
     }
     if (msg.type === "lobby_state") {
       lobby = msg.lobby || lobby;
+      if (mySeat >= 0 && lobby.seats && lobby.seats[mySeat] && lobby.seats[mySeat].charSpec) {
+        myCharId = lobby.seats[mySeat].charSpec.id;
+      }
       renderLobbyUI();
       return;
     }
@@ -646,6 +760,83 @@
     });
   }
 
+  function openCharPicker() {
+    const box = el("mpCharPickerBox");
+    if (!box) return;
+    box.style.display = "block";
+    renderCharPickerGrid();
+    try { box.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (_) {}
+  }
+
+  function closeCharPicker() {
+    const box = el("mpCharPickerBox");
+    if (box) box.style.display = "none";
+  }
+
+  function renderMyCharPreview() {
+    const spec = findExactOpponentById(myCharId) || findExactOpponentById("fri_m1");
+    if (!spec) return;
+    myCharId = spec.id;
+    if (el("mpMyCharThumb")) el("mpMyCharThumb").src = spec.img;
+    if (el("mpMyCharName")) el("mpMyCharName").textContent = spec.name;
+  }
+
+  function selectMyCharacter(charId) {
+    const spec = findExactOpponentById(charId);
+    if (!spec) return;
+    myCharId = spec.id;
+    savePlayerCharId(spec.id);
+    renderMyCharPreview();
+    if (role === "host") {
+      const ok = applyCharacterChangeOnHost(0, spec.id);
+      if (!ok) setStatusText("⚠ そのキャラクターは他のプレイヤーが使用中です。", "err");
+      else if (MJ.Sound) MJ.Sound.playSelect();
+    } else if (role === "guest") {
+      sendGuestAction({ type: "change_char", charId: spec.id });
+      if (MJ.Sound) MJ.Sound.playSelect();
+    } else {
+      if (MJ.Sound) MJ.Sound.playSelect();
+    }
+    renderCharPickerGrid();
+  }
+
+  function renderCharPickerGrid() {
+    const grid = el("mpCharGrid");
+    if (!grid) return;
+    const all = getAllRosterChars();
+    const list = pickerCat === "all" ? all : all.filter(function (c) { return c.category === pickerCat; });
+
+    // ルーム入室中は他の人間プレイヤーが使用中のキャラを重複防止
+    const takenByOthers = new Set();
+    if ((role === "host" || role === "guest") && Array.isArray(lobby.seats)) {
+      lobby.seats.forEach(function (s, idx) {
+        const isMe = (role === "host" && idx === 0) || (role === "guest" && idx === mySeat);
+        if (!isMe && s && s.isHuman && s.charSpec) {
+          takenByOthers.add(s.charSpec.id);
+        }
+      });
+    }
+
+    grid.innerHTML = "";
+    list.forEach(function (c) {
+      const isSel = c.id === myCharId;
+      const isTaken = takenByOthers.has(c.id);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "mp-char-tile" + (isSel ? " is-selected" : "") + (isTaken ? " is-taken" : "");
+      if (isTaken) btn.disabled = true;
+      btn.innerHTML =
+        (isSel ? `<span class="mp-char-tile-tag">選択中</span>` : (isTaken ? `<span class="mp-char-tile-tag">使用中</span>` : "")) +
+        `<img src="${c.img}" alt="${escapeHtml(c.name)}" draggable="false">` +
+        `<span class="mp-char-tile-name">${escapeHtml(c.name)}</span>`;
+      btn.addEventListener("click", function () {
+        if (isTaken) return;
+        selectMyCharacter(c.id);
+      });
+      grid.appendChild(btn);
+    });
+  }
+
   function renderLobbyUI() {
     const entryArea = el("mpEntryArea");
     const roomArea = el("mpRoomArea");
@@ -653,6 +844,7 @@
 
     if (entryArea) entryArea.style.display = inRoom ? "none" : "block";
     if (roomArea) roomArea.style.display = inRoom ? "block" : "none";
+    renderMyCharPreview();
 
     // HUDのマルチプレイバッジも更新
     const hudPill = el("hudMpPill");
@@ -673,7 +865,7 @@
       "　｜　" + (lobby.allowAssistant ? "✨ アシスタント許可（練習卓）" : "🔒 アシスタント禁止（ガチ卓）");
     if (el("mpRoomRuleSummary")) el("mpRoomRuleSummary").textContent = ruleTag;
 
-    // 4席リスト描画
+    // 4席リスト描画（各プレイヤーの選択キャラクター立ち絵を表示＆自分の席はキャラ変更可能）
     const grid = el("mpSeatGrid");
     if (grid) {
       grid.innerHTML = "";
@@ -689,16 +881,42 @@
           : s.isHuman
             ? (isMe ? "👤 あなた" : "👤 友達")
             : ("🤖 " + (MJ.AI_LEVELS && MJ.AI_LEVELS[s.aiLevel] ? MJ.AI_LEVELS[s.aiLevel].label : "AI補完"));
+        const cImg = s.charSpec && s.charSpec.img ? s.charSpec.img : "assets/opponents/fri_m1.png";
+        const cName = s.charSpec && s.charSpec.name ? s.charSpec.name : "ランダム";
 
         card.innerHTML =
           `<div class="mp-seat-top">` +
             `<span class="mp-seat-pos">${seatLabels[i]}</span>` +
             `<span class="mp-seat-badge">${badgeTxt}</span>` +
           `</div>` +
-          `<div class="mp-seat-name">${escapeHtml(s.name || "—")}</div>` +
-          `<div class="mp-seat-sub">${s.isHuman ? "参加済み" : "友達が来なければAIが自動で参加"}</div>`;
+          `<div class="mp-seat-body">` +
+            `<img class="mp-seat-avatar" src="${cImg}" alt="${escapeHtml(cName)}" draggable="false">` +
+            `<div class="mp-seat-info">` +
+              `<div class="mp-seat-name">${escapeHtml(s.name || "—")}</div>` +
+              `<div class="mp-seat-char-row">` +
+                `<span class="mp-seat-char-label">🎭 ${escapeHtml(cName)}</span>` +
+                (isMe ? `<button type="button" class="mp-seat-change-btn" data-action="pick-my-char">変更</button>` : "") +
+              `</div>` +
+              `<div class="mp-seat-sub">${s.isHuman ? "参加済み" : "友達が来なければAIが自動で参加"}</div>` +
+            `</div>` +
+          `</div>`;
+        if (isMe) {
+          const chBtn = card.querySelector('[data-action="pick-my-char"]');
+          if (chBtn) {
+            chBtn.addEventListener("click", function () {
+              const box = el("mpCharPickerBox");
+              if (box && box.style.display === "block") closeCharPicker();
+              else openCharPicker();
+            });
+          }
+        }
         grid.appendChild(card);
       }
+    }
+
+    const pickerBox = el("mpCharPickerBox");
+    if (pickerBox && pickerBox.style.display === "block") {
+      renderCharPickerGrid();
     }
 
     const hostControls = el("mpHostControls");
@@ -769,6 +987,7 @@
       el("btnMpCreateRoom").addEventListener("click", function () {
         createHostRoom({
           name: el("mpPlayerName") ? el("mpPlayerName").value : "ホスト",
+          charId: myCharId,
           roomCode: el("mpCustomCodeInput") ? el("mpCustomCodeInput").value : "",
           gameType: el("mpGameType") ? el("mpGameType").value : "tonpu",
           allowAssistant: el("mpAllowAssistant") ? el("mpAllowAssistant").value === "allow" : true,
@@ -781,10 +1000,31 @@
       el("btnMpJoinRoom").addEventListener("click", function () {
         joinRoomAsGuest({
           name: el("mpPlayerName") ? el("mpPlayerName").value : "ゲスト",
+          charId: myCharId,
           roomCode: el("mpJoinCodeInput") ? el("mpJoinCodeInput").value : ""
         });
       });
     }
+
+    if (el("btnMpPickCharEntry")) {
+      el("btnMpPickCharEntry").addEventListener("click", function () {
+        const box = el("mpCharPickerBox");
+        if (box && box.style.display === "block") closeCharPicker();
+        else openCharPicker();
+      });
+    }
+    if (el("btnMpCloseCharPicker")) {
+      el("btnMpCloseCharPicker").addEventListener("click", closeCharPicker);
+    }
+    document.querySelectorAll("#mpCharTabs .mp-char-tab").forEach(function (b) {
+      b.addEventListener("click", function () {
+        pickerCat = b.dataset.cat || "all";
+        document.querySelectorAll("#mpCharTabs .mp-char-tab").forEach(function (x) {
+          x.classList.toggle("is-active", x === b);
+        });
+        renderCharPickerGrid();
+      });
+    });
 
     if (el("mpJoinCodeInput")) {
       el("mpJoinCodeInput").addEventListener("keydown", function (e) {
@@ -809,6 +1049,8 @@
 
     const saved = loadSavedName();
     if (el("mpPlayerName") && saved) el("mpPlayerName").value = saved;
+    myCharId = loadSavedCharId();
+    renderMyCharPreview();
     checkUrlRoomInvite();
   }
 
