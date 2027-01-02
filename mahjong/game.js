@@ -67,11 +67,27 @@
   }
 
   let jankiCutinTimer = null;
-  function showJankiCutin(kicker, quote, durationMs) {
+  let jankiCutinOnDone = null;
+  function dismissJankiCutin(runCallback) {
+    const ov = el("jankiCutinOverlay");
+    if (jankiCutinTimer) {
+      clearTimeout(jankiCutinTimer);
+      jankiCutinTimer = null;
+    }
+    if (ov) ov.classList.remove("is-visible");
+    const cb = jankiCutinOnDone;
+    jankiCutinOnDone = null;
+    if (runCallback && typeof cb === "function") cb();
+  }
+  function showJankiCutin(kicker, quote, durationMs, onDone) {
     const ov = el("jankiCutinOverlay");
     const shell = document.querySelector(".app-shell");
-    if (!ov) return;
-    if (jankiCutinTimer) clearTimeout(jankiCutinTimer);
+    if (!ov) {
+      if (typeof onDone === "function") onDone();
+      return;
+    }
+    dismissJankiCutin(false);
+    jankiCutinOnDone = typeof onDone === "function" ? onDone : null;
     if (el("jankiCutinKicker")) el("jankiCutinKicker").textContent = kicker;
     if (el("jankiCutinQuote")) el("jankiCutinQuote").textContent = "「" + quote + "」";
     ov.classList.add("is-visible");
@@ -83,9 +99,8 @@
     }
     playSoundSynced("playJankiRoar");
     jankiCutinTimer = setTimeout(function () {
-      ov.classList.remove("is-visible");
-      jankiCutinTimer = null;
-    }, durationMs || 1500);
+      dismissJankiCutin(true);
+    }, durationMs || 2600);
   }
   const FREE_PASS_HASH = "5524a1ee"; // salted FNV-1a
 
@@ -241,6 +256,7 @@
 
   function clearAllTimers() {
     clearSelectCommentTimer();
+    dismissJankiCutin(false);
     for (let i = 0; i < activeTimers.length; i++) {
       clearTimeout(activeTimers[i]);
     }
@@ -276,17 +292,25 @@
     if (!fromNet) broadcastFx({ kind: "banner", text: text, ms: ms || 950 });
   }
 
-  function showOppSpeech(seatIdx, text, ms, fromNet) {
-    if (!fromNet) broadcastFx({ kind: "speech", absSeat: seatIdx, text: text, ms: ms || 1300 });
+  function showOppSpeech(seatIdx, text, ms, fromNet, isRage) {
+    if (!fromNet) broadcastFx({ kind: "speech", absSeat: seatIdx, text: text, ms: ms || 1300, isRage: Boolean(isRage) });
     if (seatIdx === 0) return;
     const sp = el("oppSpeech" + seatIdx);
     if (!sp) return;
+    const pl = state.players && state.players[seatIdx];
+    const janki = isJankiPlayer(pl);
     sp.textContent = text;
+    sp.classList.toggle("is-janki-rage", Boolean(janki && isRage));
+    sp.classList.remove("is-visible");
+    void sp.offsetWidth;
     sp.classList.add("is-visible");
+    if (janki && !isRage && !fromNet) {
+      playSoundSynced("playJankiVoice");
+    }
     if (sp._timer) clearTimeout(sp._timer);
     sp._timer = setTimeout(function () {
-      sp.classList.remove("is-visible");
-    }, ms || 1300);
+      sp.classList.remove("is-visible", "is-janki-rage");
+    }, ms || (janki ? 3800 : 1300));
   }
 
   function setStickPose(seatIdx, pose, ms, fromNet) {
@@ -702,8 +726,8 @@
         awakenJanki(p, false);
         if (state.roundIndex === 0 && state.roundWind === 27 && state.honba === 0) {
           schedule(function () {
-            showOppSpeech(p, "ふふ、お手柔らかに頼みますよ。楽しく打ちましょうね。", 2600);
-          }, 900);
+            showOppSpeech(p, "ふふ、お手柔らかに頼みますよ。楽しく打ちましょうね。", 4400);
+          }, 1900);
         }
       }
       pl.pao = null;
@@ -873,7 +897,7 @@
     if (decision.action === "tsumo") {
       setStickPose(playerIdx, "sf-win");
       if (isJankiPlayer(pl)) {
-        showOppSpeech(playerIdx, "あらら、引いちゃいましたよ。ツモです！", 2400);
+        showOppSpeech(playerIdx, "あらら、引いちゃいましたよ。ツモです！", 3800);
         showCallBanner("ツモ！", 1200);
       } else {
         showOppSpeech(playerIdx, "ツモ！", 2000);
@@ -1057,6 +1081,7 @@
     pl.justDrewRinshan = false;
     pl.hand = MJ.sortHand(pl.hand);
 
+    let jankiRiichiCutinPending = null;
     if (declareRiichi && !pl.isRiichi && pl.score >= 1000) {
       pl.isRiichi = true;
       pl.isDoubleRiichi = state.firstTurnUninterrupted && pl.discards.length === 0;
@@ -1067,10 +1092,12 @@
       if (isJankiPlayer(pl)) {
         const rLine = "……もう逃げられませんよ。覚悟はいいですか？ リーチだ！！";
         awakenJanki(playerIdx, true, 0);
-        playSoundSynced("playJankiRoar");
-        showCallBanner(pl.isDoubleRiichi ? "👹 雀鬼覚醒 — ダブルリーチ！！" : "👹 雀鬼覚醒 — リーチ！！", 1550);
         setStickPose(playerIdx, "sf-call", 700);
-        showOppSpeech(playerIdx, rLine, 2900);
+        showOppSpeech(playerIdx, rLine, 4800, false, true);
+        jankiRiichiCutinPending = {
+          kicker: pl.isDoubleRiichi ? "👹 雀鬼覚醒 — ダブルリーチ！！" : "👹 雀鬼覚醒 — リーチ！！",
+          quote: rLine
+        };
       } else {
         playSoundSynced("playRiichi");
         showCallBanner(pl.isDoubleRiichi ? "ダブルリーチ！" : "リーチ！", 1050);
@@ -1083,7 +1110,7 @@
       for (let o = 1; o <= 3; o++) {
         if (o === playerIdx) continue;
         if (playerIdx === 0 && isJankiPlayer(state.players[o]) && !state.players[o].isRiichi) {
-          showOppSpeech(o, "ほう、いい目をしてますね……さて、どうかわそうかな。", 2200);
+          showOppSpeech(o, "ほう、いい目をしてますね……さて、どうかわそうかな。", 4000);
         } else {
           setStickPose(o, "sf-shock", 650);
         }
@@ -1120,6 +1147,16 @@
     state.selectedTileId = null;
     state.riichiSelecting = false;
     renderAll();
+
+    // AI雀鬼やまちゃんのリーチ時は鬼カットインをしっかり見せてから次へ進む（クリックでスキップ可）
+    if (jankiRiichiCutinPending) {
+      const tok = state.roundToken;
+      showJankiCutin(jankiRiichiCutinPending.kicker, jankiRiichiCutinPending.quote, 2600, function () {
+        if (tok !== state.roundToken || state.phase === "round_end") return;
+        evaluateCallsAfterDiscard(playerIdx, tile, discardEntry);
+      });
+      return;
+    }
 
     // 他家のロン・ポン・カン・チー確認
     evaluateCallsAfterDiscard(playerIdx, tile, discardEntry);
@@ -1268,15 +1305,19 @@
       if (isJankiPlayer(winnerPl)) {
         const isDamaRon = !winnerPl.isRiichi;
         if (isDamaRon) {
-          // 黙ロンのみ：鬼表情へ覚醒＋恐怖セリフ＋全画面カットイン！
+          // 黙ロンのみ：鬼表情へ覚醒＋恐怖セリフ＋全画面カットイン（終了またはクリック後に和了画面へ）
           const ronLine = pickJankiLine(JANKI_DAMA_RON_LINES);
-          awakenJanki(wIdx, true, 5400);
-          showOppSpeech(wIdx, ronLine, 3200);
-          showJankiCutin("👹 闇聴一閃 — ロン！！", ronLine, 1550);
-          winDelayMs = 1550;
+          const tok = state.roundToken;
+          awakenJanki(wIdx, true, 6400);
+          showOppSpeech(wIdx, ronLine, 4800, false, true);
+          showJankiCutin("👹 闇聴一閃 — ロン！！", ronLine, 2800, function () {
+            if (tok !== state.roundToken || state.phase === "round_end") return;
+            handleWin(wIdx, fromIdx, tile, false, winEntry.decision.result);
+          });
+          return;
         } else {
           // リーチ後ロンは通常演出＋穏やかなセリフ
-          showOppSpeech(wIdx, "おっと、いただきましたよ。ロンです！", 2400);
+          showOppSpeech(wIdx, "おっと、いただきましたよ。ロンです！", 3800);
           showCallBanner(isChankan ? "槍槓ロン！" : "ロン！", 1200);
           playSoundSynced("playWin");
         }
@@ -1286,7 +1327,7 @@
         playSoundSynced("playWin");
       }
       if (wIdx === 0 && isJankiPlayer(loserPl)) {
-        showOppSpeech(fromIdx, "いやぁ、お見事！一本取られましたなぁ！", 2600);
+        showOppSpeech(fromIdx, "いやぁ、お見事！一本取られましたなぁ！", 4000);
       }
       schedule(function () {
         handleWin(wIdx, fromIdx, tile, false, winEntry.decision.result);
@@ -1409,7 +1450,7 @@
     if (callerIdx !== 0) {
       setStickPose(callerIdx, "sf-call", 650);
       if (isJankiPlayer(caller)) {
-        showOppSpeech(callerIdx, "おっと、そいつはいただこうかな。" + label, 1900);
+        showOppSpeech(callerIdx, "おっと、そいつはいただこうかな。" + label, 3600);
       } else {
         showOppSpeech(callerIdx, label, 1300);
       }
@@ -1942,6 +1983,11 @@
       if (beatJanki) rec.wins += 1;
       saveJankiRecord(rec);
       renderJankiRecordUI();
+    if (el("jankiCutinOverlay")) {
+      el("jankiCutinOverlay").addEventListener("click", function () {
+        dismissJankiCutin(true);
+      });
+    }
       jankiResultBanner = beatJanki
         ? `<div style="margin-top:6px;padding:6px 10px;border-radius:8px;background:rgba(217,119,6,0.28);border:1px solid #fde047;color:#fef08a;font-size:12.5px;font-weight:900;">🏆 伝説の『AI雀鬼やまちゃん』を撃破！！（通算 ${rec.wins}勝 / ${rec.games}戦）</div>`
         : `<div style="margin-top:6px;padding:6px 10px;border-radius:8px;background:rgba(153,27,27,0.38);border:1px solid #f87171;color:#fecaca;font-size:12px;font-weight:800;">👹 AI雀鬼やまちゃんに一歩及ばず…！（通算 ${rec.wins}勝 / ${rec.games}戦）リベンジに挑戦しよう！</div>`;
@@ -3301,6 +3347,11 @@
       });
     });
     renderJankiRecordUI();
+    if (el("jankiCutinOverlay")) {
+      el("jankiCutinOverlay").addEventListener("click", function () {
+        dismissJankiCutin(true);
+      });
+    }
 
     // 🔑 パスワード専用アクセスゲート＆役満練習モードUIイベント配線
     function tryUnlockFromGate() {
@@ -3734,7 +3785,7 @@
     if (msg.kind === "banner") {
       showCallBanner(msg.text, msg.ms, true);
     } else if (msg.kind === "speech") {
-      showOppSpeech(relSeat, msg.text, msg.ms, true);
+      showOppSpeech(relSeat, msg.text, msg.ms, true, Boolean(msg.isRage));
     } else if (msg.kind === "pose") {
       setStickPose(relSeat, msg.pose, msg.ms, true);
     } else if (msg.kind === "sound" && MJ.Sound && typeof MJ.Sound[msg.sound] === "function") {

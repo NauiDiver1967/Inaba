@@ -179,6 +179,28 @@
         osc.stop(now + 0.92);
       });
       noiseBurst(c, 0.22, 900, 1.1, 0.22, 0);
+    },
+    playJankiVoice: function () {
+      const c = ensureCtx();
+      if (!c) return;
+      const now = c.currentTime;
+      // 渋い和風の拍子木＋柔らかい琴のひと鳴らし（手牌を見ていてもセリフに気づく合図）
+      [330, 493.88].forEach(function (freq, idx) {
+        const osc = c.createOscillator();
+        const g = c.createGain();
+        osc.type = "triangle";
+        const t = now + idx * 0.055;
+        osc.frequency.setValueAtTime(freq, t);
+        osc.frequency.exponentialRampToValueAtTime(freq * 0.985, t + 0.26);
+        g.gain.setValueAtTime(0.001, t);
+        g.gain.linearRampToValueAtTime(0.085, t + 0.014);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+        osc.connect(g);
+        g.connect(c.destination);
+        osc.start(t);
+        osc.stop(t + 0.3);
+      });
+      noiseBurst(c, 0.035, 1650, 2.4, 0.07, 0);
     }
   };
 })();

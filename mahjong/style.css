@@ -530,10 +530,78 @@ select {
   white-space: nowrap;
 }
 .opp-seat.is-janki .opp-speech {
-  background: linear-gradient(135deg, #3b070c, #7f1d1d);
+  bottom: calc(100% + 14px);
+  left: -10px;
+  right: auto;
+  z-index: 44;
+  min-width: 210px;
+  max-width: 320px;
+  padding: 10px 15px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #fffef9 0%, #fef3c7 100%);
+  color: #1c1917;
+  font-size: 15px;
+  line-height: 1.42;
+  font-weight: 900;
+  white-space: normal;
+  word-break: keep-all;
+  border: 2.5px solid #d97706;
+  box-shadow: 0 0 22px rgba(251, 191, 36, 0.55), 0 10px 24px rgba(0, 0, 0, 0.72);
+  transform-origin: left bottom;
+}
+.opp-seat.is-janki .opp-speech::before {
+  content: "";
+  position: absolute;
+  left: 18px;
+  bottom: -13px;
+  border-width: 13px 10px 0 6px;
+  border-style: solid;
+  border-color: #d97706 transparent transparent transparent;
+}
+.opp-seat.is-janki .opp-speech::after {
+  content: "";
+  position: absolute;
+  left: 20px;
+  bottom: -9px;
+  border-width: 10px 8px 0 4px;
+  border-style: solid;
+  border-color: #fef3c7 transparent transparent transparent;
+}
+.opp-seat-right.is-janki .opp-speech {
+  left: auto;
+  right: -10px;
+  transform-origin: right bottom;
+}
+.opp-seat-right.is-janki .opp-speech::before {
+  left: auto;
+  right: 18px;
+  border-width: 13px 6px 0 10px;
+}
+.opp-seat-right.is-janki .opp-speech::after {
+  left: auto;
+  right: 20px;
+  border-width: 10px 4px 0 8px;
+}
+.opp-seat.is-janki .opp-speech.is-visible {
+  animation: jankiBubblePop 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.opp-seat.is-janki .opp-speech.is-janki-rage {
+  background: linear-gradient(135deg, #2b0308 0%, #7f1d1d 100%);
   color: #fef08a;
-  border-color: #f87171;
-  box-shadow: 0 0 18px rgba(220, 38, 38, 0.75), 0 6px 18px rgba(0, 0, 0, 0.8);
+  border-color: #fde047;
+  box-shadow: 0 0 28px rgba(239, 68, 68, 0.9), 0 10px 26px rgba(0, 0, 0, 0.85);
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+}
+.opp-seat.is-janki .opp-speech.is-janki-rage::before {
+  border-top-color: #fde047;
+}
+.opp-seat.is-janki .opp-speech.is-janki-rage::after {
+  border-top-color: #7f1d1d;
+}
+@keyframes jankiBubblePop {
+  0% { opacity: 0; transform: scale(0.72) translateY(8px); }
+  65% { opacity: 1; transform: scale(1.05) translateY(-2px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
 }
 
 .opp-speech.is-visible {
@@ -749,6 +817,8 @@ select {
 }
 .janki-cutin-overlay.is-visible {
   opacity: 1;
+  pointer-events: auto;
+  cursor: pointer;
 }
 .janki-cutin-band {
   position: relative;
@@ -826,6 +896,13 @@ select {
   color: #ffffff;
   line-height: 1.45;
   text-shadow: 0 3px 10px rgba(0, 0, 0, 0.95), 0 0 12px rgba(185, 28, 28, 0.85);
+}
+.janki-cutin-hint {
+  margin-top: 10px;
+  font-size: 12px;
+  font-weight: 800;
+  color: rgba(254, 240, 138, 0.82);
+  letter-spacing: 0.08em;
 }
 
 .opp-sprite-body {
