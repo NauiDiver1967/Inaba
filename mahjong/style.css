@@ -647,16 +647,16 @@ select {
 
 .opp-eye-glint {
   position: absolute;
-  top: 46.2%;
-  width: 28px;
-  height: 28px;
+  top: 29.5%;
+  width: 24px;
+  height: 24px;
   pointer-events: none;
   opacity: 0;
   z-index: 6;
   transform: translate(-50%, -50%) scale(0.2);
 }
-.opp-eye-glint-l { left: 42.0%; }
-.opp-eye-glint-r { left: 56.2%; }
+.opp-eye-glint-l { left: 45.4%; }
+.opp-eye-glint-r { left: 54.4%; }
 .opp-eye-glint::before,
 .opp-eye-glint::after {
   content: "";
